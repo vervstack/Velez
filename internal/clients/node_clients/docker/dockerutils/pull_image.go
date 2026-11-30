@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 
+	"github.com/distribution/reference"
 	"github.com/docker/docker/api/types/filters"
 	"github.com/docker/docker/api/types/image"
 	"github.com/docker/docker/client"
@@ -12,12 +13,24 @@ import (
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 )
 
+// PullImage ensures name is present locally and returns its tags. An
+// untagged name resolves to :latest (docker's own rule everywhere else), so
+// the presence filter and the pull both use the fully qualified reference:
+// docker's "reference" list filter matches any tag of a bare repo name, which
+// would skip the pull whenever any other tag of the same repo is present.
 func PullImage(
 	ctx context.Context,
 	docker client.APIClient,
 	name string,
 	force bool,
 ) (_ *velez_api.Image, err error) {
+	named, err := reference.ParseNormalizedNamed(name)
+	if err != nil {
+		return nil, rerrors.Wrap(err, "error parsing image reference")
+	}
+
+	name = reference.FamiliarString(reference.TagNameOnly(named))
+
 	var imageList []image.Summary
 
 	dockerReq := image.ListOptions{

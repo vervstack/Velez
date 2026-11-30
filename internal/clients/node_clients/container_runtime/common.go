@@ -48,12 +48,14 @@ func (c *commonRuntime) ContainerAddress(info container.InspectResponse, contain
 // call, same follow-up ImageInspect) - duplicated rather than delegated to
 // avoid commonRuntime depending on the node_clients.Docker wrapper type.
 func (c *commonRuntime) PullImage(ctx context.Context, imageName string) (image.InspectResponse, error) {
-	_, err := dockerutils.PullImage(ctx, c.cli, imageName, false)
+	pulled, err := dockerutils.PullImage(ctx, c.cli, imageName, false)
 	if err != nil {
 		return image.InspectResponse{}, rerrors.Wrap(err, "error pulling image")
 	}
 
-	img, err := c.cli.ImageInspect(ctx, imageName)
+	// Inspect the reference the pull actually resolved - the raw imageName
+	// may be untagged while the resolved tag (e.g. :latest) is what exists.
+	img, err := c.cli.ImageInspect(ctx, pulled.GetName())
 	if err != nil {
 		return image.InspectResponse{}, rerrors.Wrap(err, "error inspecting image")
 	}

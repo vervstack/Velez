@@ -78,12 +78,14 @@ func (d *Docker) SetSettingsProvider(provider runtime_policy.SettingsProvider) {
 }
 
 func (d *Docker) PullImage(ctx context.Context, imageName string) (image.InspectResponse, error) {
-	_, err := dockerutils.PullImage(ctx, d.directApi, imageName, false)
+	pulled, err := dockerutils.PullImage(ctx, d.directApi, imageName, false)
 	if err != nil {
 		return image.InspectResponse{}, rerrors.Wrap(err, "error pulling image")
 	}
 
-	img, err := d.directApi.ImageInspect(ctx, imageName)
+	// Inspect the reference the pull actually resolved - the raw imageName
+	// may be untagged while the resolved tag (e.g. :latest) is what exists.
+	img, err := d.directApi.ImageInspect(ctx, pulled.GetName())
 	if err != nil {
 		return image.InspectResponse{}, rerrors.Wrap(err, "error inspecting image")
 	}

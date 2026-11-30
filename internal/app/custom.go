@@ -49,6 +49,7 @@ import (
 	"go.vervstack.ru/Velez/internal/transport/ui"
 	"go.vervstack.ru/Velez/internal/transport/vcn_api_impl"
 	"go.vervstack.ru/Velez/internal/transport/velez_api_impl"
+	"go.vervstack.ru/Velez/internal/transport/webserver_api_impl"
 	"go.vervstack.ru/Velez/internal/version"
 	"go.vervstack.ru/Velez/internal/workers"
 	"go.vervstack.ru/Velez/pkg/docs"
@@ -95,6 +96,7 @@ type Custom struct {
 	NetworkApiImpl           *network_api_impl.Impl
 	S3ApiImpl                *s3_api_impl.Impl
 	HaproxyApiImpl           *haproxy_api_impl.Impl
+	WebServerApiImpl         *webserver_api_impl.Impl
 	ContainerRegistryApiImpl *container_registry_api_impl.Impl
 	AutoUpdateApiImpl        *auto_update_api_impl.Impl
 
@@ -247,6 +249,11 @@ func (c *Custom) Init(a *App) (err error) {
 	registry.Register(jobs.NewSelectHaproxyMasterHandler(
 		c.ClusterClients.StateManager(), c.Services.ConfigResolver(), runtimeResolver))
 	registry.Register(jobs.NewDropHaproxyInstanceHandler(
+		c.Services.VervServices(), runtimeResolver, c.NodeClients.PortManagerContainer()))
+	registry.Register(jobs.NewCreateWebServerHandler(
+		c.ClusterClients.StateManager(), c.Services.VervServices(), c.JobsEngine,
+		runtimeResolver, c.Services.AddressBook(), c.NodeClients.PortManagerContainer()))
+	registry.Register(jobs.NewDropWebServerHandler(
 		c.Services.VervServices(), runtimeResolver, c.NodeClients.PortManagerContainer()))
 	registry.Register(jobs.NewDropRegistryInstanceHandler(
 		c.ClusterClients.StateManager(), c.Services.Secrets(), c.Services.VervServices(), runtimeResolver,
@@ -434,13 +441,14 @@ func (c *Custom) InitApiServer(a *App) error {
 	c.NetworkApiImpl = network_api_impl.New(c.Services)
 	c.S3ApiImpl = s3_api_impl.New(c.Services)
 	c.HaproxyApiImpl = haproxy_api_impl.New(c.Services)
+	c.WebServerApiImpl = webserver_api_impl.New(c.Services)
 	c.ContainerRegistryApiImpl = container_registry_api_impl.New(c.Services)
 	c.AutoUpdateApiImpl = auto_update_api_impl.New(c.Services)
 
 	c.serverManager.AddImplementation(a.Ctx,
 		c.ApiGrpcImpl, c.ControlPlaneApiImpl, c.VpnApiImpl, c.ServiceApiImpl, c.TasksApiImpl, c.PgaasApiImpl,
 		c.RunnersApiImpl, c.ContainerRegistryApiImpl, c.SettingsApiImpl, c.DindApiImpl,
-		c.TransferApiImpl, c.S3ApiImpl, c.HaproxyApiImpl, c.NetworkApiImpl, c.AutoUpdateApiImpl)
+		c.TransferApiImpl, c.S3ApiImpl, c.HaproxyApiImpl, c.WebServerApiImpl, c.NetworkApiImpl, c.AutoUpdateApiImpl)
 	c.serverManager.AddHttpHandler(docs.Swagger())
 	c.serverManager.AddHttpHandler("/", ui.NewServer())
 

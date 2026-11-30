@@ -1,0 +1,22 @@
+app:
+  image: nginx:1.31.2
+  ports:
+    - port: 80
+      expose_to: 80
+      protocol: tcp
+    - port: 443
+      expose_to: 443
+      protocol: tcp
+  volumes:
+    - name: webserver-config
+      path: /etc/nginx/conf.d
+    - name: webserver-config
+      path: /etc/nginx/nginx.conf
+      subpath: .velez-nginx.conf
+      is_read_only: true
+  restart: always
+  healthcheck:
+    exec: [nginx, -t]
+    interval_second: 2
+    timeout_second: 2
+    retries: 15

@@ -159,6 +159,8 @@ func resolveVolumes(volumes []verv.VolumeMount) []*velez_api.Volume {
 		out[i] = &velez_api.Volume{
 			VolumeName:    v.Name,
 			ContainerPath: v.Path,
+			Subpath:       optionalString(v.Subpath),
+			IsReadOnly:    v.IsReadOnly,
 		}
 	}
 

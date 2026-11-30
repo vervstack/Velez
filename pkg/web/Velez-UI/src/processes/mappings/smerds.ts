@@ -105,6 +105,7 @@ const RUNNER_GITLAB_LABEL = 'service-runner-gitlab';
 const PGAAS_LABEL = 'service-pgaas';
 const S3_LABEL = 'service-s3';
 const DIND_LABEL = 'service-dind';
+export const WEBSERVER_LABEL = 'service-webserver';
 
 function deriveServicePresentation(labels: string[]): { subtitle?: string; icon?: ServiceIconKind } {
     if (labels.includes(RUNNER_GITLAB_LABEL)) {
@@ -118,6 +119,9 @@ function deriveServicePresentation(labels: string[]): { subtitle?: string; icon?
     }
     if (labels.includes(DIND_LABEL)) {
         return {subtitle: 'Docker in Docker', icon: 'dind'};
+    }
+    if (labels.includes(WEBSERVER_LABEL)) {
+        return {subtitle: 'WebServer'};
     }
     return {};
 }

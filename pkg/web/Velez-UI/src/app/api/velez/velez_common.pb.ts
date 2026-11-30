@@ -90,6 +90,8 @@ export type Port = {
 export type Volume = {
   volumeName?: string;
   containerPath?: string;
+  subpath?: string;
+  isReadOnly?: boolean;
 };
 
 export type NetworkBind = {

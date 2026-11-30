@@ -12,6 +12,7 @@ import (
 	"go.vervstack.ru/Velez/internal/domain/labels"
 	"go.vervstack.ru/Velez/internal/proxyenv"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
+	"go.vervstack.ru/Velez/internal/storage/environments"
 )
 
 func (v *VervServicesServiceImpl) Get(ctx context.Context, r domain.GetServiceReq) (domain.Service, error) {
@@ -53,20 +54,16 @@ func (v *VervServicesServiceImpl) Get(ctx context.Context, r domain.GetServiceRe
 }
 
 func (v *VervServicesServiceImpl) enrichServiceAbout(ctx context.Context, svc *domain.Service) error {
-	req := &velez_api.ListSmerds_Request{
-		Name: &svc.Name,
-	}
-
-	resp, err := v.containerService.ListSmerds(ctx, req)
+	smerd, environment, err := v.findServiceSmerd(ctx, svc.Name)
 	if err != nil {
 		return rerrors.Wrap(err, "error listing smerds for about")
 	}
 
-	if len(resp.GetSmerds()) == 0 {
+	if smerd == nil {
 		return nil
 	}
 
-	err = v.enrichServiceProxy(ctx, svc, resp.GetSmerds()[0].GetUuid())
+	err = v.enrichServiceProxy(ctx, svc, environment, smerd.GetUuid())
 	if err != nil {
 		log.Ctx(ctx).Warn().
 			Str("service", svc.Name).
@@ -74,9 +71,13 @@ func (v *VervServicesServiceImpl) enrichServiceAbout(ctx context.Context, svc *d
 			Msg("error reading service proxy")
 	}
 
-	lbl := resp.GetSmerds()[0].GetLabels()
+	lbl := smerd.GetLabels()
 	if lbl == nil {
 		return nil
+	}
+
+	if lbl[labels.WebServerInstanceLabel] == svc.Name {
+		svc.Labels = []string{domain.LabelServiceWebServer}
 	}
 
 	svc.About = domain.AboutService{
@@ -95,9 +96,9 @@ func (v *VervServicesServiceImpl) enrichServiceAbout(ctx context.Context, svc *d
 // enrichServiceProxy reads the proxy from the container's env: a container
 // listing carries no env, only an inspect does.
 func (v *VervServicesServiceImpl) enrichServiceProxy(
-	ctx context.Context, svc *domain.Service, containerId string,
+	ctx context.Context, svc *domain.Service, environment, containerId string,
 ) error {
-	smerd, err := v.containerService.InspectSmerd(ctx, "", containerId)
+	smerd, err := v.containerService.InspectSmerd(ctx, environment, containerId)
 	if err != nil {
 		return rerrors.Wrap(err, "error inspecting container for proxy")
 	}
@@ -116,4 +117,52 @@ func withoutDindHost(hosts []string, dindName string) []string {
 	return slices.DeleteFunc(hosts, func(host string) bool {
 		return host == dindName
 	})
+}
+
+// findServiceSmerd preserves the default environment lookup. WebServers can
+// also be deployed to another environment, so look for that exact service
+// there when the default environment has no container.
+func (v *VervServicesServiceImpl) findServiceSmerd(
+	ctx context.Context, name string,
+) (*velez_api.Smerd, string, error) {
+	req := &velez_api.ListSmerds_Request{Label: map[string]string{labels.VervServiceLabel: name}}
+
+	resp, err := v.containerService.ListSmerds(ctx, req)
+	if err != nil {
+		return nil, "", rerrors.Wrap(err)
+	}
+
+	if len(resp.GetSmerds()) > 0 {
+		return resp.GetSmerds()[0], "", nil
+	}
+
+	if !v.dataStorage.IsStatefull() {
+		return nil, "", nil
+	}
+
+	envs, err := v.environments().ListEnvironments(ctx)
+	if err != nil {
+		return nil, "", rerrors.Wrap(err, "error listing environments")
+	}
+
+	req.Label[labels.WebServerInstanceLabel] = name
+
+	for _, environment := range envs {
+		if environment.Name == environments.DefaultEnvironmentName {
+			continue
+		}
+
+		req.Environment = environment.Name
+
+		resp, err = v.containerService.ListSmerds(ctx, req)
+		if err != nil {
+			continue
+		}
+
+		if len(resp.GetSmerds()) > 0 {
+			return resp.GetSmerds()[0], environment.Name, nil
+		}
+	}
+
+	return nil, "", nil
 }

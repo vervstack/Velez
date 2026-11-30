@@ -1901,6 +1901,13 @@
         },
         "containerPath": {
           "type": "string"
+        },
+        "subpath": {
+          "type": "string",
+          "description": "Relative path inside the named volume. Absent mounts the entire volume."
+        },
+        "isReadOnly": {
+          "type": "boolean"
         }
       }
     },

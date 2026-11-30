@@ -598,7 +598,7 @@ func (j *prepareSmerdVervConfigJob) lockPorts(request *velez_api.CreateSmerd_Req
 		} else {
 			ok := j.portManager.UnHoldPort(imagePort.GetExposedTo())
 			if !ok {
-				err = j.portManager.LockPortForEnvironment(environment, imagePort.GetExposedTo())
+				err = lockSmerdExplicitPort(j.portManager, request, imagePort.GetExposedTo())
 			}
 		}
 
@@ -610,6 +610,32 @@ func (j *prepareSmerdVervConfigJob) lockPorts(request *velez_api.CreateSmerd_Req
 	}
 
 	return nil
+}
+
+func lockSmerdExplicitPort(
+	portManager node_clients.PortManager, request *velez_api.CreateSmerd_Request, port uint32,
+) error {
+	environment := request.GetEnvironment()
+
+	var err error
+
+	if isWebServerSmerd(request) {
+		err = portManager.LockExplicitPortForEnvironment(environment, port)
+	} else {
+		err = portManager.LockPortForEnvironment(environment, port)
+	}
+
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
+	return nil
+}
+
+func isWebServerSmerd(request *velez_api.CreateSmerd_Request) bool {
+	name := request.GetLabels()[labels.WebServerInstanceLabel]
+
+	return name != "" && request.GetLabels()[labels.VervServiceLabel] == name
 }
 
 // copyToContainerJob mirrors container_steps.CopyToContainer.
@@ -713,10 +739,16 @@ func (j *createContainerJob) Do(ctx context.Context) error {
 
 	mounts = mountsWithDockerSocket(mounts, isSocketGranted)
 
+	restartPolicy := parser.FromRestart(req.GetRestart())
+	// Keep the legacy restart-policy mapping for other services.
+	if isWebServerSmerd(req) {
+		restartPolicy = container.RestartPolicy{Name: container.RestartPolicyAlways}
+	}
+
 	hostCfg := &container.HostConfig{
 		PortBindings:  portBindings,
 		Mounts:        mounts,
-		RestartPolicy: parser.FromRestart(req.GetRestart()),
+		RestartPolicy: restartPolicy,
 	}
 	parser.ApplyElevatedAccess(hostCfg, req.GetSettings().GetElevatedAccess())
 

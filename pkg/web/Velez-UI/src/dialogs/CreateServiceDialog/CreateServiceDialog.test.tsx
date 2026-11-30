@@ -16,6 +16,9 @@ vi.mock("@/dialogs/CreateServiceDialog/screens/RegistryScreen/RegistryScreen.tsx
 vi.mock("@/dialogs/CreateServiceDialog/screens/RunnerScreen/RunnerScreen.tsx", () => ({
     default: () => <span>runner screen</span>,
 }))
+vi.mock("@/dialogs/CreateServiceDialog/screens/WebServerScreen/WebServerScreen.tsx", () => ({
+    default: () => <span>web server screen</span>,
+}))
 
 function renderDialog(initialScreen?: ServiceScreen) {
     render(<CreateServiceDialog initialScreen={initialScreen}/>)
@@ -43,17 +46,20 @@ describe("CreateServiceDialog", () => {
         expect(screen.queryByText("Back")).not.toBeInTheDocument()
     })
 
-    it("shows the picked screen with a Back button that returns to the picker", () => {
+    it.each([
+        ["Container registry", "registry screen", "Create registry"],
+        ["WebServer", "web server screen", "Create WebServer"],
+    ])("opens %s with a Back button that returns to the picker", (card, content, title) => {
         renderDialog()
 
-        fireEvent.click(screen.getByText("Container registry"))
+        fireEvent.click(screen.getByText(card))
 
-        expect(screen.getByText("registry screen")).toBeInTheDocument()
-        expect(screen.getByText("Create registry")).toBeInTheDocument()
+        expect(screen.getByText(content)).toBeInTheDocument()
+        expect(screen.getByText(title)).toBeInTheDocument()
 
         fireEvent.click(screen.getByText("Back"))
 
         expect(screen.getByText("Create service")).toBeInTheDocument()
-        expect(screen.queryByText("registry screen")).not.toBeInTheDocument()
+        expect(screen.queryByText(content)).not.toBeInTheDocument()
     })
 })

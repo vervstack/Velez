@@ -152,14 +152,15 @@ func (c *commonRuntime) EnsureVolume(ctx context.Context, req EnsureVolumeReques
 		Name:       req.Name,
 		Driver:     req.Driver,
 		DriverOpts: req.DriverOpts,
+		Labels:     req.Labels,
 	}
 
-	_, err = c.cli.VolumeCreate(ctx, createOptions)
+	created, err := c.cli.VolumeCreate(ctx, createOptions)
 	if err != nil {
 		return rerrors.Wrap(err, "error creating volume")
 	}
 
-	return nil
+	return volumeMatches(created, req)
 }
 
 // RemoveVolume deletes the volume; one that is already gone counts as removed.
@@ -178,10 +179,22 @@ func volumeMatches(existing volume.Volume, req EnsureVolumeRequest) error {
 		driver = "local"
 	}
 
-	isSame := existing.Driver == driver && maps.Equal(existing.Options, req.DriverOpts)
+	isSame := existing.Driver == driver && maps.Equal(existing.Options, req.DriverOpts) &&
+		hasVolumeLabels(existing.Labels, req.Labels)
 	if isSame {
 		return nil
 	}
 
 	return rerrors.Wrap(user_errors.ErrVolumeOptionsConflict, req.Name)
+}
+
+func hasVolumeLabels(actual, required map[string]string) bool {
+	for key, value := range required {
+		actualValue, exists := actual[key]
+		if !exists || actualValue != value {
+			return false
+		}
+	}
+
+	return true
 }

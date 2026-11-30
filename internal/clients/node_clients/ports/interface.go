@@ -17,6 +17,10 @@ type PortManager interface {
 	// naming the current owner.
 	LockPortForEnvironment(environment string, ports ...uint32) error
 
+	// LockExplicitPortForEnvironment also accepts a caller-specified port
+	// outside the range used for automatic allocation.
+	LockExplicitPortForEnvironment(environment string, port uint32) error
+
 	UnlockPorts(ports []uint32)
 
 	// PortOwner returns the environment currently holding port and whether

@@ -1,0 +1,6 @@
+version: "1"
+service:
+  name: webserver
+  description: Builtin nginx WebServer.
+  tags: [webserver, builtin]
+box: small

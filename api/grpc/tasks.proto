@@ -16,6 +16,7 @@ import "s3_api.proto";
 import "service_api.proto";
 import "velez_api.proto";
 import "velez_common.proto";
+import "webserver_api.proto";
 
 option go_package = "go.vervstack.ru/velez/pkg/velez_api;velez_api";
 option (npm_package) = "@vervstack/velez";
@@ -615,6 +616,16 @@ message SelectHaproxyMasterTaskPayload {
 }
 
 message DropHaproxyInstanceTaskPayload {
+  string name = 1;
+  string environment = 2;
+}
+
+message CreateWebServerTaskPayload {
+  CreateWebServer.Request request = 1;
+  optional int64 deploy_baseline_task_id = 2;
+}
+
+message DropWebServerTaskPayload {
   string name = 1;
   string environment = 2;
 }

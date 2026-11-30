@@ -86,6 +86,10 @@ func Swagger() (p string, handler http.HandlerFunc) {
 			Name: "VervClosedNetwork",
 			URL:  path.Join(swaggerPath, "verv_closed_network.swagger.json"),
 		},
+		{
+			Name: "WebserverApi",
+			URL:  path.Join(swaggerPath, "webserver_api.swagger.json"),
+		},
 	}
 
 	mux.Handle(BasePath, swaggerui.NewHandler(

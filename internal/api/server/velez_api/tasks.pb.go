@@ -2859,6 +2859,110 @@ func (x *DropHaproxyInstanceTaskPayload) GetEnvironment() string {
 	return ""
 }
 
+type CreateWebServerTaskPayload struct {
+	state                protoimpl.MessageState   `protogen:"open.v1"`
+	Request              *CreateWebServer_Request `protobuf:"bytes,1,opt,name=request,proto3" json:"request,omitempty"`
+	DeployBaselineTaskId *int64                   `protobuf:"varint,2,opt,name=deploy_baseline_task_id,json=deployBaselineTaskId,proto3,oneof" json:"deploy_baseline_task_id,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *CreateWebServerTaskPayload) Reset() {
+	*x = CreateWebServerTaskPayload{}
+	mi := &file_tasks_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateWebServerTaskPayload) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateWebServerTaskPayload) ProtoMessage() {}
+
+func (x *CreateWebServerTaskPayload) ProtoReflect() protoreflect.Message {
+	mi := &file_tasks_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateWebServerTaskPayload.ProtoReflect.Descriptor instead.
+func (*CreateWebServerTaskPayload) Descriptor() ([]byte, []int) {
+	return file_tasks_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *CreateWebServerTaskPayload) GetRequest() *CreateWebServer_Request {
+	if x != nil {
+		return x.Request
+	}
+	return nil
+}
+
+func (x *CreateWebServerTaskPayload) GetDeployBaselineTaskId() int64 {
+	if x != nil && x.DeployBaselineTaskId != nil {
+		return *x.DeployBaselineTaskId
+	}
+	return 0
+}
+
+type DropWebServerTaskPayload struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Environment   string                 `protobuf:"bytes,2,opt,name=environment,proto3" json:"environment,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DropWebServerTaskPayload) Reset() {
+	*x = DropWebServerTaskPayload{}
+	mi := &file_tasks_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DropWebServerTaskPayload) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DropWebServerTaskPayload) ProtoMessage() {}
+
+func (x *DropWebServerTaskPayload) ProtoReflect() protoreflect.Message {
+	mi := &file_tasks_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DropWebServerTaskPayload.ProtoReflect.Descriptor instead.
+func (*DropWebServerTaskPayload) Descriptor() ([]byte, []int) {
+	return file_tasks_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *DropWebServerTaskPayload) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *DropWebServerTaskPayload) GetEnvironment() string {
+	if x != nil {
+		return x.Environment
+	}
+	return ""
+}
+
 type DismissTask_Request struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	EntityId      string                 `protobuf:"bytes,1,opt,name=entity_id,json=entityId,proto3" json:"entity_id,omitempty"`
@@ -2869,7 +2973,7 @@ type DismissTask_Request struct {
 
 func (x *DismissTask_Request) Reset() {
 	*x = DismissTask_Request{}
-	mi := &file_tasks_proto_msgTypes[33]
+	mi := &file_tasks_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2881,7 +2985,7 @@ func (x *DismissTask_Request) String() string {
 func (*DismissTask_Request) ProtoMessage() {}
 
 func (x *DismissTask_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_tasks_proto_msgTypes[33]
+	mi := &file_tasks_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2919,7 +3023,7 @@ type DismissTask_Response struct {
 
 func (x *DismissTask_Response) Reset() {
 	*x = DismissTask_Response{}
-	mi := &file_tasks_proto_msgTypes[34]
+	mi := &file_tasks_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2931,7 +3035,7 @@ func (x *DismissTask_Response) String() string {
 func (*DismissTask_Response) ProtoMessage() {}
 
 func (x *DismissTask_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_tasks_proto_msgTypes[34]
+	mi := &file_tasks_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2957,7 +3061,7 @@ type WatchTask_Request struct {
 
 func (x *WatchTask_Request) Reset() {
 	*x = WatchTask_Request{}
-	mi := &file_tasks_proto_msgTypes[35]
+	mi := &file_tasks_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2969,7 +3073,7 @@ func (x *WatchTask_Request) String() string {
 func (*WatchTask_Request) ProtoMessage() {}
 
 func (x *WatchTask_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_tasks_proto_msgTypes[35]
+	mi := &file_tasks_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3008,7 +3112,7 @@ type WatchServiceUpgrade_Request struct {
 
 func (x *WatchServiceUpgrade_Request) Reset() {
 	*x = WatchServiceUpgrade_Request{}
-	mi := &file_tasks_proto_msgTypes[36]
+	mi := &file_tasks_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3020,7 +3124,7 @@ func (x *WatchServiceUpgrade_Request) String() string {
 func (*WatchServiceUpgrade_Request) ProtoMessage() {}
 
 func (x *WatchServiceUpgrade_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_tasks_proto_msgTypes[36]
+	mi := &file_tasks_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3053,7 +3157,7 @@ type TaskStatus_JobStatus struct {
 
 func (x *TaskStatus_JobStatus) Reset() {
 	*x = TaskStatus_JobStatus{}
-	mi := &file_tasks_proto_msgTypes[37]
+	mi := &file_tasks_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3065,7 +3169,7 @@ func (x *TaskStatus_JobStatus) String() string {
 func (*TaskStatus_JobStatus) ProtoMessage() {}
 
 func (x *TaskStatus_JobStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_tasks_proto_msgTypes[37]
+	mi := &file_tasks_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3104,7 +3208,7 @@ type UpgradeSmerdTaskPayload_PortsOverride struct {
 
 func (x *UpgradeSmerdTaskPayload_PortsOverride) Reset() {
 	*x = UpgradeSmerdTaskPayload_PortsOverride{}
-	mi := &file_tasks_proto_msgTypes[45]
+	mi := &file_tasks_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3116,7 +3220,7 @@ func (x *UpgradeSmerdTaskPayload_PortsOverride) String() string {
 func (*UpgradeSmerdTaskPayload_PortsOverride) ProtoMessage() {}
 
 func (x *UpgradeSmerdTaskPayload_PortsOverride) ProtoReflect() protoreflect.Message {
-	mi := &file_tasks_proto_msgTypes[45]
+	mi := &file_tasks_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3149,7 +3253,7 @@ type UpgradeSmerdTaskPayload_VolumesOverride struct {
 
 func (x *UpgradeSmerdTaskPayload_VolumesOverride) Reset() {
 	*x = UpgradeSmerdTaskPayload_VolumesOverride{}
-	mi := &file_tasks_proto_msgTypes[46]
+	mi := &file_tasks_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3161,7 +3265,7 @@ func (x *UpgradeSmerdTaskPayload_VolumesOverride) String() string {
 func (*UpgradeSmerdTaskPayload_VolumesOverride) ProtoMessage() {}
 
 func (x *UpgradeSmerdTaskPayload_VolumesOverride) ProtoReflect() protoreflect.Message {
-	mi := &file_tasks_proto_msgTypes[46]
+	mi := &file_tasks_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3195,7 +3299,7 @@ var File_tasks_proto protoreflect.FileDescriptor
 
 const file_tasks_proto_rawDesc = "" +
 	"\n" +
-	"\vtasks.proto\x12\tvelez_api\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\tnpm.proto\x1a\x0fpgaas_api.proto\x1a\x1ccontainer_registry_api.proto\x1a\x17control_plane_api.proto\x1a\x0edind_api.proto\x1a\x11haproxy_api.proto\x1a\x11runners_api.proto\x1a\fs3_api.proto\x1a\x11service_api.proto\x1a\x0fvelez_api.proto\x1a\x12velez_common.proto\"Y\n" +
+	"\vtasks.proto\x12\tvelez_api\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\tnpm.proto\x1a\x0fpgaas_api.proto\x1a\x1ccontainer_registry_api.proto\x1a\x17control_plane_api.proto\x1a\x0edind_api.proto\x1a\x11haproxy_api.proto\x1a\x11runners_api.proto\x1a\fs3_api.proto\x1a\x11service_api.proto\x1a\x0fvelez_api.proto\x1a\x12velez_common.proto\x1a\x13webserver_api.proto\"Y\n" +
 	"\vDismissTask\x1a>\n" +
 	"\aRequest\x12\x1b\n" +
 	"\tentity_id\x18\x01 \x01(\tR\bentityId\x12\x16\n" +
@@ -3519,6 +3623,13 @@ const file_tasks_proto_rawDesc = "" +
 	"\x04port\x18\x04 \x01(\rR\x04port\"V\n" +
 	"\x1eDropHaproxyInstanceTaskPayload\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
+	"\venvironment\x18\x02 \x01(\tR\venvironment\"\xb2\x01\n" +
+	"\x1aCreateWebServerTaskPayload\x12<\n" +
+	"\arequest\x18\x01 \x01(\v2\".velez_api.CreateWebServer.RequestR\arequest\x12:\n" +
+	"\x17deploy_baseline_task_id\x18\x02 \x01(\x03H\x00R\x14deployBaselineTaskId\x88\x01\x01B\x1a\n" +
+	"\x18_deploy_baseline_task_id\"P\n" +
+	"\x18DropWebServerTaskPayload\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
 	"\venvironment\x18\x02 \x01(\tR\venvironment*}\n" +
 	"\x12ContainerIsolation\x12#\n" +
 	"\x1fCONTAINER_ISOLATION_UNSPECIFIED\x10\x00\x12\x1e\n" +
@@ -3543,7 +3654,7 @@ func file_tasks_proto_rawDescGZIP() []byte {
 }
 
 var file_tasks_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_tasks_proto_msgTypes = make([]protoimpl.MessageInfo, 47)
+var file_tasks_proto_msgTypes = make([]protoimpl.MessageInfo, 49)
 var file_tasks_proto_goTypes = []any{
 	(ContainerIsolation)(0),                         // 0: velez_api.ContainerIsolation
 	(TaskStatus_Status)(0),                          // 1: velez_api.TaskStatus.Status
@@ -3580,101 +3691,105 @@ var file_tasks_proto_goTypes = []any{
 	(*BootstrapVcnSidecarTaskPayload)(nil),          // 32: velez_api.BootstrapVcnSidecarTaskPayload
 	(*SelectHaproxyMasterTaskPayload)(nil),          // 33: velez_api.SelectHaproxyMasterTaskPayload
 	(*DropHaproxyInstanceTaskPayload)(nil),          // 34: velez_api.DropHaproxyInstanceTaskPayload
-	(*DismissTask_Request)(nil),                     // 35: velez_api.DismissTask.Request
-	(*DismissTask_Response)(nil),                    // 36: velez_api.DismissTask.Response
-	(*WatchTask_Request)(nil),                       // 37: velez_api.WatchTask.Request
-	(*WatchServiceUpgrade_Request)(nil),             // 38: velez_api.WatchServiceUpgrade.Request
-	(*TaskStatus_JobStatus)(nil),                    // 39: velez_api.TaskStatus.JobStatus
-	nil,                                             // 40: velez_api.CreateSmerdTaskPayload.ImageLabelsEntry
-	nil,                                             // 41: velez_api.CreateSmerdTaskPayload.PathToFilesEntry
-	nil,                                             // 42: velez_api.AssembleConfigTaskPayload.ImageLabelsEntry
-	nil,                                             // 43: velez_api.CopyToVolumeTaskPayload.PathToFilesEntry
-	nil,                                             // 44: velez_api.UpgradeSmerdTaskPayload.ImageLabelsEntry
-	nil,                                             // 45: velez_api.UpgradeSmerdTaskPayload.ExtraLabelsEntry
-	nil,                                             // 46: velez_api.UpgradeSmerdTaskPayload.ExtraEnvEntry
-	(*UpgradeSmerdTaskPayload_PortsOverride)(nil),   // 47: velez_api.UpgradeSmerdTaskPayload.PortsOverride
-	(*UpgradeSmerdTaskPayload_VolumesOverride)(nil), // 48: velez_api.UpgradeSmerdTaskPayload.VolumesOverride
-	(*timestamppb.Timestamp)(nil),                   // 49: google.protobuf.Timestamp
-	(*CreateSmerd_Request)(nil),                     // 50: velez_api.CreateSmerd.Request
-	(ConfigFormat)(0),                               // 51: velez_api.ConfigFormat
-	(*EnableStatefullCluster)(nil),                  // 52: velez_api.EnableStatefullCluster
-	(*DropSmerd_Request)(nil),                       // 53: velez_api.DropSmerd.Request
-	(*DropSmerd_Response_Error)(nil),                // 54: velez_api.DropSmerd.Response.Error
-	(*UpgradeSmerd_Request)(nil),                    // 55: velez_api.UpgradeSmerd.Request
-	(*NetworkBind)(nil),                             // 56: velez_api.NetworkBind
-	(*RegisterContainer_Request_BindMountLink)(nil), // 57: velez_api.RegisterContainer.Request.BindMountLink
-	(*Port)(nil),                                    // 58: velez_api.Port
-	(ServicePattern)(0),                             // 59: velez_api.ServicePattern
-	(RunnerProvider)(0),                             // 60: velez_api.RunnerProvider
-	(RunnerScope)(0),                                // 61: velez_api.RunnerScope
-	(*CreateRegistryInstance_Request)(nil),          // 62: velez_api.CreateRegistryInstance.Request
-	(*CreateDind_Request)(nil),                      // 63: velez_api.CreateDind.Request
-	(*CreatePgInstance_Request)(nil),                // 64: velez_api.CreatePgInstance.Request
-	(*CreateS3Instance_Request)(nil),                // 65: velez_api.CreateS3Instance.Request
-	(*CreateRunner_Request)(nil),                    // 66: velez_api.CreateRunner.Request
-	(*ReregisterRunner_Request)(nil),                // 67: velez_api.ReregisterRunner.Request
-	(*SetRunnerBuildkit_Request)(nil),               // 68: velez_api.SetRunnerBuildkit.Request
-	(*CreateHaproxyInstance_Request)(nil),           // 69: velez_api.CreateHaproxyInstance.Request
-	(*BootstrapVcnSidecar_Request)(nil),             // 70: velez_api.BootstrapVcnSidecar.Request
-	(*SelectHaproxyMaster_Request)(nil),             // 71: velez_api.SelectHaproxyMaster.Request
-	(*Volume)(nil),                                  // 72: velez_api.Volume
-	(*BindMount)(nil),                               // 73: velez_api.BindMount
+	(*CreateWebServerTaskPayload)(nil),              // 35: velez_api.CreateWebServerTaskPayload
+	(*DropWebServerTaskPayload)(nil),                // 36: velez_api.DropWebServerTaskPayload
+	(*DismissTask_Request)(nil),                     // 37: velez_api.DismissTask.Request
+	(*DismissTask_Response)(nil),                    // 38: velez_api.DismissTask.Response
+	(*WatchTask_Request)(nil),                       // 39: velez_api.WatchTask.Request
+	(*WatchServiceUpgrade_Request)(nil),             // 40: velez_api.WatchServiceUpgrade.Request
+	(*TaskStatus_JobStatus)(nil),                    // 41: velez_api.TaskStatus.JobStatus
+	nil,                                             // 42: velez_api.CreateSmerdTaskPayload.ImageLabelsEntry
+	nil,                                             // 43: velez_api.CreateSmerdTaskPayload.PathToFilesEntry
+	nil,                                             // 44: velez_api.AssembleConfigTaskPayload.ImageLabelsEntry
+	nil,                                             // 45: velez_api.CopyToVolumeTaskPayload.PathToFilesEntry
+	nil,                                             // 46: velez_api.UpgradeSmerdTaskPayload.ImageLabelsEntry
+	nil,                                             // 47: velez_api.UpgradeSmerdTaskPayload.ExtraLabelsEntry
+	nil,                                             // 48: velez_api.UpgradeSmerdTaskPayload.ExtraEnvEntry
+	(*UpgradeSmerdTaskPayload_PortsOverride)(nil),   // 49: velez_api.UpgradeSmerdTaskPayload.PortsOverride
+	(*UpgradeSmerdTaskPayload_VolumesOverride)(nil), // 50: velez_api.UpgradeSmerdTaskPayload.VolumesOverride
+	(*timestamppb.Timestamp)(nil),                   // 51: google.protobuf.Timestamp
+	(*CreateSmerd_Request)(nil),                     // 52: velez_api.CreateSmerd.Request
+	(ConfigFormat)(0),                               // 53: velez_api.ConfigFormat
+	(*EnableStatefullCluster)(nil),                  // 54: velez_api.EnableStatefullCluster
+	(*DropSmerd_Request)(nil),                       // 55: velez_api.DropSmerd.Request
+	(*DropSmerd_Response_Error)(nil),                // 56: velez_api.DropSmerd.Response.Error
+	(*UpgradeSmerd_Request)(nil),                    // 57: velez_api.UpgradeSmerd.Request
+	(*NetworkBind)(nil),                             // 58: velez_api.NetworkBind
+	(*RegisterContainer_Request_BindMountLink)(nil), // 59: velez_api.RegisterContainer.Request.BindMountLink
+	(*Port)(nil),                                    // 60: velez_api.Port
+	(ServicePattern)(0),                             // 61: velez_api.ServicePattern
+	(RunnerProvider)(0),                             // 62: velez_api.RunnerProvider
+	(RunnerScope)(0),                                // 63: velez_api.RunnerScope
+	(*CreateRegistryInstance_Request)(nil),          // 64: velez_api.CreateRegistryInstance.Request
+	(*CreateDind_Request)(nil),                      // 65: velez_api.CreateDind.Request
+	(*CreatePgInstance_Request)(nil),                // 66: velez_api.CreatePgInstance.Request
+	(*CreateS3Instance_Request)(nil),                // 67: velez_api.CreateS3Instance.Request
+	(*CreateRunner_Request)(nil),                    // 68: velez_api.CreateRunner.Request
+	(*ReregisterRunner_Request)(nil),                // 69: velez_api.ReregisterRunner.Request
+	(*SetRunnerBuildkit_Request)(nil),               // 70: velez_api.SetRunnerBuildkit.Request
+	(*CreateHaproxyInstance_Request)(nil),           // 71: velez_api.CreateHaproxyInstance.Request
+	(*BootstrapVcnSidecar_Request)(nil),             // 72: velez_api.BootstrapVcnSidecar.Request
+	(*SelectHaproxyMaster_Request)(nil),             // 73: velez_api.SelectHaproxyMaster.Request
+	(*CreateWebServer_Request)(nil),                 // 74: velez_api.CreateWebServer.Request
+	(*Volume)(nil),                                  // 75: velez_api.Volume
+	(*BindMount)(nil),                               // 76: velez_api.BindMount
 }
 var file_tasks_proto_depIdxs = []int32{
 	1,  // 0: velez_api.TaskStatus.status:type_name -> velez_api.TaskStatus.Status
-	49, // 1: velez_api.TaskStatus.updated_at:type_name -> google.protobuf.Timestamp
-	39, // 2: velez_api.TaskStatus.jobs:type_name -> velez_api.TaskStatus.JobStatus
-	50, // 3: velez_api.CreateSmerdTaskPayload.request:type_name -> velez_api.CreateSmerd.Request
-	40, // 4: velez_api.CreateSmerdTaskPayload.image_labels:type_name -> velez_api.CreateSmerdTaskPayload.ImageLabelsEntry
-	41, // 5: velez_api.CreateSmerdTaskPayload.path_to_files:type_name -> velez_api.CreateSmerdTaskPayload.PathToFilesEntry
+	51, // 1: velez_api.TaskStatus.updated_at:type_name -> google.protobuf.Timestamp
+	41, // 2: velez_api.TaskStatus.jobs:type_name -> velez_api.TaskStatus.JobStatus
+	52, // 3: velez_api.CreateSmerdTaskPayload.request:type_name -> velez_api.CreateSmerd.Request
+	42, // 4: velez_api.CreateSmerdTaskPayload.image_labels:type_name -> velez_api.CreateSmerdTaskPayload.ImageLabelsEntry
+	43, // 5: velez_api.CreateSmerdTaskPayload.path_to_files:type_name -> velez_api.CreateSmerdTaskPayload.PathToFilesEntry
 	0,  // 6: velez_api.CreateSmerdTaskPayload.isolation:type_name -> velez_api.ContainerIsolation
-	42, // 7: velez_api.AssembleConfigTaskPayload.image_labels:type_name -> velez_api.AssembleConfigTaskPayload.ImageLabelsEntry
-	51, // 8: velez_api.AssembleConfigTaskPayload.config_format:type_name -> velez_api.ConfigFormat
-	43, // 9: velez_api.CopyToVolumeTaskPayload.path_to_files:type_name -> velez_api.CopyToVolumeTaskPayload.PathToFilesEntry
-	52, // 10: velez_api.EnableStatefullTaskPayload.request:type_name -> velez_api.EnableStatefullCluster
-	53, // 11: velez_api.DropSmerdTaskPayload.request:type_name -> velez_api.DropSmerd.Request
-	54, // 12: velez_api.DropSmerdTaskPayload.failed:type_name -> velez_api.DropSmerd.Response.Error
-	55, // 13: velez_api.UpgradeSmerdTaskPayload.upgrade_request:type_name -> velez_api.UpgradeSmerd.Request
-	50, // 14: velez_api.UpgradeSmerdTaskPayload.request:type_name -> velez_api.CreateSmerd.Request
-	44, // 15: velez_api.UpgradeSmerdTaskPayload.image_labels:type_name -> velez_api.UpgradeSmerdTaskPayload.ImageLabelsEntry
-	45, // 16: velez_api.UpgradeSmerdTaskPayload.extra_labels:type_name -> velez_api.UpgradeSmerdTaskPayload.ExtraLabelsEntry
-	47, // 17: velez_api.UpgradeSmerdTaskPayload.ports_override:type_name -> velez_api.UpgradeSmerdTaskPayload.PortsOverride
-	48, // 18: velez_api.UpgradeSmerdTaskPayload.volumes_override:type_name -> velez_api.UpgradeSmerdTaskPayload.VolumesOverride
-	46, // 19: velez_api.UpgradeSmerdTaskPayload.extra_env:type_name -> velez_api.UpgradeSmerdTaskPayload.ExtraEnvEntry
+	44, // 7: velez_api.AssembleConfigTaskPayload.image_labels:type_name -> velez_api.AssembleConfigTaskPayload.ImageLabelsEntry
+	53, // 8: velez_api.AssembleConfigTaskPayload.config_format:type_name -> velez_api.ConfigFormat
+	45, // 9: velez_api.CopyToVolumeTaskPayload.path_to_files:type_name -> velez_api.CopyToVolumeTaskPayload.PathToFilesEntry
+	54, // 10: velez_api.EnableStatefullTaskPayload.request:type_name -> velez_api.EnableStatefullCluster
+	55, // 11: velez_api.DropSmerdTaskPayload.request:type_name -> velez_api.DropSmerd.Request
+	56, // 12: velez_api.DropSmerdTaskPayload.failed:type_name -> velez_api.DropSmerd.Response.Error
+	57, // 13: velez_api.UpgradeSmerdTaskPayload.upgrade_request:type_name -> velez_api.UpgradeSmerd.Request
+	52, // 14: velez_api.UpgradeSmerdTaskPayload.request:type_name -> velez_api.CreateSmerd.Request
+	46, // 15: velez_api.UpgradeSmerdTaskPayload.image_labels:type_name -> velez_api.UpgradeSmerdTaskPayload.ImageLabelsEntry
+	47, // 16: velez_api.UpgradeSmerdTaskPayload.extra_labels:type_name -> velez_api.UpgradeSmerdTaskPayload.ExtraLabelsEntry
+	49, // 17: velez_api.UpgradeSmerdTaskPayload.ports_override:type_name -> velez_api.UpgradeSmerdTaskPayload.PortsOverride
+	50, // 18: velez_api.UpgradeSmerdTaskPayload.volumes_override:type_name -> velez_api.UpgradeSmerdTaskPayload.VolumesOverride
+	48, // 19: velez_api.UpgradeSmerdTaskPayload.extra_env:type_name -> velez_api.UpgradeSmerdTaskPayload.ExtraEnvEntry
 	0,  // 20: velez_api.UpgradeSmerdTaskPayload.isolation:type_name -> velez_api.ContainerIsolation
-	56, // 21: velez_api.UpgradeSmerdTaskPayload.extra_networks:type_name -> velez_api.NetworkBind
-	57, // 22: velez_api.RegisterContainerTaskPayload.bind_mount_links:type_name -> velez_api.RegisterContainer.Request.BindMountLink
-	58, // 23: velez_api.RegisterContainerTaskPayload.ports:type_name -> velez_api.Port
-	59, // 24: velez_api.RegisterContainerTaskPayload.pattern:type_name -> velez_api.ServicePattern
-	60, // 25: velez_api.RegisterContainerTaskPayload.runner_provider:type_name -> velez_api.RunnerProvider
-	61, // 26: velez_api.RegisterContainerTaskPayload.runner_scope:type_name -> velez_api.RunnerScope
-	62, // 27: velez_api.CreateRegistryInstanceTaskPayload.request:type_name -> velez_api.CreateRegistryInstance.Request
-	63, // 28: velez_api.CreateDindTaskPayload.request:type_name -> velez_api.CreateDind.Request
-	64, // 29: velez_api.CreatePgInstanceTaskPayload.request:type_name -> velez_api.CreatePgInstance.Request
-	65, // 30: velez_api.CreateS3InstanceTaskPayload.request:type_name -> velez_api.CreateS3Instance.Request
-	66, // 31: velez_api.CreateRunnerTaskPayload.request:type_name -> velez_api.CreateRunner.Request
-	67, // 32: velez_api.ReregisterRunnerTaskPayload.request:type_name -> velez_api.ReregisterRunner.Request
-	68, // 33: velez_api.SetRunnerBuildkitTaskPayload.request:type_name -> velez_api.SetRunnerBuildkit.Request
-	69, // 34: velez_api.CreateHaproxyInstanceTaskPayload.request:type_name -> velez_api.CreateHaproxyInstance.Request
-	70, // 35: velez_api.BootstrapVcnSidecarTaskPayload.request:type_name -> velez_api.BootstrapVcnSidecar.Request
-	71, // 36: velez_api.SelectHaproxyMasterTaskPayload.request:type_name -> velez_api.SelectHaproxyMaster.Request
-	1,  // 37: velez_api.TaskStatus.JobStatus.status:type_name -> velez_api.TaskStatus.Status
-	58, // 38: velez_api.UpgradeSmerdTaskPayload.PortsOverride.ports:type_name -> velez_api.Port
-	72, // 39: velez_api.UpgradeSmerdTaskPayload.VolumesOverride.volumes:type_name -> velez_api.Volume
-	73, // 40: velez_api.UpgradeSmerdTaskPayload.VolumesOverride.bind_mounts:type_name -> velez_api.BindMount
-	37, // 41: velez_api.TasksApi.WatchTask:input_type -> velez_api.WatchTask.Request
-	50, // 42: velez_api.TasksApi.CreateSmerdStream:input_type -> velez_api.CreateSmerd.Request
-	38, // 43: velez_api.TasksApi.WatchServiceUpgrade:input_type -> velez_api.WatchServiceUpgrade.Request
-	35, // 44: velez_api.TasksApi.DismissTask:input_type -> velez_api.DismissTask.Request
-	5,  // 45: velez_api.TasksApi.WatchTask:output_type -> velez_api.TaskStatus
-	5,  // 46: velez_api.TasksApi.CreateSmerdStream:output_type -> velez_api.TaskStatus
-	5,  // 47: velez_api.TasksApi.WatchServiceUpgrade:output_type -> velez_api.TaskStatus
-	36, // 48: velez_api.TasksApi.DismissTask:output_type -> velez_api.DismissTask.Response
-	45, // [45:49] is the sub-list for method output_type
-	41, // [41:45] is the sub-list for method input_type
-	41, // [41:41] is the sub-list for extension type_name
-	41, // [41:41] is the sub-list for extension extendee
-	0,  // [0:41] is the sub-list for field type_name
+	58, // 21: velez_api.UpgradeSmerdTaskPayload.extra_networks:type_name -> velez_api.NetworkBind
+	59, // 22: velez_api.RegisterContainerTaskPayload.bind_mount_links:type_name -> velez_api.RegisterContainer.Request.BindMountLink
+	60, // 23: velez_api.RegisterContainerTaskPayload.ports:type_name -> velez_api.Port
+	61, // 24: velez_api.RegisterContainerTaskPayload.pattern:type_name -> velez_api.ServicePattern
+	62, // 25: velez_api.RegisterContainerTaskPayload.runner_provider:type_name -> velez_api.RunnerProvider
+	63, // 26: velez_api.RegisterContainerTaskPayload.runner_scope:type_name -> velez_api.RunnerScope
+	64, // 27: velez_api.CreateRegistryInstanceTaskPayload.request:type_name -> velez_api.CreateRegistryInstance.Request
+	65, // 28: velez_api.CreateDindTaskPayload.request:type_name -> velez_api.CreateDind.Request
+	66, // 29: velez_api.CreatePgInstanceTaskPayload.request:type_name -> velez_api.CreatePgInstance.Request
+	67, // 30: velez_api.CreateS3InstanceTaskPayload.request:type_name -> velez_api.CreateS3Instance.Request
+	68, // 31: velez_api.CreateRunnerTaskPayload.request:type_name -> velez_api.CreateRunner.Request
+	69, // 32: velez_api.ReregisterRunnerTaskPayload.request:type_name -> velez_api.ReregisterRunner.Request
+	70, // 33: velez_api.SetRunnerBuildkitTaskPayload.request:type_name -> velez_api.SetRunnerBuildkit.Request
+	71, // 34: velez_api.CreateHaproxyInstanceTaskPayload.request:type_name -> velez_api.CreateHaproxyInstance.Request
+	72, // 35: velez_api.BootstrapVcnSidecarTaskPayload.request:type_name -> velez_api.BootstrapVcnSidecar.Request
+	73, // 36: velez_api.SelectHaproxyMasterTaskPayload.request:type_name -> velez_api.SelectHaproxyMaster.Request
+	74, // 37: velez_api.CreateWebServerTaskPayload.request:type_name -> velez_api.CreateWebServer.Request
+	1,  // 38: velez_api.TaskStatus.JobStatus.status:type_name -> velez_api.TaskStatus.Status
+	60, // 39: velez_api.UpgradeSmerdTaskPayload.PortsOverride.ports:type_name -> velez_api.Port
+	75, // 40: velez_api.UpgradeSmerdTaskPayload.VolumesOverride.volumes:type_name -> velez_api.Volume
+	76, // 41: velez_api.UpgradeSmerdTaskPayload.VolumesOverride.bind_mounts:type_name -> velez_api.BindMount
+	39, // 42: velez_api.TasksApi.WatchTask:input_type -> velez_api.WatchTask.Request
+	52, // 43: velez_api.TasksApi.CreateSmerdStream:input_type -> velez_api.CreateSmerd.Request
+	40, // 44: velez_api.TasksApi.WatchServiceUpgrade:input_type -> velez_api.WatchServiceUpgrade.Request
+	37, // 45: velez_api.TasksApi.DismissTask:input_type -> velez_api.DismissTask.Request
+	5,  // 46: velez_api.TasksApi.WatchTask:output_type -> velez_api.TaskStatus
+	5,  // 47: velez_api.TasksApi.CreateSmerdStream:output_type -> velez_api.TaskStatus
+	5,  // 48: velez_api.TasksApi.WatchServiceUpgrade:output_type -> velez_api.TaskStatus
+	38, // 49: velez_api.TasksApi.DismissTask:output_type -> velez_api.DismissTask.Response
+	46, // [46:50] is the sub-list for method output_type
+	42, // [42:46] is the sub-list for method input_type
+	42, // [42:42] is the sub-list for extension type_name
+	42, // [42:42] is the sub-list for extension extendee
+	0,  // [0:42] is the sub-list for field type_name
 }
 
 func init() { file_tasks_proto_init() }
@@ -3692,6 +3807,7 @@ func file_tasks_proto_init() {
 	file_service_api_proto_init()
 	file_velez_api_proto_init()
 	file_velez_common_proto_init()
+	file_webserver_api_proto_init()
 	file_tasks_proto_msgTypes[3].OneofWrappers = []any{}
 	file_tasks_proto_msgTypes[4].OneofWrappers = []any{}
 	file_tasks_proto_msgTypes[6].OneofWrappers = []any{}
@@ -3704,13 +3820,14 @@ func file_tasks_proto_init() {
 	file_tasks_proto_msgTypes[17].OneofWrappers = []any{}
 	file_tasks_proto_msgTypes[18].OneofWrappers = []any{}
 	file_tasks_proto_msgTypes[29].OneofWrappers = []any{}
+	file_tasks_proto_msgTypes[33].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_tasks_proto_rawDesc), len(file_tasks_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   47,
+			NumMessages:   49,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

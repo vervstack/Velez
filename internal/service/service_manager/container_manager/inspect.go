@@ -43,7 +43,7 @@ func (c *ContainerServiceImpl) InspectSmerd(ctx context.Context, environment, co
 		Uuid:    contInfo.ID,
 		Name:    bareName,
 		Ports:   parser.ToPortsFromInspect(contInfo),
-		Volumes: parser.ToVolume(contInfo.Mounts),
+		Volumes: parser.ToVolumesFromInspect(contInfo),
 		Env:     parser.ToDockerEnv(contInfo.Config.Env),
 		Labels:  contInfo.Config.Labels,
 		Repo:    &repo,

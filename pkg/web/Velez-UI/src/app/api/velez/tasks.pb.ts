@@ -16,6 +16,7 @@ import * as VelezApiRunnersApi from "./runners_api.pb";
 import * as VelezApiS3Api from "./s3_api.pb";
 import * as VelezApiVelezApi from "./velez_api.pb";
 import * as VelezApiVelezCommon from "./velez_common.pb";
+import * as VelezApiWebserverApi from "./webserver_api.pb";
 
 
 export enum ContainerIsolation {
@@ -323,6 +324,16 @@ export type SelectHaproxyMasterTaskPayload = {
 };
 
 export type DropHaproxyInstanceTaskPayload = {
+  name?: string;
+  environment?: string;
+};
+
+export type CreateWebServerTaskPayload = {
+  request?: VelezApiWebserverApi.CreateWebServerRequest;
+  deployBaselineTaskId?: string;
+};
+
+export type DropWebServerTaskPayload = {
   name?: string;
   environment?: string;
 };

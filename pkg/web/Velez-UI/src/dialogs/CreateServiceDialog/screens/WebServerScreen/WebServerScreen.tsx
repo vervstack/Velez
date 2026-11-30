@@ -1,0 +1,137 @@
+import {useEffect, useMemo, useState} from "react"
+import {Dropdown, parseGrpcError} from "@vervstack/chures"
+
+import cls from "@/dialogs/CreateServiceDialog/screens/WebServerScreen/WebServerScreen.module.css"
+import type {CreateWebServerRequest} from "@/app/api/velez/webserver_api.pb"
+import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
+import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
+import {queryClient} from "@/app/queryClient.ts"
+import {validateInstanceName} from "@/processes/mappings/instanceName.ts"
+import {ListEnvironmentsQuery} from "@/processes/queries/control_plane.ts"
+import {SERVICES_QUERY_KEY} from "@/processes/queries/services.ts"
+import {useCreateWebServerMutation, WEB_SERVERS_QUERY_KEY} from "@/processes/queries/webserver.ts"
+import Button from "@/components/base/Button.tsx"
+import Input from "@/components/base/Input.tsx"
+import QueryErrorState from "@/components/complex/QueryErrorState/QueryErrorState.tsx"
+import TaskProgressScreen from "@/widgets/TaskProgressScreen/TaskProgressScreen.tsx"
+import {
+    parseWebServerPort,
+} from "@/dialogs/CreateServiceDialog/screens/WebServerScreen/processes/parseWebServerPort.ts"
+
+const DEFAULT_IMAGE = "nginx:1.31.2"
+const INVALID_PORT = "Enter a whole number from 1 to 65535."
+
+interface Props {
+    onBusyChange(isBusy: boolean): void
+}
+
+export default function WebServerScreen({onBusyChange}: Props) {
+    const [name, setName] = useState("")
+    const [image, setImage] = useState(DEFAULT_IMAGE)
+    const [http, setHttp] = useState("80")
+    const [https, setHttps] = useState("443")
+    const [environment, setEnvironment] = useState("")
+    const [submitted, setSubmitted] = useState<CreateWebServerRequest | null>(null)
+
+    const {CloseDialog} = useDialog()
+    const toaster = useToaster()
+    const environmentsQuery = ListEnvironmentsQuery()
+    const {mutateAsync} = useCreateWebServerMutation()
+
+    const isBusy = submitted !== null
+    useEffect(() => {
+        onBusyChange(isBusy)
+    }, [isBusy, onBusyChange])
+
+    const environmentOptions = useMemo(() => (environmentsQuery.data?.environments ?? []).map((env) => ({
+        id: env.name ?? "",
+        name: env.name ?? "",
+    })), [environmentsQuery.data])
+
+    const nameError = validateInstanceName(name)
+    const httpPort = parseWebServerPort(http)
+    const httpsPort = parseWebServerPort(https)
+    const httpError = httpPort === undefined ? INVALID_PORT : undefined
+    const httpsError = httpsPort === undefined ? INVALID_PORT
+        : httpsPort === httpPort ? "HTTP and HTTPS ports must be different." : undefined
+    const canCreate = Boolean(name.trim()) && !nameError && !httpError && !httpsError
+
+    function handleEnvironmentChange(ids: string[]) {
+        setEnvironment(ids[0] ?? "")
+    }
+
+    function handleEnvironmentError(err: unknown) {
+        toaster.catchGrpc(parseGrpcError(err))
+    }
+
+    function handleCreate() {
+        if (!canCreate) return
+
+        setSubmitted({
+            name: name.trim(),
+            image: image.trim() || undefined,
+            httpPort,
+            httpsPort,
+            environment: environment || undefined,
+        })
+    }
+
+    function handleBack() {
+        setSubmitted(null)
+    }
+
+    async function handleTaskDone() {
+        await Promise.all([
+            queryClient.invalidateQueries({queryKey: WEB_SERVERS_QUERY_KEY}),
+            queryClient.invalidateQueries({queryKey: SERVICES_QUERY_KEY}),
+        ])
+    }
+
+    function renderProgress(req: CreateWebServerRequest) {
+        return (
+            <TaskProgressScreen
+                title="Creating WebServer"
+                metaLine={req.name ?? ""}
+                start={() => mutateAsync(req)}
+                onTaskDone={handleTaskDone}
+                onClose={CloseDialog}
+                onBack={handleBack}
+            />
+        )
+    }
+
+    function renderEnvironment() {
+        if (environmentsQuery.isError) {
+            return <QueryErrorState message="Failed to load environments." onRetry={environmentsQuery.refetch}/>
+        }
+
+        return (
+            <Dropdown
+                label="Environment"
+                placeholder="Default"
+                options={environmentOptions}
+                value={environment ? [environment] : []}
+                onChange={handleEnvironmentChange}
+                isLoading={environmentsQuery.isLoading}
+                onError={handleEnvironmentError}
+                portal
+            />
+        )
+    }
+
+    if (submitted) return renderProgress(submitted)
+
+    return (
+        <div className={cls.WebServerScreenContainer}>
+            <Input label="Name" inputValue={name} onChange={setName} error={nameError}/>
+            <Input label="Image" inputValue={image} onChange={setImage} placeholder={DEFAULT_IMAGE}/>
+            <Input label="HTTP port" inputValue={http} onChange={setHttp} error={httpError}/>
+            <Input label="HTTPS port" inputValue={https} onChange={setHttps} error={httpsError}/>
+            {renderEnvironment()}
+            <div className={cls.ActionsRow}>
+                <Button variant="secondary" onClick={CloseDialog}>Cancel</Button>
+                <Button variant="primary" onClick={handleCreate} disabled={!canCreate}>Create</Button>
+            </div>
+        </div>
+    )
+}

@@ -11,6 +11,7 @@ import PostgresScreen from "@/dialogs/CreateServiceDialog/screens/PostgresScreen
 import RegistryScreen from "@/dialogs/CreateServiceDialog/screens/RegistryScreen/RegistryScreen.tsx"
 import RunnerScreen from "@/dialogs/CreateServiceDialog/screens/RunnerScreen/RunnerScreen.tsx"
 import S3Screen from "@/dialogs/CreateServiceDialog/screens/S3Screen/S3Screen.tsx"
+import WebServerScreen from "@/dialogs/CreateServiceDialog/screens/WebServerScreen/WebServerScreen.tsx"
 
 interface Props {
     initialScreen?: ServiceScreen
@@ -37,6 +38,7 @@ export default function CreateServiceDialog({initialScreen = "picker"}: Props) {
         if (screen === "registry") return <RegistryScreen onBusyChange={setIsBusy}/>
         if (screen === "s3") return <S3Screen onBusyChange={setIsBusy}/>
         if (screen === "dind") return <DindScreen onBusyChange={setIsBusy}/>
+        if (screen === "webServer") return <WebServerScreen onBusyChange={setIsBusy}/>
         if (screen === "githubRunner" || screen === "gitlabRunner") {
             return <RunnerScreen initialProvider={runnerProviderOf(screen)} onBusyChange={setIsBusy}/>
         }

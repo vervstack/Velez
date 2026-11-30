@@ -80,11 +80,19 @@ func (s *dockerServices) GetByName(ctx context.Context, name string) (domain.Ser
 	}
 
 	c := mainContainersFirst(containers)[0]
+
+	var classes []string
+
+	if c.Labels[labels.WebServerInstanceLabel] == name {
+		classes = []string{domain.LabelServiceWebServer}
+	}
+
 	svc := domain.Service{
 		ServiceBaseInfo: domain.ServiceBaseInfo{
 			Name:        name,
 			DisplayName: displayNameOrFallback(c.Labels, name),
 			ImageName:   c.Image,
+			Labels:      classes,
 			Status:      containerStateToString(c.State),
 		},
 		ID:     serviceIDFromName(name),
@@ -339,10 +347,15 @@ func listDistinctServices(ctx context.Context, docker node_clients.Docker) ([]do
 
 		isDind := c.Labels[labels.DindInstanceLabel] == boolLabelValue
 
+		classes := classifyDockerService(serviceName, named, isDind)
+		if c.Labels[labels.WebServerInstanceLabel] == serviceName {
+			classes = []string{domain.LabelServiceWebServer}
+		}
+
 		info := domain.ServiceBaseInfo{
 			Name:        serviceName,
 			DisplayName: displayNameOrFallback(c.Labels, serviceName),
-			Labels:      classifyDockerService(serviceName, named, isDind),
+			Labels:      classes,
 		}
 
 		all = append(all, info)

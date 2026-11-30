@@ -34,6 +34,7 @@ import (
 	"go.vervstack.ru/Velez/internal/service/service_manager/transfer_out"
 	"go.vervstack.ru/Velez/internal/service/service_manager/verv_services"
 	"go.vervstack.ru/Velez/internal/service/service_manager/vervonomicon"
+	"go.vervstack.ru/Velez/internal/service/service_manager/webserveraas"
 	"go.vervstack.ru/Velez/internal/storage"
 	"go.vervstack.ru/Velez/internal/storage/local_storage"
 )
@@ -59,6 +60,7 @@ type ServiceManager struct {
 	transferOutService       service.TransferOutService
 	s3Service                service.S3Service
 	haproxyService           service.HaproxyService
+	webServerService         service.WebServerService
 	networkService           service.NetworkService
 	configResolver           service.ServiceConfigResolver
 	addressBook              service.AddressBook
@@ -155,9 +157,10 @@ func New(
 		haproxyService: haproxyaas.New(
 			clusterClients.StateManager(), configResolver, jobsEngine, runtimeResolver, nodeClients.Docker(), secretsStore,
 		),
-		networkService: network_manager.New(runtimeResolver, clusterClients.Vpn(), clusterClients.StateManager()),
-		configResolver: configResolver,
-		addressBook:    addressBook,
+		webServerService: webserveraas.New(clusterClients.StateManager(), jobsEngine, runtimeResolver),
+		networkService:   network_manager.New(runtimeResolver, clusterClients.Vpn(), clusterClients.StateManager()),
+		configResolver:   configResolver,
+		addressBook:      addressBook,
 
 		provisioningService: provisioning.New(jobsEngine),
 		autoUpdateService: autoupdate.New(
@@ -234,6 +237,10 @@ func (s *ServiceManager) TransfersIn() service.TransferInService {
 
 func (s *ServiceManager) TransfersOut() service.TransferOutService {
 	return s.transferOutService
+}
+
+func (s *ServiceManager) WebServer() service.WebServerService {
+	return s.webServerService
 }
 
 func (s *ServiceManager) Haproxy() service.HaproxyService {

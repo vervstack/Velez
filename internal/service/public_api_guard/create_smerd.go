@@ -25,7 +25,7 @@ func ValidateCreateSmerdRequest(req *velez_api.CreateSmerd_Request) error {
 
 	reservedLabels := []string{
 		labels.ElevatedAccessLabel, labels.HaproxySidecarLabel,
-		labels.HaproxyNetworkOwnerLabel, labels.HaproxyNetworkIdsLabel,
+		labels.HaproxyNetworkOwnerLabel, labels.HaproxyNetworkIdsLabel, labels.WebServerInstanceLabel,
 	}
 	for _, label := range reservedLabels {
 		if _, hasReservedLabel := req.GetLabels()[label]; hasReservedLabel {

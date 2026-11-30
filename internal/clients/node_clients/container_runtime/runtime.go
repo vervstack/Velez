@@ -118,6 +118,7 @@ type EnsureVolumeRequest struct {
 	Name       string
 	Driver     string
 	DriverOpts map[string]string
+	Labels     map[string]string
 }
 
 // LogsRequest selects what ContainerRuntime.Logs streams. Tail is the number
@@ -315,8 +316,8 @@ type ContainerRuntime interface {
 	Logs(ctx context.Context, id string, req LogsRequest) (io.ReadCloser, error)
 
 	// EnsureVolume creates the named volume. Idempotent: an existing volume
-	// with the same driver and options is left as is; one with different
-	// options fails with user_errors.ErrVolumeOptionsConflict. Node-wide, not
+	// with the same driver, options and required labels is left as is;
+	// a mismatch fails with user_errors.ErrVolumeOptionsConflict. Node-wide, not
 	// environment-scoped: volume names are not suffixed, same as the volume
 	// names container specs already carry. Implemented on commonRuntime.
 	EnsureVolume(ctx context.Context, req EnsureVolumeRequest) error

@@ -19,7 +19,7 @@ func ToCreateRequest(name string, info container.InspectResponse) *velez_api.Cre
 		Name: name,
 		Settings: &velez_api.Container_Settings{
 			Ports:   ToPortsFromInspect(info),
-			Volumes: ToVolume(info.Mounts),
+			Volumes: ToVolumesFromInspect(info),
 		},
 		Restart: ToRestartPolicy(info.HostConfig.RestartPolicy),
 	}

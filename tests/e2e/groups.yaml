@@ -8,6 +8,8 @@ groups:
     run: "^Test_PgStreamingReplication$"
   - name: haproxy
     run: "^Test_HaproxyBalancer$"
+  - name: webserver
+    run: "^Test_WebServer$"
   - name: enable_statefull
     run: "^Test_EnableStatefull$"
   - name: lifecycle

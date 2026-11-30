@@ -51,7 +51,10 @@ func NewPortManager(availablePorts []int, usedPorts []uint32) PortManager {
 	}
 
 	for _, p := range usedPorts {
-		pm.freePorts[p] = true
+		if _, isInPool := pm.freePorts[p]; isInPool {
+			pm.freePorts[p] = true
+		}
+
 		pm.portOwners[p] = UnscopedEnvironment
 	}
 
@@ -183,11 +186,32 @@ func (p *portManagerImpl) LockPortForEnvironment(environment string, ports ...ui
 	return nil
 }
 
+func (p *portManagerImpl) LockExplicitPortForEnvironment(environment string, port uint32) error {
+	p.m.Lock()
+	defer p.m.Unlock()
+
+	owner, isOwned := p.portOwners[port]
+	if isOwned || p.freePorts[port] {
+		return errors.Wrapf(ErrPortAlreadyLocked, "port %d is held by environment '%s'", port, owner)
+	}
+
+	if _, isInPool := p.freePorts[port]; isInPool {
+		p.freePorts[port] = true
+	}
+
+	p.portOwners[port] = environment
+
+	return nil
+}
+
 func (p *portManagerImpl) UnlockPorts(ports []uint32) {
 	p.m.Lock()
 
 	for _, item := range ports {
-		p.freePorts[item] = false
+		if _, isInPool := p.freePorts[item]; isInPool {
+			p.freePorts[item] = false
+		}
+
 		delete(p.portOwners, item)
 	}
 

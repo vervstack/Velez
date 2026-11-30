@@ -4,13 +4,16 @@ import cls from "@/pages/service/widgets/ServiceLifecycleActions.module.css";
 import {Toast, useToaster} from "@/app/hooks/toaster/Toaster.ts";
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx";
 import {useUpgradeProgress} from "@/app/hooks/serviceUpgrade/UpgradeProgress.ts";
+import {Routes} from "@/app/router/Routes.ts";
 import {serviceService} from "@/processes/api/service.ts";
 import {aasRouteForLabels} from "@/processes/mappings/aasRoutes.ts";
+import {WEBSERVER_LABEL} from "@/processes/mappings/smerds.ts";
 import {GetServiceByNameQuery, ListDeploymentsByServiceNameQuery} from "@/processes/queries/services.ts";
 import {useIsConnectServicePending} from "@/processes/queries/vcn.ts"
 import {DeploymentStatus} from "@/app/api/velez";
 import Button from "@/components/base/Button.tsx";
 import RemoveServiceDialog from "@/dialogs/RemoveServiceDialog/RemoveServiceDialog.tsx";
+import RemoveWebServerDialog from "@/dialogs/RemoveWebServerDialog/RemoveWebServerDialog.tsx";
 import TailscaleSidecarDialog from "@/dialogs/TailscaleSidecarDialog/TailscaleSidecarDialog.tsx"
 import DeployMenu from "@/pages/service/widgets/DeployMenu.tsx";
 import ServiceProxyButton from "@/pages/service/widgets/ServiceProxyButton.tsx";
@@ -59,6 +62,17 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
     }
 
     function openRemoveDialog() {
+        if (serviceQuery.data?.labels?.includes(WEBSERVER_LABEL)) {
+            OpenDialog(
+                <RemoveWebServerDialog
+                    serviceName={serviceName}
+                    onClose={CloseDialog}
+                    onRemoved={handleWebServerRemoved}
+                />
+            );
+            return;
+        }
+
         OpenDialog(
             <RemoveServiceDialog
                 serviceName={serviceName}
@@ -69,6 +83,11 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
                 }}
             />
         );
+    }
+
+    function handleWebServerRemoved() {
+        CloseDialog();
+        navigate(Routes.Services);
     }
 
     function openTailscaleDialog() {

@@ -35,25 +35,19 @@ func markOwnEntryRunning(svc *domain.ServiceBaseInfo) {
 }
 
 func (v *VervServicesServiceImpl) enrichServiceWithSmerdData(ctx context.Context, svc *domain.ServiceBaseInfo) error {
-	// Query smerds with the service name
-	listReq := &velez_api.ListSmerds_Request{
-		Name: &svc.Name,
-	}
-
-	resp, err := v.containerService.ListSmerds(ctx, listReq)
+	latestSmerd, _, err := v.findServiceSmerd(ctx, svc.Name)
 	if err != nil {
 		return rerrors.Wrap(err, "error listing smerds for service")
 	}
 
-	if len(resp.GetSmerds()) == 0 {
-		// No smerd exists, leave fields empty
+	if latestSmerd == nil {
 		return nil
 	}
 
-	// Use the first smerd (latest by creation)
-	latestSmerd := resp.GetSmerds()[0]
-
 	svc.ImageName = latestSmerd.GetImageName()
+	if latestSmerd.GetLabels()[labels.WebServerInstanceLabel] == svc.Name {
+		svc.Labels = []string{domain.LabelServiceWebServer}
+	}
 
 	// Map smerd status to service status (best-effort mapping)
 	svc.Status = mapSmerdStatus(latestSmerd.GetStatus())

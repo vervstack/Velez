@@ -52,6 +52,15 @@ func (c *Container) LockPortForEnvironment(environment string, p ...uint32) erro
 	return nil
 }
 
+func (c *Container) LockExplicitPortForEnvironment(environment string, port uint32) error {
+	err := (*c.impl.Load()).LockExplicitPortForEnvironment(environment, port)
+	if err != nil {
+		return rerrors.Wrap(err, "error locking explicit port for environment")
+	}
+
+	return nil
+}
+
 func (c *Container) PortOwner(p uint32) (string, bool) {
 	return (*c.impl.Load()).PortOwner(p)
 }

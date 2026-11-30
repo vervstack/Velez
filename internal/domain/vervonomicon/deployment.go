@@ -64,8 +64,10 @@ type Port struct {
 }
 
 type VolumeMount struct {
-	Name string `yaml:"name"`
-	Path string `yaml:"path"`
+	Name       string `yaml:"name"`
+	Path       string `yaml:"path"`
+	Subpath    string `yaml:"subpath,omitempty"`
+	IsReadOnly bool   `yaml:"is_read_only,omitempty"`
 }
 
 type Healthcheck struct {

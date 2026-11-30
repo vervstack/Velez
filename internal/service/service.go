@@ -38,6 +38,7 @@ type Services interface {
 	TransfersOut() TransferOutService
 	S3() S3Service
 	Haproxy() HaproxyService
+	WebServer() WebServerService
 	Networks() NetworkService
 	ConfigResolver() ServiceConfigResolver
 	AddressBook() AddressBook
@@ -332,6 +333,13 @@ type HaproxyService interface {
 	ResolveMasterSelection(
 		ctx context.Context, name string,
 	) (instance domain.HaproxyInstance, containerId string, err error)
+}
+
+type WebServerService interface {
+	CreateInstance(ctx context.Context, req *velez_api.CreateWebServer_Request) error
+	ListInstances(ctx context.Context, paging domain.Paging) ([]domain.WebServer, uint64, error)
+	GetInstance(ctx context.Context, name string) (domain.WebServer, error)
+	DropInstance(ctx context.Context, name string) error
 }
 
 // ServiceConfigResolver - one config per service. Writes go to matreshka

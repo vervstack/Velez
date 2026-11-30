@@ -1106,7 +1106,7 @@ func (j *prepareUpgradeVervConfigJob) lockPorts(request *velez_api.CreateSmerd_R
 		} else {
 			ok := j.portManager.UnHoldPort(p.GetExposedTo())
 			if !ok {
-				err = j.portManager.LockPortForEnvironment(environment, p.GetExposedTo())
+				err = lockSmerdExplicitPort(j.portManager, request, p.GetExposedTo())
 			}
 		}
 

@@ -29,6 +29,9 @@ message Port {
 message Volume {
   string volume_name = 1;
   string container_path = 2;
+  // Relative path inside the named volume. Absent mounts the entire volume.
+  optional string subpath = 3;
+  bool is_read_only = 4;
 }
 
 message NetworkBind {

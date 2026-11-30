@@ -10,7 +10,8 @@ import RegistryIcon from "@/components/base/icons/RegistryIcon.tsx"
 import S3Icon from "@/components/base/icons/S3Icon.tsx"
 import ServiceIcon from "@/components/base/icons/ServiceIcon.tsx"
 
-export type ServiceScreen = "picker" | "generic" | "postgres" | "registry" | "s3" | "dind" | "githubRunner" | "gitlabRunner"
+export type ServiceScreen = "picker" | "generic" | "postgres" | "registry" | "s3" | "dind"
+    | "githubRunner" | "gitlabRunner" | "webServer"
 
 export type ProductScreen = Exclude<ServiceScreen, "picker">
 
@@ -36,6 +37,7 @@ export const PRODUCT_CARDS: ProductCard[] = [
         icon: RegistryIcon,
     },
     {screen: "s3", title: "S3 storage", description: "An S3-compatible object storage instance", icon: S3Icon},
+    {screen: "webServer", title: "WebServer", description: "An nginx web server", icon: ServiceIcon},
     {
         screen: "dind",
         title: "Docker in Docker",
@@ -53,6 +55,7 @@ const SCREEN_TITLES: Record<ServiceScreen, string> = {
     registry: "Create registry",
     s3: "Create S3 instance",
     dind: "Create Docker daemon",
+    webServer: "Create WebServer",
     githubRunner: "Create runner",
     gitlabRunner: "Create runner",
 }

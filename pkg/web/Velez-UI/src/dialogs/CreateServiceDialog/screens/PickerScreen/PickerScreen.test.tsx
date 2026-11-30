@@ -22,6 +22,7 @@ describe("PickerScreen", () => {
         expect(screen.getByText("PostgreSQL")).toBeInTheDocument()
         expect(screen.getByText("Container registry")).toBeInTheDocument()
         expect(screen.getByText("S3 storage")).toBeInTheDocument()
+        expect(screen.getByText("WebServer")).toBeInTheDocument()
         expect(screen.getByText("Docker in Docker")).toBeInTheDocument()
         expect(screen.getByText("GitHub runner")).toBeInTheDocument()
         expect(screen.getByText("GitLab runner")).toBeInTheDocument()
@@ -62,7 +63,10 @@ describe("PickerScreen", () => {
     it("disables every card outside enabledScreens with a tooltip note", () => {
         const {onSelect, container} = renderPicker(undefined, ["generic", "postgres"])
 
-        expect(container.querySelectorAll(NOTE_SELECTOR)).toHaveLength(5)
+        expect(container.querySelectorAll(NOTE_SELECTOR)).toHaveLength(6)
+
+        fireEvent.click(screen.getByText("WebServer"))
+        expect(onSelect).not.toHaveBeenCalled()
 
         fireEvent.click(screen.getByText("Container registry"))
         expect(onSelect).not.toHaveBeenCalled()

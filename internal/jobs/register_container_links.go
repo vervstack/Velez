@@ -158,7 +158,7 @@ func bindVolumeRequest(l linkedBindMount) container_runtime.EnsureVolumeRequest 
 // registerVolumes are the volumes the registered container is recreated with:
 // its named volumes plus the linked bind mounts.
 func registerVolumes(info container.InspectResponse, linked []linkedBindMount) []*velez_api.Volume {
-	volumes := parser.ToVolume(info.Mounts)
+	volumes := parser.ToVolumesFromInspect(info)
 
 	return append(volumes, linkedVolumes(linked)...)
 }

@@ -251,3 +251,11 @@ func (x *CreateHaproxyInstanceTaskPayload) HasDeployBaselineTaskId() bool {
 func (x *BootstrapVcnSidecarTaskPayload) SetContainerId(v string) {
 	x.ContainerId = v
 }
+
+func (x *CreateWebServerTaskPayload) SetDeployBaselineTaskId(v int64) {
+	x.DeployBaselineTaskId = &v
+}
+
+func (x *CreateWebServerTaskPayload) HasDeployBaselineTaskId() bool {
+	return x.DeployBaselineTaskId != nil
+}

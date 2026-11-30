@@ -16,13 +16,17 @@ const (
 )
 
 type WebServer struct {
-	Name        string
-	Image       string
-	HTTPPort    uint32
-	HTTPSPort   uint32
-	Status      string
-	CreatedAt   time.Time
-	Environment string
+	ContainerId       string
+	IsAdopted         bool
+	IsAdoptionPending bool
+	IsBound           bool
+	Name              string
+	Image             string
+	HTTPPort          uint32
+	HTTPSPort         uint32
+	Status            string
+	CreatedAt         time.Time
+	Environment       string
 }
 
 func WebServerConfigVolumeName(name string) string {

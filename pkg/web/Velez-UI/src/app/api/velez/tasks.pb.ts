@@ -336,6 +336,15 @@ export type CreateWebServerTaskPayload = {
 export type DropWebServerTaskPayload = {
   name?: string;
   environment?: string;
+  adoptedContainerId?: string;
+  isBound?: boolean;
+};
+
+export type OnboardWebServerTaskPayload = {
+  name?: string;
+  containerName?: string;
+  containerId?: string;
+  environment?: string;
 };
 
 export class TasksApi {

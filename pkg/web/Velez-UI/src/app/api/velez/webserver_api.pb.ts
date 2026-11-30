@@ -18,6 +18,8 @@ export type WebServer = {
   status?: string;
   createdAt?: GoogleProtobufTimestamp.Timestamp;
   environment?: string;
+  isAdopted?: boolean;
+  isAdoptionPending?: boolean;
 };
 
 export type CreateWebServerRequest = {
@@ -68,9 +70,41 @@ export type DropWebServerResponse = {
 
 export type DropWebServer = Record<string, never>;
 
+export type OnboardWebServerRequest = {
+  containerName?: string;
+  name?: string;
+  environment?: string;
+  restartNow?: boolean;
+};
+
+export type OnboardWebServerResponse = {
+  name?: string;
+  entityId?: string;
+  action?: string;
+};
+
+export type OnboardWebServer = Record<string, never>;
+
+export type ApplyWebServerOnboardingRequest = {
+  name?: string;
+};
+
+export type ApplyWebServerOnboardingResponse = {
+  entityId?: string;
+  action?: string;
+};
+
+export type ApplyWebServerOnboarding = Record<string, never>;
+
 export class WebServerAPI {
   static CreateWebServer(this:void, req: CreateWebServerRequest, initReq?: fm.InitReq): Promise<CreateWebServerResponse> {
     return fm.fetchRequest<CreateWebServerResponse>(`/api/webserver/create`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static OnboardWebServer(this:void, req: OnboardWebServerRequest, initReq?: fm.InitReq): Promise<OnboardWebServerResponse> {
+    return fm.fetchRequest<OnboardWebServerResponse>(`/api/webserver/onboard`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static ApplyWebServerOnboarding(this:void, req: ApplyWebServerOnboardingRequest, initReq?: fm.InitReq): Promise<ApplyWebServerOnboardingResponse> {
+    return fm.fetchRequest<ApplyWebServerOnboardingResponse>(`/api/webserver/onboard/apply`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
   }
   static ListWebServers(this:void, req: ListWebServersRequest, initReq?: fm.InitReq): Promise<ListWebServersResponse> {
     return fm.fetchRequest<ListWebServersResponse>(`/api/webserver/list`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});

@@ -13,6 +13,7 @@ import (
 	"go.vervstack.ru/Velez/internal/domain/labels"
 	"go.vervstack.ru/Velez/internal/service"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
+	"go.vervstack.ru/Velez/internal/storage"
 )
 
 const (
@@ -20,17 +21,21 @@ const (
 )
 
 type dropWebServerHandler struct {
+	dataStorage  storage.Storage
 	vervServices service.VervServicesService
 	runtimes     container_runtime.RuntimeResolver
 	portManager  node_clients.PortManager
 }
 
 func NewDropWebServerHandler(
+	dataStorage storage.Storage,
 	vervServices service.VervServicesService,
 	runtimes container_runtime.RuntimeResolver,
 	portManager node_clients.PortManager,
 ) TaskHandler {
-	return &dropWebServerHandler{vervServices: vervServices, runtimes: runtimes, portManager: portManager}
+	return &dropWebServerHandler{
+		dataStorage: dataStorage, vervServices: vervServices, runtimes: runtimes, portManager: portManager,
+	}
 }
 
 func (h *dropWebServerHandler) Action() string {
@@ -45,6 +50,14 @@ func (h *dropWebServerHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 	payload, ok := taskCtx.(*velez_api.DropWebServerTaskPayload)
 	if !ok {
 		panic("drop_webserver: BuildJobs called with mismatched TaskContext type")
+	}
+
+	if payload.GetIsBound() || payload.GetAdoptedContainerId() != "" {
+		job := &detachWebServerJob{
+			dataStorage: h.dataStorage, vervServices: h.vervServices, runtimes: h.runtimes, payload: payload,
+		}
+
+		return []NamedJob{{Name: "detach_webserver", Job: job}}
 	}
 
 	job := &removeWebServerJob{
@@ -108,6 +121,66 @@ func (j *removeWebServerJob) Do(ctx context.Context) error {
 	}
 
 	j.portManager.UnlockPorts(ports)
+
+	return nil
+}
+
+type detachWebServerJob struct {
+	dataStorage  storage.Storage
+	vervServices service.VervServicesService
+	runtimes     container_runtime.RuntimeResolver
+	payload      *velez_api.DropWebServerTaskPayload
+}
+
+func (j *detachWebServerJob) Do(ctx context.Context) error {
+	p := j.payload
+	if p.GetIsBound() {
+		req := domain.RemoveServiceReq{Name: p.GetName(), Environment: p.GetEnvironment()}
+
+		err := j.vervServices.Remove(ctx, req)
+		if err != nil {
+			return rerrors.Wrap(err)
+		}
+
+		return nil
+	}
+
+	runtime, err := j.runtimes.Runtime(ctx, p.GetEnvironment())
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
+	info, found, err := runtime.Inspect(ctx, p.GetAdoptedContainerId())
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
+	if found {
+		if info.Config == nil || info.Config.Labels[labels.WebServerInstanceLabel] != p.GetName() ||
+			info.Config.Labels[labels.WebServerOriginalIdLabel] == "" {
+			return rerrors.Wrap(user_errors.ErrWebServerNotFound)
+		}
+
+		// Managed inspection returns the logical name. Use the literal Docker name for the swap.
+		source, exists, inspectErr := runtime.InspectAny(ctx, info.ID)
+		if inspectErr != nil {
+			return rerrors.Wrap(inspectErr)
+		}
+
+		if !exists {
+			return rerrors.Wrap(user_errors.ErrWebServerNotFound)
+		}
+
+		err = replaceWebServerLabels(ctx, runtime, source, nil, info.Config.Labels[labels.WebServerOriginalIdLabel])
+		if err != nil {
+			return rerrors.Wrap(err)
+		}
+	}
+
+	err = j.dataStorage.Services().Delete(ctx, p.GetName())
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
 
 	return nil
 }

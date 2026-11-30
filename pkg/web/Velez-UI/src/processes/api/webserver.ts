@@ -1,8 +1,10 @@
 import {WebServerAPI} from "@/app/api/velez/webserver_api.pb"
 import type {
+    ApplyWebServerOnboardingRequest,
     CreateWebServerRequest,
     DropWebServerRequest,
     GetWebServerRequest,
+    OnboardWebServerRequest,
 } from "@/app/api/velez/webserver_api.pb"
 import {ApiService} from "@/processes/ApiService.ts"
 
@@ -17,6 +19,14 @@ class WebServerService extends ApiService {
 
     createWebServer(req: CreateWebServerRequest) {
         return this.mutate((initReq) => WebServerAPI.CreateWebServer(req, initReq))
+    }
+
+    onboardWebServer(req: OnboardWebServerRequest) {
+        return this.mutate((initReq) => WebServerAPI.OnboardWebServer(req, initReq))
+    }
+
+    applyOnboarding(req: ApplyWebServerOnboardingRequest) {
+        return this.mutate((initReq) => WebServerAPI.ApplyWebServerOnboarding(req, initReq))
     }
 
     dropWebServer(req: DropWebServerRequest) {

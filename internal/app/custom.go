@@ -253,8 +253,10 @@ func (c *Custom) Init(a *App) (err error) {
 	registry.Register(jobs.NewCreateWebServerHandler(
 		c.ClusterClients.StateManager(), c.Services.VervServices(), c.JobsEngine,
 		runtimeResolver, c.Services.AddressBook(), c.NodeClients.PortManagerContainer()))
+	registry.Register(jobs.NewOnboardWebServerHandler(
+		c.ClusterClients.StateManager(), runtimeResolver, c.Services.AddressBook()))
 	registry.Register(jobs.NewDropWebServerHandler(
-		c.Services.VervServices(), runtimeResolver, c.NodeClients.PortManagerContainer()))
+		c.ClusterClients.StateManager(), c.Services.VervServices(), runtimeResolver, c.NodeClients.PortManagerContainer()))
 	registry.Register(jobs.NewDropRegistryInstanceHandler(
 		c.ClusterClients.StateManager(), c.Services.Secrets(), c.Services.VervServices(), runtimeResolver,
 		c.Services.ConfigResolver()))

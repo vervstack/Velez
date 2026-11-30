@@ -19,10 +19,12 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	WebServerAPI_CreateWebServer_FullMethodName = "/velez_api.WebServerAPI/CreateWebServer"
-	WebServerAPI_ListWebServers_FullMethodName  = "/velez_api.WebServerAPI/ListWebServers"
-	WebServerAPI_GetWebServer_FullMethodName    = "/velez_api.WebServerAPI/GetWebServer"
-	WebServerAPI_DropWebServer_FullMethodName   = "/velez_api.WebServerAPI/DropWebServer"
+	WebServerAPI_CreateWebServer_FullMethodName          = "/velez_api.WebServerAPI/CreateWebServer"
+	WebServerAPI_OnboardWebServer_FullMethodName         = "/velez_api.WebServerAPI/OnboardWebServer"
+	WebServerAPI_ApplyWebServerOnboarding_FullMethodName = "/velez_api.WebServerAPI/ApplyWebServerOnboarding"
+	WebServerAPI_ListWebServers_FullMethodName           = "/velez_api.WebServerAPI/ListWebServers"
+	WebServerAPI_GetWebServer_FullMethodName             = "/velez_api.WebServerAPI/GetWebServer"
+	WebServerAPI_DropWebServer_FullMethodName            = "/velez_api.WebServerAPI/DropWebServer"
 )
 
 // WebServerAPIClient is the client API for WebServerAPI service.
@@ -32,6 +34,8 @@ const (
 // WebServerAPI manages WebServer services backed by nginx containers.
 type WebServerAPIClient interface {
 	CreateWebServer(ctx context.Context, in *CreateWebServer_Request, opts ...grpc.CallOption) (*CreateWebServer_Response, error)
+	OnboardWebServer(ctx context.Context, in *OnboardWebServer_Request, opts ...grpc.CallOption) (*OnboardWebServer_Response, error)
+	ApplyWebServerOnboarding(ctx context.Context, in *ApplyWebServerOnboarding_Request, opts ...grpc.CallOption) (*ApplyWebServerOnboarding_Response, error)
 	ListWebServers(ctx context.Context, in *ListWebServers_Request, opts ...grpc.CallOption) (*ListWebServers_Response, error)
 	GetWebServer(ctx context.Context, in *GetWebServer_Request, opts ...grpc.CallOption) (*GetWebServer_Response, error)
 	DropWebServer(ctx context.Context, in *DropWebServer_Request, opts ...grpc.CallOption) (*DropWebServer_Response, error)
@@ -49,6 +53,26 @@ func (c *webServerAPIClient) CreateWebServer(ctx context.Context, in *CreateWebS
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CreateWebServer_Response)
 	err := c.cc.Invoke(ctx, WebServerAPI_CreateWebServer_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *webServerAPIClient) OnboardWebServer(ctx context.Context, in *OnboardWebServer_Request, opts ...grpc.CallOption) (*OnboardWebServer_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(OnboardWebServer_Response)
+	err := c.cc.Invoke(ctx, WebServerAPI_OnboardWebServer_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *webServerAPIClient) ApplyWebServerOnboarding(ctx context.Context, in *ApplyWebServerOnboarding_Request, opts ...grpc.CallOption) (*ApplyWebServerOnboarding_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ApplyWebServerOnboarding_Response)
+	err := c.cc.Invoke(ctx, WebServerAPI_ApplyWebServerOnboarding_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -92,6 +116,8 @@ func (c *webServerAPIClient) DropWebServer(ctx context.Context, in *DropWebServe
 // WebServerAPI manages WebServer services backed by nginx containers.
 type WebServerAPIServer interface {
 	CreateWebServer(context.Context, *CreateWebServer_Request) (*CreateWebServer_Response, error)
+	OnboardWebServer(context.Context, *OnboardWebServer_Request) (*OnboardWebServer_Response, error)
+	ApplyWebServerOnboarding(context.Context, *ApplyWebServerOnboarding_Request) (*ApplyWebServerOnboarding_Response, error)
 	ListWebServers(context.Context, *ListWebServers_Request) (*ListWebServers_Response, error)
 	GetWebServer(context.Context, *GetWebServer_Request) (*GetWebServer_Response, error)
 	DropWebServer(context.Context, *DropWebServer_Request) (*DropWebServer_Response, error)
@@ -107,6 +133,12 @@ type UnimplementedWebServerAPIServer struct{}
 
 func (UnimplementedWebServerAPIServer) CreateWebServer(context.Context, *CreateWebServer_Request) (*CreateWebServer_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateWebServer not implemented")
+}
+func (UnimplementedWebServerAPIServer) OnboardWebServer(context.Context, *OnboardWebServer_Request) (*OnboardWebServer_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method OnboardWebServer not implemented")
+}
+func (UnimplementedWebServerAPIServer) ApplyWebServerOnboarding(context.Context, *ApplyWebServerOnboarding_Request) (*ApplyWebServerOnboarding_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ApplyWebServerOnboarding not implemented")
 }
 func (UnimplementedWebServerAPIServer) ListWebServers(context.Context, *ListWebServers_Request) (*ListWebServers_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListWebServers not implemented")
@@ -152,6 +184,42 @@ func _WebServerAPI_CreateWebServer_Handler(srv interface{}, ctx context.Context,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(WebServerAPIServer).CreateWebServer(ctx, req.(*CreateWebServer_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _WebServerAPI_OnboardWebServer_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(OnboardWebServer_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WebServerAPIServer).OnboardWebServer(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WebServerAPI_OnboardWebServer_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WebServerAPIServer).OnboardWebServer(ctx, req.(*OnboardWebServer_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _WebServerAPI_ApplyWebServerOnboarding_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ApplyWebServerOnboarding_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WebServerAPIServer).ApplyWebServerOnboarding(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WebServerAPI_ApplyWebServerOnboarding_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WebServerAPIServer).ApplyWebServerOnboarding(ctx, req.(*ApplyWebServerOnboarding_Request))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -220,6 +288,14 @@ var WebServerAPI_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CreateWebServer",
 			Handler:    _WebServerAPI_CreateWebServer_Handler,
+		},
+		{
+			MethodName: "OnboardWebServer",
+			Handler:    _WebServerAPI_OnboardWebServer_Handler,
+		},
+		{
+			MethodName: "ApplyWebServerOnboarding",
+			Handler:    _WebServerAPI_ApplyWebServerOnboarding_Handler,
 		},
 		{
 			MethodName: "ListWebServers",

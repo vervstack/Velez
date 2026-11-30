@@ -144,6 +144,70 @@
           "WebServerAPI"
         ]
       }
+    },
+    "/api/webserver/onboard": {
+      "post": {
+        "operationId": "WebServerAPI_OnboardWebServer",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiOnboardWebServerResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiOnboardWebServerRequest"
+            }
+          }
+        ],
+        "tags": [
+          "WebServerAPI"
+        ]
+      }
+    },
+    "/api/webserver/onboard/apply": {
+      "post": {
+        "operationId": "WebServerAPI_ApplyWebServerOnboarding",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiApplyWebServerOnboardingResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiApplyWebServerOnboardingRequest"
+            }
+          }
+        ],
+        "tags": [
+          "WebServerAPI"
+        ]
+      }
     }
   },
   "definitions": {
@@ -184,7 +248,26 @@
           "type": "string"
         }
       },
-      "additionalProperties": true
+      "additionalProperties": {}
+    },
+    "velez_apiApplyWebServerOnboardingRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiApplyWebServerOnboardingResponse": {
+      "type": "object",
+      "properties": {
+        "entityId": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        }
+      }
     },
     "velez_apiCreateWebServerRequest": {
       "type": "object",
@@ -288,6 +371,39 @@
         }
       }
     },
+    "velez_apiOnboardWebServerRequest": {
+      "type": "object",
+      "properties": {
+        "containerName": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "description": "Defaults to the Docker container name."
+        },
+        "environment": {
+          "type": "string"
+        },
+        "restartNow": {
+          "type": "boolean",
+          "description": "In single-node mode, false defers recreation until ApplyWebServerOnboarding.\nIn cluster mode the container is bound in place regardless of this flag."
+        }
+      }
+    },
+    "velez_apiOnboardWebServerResponse": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "entityId": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        }
+      }
+    },
     "velez_apiPaging": {
       "type": "object",
       "properties": {
@@ -371,6 +487,12 @@
         },
         "environment": {
           "type": "string"
+        },
+        "isAdopted": {
+          "type": "boolean"
+        },
+        "isAdoptionPending": {
+          "type": "boolean"
         }
       }
     }

@@ -336,10 +336,14 @@ type HaproxyService interface {
 }
 
 type WebServerService interface {
+	OnboardInstance(
+		ctx context.Context, req *velez_api.OnboardWebServer_Request,
+	) (*velez_api.OnboardWebServer_Response, error)
+	ApplyOnboarding(ctx context.Context, name string) error
 	CreateInstance(ctx context.Context, req *velez_api.CreateWebServer_Request) error
 	ListInstances(ctx context.Context, paging domain.Paging) ([]domain.WebServer, uint64, error)
 	GetInstance(ctx context.Context, name string) (domain.WebServer, error)
-	DropInstance(ctx context.Context, name string) error
+	DropInstance(ctx context.Context, name string) (bool, error)
 }
 
 // ServiceConfigResolver - one config per service. Writes go to matreshka

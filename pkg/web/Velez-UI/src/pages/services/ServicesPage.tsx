@@ -32,6 +32,7 @@ import {
     isServiceProvisioning,
 } from '@/pages/services/processes/serviceProvisioning.ts';
 import cls from '@/pages/services/ServicesPage.module.css';
+import PendingWebServerAdoptions from '@/pages/services/parts/PendingWebServerAdoptions/PendingWebServerAdoptions.tsx';
 
 const INCLUDE_INTERNAL_KEY = 'services.includeInternal';
 const SHOW_ALL_CONTAINERS_KEY = 'services.showAllContainers';
@@ -307,6 +308,7 @@ export default function ServicesPage() {
                 </div>
             </div>
             <div className={cls.grid}>
+                <PendingWebServerAdoptions search={search}/>
                 {gridContent}
             </div>
         </div>

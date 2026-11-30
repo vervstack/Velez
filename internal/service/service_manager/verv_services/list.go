@@ -8,6 +8,7 @@ import (
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/labels"
+	"go.vervstack.ru/Velez/internal/service/service_manager/webserveraas"
 )
 
 func (v *VervServicesServiceImpl) List(ctx context.Context, req domain.ListServicesReq) (domain.ServiceList, error) {
@@ -41,6 +42,13 @@ func (v *VervServicesServiceImpl) enrichServiceWithSmerdData(ctx context.Context
 	}
 
 	if latestSmerd == nil {
+		instance, boundErr := webserveraas.GetBoundInstance(ctx, v.dataStorage, v.runtimes, svc.Name)
+		if boundErr == nil {
+			svc.Labels = []string{domain.LabelServiceWebServer}
+			svc.Status = instance.Status
+			svc.ImageName = instance.Image
+		}
+
 		return nil
 	}
 

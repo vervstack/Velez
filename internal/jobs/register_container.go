@@ -675,11 +675,12 @@ type bindExistingContainerJob struct {
 	dataStorage storage.Storage
 	runtimes    container_runtime.RuntimeResolver
 
-	req       registerRequestAccessor
-	container registeredContainerAccessor
-	service   registeredServiceAccessor
-	runner    registerRunnerAccessor
-	registry  registerRegistryAccessor
+	req         registerRequestAccessor
+	container   registeredContainerAccessor
+	service     registeredServiceAccessor
+	runner      registerRunnerAccessor
+	registry    registerRegistryAccessor
+	extraLabels map[string]string
 }
 
 func (j *bindExistingContainerJob) Do(ctx context.Context) error {
@@ -736,6 +737,7 @@ func (j *bindExistingContainerJob) Do(ctx context.Context) error {
 	spec.Settings.BindMounts = plan.kept
 
 	maps.Copy(spec.GetLabels(), registeredPatternLabels(j.req.GetPattern()))
+	maps.Copy(spec.GetLabels(), j.extraLabels)
 
 	if j.runner != nil {
 		maps.Copy(spec.GetLabels(), registeredRunnerLabels(j.runner))

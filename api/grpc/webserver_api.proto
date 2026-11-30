@@ -20,6 +20,20 @@ service WebServerAPI {
     };
   }
 
+  rpc OnboardWebServer(OnboardWebServer.Request) returns (OnboardWebServer.Response) {
+    option (google.api.http) = {
+      post: "/api/webserver/onboard"
+      body: "*"
+    };
+  }
+
+  rpc ApplyWebServerOnboarding(ApplyWebServerOnboarding.Request) returns (ApplyWebServerOnboarding.Response) {
+    option (google.api.http) = {
+      post: "/api/webserver/onboard/apply"
+      body: "*"
+    };
+  }
+
   rpc ListWebServers(ListWebServers.Request) returns (ListWebServers.Response) {
     option (google.api.http) = {
       post: "/api/webserver/list"
@@ -50,6 +64,8 @@ message WebServer {
   string status = 5;
   google.protobuf.Timestamp created_at = 6;
   string environment = 7;
+  bool is_adopted = 8;
+  bool is_adoption_pending = 9;
 }
 
 message CreateWebServer {
@@ -90,6 +106,33 @@ message GetWebServer {
 }
 
 message DropWebServer {
+  message Request {
+    string name = 1;
+  }
+  message Response {
+    string entity_id = 1;
+    string action = 2;
+  }
+}
+
+message OnboardWebServer {
+  message Request {
+    string container_name = 1;
+    // Defaults to the Docker container name.
+    optional string name = 2;
+    optional string environment = 3;
+    // In single-node mode, false defers recreation until ApplyWebServerOnboarding.
+    // In cluster mode the container is bound in place regardless of this flag.
+    bool restart_now = 4;
+  }
+  message Response {
+    string name = 1;
+    string entity_id = 2;
+    string action = 3;
+  }
+}
+
+message ApplyWebServerOnboarding {
   message Request {
     string name = 1;
   }

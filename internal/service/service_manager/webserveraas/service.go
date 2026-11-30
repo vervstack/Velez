@@ -3,6 +3,7 @@ package webserveraas
 import (
 	"context"
 	"regexp"
+	"sync"
 
 	"go.redsock.ru/rerrors"
 
@@ -20,10 +21,15 @@ type Service struct {
 	dataStorage storage.Storage
 	jobsEngine  jobs.Engine
 	runtimes    container_runtime.RuntimeResolver
+	adoptionMu  sync.Mutex
+	pending     map[string]*velez_api.OnboardWebServerTaskPayload
 }
 
 func New(dataStorage storage.Storage, jobsEngine jobs.Engine, runtimes container_runtime.RuntimeResolver) *Service {
-	return &Service{dataStorage: dataStorage, jobsEngine: jobsEngine, runtimes: runtimes}
+	return &Service{
+		dataStorage: dataStorage, jobsEngine: jobsEngine, runtimes: runtimes,
+		pending: make(map[string]*velez_api.OnboardWebServerTaskPayload),
+	}
 }
 
 func (s *Service) CreateInstance(ctx context.Context, req *velez_api.CreateWebServer_Request) error {
@@ -52,13 +58,16 @@ func (s *Service) CreateInstance(ctx context.Context, req *velez_api.CreateWebSe
 		return rerrors.Wrap(err, "error resolving WebServer environment")
 	}
 
-	_, err = s.dataStorage.Services().GetByName(ctx, name)
-	if err == nil {
+	s.adoptionMu.Lock()
+	defer s.adoptionMu.Unlock()
+
+	if s.pending[name] != nil {
 		return rerrors.Wrap(user_errors.ErrWebServerExists)
 	}
 
-	if !rerrors.Is(err, user_errors.ErrStorageNotFound) {
-		return rerrors.Wrap(err, "error checking WebServer service name")
+	err = s.checkNameAvailable(ctx, name, jobs.OnboardWebServerAction)
+	if err != nil {
+		return rerrors.Wrap(err)
 	}
 
 	payload := &velez_api.CreateWebServerTaskPayload{Request: req}
@@ -71,18 +80,31 @@ func (s *Service) CreateInstance(ctx context.Context, req *velez_api.CreateWebSe
 	return nil
 }
 
-func (s *Service) DropInstance(ctx context.Context, name string) error {
+func (s *Service) DropInstance(ctx context.Context, name string) (bool, error) {
 	instance, err := s.GetInstance(ctx, name)
 	if err != nil {
-		return rerrors.Wrap(err)
+		return false, rerrors.Wrap(err)
 	}
 
-	payload := &velez_api.DropWebServerTaskPayload{Name: name, Environment: instance.Environment}
+	if instance.IsAdoptionPending {
+		if s.cancelPending(instance) {
+			return false, nil
+		}
+
+		return false, rerrors.Wrap(user_errors.ErrWebServerAdoptionNotPending)
+	}
+
+	payload := &velez_api.DropWebServerTaskPayload{
+		Name: name, Environment: instance.Environment, IsBound: instance.IsBound,
+	}
+	if instance.IsAdopted {
+		payload.AdoptedContainerId = instance.ContainerId
+	}
 
 	_, err = s.jobsEngine.EnqueueReplacing(ctx, name, jobs.DropWebServerAction, payload)
 	if err != nil {
-		return rerrors.Wrap(err, "error enqueuing WebServer drop task")
+		return false, rerrors.Wrap(err, "error enqueuing WebServer drop task")
 	}
 
-	return nil
+	return true, nil
 }

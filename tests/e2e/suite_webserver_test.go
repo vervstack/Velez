@@ -5,6 +5,7 @@ package e2e
 import (
 	"context"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -12,6 +13,8 @@ import (
 
 	"github.com/containerd/errdefs"
 	"github.com/docker/docker/api/types/container"
+	"github.com/docker/docker/api/types/mount"
+	"github.com/docker/docker/client"
 	"github.com/docker/go-connections/nat"
 	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
@@ -198,4 +201,269 @@ func requireWebServerHTTP(t *testing.T, env *TestEnvironment, port uint32) {
 
 		return resp.StatusCode == http.StatusOK && strings.HasPrefix(resp.Header.Get("Server"), "nginx")
 	}, 10*time.Second, 200*time.Millisecond)
+}
+
+func (s *WebServerSuite) Test_OnboardRestartNow() {
+	t := s.T()
+	t.Parallel()
+
+	name := "web-now-" + string(s.plane.Mode)
+	env := s.plane.NewEnvironment(t, WithContainerSuffix(name))
+	docker := env.DockerClient()
+	source, sidecar := startExternalWebServer(t, env, name, false)
+	client := velez_api.NewWebServerAPIClient(env.grpcConn)
+
+	req := &velez_api.OnboardWebServer_Request{ContainerName: name, RestartNow: true}
+	registered, err := client.OnboardWebServer(t.Context(), req)
+	require.NoError(t, err)
+	require.Equal(t, name, registered.GetName())
+	requireWebServerTask(t, env, registered.GetEntityId(), registered.GetAction())
+
+	adopted := requireAdoptedWebServer(t, env, client, name, source, sidecar)
+	dropReq := &velez_api.DropWebServer_Request{Name: name}
+	dropped, err := client.DropWebServer(t.Context(), dropReq)
+	require.NoError(t, err)
+	requireWebServerTask(t, env, dropped.GetEntityId(), dropped.GetAction())
+
+	got, err := docker.ContainerInspect(t.Context(), name)
+	require.NoError(t, err)
+	require.Equal(t, source.ID, got.ID)
+	require.True(t, got.State.Running)
+	require.NotContains(t, got.Config.Labels, labels.WebServerInstanceLabel)
+	_, err = docker.ContainerInspect(t.Context(), adopted.ID)
+	require.True(t, errdefs.IsNotFound(err), "expected removal of replacement, got %v", err)
+	requireReattachedWebServerSidecar(t, docker, got, sidecar, "web-sidecar-"+name)
+
+	getReq := &velez_api.GetWebServer_Request{Name: name}
+	_, err = client.GetWebServer(t.Context(), getReq)
+	require.ErrorContains(t, err, "WebServer not found")
+	requireWebServerHTTP(t, env, webServerPublishedPort(t, got))
+}
+
+func (s *WebServerSuite) Test_OnboardRestartLater() {
+	t := s.T()
+	t.Parallel()
+
+	containerName := "web-later-" + string(s.plane.Mode)
+	name := "adopted-" + containerName
+	env := s.plane.NewEnvironment(t, WithContainerSuffix(containerName))
+	source, sidecar := startExternalWebServer(t, env, containerName, true)
+	client := velez_api.NewWebServerAPIClient(env.grpcConn)
+
+	req := &velez_api.OnboardWebServer_Request{ContainerName: containerName, Name: &name}
+	pending, err := client.OnboardWebServer(t.Context(), req)
+	require.NoError(t, err)
+	require.Equal(t, name, pending.GetName())
+	require.Empty(t, pending.GetAction())
+
+	requireExternalWebServerDiscovery(t, client, name, webServerPublishedPort(t, source), true)
+	current, err := env.DockerClient().ContainerInspect(t.Context(), containerName)
+	require.NoError(t, err)
+	require.Equal(t, source.ID, current.ID)
+	require.Equal(t, source.State.StartedAt, current.State.StartedAt)
+	require.Equal(t, source.Config.Labels, current.Config.Labels)
+
+	currentSidecar, err := env.DockerClient().ContainerInspect(t.Context(), sidecar.ID)
+	require.NoError(t, err)
+	require.Equal(t, sidecar.State.StartedAt, currentSidecar.State.StartedAt)
+
+	applyReq := &velez_api.ApplyWebServerOnboarding_Request{Name: name}
+	applied, err := client.ApplyWebServerOnboarding(t.Context(), applyReq)
+	require.NoError(t, err)
+	requireWebServerTask(t, env, applied.GetEntityId(), applied.GetAction())
+	requireAdoptedWebServer(t, env, client, name, source, sidecar)
+}
+
+func startExternalWebServer(t *testing.T, env *TestEnvironment, name string, isIdBased bool) (
+	root, sidecar container.InspectResponse,
+) {
+	t.Helper()
+
+	docker := env.DockerClient()
+	ensureImagePresent(t, docker, webServerFixtureImage)
+
+	bindSource := "/tmp/" + name
+	cfg := &container.Config{
+		Image: webServerFixtureImage, Labels: map[string]string{testCaseNameLabel: t.Name()},
+		Entrypoint: []string{"/bin/sh", "-ec"},
+		Cmd: []string{`printf 'server { listen 80; location / { return 200 "external config"; } }\n' >/etc/nginx/conf.d/default.conf
+exec nginx -g 'daemon off;'`},
+	}
+	hostCfg := &container.HostConfig{
+		Binds:        []string{bindSource + ":" + webServerSitesPath},
+		PortBindings: nat.PortMap{"80/tcp": {{HostIP: "0.0.0.0"}}},
+	}
+	root = createExternalWebServerContainer(t, docker, name, cfg, hostCfg)
+
+	sidecarCfg := &container.Config{
+		Image: webServerFixtureImage, Labels: map[string]string{testCaseNameLabel: t.Name()},
+		Entrypoint: []string{"/bin/sh", "-ec"}, Cmd: []string{"exec sleep 3600"},
+	}
+	target := name
+	if isIdBased {
+		target = root.ID
+	}
+
+	sidecarHost := &container.HostConfig{NetworkMode: container.NetworkMode("container:" + target)}
+	sidecar = createExternalWebServerContainer(t, docker, "web-sidecar-"+name, sidecarCfg, sidecarHost)
+
+	requireWebServerHTTP(t, env, webServerPublishedPort(t, root))
+
+	return root, sidecar
+}
+
+func createExternalWebServerContainer(
+	t *testing.T, docker client.APIClient, name string, cfg *container.Config, hostCfg *container.HostConfig,
+) container.InspectResponse {
+	t.Helper()
+
+	created, err := docker.ContainerCreate(t.Context(), cfg, hostCfg, nil, nil, name)
+	require.NoError(t, err)
+
+	t.Cleanup(func() {
+		ctx := context.Background()
+		opts := container.RemoveOptions{Force: true}
+		for _, ref := range []string{name, created.ID, "velez-backup-" + created.ID} {
+			_ = docker.ContainerRemove(ctx, ref, opts)
+		}
+	})
+
+	err = docker.ContainerStart(t.Context(), created.ID, container.StartOptions{})
+	require.NoError(t, err)
+
+	info, err := docker.ContainerInspect(t.Context(), created.ID)
+	require.NoError(t, err)
+
+	return info
+}
+
+func requireAdoptedWebServer(
+	t *testing.T, env *TestEnvironment, client velez_api.WebServerAPIClient, name string,
+	source, sidecar container.InspectResponse,
+) container.InspectResponse {
+	t.Helper()
+
+	docker := env.DockerClient()
+	current, err := docker.ContainerInspect(t.Context(), strings.TrimPrefix(source.Name, "/"))
+	require.NoError(t, err)
+	require.NotEqual(t, source.ID, current.ID)
+	require.True(t, current.State.Running)
+	require.Equal(t, name, current.Config.Labels[labels.VervServiceLabel])
+	require.Equal(t, source.ID, current.Config.Labels[labels.WebServerOriginalIdLabel])
+	require.Equal(t, source.Mounts, current.Mounts)
+	require.Equal(t, mount.TypeBind, current.Mounts[0].Type)
+	require.Equal(t, source.Config.Cmd, current.Config.Cmd)
+	assertPort := webServerPublishedPort(t, source)
+	require.Equal(t, assertPort, webServerPublishedPort(t, current))
+
+	requireExternalWebServerDiscovery(t, client, name, assertPort, false)
+	requireWebServerHTTP(t, env, assertPort)
+	requireReattachedWebServerSidecar(t, docker, current, sidecar, strings.TrimPrefix(sidecar.Name, "/"))
+
+	return current
+}
+
+func requireReattachedWebServerSidecar(
+	t *testing.T, docker client.APIClient, root, previous container.InspectResponse, name string,
+) {
+	t.Helper()
+
+	member, err := docker.ContainerInspect(t.Context(), name)
+	require.NoError(t, err)
+	require.True(t, member.State.Running)
+	require.NotEqual(t, previous.State.StartedAt, member.State.StartedAt)
+	require.Equal(t, previous.Config.Labels, member.Config.Labels)
+	ref := member.HostConfig.NetworkMode.ConnectedContainer()
+	joined, err := docker.ContainerInspect(t.Context(), ref)
+	require.NoError(t, err)
+	require.Equal(t, root.ID, joined.ID)
+	require.Equal(t, "external config", execInContainer(t, docker, member.ID, "wget", "-qO-", "http://127.0.0.1"))
+}
+
+func requireExternalWebServerDiscovery(
+	t *testing.T, client velez_api.WebServerAPIClient, name string, port uint32, isPending bool,
+) {
+	t.Helper()
+
+	getReq := &velez_api.GetWebServer_Request{Name: name}
+	got, err := client.GetWebServer(t.Context(), getReq)
+	require.NoError(t, err)
+	instance := got.GetInstance()
+	require.Equal(t, name, instance.GetName())
+	require.Equal(t, "running", instance.GetStatus())
+	require.Equal(t, port, instance.GetHttpPort())
+	require.Zero(t, instance.GetHttpsPort())
+	require.Equal(t, isPending, instance.GetIsAdoptionPending())
+	require.Equal(t, !isPending, instance.GetIsAdopted())
+
+	listReq := &velez_api.ListWebServers_Request{}
+	list, err := client.ListWebServers(t.Context(), listReq)
+	require.NoError(t, err)
+	require.True(t, slices.ContainsFunc(list.GetInstances(), func(item *velez_api.WebServer) bool {
+		return item.GetName() == name && item.GetIsAdoptionPending() == isPending &&
+			item.GetHttpPort() == port && item.GetStatus() == "running"
+	}))
+}
+
+func requireWebServerTask(t *testing.T, env *TestEnvironment, entity, action string) {
+	t.Helper()
+
+	task := env.AwaitTask(t, entity, action)
+	require.Equal(t, velez_api.TaskStatus_DONE, task.GetStatus(), task.GetError())
+}
+
+func webServerPublishedPort(t *testing.T, info container.InspectResponse) uint32 {
+	t.Helper()
+
+	bindings := info.NetworkSettings.Ports["80/tcp"]
+	require.NotEmpty(t, bindings)
+	port, err := strconv.ParseUint(bindings[0].HostPort, 10, 32)
+	require.NoError(t, err)
+
+	return uint32(port)
+}
+
+func (s *WebServerSuite) Test_OnboardClusterBinding() {
+	t := s.T()
+	t.Parallel()
+
+	if s.plane.Mode != ModeCluster {
+		t.Skip("requires cluster storage")
+	}
+
+	const name = "webserver-bound"
+	env, _ := enableStatefullPgUnderDind(t, s.plane, name)
+	docker := env.DockerClient()
+	source, sidecar := startExternalWebServer(t, env, name, false)
+	client := velez_api.NewWebServerAPIClient(env.grpcConn)
+
+	req := &velez_api.OnboardWebServer_Request{ContainerName: name, RestartNow: true}
+	registered, err := client.OnboardWebServer(t.Context(), req)
+	require.NoError(t, err)
+	requireWebServerTask(t, env, registered.GetEntityId(), registered.GetAction())
+	requireExternalWebServerDiscovery(t, client, name, webServerPublishedPort(t, source), false)
+
+	catalogReq := &velez_api.GetService_Request{Name: name}
+	detail, err := env.ServiceApiClient().GetService(t.Context(), catalogReq)
+	require.NoError(t, err)
+	require.Contains(t, detail.GetVervService().GetLabels(), "service-webserver")
+
+	dropReq := &velez_api.DropWebServer_Request{Name: name}
+	dropped, err := client.DropWebServer(t.Context(), dropReq)
+	require.NoError(t, err)
+	requireWebServerTask(t, env, dropped.GetEntityId(), dropped.GetAction())
+
+	getReq := &velez_api.GetWebServer_Request{Name: name}
+	_, err = client.GetWebServer(t.Context(), getReq)
+	require.ErrorContains(t, err, "WebServer not found")
+
+	for _, previous := range []container.InspectResponse{source, sidecar} {
+		current, inspectErr := docker.ContainerInspect(t.Context(), previous.ID)
+		require.NoError(t, inspectErr)
+		require.True(t, current.State.Running)
+		require.Equal(t, previous.State.StartedAt, current.State.StartedAt)
+		require.Equal(t, previous.Config.Labels, current.Config.Labels)
+	}
+
+	requireWebServerHTTP(t, env, webServerPublishedPort(t, source))
 }

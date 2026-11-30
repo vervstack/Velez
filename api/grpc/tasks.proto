@@ -628,4 +628,13 @@ message CreateWebServerTaskPayload {
 message DropWebServerTaskPayload {
   string name = 1;
   string environment = 2;
+  string adopted_container_id = 3;
+  bool is_bound = 4;
+}
+
+message OnboardWebServerTaskPayload {
+  string name = 1;
+  string container_name = 2;
+  string container_id = 3;
+  string environment = 4;
 }

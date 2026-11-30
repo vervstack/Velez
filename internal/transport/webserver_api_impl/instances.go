@@ -35,7 +35,8 @@ func (impl *Impl) ListWebServers(
 		return nil, rerrors.Wrap(err, "error listing WebServers")
 	}
 
-	tasks, err := impl.provisioning.List(ctx, jobs.CreateWebServerAction, jobs.DropWebServerAction)
+	tasks, err := impl.provisioning.List(ctx,
+		jobs.CreateWebServerAction, jobs.DropWebServerAction, jobs.OnboardWebServerAction)
 	if err != nil {
 		return nil, rerrors.Wrap(err, "error listing WebServer provisioning tasks")
 	}
@@ -70,24 +71,52 @@ func (impl *Impl) GetWebServer(
 func (impl *Impl) DropWebServer(
 	ctx context.Context, req *pb.DropWebServer_Request,
 ) (*pb.DropWebServer_Response, error) {
-	err := impl.webServerService.DropInstance(ctx, req.GetName())
+	isEnqueued, err := impl.webServerService.DropInstance(ctx, req.GetName())
 	if err != nil {
 		return nil, rerrors.Wrap(err, "error dropping WebServer")
 	}
 
-	resp := &pb.DropWebServer_Response{EntityId: req.GetName(), Action: jobs.DropWebServerAction}
+	resp := &pb.DropWebServer_Response{}
+	if isEnqueued {
+		resp.EntityId = req.GetName()
+		resp.Action = jobs.DropWebServerAction
+	}
 
 	return resp, nil
 }
 
 func toPbWebServer(instance domain.WebServer) *pb.WebServer {
 	return &pb.WebServer{
-		Name:        instance.Name,
-		Image:       instance.Image,
-		HttpPort:    instance.HTTPPort,
-		HttpsPort:   instance.HTTPSPort,
-		Status:      instance.Status,
-		CreatedAt:   timestamppb.New(instance.CreatedAt),
-		Environment: instance.Environment,
+		Name:              instance.Name,
+		Image:             instance.Image,
+		HttpPort:          instance.HTTPPort,
+		HttpsPort:         instance.HTTPSPort,
+		Status:            instance.Status,
+		CreatedAt:         timestamppb.New(instance.CreatedAt),
+		Environment:       instance.Environment,
+		IsAdopted:         instance.IsAdopted,
+		IsAdoptionPending: instance.IsAdoptionPending,
 	}
+}
+
+func (impl *Impl) OnboardWebServer(
+	ctx context.Context, req *pb.OnboardWebServer_Request,
+) (*pb.OnboardWebServer_Response, error) {
+	resp, err := impl.webServerService.OnboardInstance(ctx, req)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	return resp, nil
+}
+
+func (impl *Impl) ApplyWebServerOnboarding(
+	ctx context.Context, req *pb.ApplyWebServerOnboarding_Request,
+) (*pb.ApplyWebServerOnboarding_Response, error) {
+	err := impl.webServerService.ApplyOnboarding(ctx, req.GetName())
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	return &pb.ApplyWebServerOnboarding_Response{EntityId: req.GetName(), Action: jobs.OnboardWebServerAction}, nil
 }

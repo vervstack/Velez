@@ -11,6 +11,7 @@ import (
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/labels"
 	"go.vervstack.ru/Velez/internal/proxyenv"
+	"go.vervstack.ru/Velez/internal/service/service_manager/webserveraas"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage/environments"
 )
@@ -60,6 +61,12 @@ func (v *VervServicesServiceImpl) enrichServiceAbout(ctx context.Context, svc *d
 	}
 
 	if smerd == nil {
+		instance, boundErr := webserveraas.GetBoundInstance(ctx, v.dataStorage, v.runtimes, svc.Name)
+		if boundErr == nil {
+			svc.Labels = []string{domain.LabelServiceWebServer}
+			svc.About = domain.AboutService{OriginalName: instance.Name, ServiceType: "WebServer"}
+		}
+
 		return nil
 	}
 

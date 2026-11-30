@@ -3,6 +3,7 @@ import {Dropdown, parseGrpcError} from "@vervstack/chures"
 
 import cls from "@/dialogs/CreateServiceDialog/screens/WebServerScreen/WebServerScreen.module.css"
 import type {CreateWebServerRequest} from "@/app/api/velez/webserver_api.pb"
+import {openWebServerOnboardDialog} from "@/dialogs/CreateServiceDialog/openWebServerOnboardDialog.tsx"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {queryClient} from "@/app/queryClient.ts"
@@ -129,6 +130,7 @@ export default function WebServerScreen({onBusyChange}: Props) {
             <Input label="HTTPS port" inputValue={https} onChange={setHttps} error={httpsError}/>
             {renderEnvironment()}
             <div className={cls.ActionsRow}>
+                <Button variant="secondary" onClick={openWebServerOnboardDialog}>Onboard existing container</Button>
                 <Button variant="secondary" onClick={CloseDialog}>Cancel</Button>
                 <Button variant="primary" onClick={handleCreate} disabled={!canCreate}>Create</Button>
             </div>

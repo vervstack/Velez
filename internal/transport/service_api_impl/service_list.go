@@ -15,6 +15,7 @@ import (
 var provisioningActions = []string{
 	jobs.CreateServiceAction,
 	jobs.RegisterContainerAction,
+	jobs.OnboardWebServerAction,
 	jobs.CreatePgInstanceAction,
 	jobs.DropPgInstanceAction,
 	jobs.CreateS3InstanceAction,

@@ -343,6 +343,7 @@ type WebServerService interface {
 	CreateInstance(ctx context.Context, req *velez_api.CreateWebServer_Request) error
 	ListInstances(ctx context.Context, paging domain.Paging) ([]domain.WebServer, uint64, error)
 	GetInstance(ctx context.Context, name string) (domain.WebServer, error)
+	ReloadInstance(ctx context.Context, name string) (validatorOutput string, err error)
 	DropInstance(ctx context.Context, name string) (bool, error)
 }
 

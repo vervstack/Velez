@@ -5,6 +5,7 @@ import type {
     DropWebServerRequest,
     GetWebServerRequest,
     OnboardWebServerRequest,
+    ReloadWebServerRequest,
 } from "@/app/api/velez/webserver_api.pb"
 import {ApiService} from "@/processes/ApiService.ts"
 
@@ -31,6 +32,10 @@ class WebServerService extends ApiService {
 
     dropWebServer(req: DropWebServerRequest) {
         return this.mutate((initReq) => WebServerAPI.DropWebServer(req, initReq))
+    }
+
+    reloadWebServer(req: ReloadWebServerRequest) {
+        return this.mutate((initReq) => WebServerAPI.ReloadWebServer(req, initReq))
     }
 }
 

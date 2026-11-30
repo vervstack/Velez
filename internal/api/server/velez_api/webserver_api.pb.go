@@ -240,6 +240,42 @@ func (*GetWebServer) Descriptor() ([]byte, []int) {
 	return file_webserver_api_proto_rawDescGZIP(), []int{3}
 }
 
+type ReloadWebServer struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReloadWebServer) Reset() {
+	*x = ReloadWebServer{}
+	mi := &file_webserver_api_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReloadWebServer) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReloadWebServer) ProtoMessage() {}
+
+func (x *ReloadWebServer) ProtoReflect() protoreflect.Message {
+	mi := &file_webserver_api_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReloadWebServer.ProtoReflect.Descriptor instead.
+func (*ReloadWebServer) Descriptor() ([]byte, []int) {
+	return file_webserver_api_proto_rawDescGZIP(), []int{4}
+}
+
 type DropWebServer struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -248,7 +284,7 @@ type DropWebServer struct {
 
 func (x *DropWebServer) Reset() {
 	*x = DropWebServer{}
-	mi := &file_webserver_api_proto_msgTypes[4]
+	mi := &file_webserver_api_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -260,7 +296,7 @@ func (x *DropWebServer) String() string {
 func (*DropWebServer) ProtoMessage() {}
 
 func (x *DropWebServer) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[4]
+	mi := &file_webserver_api_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -273,7 +309,7 @@ func (x *DropWebServer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DropWebServer.ProtoReflect.Descriptor instead.
 func (*DropWebServer) Descriptor() ([]byte, []int) {
-	return file_webserver_api_proto_rawDescGZIP(), []int{4}
+	return file_webserver_api_proto_rawDescGZIP(), []int{5}
 }
 
 type OnboardWebServer struct {
@@ -284,7 +320,7 @@ type OnboardWebServer struct {
 
 func (x *OnboardWebServer) Reset() {
 	*x = OnboardWebServer{}
-	mi := &file_webserver_api_proto_msgTypes[5]
+	mi := &file_webserver_api_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -296,7 +332,7 @@ func (x *OnboardWebServer) String() string {
 func (*OnboardWebServer) ProtoMessage() {}
 
 func (x *OnboardWebServer) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[5]
+	mi := &file_webserver_api_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -309,7 +345,7 @@ func (x *OnboardWebServer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OnboardWebServer.ProtoReflect.Descriptor instead.
 func (*OnboardWebServer) Descriptor() ([]byte, []int) {
-	return file_webserver_api_proto_rawDescGZIP(), []int{5}
+	return file_webserver_api_proto_rawDescGZIP(), []int{6}
 }
 
 type ApplyWebServerOnboarding struct {
@@ -320,7 +356,7 @@ type ApplyWebServerOnboarding struct {
 
 func (x *ApplyWebServerOnboarding) Reset() {
 	*x = ApplyWebServerOnboarding{}
-	mi := &file_webserver_api_proto_msgTypes[6]
+	mi := &file_webserver_api_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -332,7 +368,7 @@ func (x *ApplyWebServerOnboarding) String() string {
 func (*ApplyWebServerOnboarding) ProtoMessage() {}
 
 func (x *ApplyWebServerOnboarding) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[6]
+	mi := &file_webserver_api_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -345,7 +381,7 @@ func (x *ApplyWebServerOnboarding) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApplyWebServerOnboarding.ProtoReflect.Descriptor instead.
 func (*ApplyWebServerOnboarding) Descriptor() ([]byte, []int) {
-	return file_webserver_api_proto_rawDescGZIP(), []int{6}
+	return file_webserver_api_proto_rawDescGZIP(), []int{7}
 }
 
 type CreateWebServer_Request struct {
@@ -364,7 +400,7 @@ type CreateWebServer_Request struct {
 
 func (x *CreateWebServer_Request) Reset() {
 	*x = CreateWebServer_Request{}
-	mi := &file_webserver_api_proto_msgTypes[7]
+	mi := &file_webserver_api_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -376,7 +412,7 @@ func (x *CreateWebServer_Request) String() string {
 func (*CreateWebServer_Request) ProtoMessage() {}
 
 func (x *CreateWebServer_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[7]
+	mi := &file_webserver_api_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -437,7 +473,7 @@ type CreateWebServer_Response struct {
 
 func (x *CreateWebServer_Response) Reset() {
 	*x = CreateWebServer_Response{}
-	mi := &file_webserver_api_proto_msgTypes[8]
+	mi := &file_webserver_api_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -449,7 +485,7 @@ func (x *CreateWebServer_Response) String() string {
 func (*CreateWebServer_Response) ProtoMessage() {}
 
 func (x *CreateWebServer_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[8]
+	mi := &file_webserver_api_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -488,7 +524,7 @@ type ListWebServers_Request struct {
 
 func (x *ListWebServers_Request) Reset() {
 	*x = ListWebServers_Request{}
-	mi := &file_webserver_api_proto_msgTypes[9]
+	mi := &file_webserver_api_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -500,7 +536,7 @@ func (x *ListWebServers_Request) String() string {
 func (*ListWebServers_Request) ProtoMessage() {}
 
 func (x *ListWebServers_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[9]
+	mi := &file_webserver_api_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -534,7 +570,7 @@ type ListWebServers_Response struct {
 
 func (x *ListWebServers_Response) Reset() {
 	*x = ListWebServers_Response{}
-	mi := &file_webserver_api_proto_msgTypes[10]
+	mi := &file_webserver_api_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -546,7 +582,7 @@ func (x *ListWebServers_Response) String() string {
 func (*ListWebServers_Response) ProtoMessage() {}
 
 func (x *ListWebServers_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[10]
+	mi := &file_webserver_api_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -592,7 +628,7 @@ type GetWebServer_Request struct {
 
 func (x *GetWebServer_Request) Reset() {
 	*x = GetWebServer_Request{}
-	mi := &file_webserver_api_proto_msgTypes[11]
+	mi := &file_webserver_api_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -604,7 +640,7 @@ func (x *GetWebServer_Request) String() string {
 func (*GetWebServer_Request) ProtoMessage() {}
 
 func (x *GetWebServer_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[11]
+	mi := &file_webserver_api_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -636,7 +672,7 @@ type GetWebServer_Response struct {
 
 func (x *GetWebServer_Response) Reset() {
 	*x = GetWebServer_Response{}
-	mi := &file_webserver_api_proto_msgTypes[12]
+	mi := &file_webserver_api_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -648,7 +684,7 @@ func (x *GetWebServer_Response) String() string {
 func (*GetWebServer_Response) ProtoMessage() {}
 
 func (x *GetWebServer_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[12]
+	mi := &file_webserver_api_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -671,6 +707,103 @@ func (x *GetWebServer_Response) GetInstance() *WebServer {
 	return nil
 }
 
+type ReloadWebServer_Request struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReloadWebServer_Request) Reset() {
+	*x = ReloadWebServer_Request{}
+	mi := &file_webserver_api_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReloadWebServer_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReloadWebServer_Request) ProtoMessage() {}
+
+func (x *ReloadWebServer_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_webserver_api_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReloadWebServer_Request.ProtoReflect.Descriptor instead.
+func (*ReloadWebServer_Request) Descriptor() ([]byte, []int) {
+	return file_webserver_api_proto_rawDescGZIP(), []int{4, 0}
+}
+
+func (x *ReloadWebServer_Request) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type ReloadWebServer_Response struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	IsReloaded bool                   `protobuf:"varint,1,opt,name=is_reloaded,json=isReloaded,proto3" json:"is_reloaded,omitempty"`
+	// Full output of `nginx -t` run inside the container before the reload.
+	ValidatorOutput string `protobuf:"bytes,2,opt,name=validator_output,json=validatorOutput,proto3" json:"validator_output,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ReloadWebServer_Response) Reset() {
+	*x = ReloadWebServer_Response{}
+	mi := &file_webserver_api_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReloadWebServer_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReloadWebServer_Response) ProtoMessage() {}
+
+func (x *ReloadWebServer_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_webserver_api_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReloadWebServer_Response.ProtoReflect.Descriptor instead.
+func (*ReloadWebServer_Response) Descriptor() ([]byte, []int) {
+	return file_webserver_api_proto_rawDescGZIP(), []int{4, 1}
+}
+
+func (x *ReloadWebServer_Response) GetIsReloaded() bool {
+	if x != nil {
+		return x.IsReloaded
+	}
+	return false
+}
+
+func (x *ReloadWebServer_Response) GetValidatorOutput() string {
+	if x != nil {
+		return x.ValidatorOutput
+	}
+	return ""
+}
+
 type DropWebServer_Request struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -680,7 +813,7 @@ type DropWebServer_Request struct {
 
 func (x *DropWebServer_Request) Reset() {
 	*x = DropWebServer_Request{}
-	mi := &file_webserver_api_proto_msgTypes[13]
+	mi := &file_webserver_api_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -692,7 +825,7 @@ func (x *DropWebServer_Request) String() string {
 func (*DropWebServer_Request) ProtoMessage() {}
 
 func (x *DropWebServer_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[13]
+	mi := &file_webserver_api_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -705,7 +838,7 @@ func (x *DropWebServer_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DropWebServer_Request.ProtoReflect.Descriptor instead.
 func (*DropWebServer_Request) Descriptor() ([]byte, []int) {
-	return file_webserver_api_proto_rawDescGZIP(), []int{4, 0}
+	return file_webserver_api_proto_rawDescGZIP(), []int{5, 0}
 }
 
 func (x *DropWebServer_Request) GetName() string {
@@ -725,7 +858,7 @@ type DropWebServer_Response struct {
 
 func (x *DropWebServer_Response) Reset() {
 	*x = DropWebServer_Response{}
-	mi := &file_webserver_api_proto_msgTypes[14]
+	mi := &file_webserver_api_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -737,7 +870,7 @@ func (x *DropWebServer_Response) String() string {
 func (*DropWebServer_Response) ProtoMessage() {}
 
 func (x *DropWebServer_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[14]
+	mi := &file_webserver_api_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -750,7 +883,7 @@ func (x *DropWebServer_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DropWebServer_Response.ProtoReflect.Descriptor instead.
 func (*DropWebServer_Response) Descriptor() ([]byte, []int) {
-	return file_webserver_api_proto_rawDescGZIP(), []int{4, 1}
+	return file_webserver_api_proto_rawDescGZIP(), []int{5, 1}
 }
 
 func (x *DropWebServer_Response) GetEntityId() string {
@@ -782,7 +915,7 @@ type OnboardWebServer_Request struct {
 
 func (x *OnboardWebServer_Request) Reset() {
 	*x = OnboardWebServer_Request{}
-	mi := &file_webserver_api_proto_msgTypes[15]
+	mi := &file_webserver_api_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -794,7 +927,7 @@ func (x *OnboardWebServer_Request) String() string {
 func (*OnboardWebServer_Request) ProtoMessage() {}
 
 func (x *OnboardWebServer_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[15]
+	mi := &file_webserver_api_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -807,7 +940,7 @@ func (x *OnboardWebServer_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OnboardWebServer_Request.ProtoReflect.Descriptor instead.
 func (*OnboardWebServer_Request) Descriptor() ([]byte, []int) {
-	return file_webserver_api_proto_rawDescGZIP(), []int{5, 0}
+	return file_webserver_api_proto_rawDescGZIP(), []int{6, 0}
 }
 
 func (x *OnboardWebServer_Request) GetContainerName() string {
@@ -849,7 +982,7 @@ type OnboardWebServer_Response struct {
 
 func (x *OnboardWebServer_Response) Reset() {
 	*x = OnboardWebServer_Response{}
-	mi := &file_webserver_api_proto_msgTypes[16]
+	mi := &file_webserver_api_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -861,7 +994,7 @@ func (x *OnboardWebServer_Response) String() string {
 func (*OnboardWebServer_Response) ProtoMessage() {}
 
 func (x *OnboardWebServer_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[16]
+	mi := &file_webserver_api_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -874,7 +1007,7 @@ func (x *OnboardWebServer_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OnboardWebServer_Response.ProtoReflect.Descriptor instead.
 func (*OnboardWebServer_Response) Descriptor() ([]byte, []int) {
-	return file_webserver_api_proto_rawDescGZIP(), []int{5, 1}
+	return file_webserver_api_proto_rawDescGZIP(), []int{6, 1}
 }
 
 func (x *OnboardWebServer_Response) GetName() string {
@@ -907,7 +1040,7 @@ type ApplyWebServerOnboarding_Request struct {
 
 func (x *ApplyWebServerOnboarding_Request) Reset() {
 	*x = ApplyWebServerOnboarding_Request{}
-	mi := &file_webserver_api_proto_msgTypes[17]
+	mi := &file_webserver_api_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -919,7 +1052,7 @@ func (x *ApplyWebServerOnboarding_Request) String() string {
 func (*ApplyWebServerOnboarding_Request) ProtoMessage() {}
 
 func (x *ApplyWebServerOnboarding_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[17]
+	mi := &file_webserver_api_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -932,7 +1065,7 @@ func (x *ApplyWebServerOnboarding_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApplyWebServerOnboarding_Request.ProtoReflect.Descriptor instead.
 func (*ApplyWebServerOnboarding_Request) Descriptor() ([]byte, []int) {
-	return file_webserver_api_proto_rawDescGZIP(), []int{6, 0}
+	return file_webserver_api_proto_rawDescGZIP(), []int{7, 0}
 }
 
 func (x *ApplyWebServerOnboarding_Request) GetName() string {
@@ -952,7 +1085,7 @@ type ApplyWebServerOnboarding_Response struct {
 
 func (x *ApplyWebServerOnboarding_Response) Reset() {
 	*x = ApplyWebServerOnboarding_Response{}
-	mi := &file_webserver_api_proto_msgTypes[18]
+	mi := &file_webserver_api_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -964,7 +1097,7 @@ func (x *ApplyWebServerOnboarding_Response) String() string {
 func (*ApplyWebServerOnboarding_Response) ProtoMessage() {}
 
 func (x *ApplyWebServerOnboarding_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[18]
+	mi := &file_webserver_api_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -977,7 +1110,7 @@ func (x *ApplyWebServerOnboarding_Response) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use ApplyWebServerOnboarding_Response.ProtoReflect.Descriptor instead.
 func (*ApplyWebServerOnboarding_Response) Descriptor() ([]byte, []int) {
-	return file_webserver_api_proto_rawDescGZIP(), []int{6, 1}
+	return file_webserver_api_proto_rawDescGZIP(), []int{7, 1}
 }
 
 func (x *ApplyWebServerOnboarding_Response) GetEntityId() string {
@@ -1039,7 +1172,14 @@ const file_webserver_api_proto_rawDesc = "" +
 	"\aRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x1a<\n" +
 	"\bResponse\x120\n" +
-	"\binstance\x18\x01 \x01(\v2\x14.velez_api.WebServerR\binstance\"o\n" +
+	"\binstance\x18\x01 \x01(\v2\x14.velez_api.WebServerR\binstance\"\x88\x01\n" +
+	"\x0fReloadWebServer\x1a\x1d\n" +
+	"\aRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x1aV\n" +
+	"\bResponse\x12\x1f\n" +
+	"\vis_reloaded\x18\x01 \x01(\bR\n" +
+	"isReloaded\x12)\n" +
+	"\x10validator_output\x18\x02 \x01(\tR\x0fvalidatorOutput\"o\n" +
 	"\rDropWebServer\x1a\x1d\n" +
 	"\aRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x1a?\n" +
@@ -1064,13 +1204,14 @@ const file_webserver_api_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x1a?\n" +
 	"\bResponse\x12\x1b\n" +
 	"\tentity_id\x18\x01 \x01(\tR\bentityId\x12\x16\n" +
-	"\x06action\x18\x02 \x01(\tR\x06action2\x91\x06\n" +
+	"\x06action\x18\x02 \x01(\tR\x06action2\x8f\a\n" +
 	"\fWebServerAPI\x12|\n" +
 	"\x0fCreateWebServer\x12\".velez_api.CreateWebServer.Request\x1a#.velez_api.CreateWebServer.Response\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/api/webserver/create\x12\x80\x01\n" +
 	"\x10OnboardWebServer\x12#.velez_api.OnboardWebServer.Request\x1a$.velez_api.OnboardWebServer.Response\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/api/webserver/onboard\x12\x9e\x01\n" +
 	"\x18ApplyWebServerOnboarding\x12+.velez_api.ApplyWebServerOnboarding.Request\x1a,.velez_api.ApplyWebServerOnboarding.Response\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/webserver/onboard/apply\x12w\n" +
 	"\x0eListWebServers\x12!.velez_api.ListWebServers.Request\x1a\".velez_api.ListWebServers.Response\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/webserver/list\x12p\n" +
-	"\fGetWebServer\x12\x1f.velez_api.GetWebServer.Request\x1a .velez_api.GetWebServer.Response\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/api/webserver/get\x12t\n" +
+	"\fGetWebServer\x12\x1f.velez_api.GetWebServer.Request\x1a .velez_api.GetWebServer.Response\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/api/webserver/get\x12|\n" +
+	"\x0fReloadWebServer\x12\".velez_api.ReloadWebServer.Request\x1a#.velez_api.ReloadWebServer.Response\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/api/webserver/reload\x12t\n" +
 	"\rDropWebServer\x12 .velez_api.DropWebServer.Request\x1a!.velez_api.DropWebServer.Response\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/webserver/dropBC\x92\x82\x19\x10@vervstack/velezZ-go.vervstack.ru/velez/pkg/velez_api;velez_apib\x06proto3"
 
 var (
@@ -1085,51 +1226,56 @@ func file_webserver_api_proto_rawDescGZIP() []byte {
 	return file_webserver_api_proto_rawDescData
 }
 
-var file_webserver_api_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
+var file_webserver_api_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
 var file_webserver_api_proto_goTypes = []any{
 	(*WebServer)(nil),                         // 0: velez_api.WebServer
 	(*CreateWebServer)(nil),                   // 1: velez_api.CreateWebServer
 	(*ListWebServers)(nil),                    // 2: velez_api.ListWebServers
 	(*GetWebServer)(nil),                      // 3: velez_api.GetWebServer
-	(*DropWebServer)(nil),                     // 4: velez_api.DropWebServer
-	(*OnboardWebServer)(nil),                  // 5: velez_api.OnboardWebServer
-	(*ApplyWebServerOnboarding)(nil),          // 6: velez_api.ApplyWebServerOnboarding
-	(*CreateWebServer_Request)(nil),           // 7: velez_api.CreateWebServer.Request
-	(*CreateWebServer_Response)(nil),          // 8: velez_api.CreateWebServer.Response
-	(*ListWebServers_Request)(nil),            // 9: velez_api.ListWebServers.Request
-	(*ListWebServers_Response)(nil),           // 10: velez_api.ListWebServers.Response
-	(*GetWebServer_Request)(nil),              // 11: velez_api.GetWebServer.Request
-	(*GetWebServer_Response)(nil),             // 12: velez_api.GetWebServer.Response
-	(*DropWebServer_Request)(nil),             // 13: velez_api.DropWebServer.Request
-	(*DropWebServer_Response)(nil),            // 14: velez_api.DropWebServer.Response
-	(*OnboardWebServer_Request)(nil),          // 15: velez_api.OnboardWebServer.Request
-	(*OnboardWebServer_Response)(nil),         // 16: velez_api.OnboardWebServer.Response
-	(*ApplyWebServerOnboarding_Request)(nil),  // 17: velez_api.ApplyWebServerOnboarding.Request
-	(*ApplyWebServerOnboarding_Response)(nil), // 18: velez_api.ApplyWebServerOnboarding.Response
-	(*timestamppb.Timestamp)(nil),             // 19: google.protobuf.Timestamp
-	(*Paging)(nil),                            // 20: velez_api.Paging
-	(*ProvisioningTask)(nil),                  // 21: velez_api.ProvisioningTask
+	(*ReloadWebServer)(nil),                   // 4: velez_api.ReloadWebServer
+	(*DropWebServer)(nil),                     // 5: velez_api.DropWebServer
+	(*OnboardWebServer)(nil),                  // 6: velez_api.OnboardWebServer
+	(*ApplyWebServerOnboarding)(nil),          // 7: velez_api.ApplyWebServerOnboarding
+	(*CreateWebServer_Request)(nil),           // 8: velez_api.CreateWebServer.Request
+	(*CreateWebServer_Response)(nil),          // 9: velez_api.CreateWebServer.Response
+	(*ListWebServers_Request)(nil),            // 10: velez_api.ListWebServers.Request
+	(*ListWebServers_Response)(nil),           // 11: velez_api.ListWebServers.Response
+	(*GetWebServer_Request)(nil),              // 12: velez_api.GetWebServer.Request
+	(*GetWebServer_Response)(nil),             // 13: velez_api.GetWebServer.Response
+	(*ReloadWebServer_Request)(nil),           // 14: velez_api.ReloadWebServer.Request
+	(*ReloadWebServer_Response)(nil),          // 15: velez_api.ReloadWebServer.Response
+	(*DropWebServer_Request)(nil),             // 16: velez_api.DropWebServer.Request
+	(*DropWebServer_Response)(nil),            // 17: velez_api.DropWebServer.Response
+	(*OnboardWebServer_Request)(nil),          // 18: velez_api.OnboardWebServer.Request
+	(*OnboardWebServer_Response)(nil),         // 19: velez_api.OnboardWebServer.Response
+	(*ApplyWebServerOnboarding_Request)(nil),  // 20: velez_api.ApplyWebServerOnboarding.Request
+	(*ApplyWebServerOnboarding_Response)(nil), // 21: velez_api.ApplyWebServerOnboarding.Response
+	(*timestamppb.Timestamp)(nil),             // 22: google.protobuf.Timestamp
+	(*Paging)(nil),                            // 23: velez_api.Paging
+	(*ProvisioningTask)(nil),                  // 24: velez_api.ProvisioningTask
 }
 var file_webserver_api_proto_depIdxs = []int32{
-	19, // 0: velez_api.WebServer.created_at:type_name -> google.protobuf.Timestamp
-	20, // 1: velez_api.ListWebServers.Request.paging:type_name -> velez_api.Paging
+	22, // 0: velez_api.WebServer.created_at:type_name -> google.protobuf.Timestamp
+	23, // 1: velez_api.ListWebServers.Request.paging:type_name -> velez_api.Paging
 	0,  // 2: velez_api.ListWebServers.Response.instances:type_name -> velez_api.WebServer
-	21, // 3: velez_api.ListWebServers.Response.provisioning:type_name -> velez_api.ProvisioningTask
+	24, // 3: velez_api.ListWebServers.Response.provisioning:type_name -> velez_api.ProvisioningTask
 	0,  // 4: velez_api.GetWebServer.Response.instance:type_name -> velez_api.WebServer
-	7,  // 5: velez_api.WebServerAPI.CreateWebServer:input_type -> velez_api.CreateWebServer.Request
-	15, // 6: velez_api.WebServerAPI.OnboardWebServer:input_type -> velez_api.OnboardWebServer.Request
-	17, // 7: velez_api.WebServerAPI.ApplyWebServerOnboarding:input_type -> velez_api.ApplyWebServerOnboarding.Request
-	9,  // 8: velez_api.WebServerAPI.ListWebServers:input_type -> velez_api.ListWebServers.Request
-	11, // 9: velez_api.WebServerAPI.GetWebServer:input_type -> velez_api.GetWebServer.Request
-	13, // 10: velez_api.WebServerAPI.DropWebServer:input_type -> velez_api.DropWebServer.Request
-	8,  // 11: velez_api.WebServerAPI.CreateWebServer:output_type -> velez_api.CreateWebServer.Response
-	16, // 12: velez_api.WebServerAPI.OnboardWebServer:output_type -> velez_api.OnboardWebServer.Response
-	18, // 13: velez_api.WebServerAPI.ApplyWebServerOnboarding:output_type -> velez_api.ApplyWebServerOnboarding.Response
-	10, // 14: velez_api.WebServerAPI.ListWebServers:output_type -> velez_api.ListWebServers.Response
-	12, // 15: velez_api.WebServerAPI.GetWebServer:output_type -> velez_api.GetWebServer.Response
-	14, // 16: velez_api.WebServerAPI.DropWebServer:output_type -> velez_api.DropWebServer.Response
-	11, // [11:17] is the sub-list for method output_type
-	5,  // [5:11] is the sub-list for method input_type
+	8,  // 5: velez_api.WebServerAPI.CreateWebServer:input_type -> velez_api.CreateWebServer.Request
+	18, // 6: velez_api.WebServerAPI.OnboardWebServer:input_type -> velez_api.OnboardWebServer.Request
+	20, // 7: velez_api.WebServerAPI.ApplyWebServerOnboarding:input_type -> velez_api.ApplyWebServerOnboarding.Request
+	10, // 8: velez_api.WebServerAPI.ListWebServers:input_type -> velez_api.ListWebServers.Request
+	12, // 9: velez_api.WebServerAPI.GetWebServer:input_type -> velez_api.GetWebServer.Request
+	14, // 10: velez_api.WebServerAPI.ReloadWebServer:input_type -> velez_api.ReloadWebServer.Request
+	16, // 11: velez_api.WebServerAPI.DropWebServer:input_type -> velez_api.DropWebServer.Request
+	9,  // 12: velez_api.WebServerAPI.CreateWebServer:output_type -> velez_api.CreateWebServer.Response
+	19, // 13: velez_api.WebServerAPI.OnboardWebServer:output_type -> velez_api.OnboardWebServer.Response
+	21, // 14: velez_api.WebServerAPI.ApplyWebServerOnboarding:output_type -> velez_api.ApplyWebServerOnboarding.Response
+	11, // 15: velez_api.WebServerAPI.ListWebServers:output_type -> velez_api.ListWebServers.Response
+	13, // 16: velez_api.WebServerAPI.GetWebServer:output_type -> velez_api.GetWebServer.Response
+	15, // 17: velez_api.WebServerAPI.ReloadWebServer:output_type -> velez_api.ReloadWebServer.Response
+	17, // 18: velez_api.WebServerAPI.DropWebServer:output_type -> velez_api.DropWebServer.Response
+	12, // [12:19] is the sub-list for method output_type
+	5,  // [5:12] is the sub-list for method input_type
 	5,  // [5:5] is the sub-list for extension type_name
 	5,  // [5:5] is the sub-list for extension extendee
 	0,  // [0:5] is the sub-list for field type_name
@@ -1141,15 +1287,15 @@ func file_webserver_api_proto_init() {
 		return
 	}
 	file_velez_common_proto_init()
-	file_webserver_api_proto_msgTypes[7].OneofWrappers = []any{}
-	file_webserver_api_proto_msgTypes[15].OneofWrappers = []any{}
+	file_webserver_api_proto_msgTypes[8].OneofWrappers = []any{}
+	file_webserver_api_proto_msgTypes[18].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_webserver_api_proto_rawDesc), len(file_webserver_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   19,
+			NumMessages:   22,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

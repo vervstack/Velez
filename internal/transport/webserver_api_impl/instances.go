@@ -85,6 +85,19 @@ func (impl *Impl) DropWebServer(
 	return resp, nil
 }
 
+func (impl *Impl) ReloadWebServer(
+	ctx context.Context, req *pb.ReloadWebServer_Request,
+) (*pb.ReloadWebServer_Response, error) {
+	validatorOutput, err := impl.webServerService.ReloadInstance(ctx, req.GetName())
+	if err != nil {
+		return nil, rerrors.Wrap(err, "error reloading WebServer")
+	}
+
+	resp := &pb.ReloadWebServer_Response{IsReloaded: true, ValidatorOutput: validatorOutput}
+
+	return resp, nil
+}
+
 func toPbWebServer(instance domain.WebServer) *pb.WebServer {
 	return &pb.WebServer{
 		Name:              instance.Name,

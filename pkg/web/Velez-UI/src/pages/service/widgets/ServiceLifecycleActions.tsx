@@ -14,9 +14,11 @@ import {DeploymentStatus} from "@/app/api/velez";
 import Button from "@/components/base/Button.tsx";
 import RemoveServiceDialog from "@/dialogs/RemoveServiceDialog/RemoveServiceDialog.tsx";
 import RemoveWebServerDialog from "@/dialogs/RemoveWebServerDialog/RemoveWebServerDialog.tsx";
+import WebServerReloadErrorDialog from "@/dialogs/WebServerReloadErrorDialog/WebServerReloadErrorDialog.tsx";
 import TailscaleSidecarDialog from "@/dialogs/TailscaleSidecarDialog/TailscaleSidecarDialog.tsx"
 import DeployMenu from "@/pages/service/widgets/DeployMenu.tsx";
 import ServiceProxyButton from "@/pages/service/widgets/ServiceProxyButton.tsx";
+import {useReloadWebServerMutation} from "@/processes/queries/webserver.ts";
 
 interface Props {
     serviceName: string;
@@ -30,6 +32,8 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
     const deploymentsQuery = ListDeploymentsByServiceNameQuery(serviceName);
     const {isInFlight} = useUpgradeProgress(serviceName);
     const isConnectingTailscale = useIsConnectServicePending(serviceName)
+    const isWebServer = serviceQuery.data?.labels?.includes(WEBSERVER_LABEL) ?? false;
+    const reloadWebServer = useReloadWebServerMutation();
 
     const serviceState = serviceQuery.data?.status || DeploymentStatus.DEPLOYMENT_STATUS_UNKNOWN;
 
@@ -94,6 +98,23 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
         OpenDialog(<TailscaleSidecarDialog key={serviceName} serviceName={serviceName}/>)
     }
 
+    function handleWebServerReload() {
+        reloadWebServer.mutateAsync({name: serviceName})
+            .then(() => {
+                const toast: Toast = {title: "WebServer reloaded", description: serviceName, level: "Info"} as Toast;
+                toaster.bake(toast);
+            })
+            .catch((e: Error) => {
+                OpenDialog(
+                    <WebServerReloadErrorDialog
+                        serviceName={serviceName}
+                        output={e.message}
+                        onClose={CloseDialog}
+                    />
+                );
+            });
+    }
+
     return (
         <div className={cls.ServiceLifecycleActionsContainer}>
             <Button
@@ -106,6 +127,15 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
             <Button onClick={handleRestart} disabled={isInFlight}>
                 {serviceState == DeploymentStatus.RUNNING ? '↺ Restart' : '▶ Start'}
             </Button>
+
+            {isWebServer && (
+                <Button
+                    onClick={handleWebServerReload}
+                    disabled={isInFlight || reloadWebServer.isPending || serviceState != DeploymentStatus.RUNNING}
+                >
+                    ↻ Reload
+                </Button>
+            )}
 
             <Button onClick={openDeployMenu} disabled={isInFlight}>
                 + Deploy

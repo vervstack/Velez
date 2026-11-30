@@ -14,4 +14,7 @@ var (
 	ErrWebServerInvalidName = rerrors.New(
 		"WebServer name must be 2–32 letters, digits, underscores or hyphens, starting with a letter or digit",
 		codes.InvalidArgument)
+	ErrWebServerNotRunning = rerrors.New("the WebServer container is not running", codes.FailedPrecondition)
+	ErrWebServerNotManaged = rerrors.New(
+		"the WebServer container is not managed by Velez yet", codes.FailedPrecondition)
 )

@@ -59,6 +59,17 @@ export type GetWebServerResponse = {
 
 export type GetWebServer = Record<string, never>;
 
+export type ReloadWebServerRequest = {
+  name?: string;
+};
+
+export type ReloadWebServerResponse = {
+  isReloaded?: boolean;
+  validatorOutput?: string;
+};
+
+export type ReloadWebServer = Record<string, never>;
+
 export type DropWebServerRequest = {
   name?: string;
 };
@@ -111,6 +122,9 @@ export class WebServerAPI {
   }
   static GetWebServer(this:void, req: GetWebServerRequest, initReq?: fm.InitReq): Promise<GetWebServerResponse> {
     return fm.fetchRequest<GetWebServerResponse>(`/api/webserver/get`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static ReloadWebServer(this:void, req: ReloadWebServerRequest, initReq?: fm.InitReq): Promise<ReloadWebServerResponse> {
+    return fm.fetchRequest<ReloadWebServerResponse>(`/api/webserver/reload`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
   }
   static DropWebServer(this:void, req: DropWebServerRequest, initReq?: fm.InitReq): Promise<DropWebServerResponse> {
     return fm.fetchRequest<DropWebServerResponse>(`/api/webserver/drop`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});

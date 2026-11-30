@@ -1,6 +1,6 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query"
 
-import type {CreateWebServerRequest, DropWebServerRequest} from "@/app/api/velez/webserver_api.pb"
+import type {CreateWebServerRequest, DropWebServerRequest, ReloadWebServerRequest} from "@/app/api/velez/webserver_api.pb"
 import {queryClient} from "@/app/queryClient.ts"
 import {webServerService} from "@/processes/api/webserver.ts"
 import {provisioningRefetchInterval} from "@/processes/mappings/provisioning.ts"
@@ -45,6 +45,12 @@ export function useDropWebServerMutation() {
             void queryClient.invalidateQueries({queryKey: WEB_SERVERS_QUERY_KEY})
             void queryClient.invalidateQueries({queryKey: SERVICES_QUERY_KEY})
         },
+    })
+}
+
+export function useReloadWebServerMutation() {
+    return useMutation({
+        mutationFn: (req: ReloadWebServerRequest) => webServerService.reloadWebServer(req),
     })
 }
 

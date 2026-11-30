@@ -4,6 +4,8 @@ package e2e
 
 import (
 	"context"
+	"encoding/base64"
+	"io"
 	"net/http"
 	"slices"
 	"strconv"
@@ -466,4 +468,96 @@ func (s *WebServerSuite) Test_OnboardClusterBinding() {
 	}
 
 	requireWebServerHTTP(t, env, webServerPublishedPort(t, source))
+}
+
+func (s *WebServerSuite) Test_Reload() {
+	t := s.T()
+	t.Parallel()
+
+	name := "web-reload-" + string(s.plane.Mode)
+	env := s.plane.NewEnvironment(t, WithContainerSuffix(name))
+	containerName := name + "_" + name
+	volumeName := name + "_conf"
+	client := velez_api.NewWebServerAPIClient(env.grpcConn)
+	removeWebServerFixtureOnCleanup(t, env, containerName, volumeName)
+
+	httpPort := uint32(18080)
+	httpsPort := uint32(18443)
+	req := newWebServerFixtureRequest(name)
+	req.HttpPort = &httpPort
+	req.HttpsPort = &httpsPort
+	created, err := client.CreateWebServer(t.Context(), req)
+	require.NoError(t, err)
+	createTask := env.AwaitTask(t, created.GetEntityId(), created.GetAction())
+	require.Equal(t, velez_api.TaskStatus_DONE, createTask.GetStatus(), createTask.GetError())
+
+	docker := env.DockerClient()
+	before, err := docker.ContainerInspect(t.Context(), containerName)
+	require.NoError(t, err)
+	requireWebServerBody(t, env, httpPort, "/", "", "WebServer is running")
+
+	site := `server { listen 80; server_name reload.test; location / { return 200 "reloaded-config"; } }`
+	writeWebServerSite(t, docker, before.ID, site)
+
+	reloadReq := &velez_api.ReloadWebServer_Request{Name: name}
+	reloaded, err := client.ReloadWebServer(t.Context(), reloadReq)
+	require.NoError(t, err)
+	require.True(t, reloaded.GetIsReloaded())
+	require.NotEmpty(t, reloaded.GetValidatorOutput())
+
+	requireWebServerBody(t, env, httpPort, "/", "reload.test", "reloaded-config")
+
+	after, err := docker.ContainerInspect(t.Context(), containerName)
+	require.NoError(t, err)
+	require.Equal(t, before.ID, after.ID)
+	require.Equal(t, before.State.StartedAt, after.State.StartedAt)
+
+	brokenSite := `server { listen 80; server_name reload.test; location / { return 200 "broken-config" } }`
+	writeWebServerSite(t, docker, before.ID, brokenSite)
+
+	_, err = client.ReloadWebServer(t.Context(), reloadReq)
+	require.Error(t, err)
+	require.ErrorContains(t, err, "nginx -t failed")
+
+	requireWebServerBody(t, env, httpPort, "/", "reload.test", "reloaded-config")
+}
+
+func writeWebServerSite(t *testing.T, docker client.APIClient, containerID, content string) {
+	t.Helper()
+
+	encoded := base64.StdEncoding.EncodeToString([]byte(content))
+	execInContainer(t, docker, containerID, "sh", "-c",
+		"echo "+encoded+" | base64 -d > "+webServerSitesPath+"/reload.conf")
+}
+
+func requireWebServerBody(t *testing.T, env *TestEnvironment, port uint32, path, host, body string) {
+	t.Helper()
+
+	httpClient := env.DindHttpClient()
+	httpClient.Timeout = 2 * time.Second
+	address := "http://" + dindGatewayAddr(t, int(port)) + path
+
+	require.Eventually(t, func() bool {
+		req, err := http.NewRequestWithContext(t.Context(), http.MethodGet, address, nil)
+		if err != nil {
+			return false
+		}
+
+		if host != "" {
+			req.Host = host
+		}
+
+		resp, err := httpClient.Do(req)
+		if err != nil {
+			return false
+		}
+		defer func() { _ = resp.Body.Close() }()
+
+		payload, err := io.ReadAll(resp.Body)
+		if err != nil {
+			return false
+		}
+
+		return resp.StatusCode == http.StatusOK && strings.Contains(string(payload), body)
+	}, 10*time.Second, 200*time.Millisecond)
 }

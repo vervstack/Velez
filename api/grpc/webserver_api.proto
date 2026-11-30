@@ -48,6 +48,13 @@ service WebServerAPI {
     };
   }
 
+  rpc ReloadWebServer(ReloadWebServer.Request) returns (ReloadWebServer.Response) {
+    option (google.api.http) = {
+      post: "/api/webserver/reload"
+      body: "*"
+    };
+  }
+
   rpc DropWebServer(DropWebServer.Request) returns (DropWebServer.Response) {
     option (google.api.http) = {
       post: "/api/webserver/drop"
@@ -102,6 +109,17 @@ message GetWebServer {
   }
   message Response {
     WebServer instance = 1;
+  }
+}
+
+message ReloadWebServer {
+  message Request {
+    string name = 1;
+  }
+  message Response {
+    bool is_reloaded = 1;
+    // Full output of `nginx -t` run inside the container before the reload.
+    string validator_output = 2;
   }
 }
 

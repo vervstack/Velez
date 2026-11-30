@@ -1,0 +1,20 @@
+.WebServerReloadErrorDialogContainer {
+}
+
+.Description {
+    margin: 0 0 0.5rem;
+}
+
+.Output {
+    margin: 0 0 0.75rem;
+    padding: 0.5rem 0.625rem;
+    background: var(--bg3);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--fg-mid);
+    white-space: pre-wrap;
+    overflow-x: auto;
+    max-height: 20rem;
+    overflow-y: auto;
+}

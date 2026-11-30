@@ -24,6 +24,7 @@ const (
 	WebServerAPI_ApplyWebServerOnboarding_FullMethodName = "/velez_api.WebServerAPI/ApplyWebServerOnboarding"
 	WebServerAPI_ListWebServers_FullMethodName           = "/velez_api.WebServerAPI/ListWebServers"
 	WebServerAPI_GetWebServer_FullMethodName             = "/velez_api.WebServerAPI/GetWebServer"
+	WebServerAPI_ReloadWebServer_FullMethodName          = "/velez_api.WebServerAPI/ReloadWebServer"
 	WebServerAPI_DropWebServer_FullMethodName            = "/velez_api.WebServerAPI/DropWebServer"
 )
 
@@ -38,6 +39,7 @@ type WebServerAPIClient interface {
 	ApplyWebServerOnboarding(ctx context.Context, in *ApplyWebServerOnboarding_Request, opts ...grpc.CallOption) (*ApplyWebServerOnboarding_Response, error)
 	ListWebServers(ctx context.Context, in *ListWebServers_Request, opts ...grpc.CallOption) (*ListWebServers_Response, error)
 	GetWebServer(ctx context.Context, in *GetWebServer_Request, opts ...grpc.CallOption) (*GetWebServer_Response, error)
+	ReloadWebServer(ctx context.Context, in *ReloadWebServer_Request, opts ...grpc.CallOption) (*ReloadWebServer_Response, error)
 	DropWebServer(ctx context.Context, in *DropWebServer_Request, opts ...grpc.CallOption) (*DropWebServer_Response, error)
 }
 
@@ -99,6 +101,16 @@ func (c *webServerAPIClient) GetWebServer(ctx context.Context, in *GetWebServer_
 	return out, nil
 }
 
+func (c *webServerAPIClient) ReloadWebServer(ctx context.Context, in *ReloadWebServer_Request, opts ...grpc.CallOption) (*ReloadWebServer_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ReloadWebServer_Response)
+	err := c.cc.Invoke(ctx, WebServerAPI_ReloadWebServer_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *webServerAPIClient) DropWebServer(ctx context.Context, in *DropWebServer_Request, opts ...grpc.CallOption) (*DropWebServer_Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(DropWebServer_Response)
@@ -120,6 +132,7 @@ type WebServerAPIServer interface {
 	ApplyWebServerOnboarding(context.Context, *ApplyWebServerOnboarding_Request) (*ApplyWebServerOnboarding_Response, error)
 	ListWebServers(context.Context, *ListWebServers_Request) (*ListWebServers_Response, error)
 	GetWebServer(context.Context, *GetWebServer_Request) (*GetWebServer_Response, error)
+	ReloadWebServer(context.Context, *ReloadWebServer_Request) (*ReloadWebServer_Response, error)
 	DropWebServer(context.Context, *DropWebServer_Request) (*DropWebServer_Response, error)
 	mustEmbedUnimplementedWebServerAPIServer()
 }
@@ -145,6 +158,9 @@ func (UnimplementedWebServerAPIServer) ListWebServers(context.Context, *ListWebS
 }
 func (UnimplementedWebServerAPIServer) GetWebServer(context.Context, *GetWebServer_Request) (*GetWebServer_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetWebServer not implemented")
+}
+func (UnimplementedWebServerAPIServer) ReloadWebServer(context.Context, *ReloadWebServer_Request) (*ReloadWebServer_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ReloadWebServer not implemented")
 }
 func (UnimplementedWebServerAPIServer) DropWebServer(context.Context, *DropWebServer_Request) (*DropWebServer_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method DropWebServer not implemented")
@@ -260,6 +276,24 @@ func _WebServerAPI_GetWebServer_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
+func _WebServerAPI_ReloadWebServer_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ReloadWebServer_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WebServerAPIServer).ReloadWebServer(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WebServerAPI_ReloadWebServer_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WebServerAPIServer).ReloadWebServer(ctx, req.(*ReloadWebServer_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _WebServerAPI_DropWebServer_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DropWebServer_Request)
 	if err := dec(in); err != nil {
@@ -304,6 +338,10 @@ var WebServerAPI_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetWebServer",
 			Handler:    _WebServerAPI_GetWebServer_Handler,
+		},
+		{
+			MethodName: "ReloadWebServer",
+			Handler:    _WebServerAPI_ReloadWebServer_Handler,
 		},
 		{
 			MethodName: "DropWebServer",

@@ -2,10 +2,15 @@ import {WebServerAPI} from "@/app/api/velez/webserver_api.pb"
 import type {
     ApplyWebServerOnboardingRequest,
     CreateWebServerRequest,
+    CreateWebServerSiteRequest,
     DropWebServerRequest,
+    GetWebServerConfigRequest,
     GetWebServerRequest,
+    ListWebServerConfigsRequest,
     OnboardWebServerRequest,
+    PutWebServerConfigRequest,
     ReloadWebServerRequest,
+    SetWebServerSiteEnabledRequest,
 } from "@/app/api/velez/webserver_api.pb"
 import {ApiService} from "@/processes/ApiService.ts"
 
@@ -36,6 +41,26 @@ class WebServerService extends ApiService {
 
     reloadWebServer(req: ReloadWebServerRequest) {
         return this.mutate((initReq) => WebServerAPI.ReloadWebServer(req, initReq))
+    }
+
+    listConfigs(req: ListWebServerConfigsRequest) {
+        return this.execute((initReq) => WebServerAPI.ListWebServerConfigs(req, initReq))
+    }
+
+    getConfig(req: GetWebServerConfigRequest) {
+        return this.execute((initReq) => WebServerAPI.GetWebServerConfig(req, initReq))
+    }
+
+    putConfig(req: PutWebServerConfigRequest) {
+        return this.mutate((initReq) => WebServerAPI.PutWebServerConfig(req, initReq))
+    }
+
+    createSite(req: CreateWebServerSiteRequest) {
+        return this.mutate((initReq) => WebServerAPI.CreateWebServerSite(req, initReq))
+    }
+
+    setSiteEnabled(req: SetWebServerSiteEnabledRequest) {
+        return this.mutate((initReq) => WebServerAPI.SetWebServerSiteEnabled(req, initReq))
     }
 }
 

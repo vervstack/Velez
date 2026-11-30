@@ -10,6 +10,12 @@ import * as GoogleProtobufTimestamp from "./google/protobuf/timestamp.pb";
 import * as VelezApiVelezCommon from "./velez_common.pb";
 
 
+export enum WebServerConfigSaveMode {
+  WEB_SERVER_CONFIG_SAVE_MODE_UNSPECIFIED = "WEB_SERVER_CONFIG_SAVE_MODE_UNSPECIFIED",
+  WEB_SERVER_CONFIG_SAVE_MODE_VALIDATE = "WEB_SERVER_CONFIG_SAVE_MODE_VALIDATE",
+  WEB_SERVER_CONFIG_SAVE_MODE_APPLY = "WEB_SERVER_CONFIG_SAVE_MODE_APPLY",
+}
+
 export type WebServer = {
   name?: string;
   image?: string;
@@ -107,6 +113,71 @@ export type ApplyWebServerOnboardingResponse = {
 
 export type ApplyWebServerOnboarding = Record<string, never>;
 
+export type WebServerConfigFile = {
+  fileName?: string;
+  isEnabled?: boolean;
+  isBase?: boolean;
+};
+
+export type ListWebServerConfigsRequest = {
+  name?: string;
+};
+
+export type ListWebServerConfigsResponse = {
+  files?: WebServerConfigFile[];
+};
+
+export type ListWebServerConfigs = Record<string, never>;
+
+export type GetWebServerConfigRequest = {
+  name?: string;
+  fileName?: string;
+};
+
+export type GetWebServerConfigResponse = {
+  content?: string;
+};
+
+export type GetWebServerConfig = Record<string, never>;
+
+export type PutWebServerConfigRequest = {
+  name?: string;
+  fileName?: string;
+  content?: string;
+  saveMode?: WebServerConfigSaveMode;
+};
+
+export type PutWebServerConfigResponse = {
+  isSaved?: boolean;
+  validatorOutput?: string;
+};
+
+export type PutWebServerConfig = Record<string, never>;
+
+export type CreateWebServerSiteRequest = {
+  name?: string;
+  fileName?: string;
+  content?: string;
+};
+
+export type CreateWebServerSiteResponse = {
+  isCreated?: boolean;
+};
+
+export type CreateWebServerSite = Record<string, never>;
+
+export type SetWebServerSiteEnabledRequest = {
+  name?: string;
+  fileName?: string;
+  isEnabled?: boolean;
+};
+
+export type SetWebServerSiteEnabledResponse = {
+  isEnabled?: boolean;
+};
+
+export type SetWebServerSiteEnabled = Record<string, never>;
+
 export class WebServerAPI {
   static CreateWebServer(this:void, req: CreateWebServerRequest, initReq?: fm.InitReq): Promise<CreateWebServerResponse> {
     return fm.fetchRequest<CreateWebServerResponse>(`/api/webserver/create`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
@@ -128,5 +199,20 @@ export class WebServerAPI {
   }
   static DropWebServer(this:void, req: DropWebServerRequest, initReq?: fm.InitReq): Promise<DropWebServerResponse> {
     return fm.fetchRequest<DropWebServerResponse>(`/api/webserver/drop`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static ListWebServerConfigs(this:void, req: ListWebServerConfigsRequest, initReq?: fm.InitReq): Promise<ListWebServerConfigsResponse> {
+    return fm.fetchRequest<ListWebServerConfigsResponse>(`/api/webserver/configs/list`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static GetWebServerConfig(this:void, req: GetWebServerConfigRequest, initReq?: fm.InitReq): Promise<GetWebServerConfigResponse> {
+    return fm.fetchRequest<GetWebServerConfigResponse>(`/api/webserver/configs/get`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static PutWebServerConfig(this:void, req: PutWebServerConfigRequest, initReq?: fm.InitReq): Promise<PutWebServerConfigResponse> {
+    return fm.fetchRequest<PutWebServerConfigResponse>(`/api/webserver/configs/put`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static CreateWebServerSite(this:void, req: CreateWebServerSiteRequest, initReq?: fm.InitReq): Promise<CreateWebServerSiteResponse> {
+    return fm.fetchRequest<CreateWebServerSiteResponse>(`/api/webserver/configs/create_site`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static SetWebServerSiteEnabled(this:void, req: SetWebServerSiteEnabledRequest, initReq?: fm.InitReq): Promise<SetWebServerSiteEnabledResponse> {
+    return fm.fetchRequest<SetWebServerSiteEnabledResponse>(`/api/webserver/configs/set_site_enabled`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
   }
 }

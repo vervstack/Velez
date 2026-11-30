@@ -335,6 +335,7 @@ type HaproxyService interface {
 	) (instance domain.HaproxyInstance, containerId string, err error)
 }
 
+//nolint:interfacebloat // instance lifecycle + config editing seams of one WebServer service
 type WebServerService interface {
 	OnboardInstance(
 		ctx context.Context, req *velez_api.OnboardWebServer_Request,
@@ -345,6 +346,13 @@ type WebServerService interface {
 	GetInstance(ctx context.Context, name string) (domain.WebServer, error)
 	ReloadInstance(ctx context.Context, name string) (validatorOutput string, err error)
 	DropInstance(ctx context.Context, name string) (bool, error)
+	ListConfigs(ctx context.Context, name string) ([]domain.WebServerConfigEntry, error)
+	GetConfig(ctx context.Context, name, fileName string) (string, error)
+	PutConfig(
+		ctx context.Context, name, fileName, content string, saveMode velez_api.WebServerConfigSaveMode,
+	) (validatorOutput string, err error)
+	CreateSite(ctx context.Context, name, fileName, content string) error
+	SetSiteEnabled(ctx context.Context, name, fileName string, isEnabled bool) error
 }
 
 // ServiceConfigResolver - one config per service. Writes go to matreshka

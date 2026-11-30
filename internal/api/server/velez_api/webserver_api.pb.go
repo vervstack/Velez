@@ -24,6 +24,59 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type WebServerConfigSaveMode int32
+
+const (
+	WebServerConfigSaveMode_WEB_SERVER_CONFIG_SAVE_MODE_UNSPECIFIED WebServerConfigSaveMode = 0
+	// Write the content, run `nginx -t`, then restore the previous file. The
+	// live file is never left changed; the validator output is returned.
+	WebServerConfigSaveMode_WEB_SERVER_CONFIG_SAVE_MODE_VALIDATE WebServerConfigSaveMode = 1
+	// Same validation, but a passing config replaces the live file. The caller
+	// applies it with ReloadWebServer.
+	WebServerConfigSaveMode_WEB_SERVER_CONFIG_SAVE_MODE_APPLY WebServerConfigSaveMode = 2
+)
+
+// Enum value maps for WebServerConfigSaveMode.
+var (
+	WebServerConfigSaveMode_name = map[int32]string{
+		0: "WEB_SERVER_CONFIG_SAVE_MODE_UNSPECIFIED",
+		1: "WEB_SERVER_CONFIG_SAVE_MODE_VALIDATE",
+		2: "WEB_SERVER_CONFIG_SAVE_MODE_APPLY",
+	}
+	WebServerConfigSaveMode_value = map[string]int32{
+		"WEB_SERVER_CONFIG_SAVE_MODE_UNSPECIFIED": 0,
+		"WEB_SERVER_CONFIG_SAVE_MODE_VALIDATE":    1,
+		"WEB_SERVER_CONFIG_SAVE_MODE_APPLY":       2,
+	}
+)
+
+func (x WebServerConfigSaveMode) Enum() *WebServerConfigSaveMode {
+	p := new(WebServerConfigSaveMode)
+	*p = x
+	return p
+}
+
+func (x WebServerConfigSaveMode) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (WebServerConfigSaveMode) Descriptor() protoreflect.EnumDescriptor {
+	return file_webserver_api_proto_enumTypes[0].Descriptor()
+}
+
+func (WebServerConfigSaveMode) Type() protoreflect.EnumType {
+	return &file_webserver_api_proto_enumTypes[0]
+}
+
+func (x WebServerConfigSaveMode) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use WebServerConfigSaveMode.Descriptor instead.
+func (WebServerConfigSaveMode) EnumDescriptor() ([]byte, []int) {
+	return file_webserver_api_proto_rawDescGZIP(), []int{0}
+}
+
 type WebServer struct {
 	state             protoimpl.MessageState `protogen:"open.v1"`
 	Name              string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -384,6 +437,252 @@ func (*ApplyWebServerOnboarding) Descriptor() ([]byte, []int) {
 	return file_webserver_api_proto_rawDescGZIP(), []int{7}
 }
 
+// One nginx config file of a WebServer instance. file_name is the canonical
+// site file name (e.g. "site.conf"); a disabled site keeps that same name with
+// is_enabled=false, regardless of the ".disabled" suffix on disk.
+type WebServerConfigFile struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	FileName  string                 `protobuf:"bytes,1,opt,name=file_name,json=fileName,proto3" json:"file_name,omitempty"`
+	IsEnabled bool                   `protobuf:"varint,2,opt,name=is_enabled,json=isEnabled,proto3" json:"is_enabled,omitempty"`
+	// The base nginx.conf is listed read-only: it can be viewed, not edited.
+	IsBase        bool `protobuf:"varint,3,opt,name=is_base,json=isBase,proto3" json:"is_base,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WebServerConfigFile) Reset() {
+	*x = WebServerConfigFile{}
+	mi := &file_webserver_api_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WebServerConfigFile) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WebServerConfigFile) ProtoMessage() {}
+
+func (x *WebServerConfigFile) ProtoReflect() protoreflect.Message {
+	mi := &file_webserver_api_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WebServerConfigFile.ProtoReflect.Descriptor instead.
+func (*WebServerConfigFile) Descriptor() ([]byte, []int) {
+	return file_webserver_api_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *WebServerConfigFile) GetFileName() string {
+	if x != nil {
+		return x.FileName
+	}
+	return ""
+}
+
+func (x *WebServerConfigFile) GetIsEnabled() bool {
+	if x != nil {
+		return x.IsEnabled
+	}
+	return false
+}
+
+func (x *WebServerConfigFile) GetIsBase() bool {
+	if x != nil {
+		return x.IsBase
+	}
+	return false
+}
+
+type ListWebServerConfigs struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListWebServerConfigs) Reset() {
+	*x = ListWebServerConfigs{}
+	mi := &file_webserver_api_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListWebServerConfigs) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListWebServerConfigs) ProtoMessage() {}
+
+func (x *ListWebServerConfigs) ProtoReflect() protoreflect.Message {
+	mi := &file_webserver_api_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListWebServerConfigs.ProtoReflect.Descriptor instead.
+func (*ListWebServerConfigs) Descriptor() ([]byte, []int) {
+	return file_webserver_api_proto_rawDescGZIP(), []int{9}
+}
+
+type GetWebServerConfig struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetWebServerConfig) Reset() {
+	*x = GetWebServerConfig{}
+	mi := &file_webserver_api_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetWebServerConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetWebServerConfig) ProtoMessage() {}
+
+func (x *GetWebServerConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_webserver_api_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetWebServerConfig.ProtoReflect.Descriptor instead.
+func (*GetWebServerConfig) Descriptor() ([]byte, []int) {
+	return file_webserver_api_proto_rawDescGZIP(), []int{10}
+}
+
+type PutWebServerConfig struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PutWebServerConfig) Reset() {
+	*x = PutWebServerConfig{}
+	mi := &file_webserver_api_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PutWebServerConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PutWebServerConfig) ProtoMessage() {}
+
+func (x *PutWebServerConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_webserver_api_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PutWebServerConfig.ProtoReflect.Descriptor instead.
+func (*PutWebServerConfig) Descriptor() ([]byte, []int) {
+	return file_webserver_api_proto_rawDescGZIP(), []int{11}
+}
+
+// Creates a new site config in conf.d, disabled by default (".conf.disabled"
+// on disk); enable it with SetWebServerSiteEnabled.
+type CreateWebServerSite struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateWebServerSite) Reset() {
+	*x = CreateWebServerSite{}
+	mi := &file_webserver_api_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateWebServerSite) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateWebServerSite) ProtoMessage() {}
+
+func (x *CreateWebServerSite) ProtoReflect() protoreflect.Message {
+	mi := &file_webserver_api_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateWebServerSite.ProtoReflect.Descriptor instead.
+func (*CreateWebServerSite) Descriptor() ([]byte, []int) {
+	return file_webserver_api_proto_rawDescGZIP(), []int{12}
+}
+
+type SetWebServerSiteEnabled struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetWebServerSiteEnabled) Reset() {
+	*x = SetWebServerSiteEnabled{}
+	mi := &file_webserver_api_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetWebServerSiteEnabled) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetWebServerSiteEnabled) ProtoMessage() {}
+
+func (x *SetWebServerSiteEnabled) ProtoReflect() protoreflect.Message {
+	mi := &file_webserver_api_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetWebServerSiteEnabled.ProtoReflect.Descriptor instead.
+func (*SetWebServerSiteEnabled) Descriptor() ([]byte, []int) {
+	return file_webserver_api_proto_rawDescGZIP(), []int{13}
+}
+
 type CreateWebServer_Request struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -400,7 +699,7 @@ type CreateWebServer_Request struct {
 
 func (x *CreateWebServer_Request) Reset() {
 	*x = CreateWebServer_Request{}
-	mi := &file_webserver_api_proto_msgTypes[8]
+	mi := &file_webserver_api_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -412,7 +711,7 @@ func (x *CreateWebServer_Request) String() string {
 func (*CreateWebServer_Request) ProtoMessage() {}
 
 func (x *CreateWebServer_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[8]
+	mi := &file_webserver_api_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -473,7 +772,7 @@ type CreateWebServer_Response struct {
 
 func (x *CreateWebServer_Response) Reset() {
 	*x = CreateWebServer_Response{}
-	mi := &file_webserver_api_proto_msgTypes[9]
+	mi := &file_webserver_api_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -485,7 +784,7 @@ func (x *CreateWebServer_Response) String() string {
 func (*CreateWebServer_Response) ProtoMessage() {}
 
 func (x *CreateWebServer_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[9]
+	mi := &file_webserver_api_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -524,7 +823,7 @@ type ListWebServers_Request struct {
 
 func (x *ListWebServers_Request) Reset() {
 	*x = ListWebServers_Request{}
-	mi := &file_webserver_api_proto_msgTypes[10]
+	mi := &file_webserver_api_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -536,7 +835,7 @@ func (x *ListWebServers_Request) String() string {
 func (*ListWebServers_Request) ProtoMessage() {}
 
 func (x *ListWebServers_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[10]
+	mi := &file_webserver_api_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -570,7 +869,7 @@ type ListWebServers_Response struct {
 
 func (x *ListWebServers_Response) Reset() {
 	*x = ListWebServers_Response{}
-	mi := &file_webserver_api_proto_msgTypes[11]
+	mi := &file_webserver_api_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -582,7 +881,7 @@ func (x *ListWebServers_Response) String() string {
 func (*ListWebServers_Response) ProtoMessage() {}
 
 func (x *ListWebServers_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[11]
+	mi := &file_webserver_api_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -628,7 +927,7 @@ type GetWebServer_Request struct {
 
 func (x *GetWebServer_Request) Reset() {
 	*x = GetWebServer_Request{}
-	mi := &file_webserver_api_proto_msgTypes[12]
+	mi := &file_webserver_api_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -640,7 +939,7 @@ func (x *GetWebServer_Request) String() string {
 func (*GetWebServer_Request) ProtoMessage() {}
 
 func (x *GetWebServer_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[12]
+	mi := &file_webserver_api_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -672,7 +971,7 @@ type GetWebServer_Response struct {
 
 func (x *GetWebServer_Response) Reset() {
 	*x = GetWebServer_Response{}
-	mi := &file_webserver_api_proto_msgTypes[13]
+	mi := &file_webserver_api_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -684,7 +983,7 @@ func (x *GetWebServer_Response) String() string {
 func (*GetWebServer_Response) ProtoMessage() {}
 
 func (x *GetWebServer_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[13]
+	mi := &file_webserver_api_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -716,7 +1015,7 @@ type ReloadWebServer_Request struct {
 
 func (x *ReloadWebServer_Request) Reset() {
 	*x = ReloadWebServer_Request{}
-	mi := &file_webserver_api_proto_msgTypes[14]
+	mi := &file_webserver_api_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -728,7 +1027,7 @@ func (x *ReloadWebServer_Request) String() string {
 func (*ReloadWebServer_Request) ProtoMessage() {}
 
 func (x *ReloadWebServer_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[14]
+	mi := &file_webserver_api_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -762,7 +1061,7 @@ type ReloadWebServer_Response struct {
 
 func (x *ReloadWebServer_Response) Reset() {
 	*x = ReloadWebServer_Response{}
-	mi := &file_webserver_api_proto_msgTypes[15]
+	mi := &file_webserver_api_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -774,7 +1073,7 @@ func (x *ReloadWebServer_Response) String() string {
 func (*ReloadWebServer_Response) ProtoMessage() {}
 
 func (x *ReloadWebServer_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[15]
+	mi := &file_webserver_api_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -813,7 +1112,7 @@ type DropWebServer_Request struct {
 
 func (x *DropWebServer_Request) Reset() {
 	*x = DropWebServer_Request{}
-	mi := &file_webserver_api_proto_msgTypes[16]
+	mi := &file_webserver_api_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -825,7 +1124,7 @@ func (x *DropWebServer_Request) String() string {
 func (*DropWebServer_Request) ProtoMessage() {}
 
 func (x *DropWebServer_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[16]
+	mi := &file_webserver_api_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -858,7 +1157,7 @@ type DropWebServer_Response struct {
 
 func (x *DropWebServer_Response) Reset() {
 	*x = DropWebServer_Response{}
-	mi := &file_webserver_api_proto_msgTypes[17]
+	mi := &file_webserver_api_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -870,7 +1169,7 @@ func (x *DropWebServer_Response) String() string {
 func (*DropWebServer_Response) ProtoMessage() {}
 
 func (x *DropWebServer_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[17]
+	mi := &file_webserver_api_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -915,7 +1214,7 @@ type OnboardWebServer_Request struct {
 
 func (x *OnboardWebServer_Request) Reset() {
 	*x = OnboardWebServer_Request{}
-	mi := &file_webserver_api_proto_msgTypes[18]
+	mi := &file_webserver_api_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -927,7 +1226,7 @@ func (x *OnboardWebServer_Request) String() string {
 func (*OnboardWebServer_Request) ProtoMessage() {}
 
 func (x *OnboardWebServer_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[18]
+	mi := &file_webserver_api_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -982,7 +1281,7 @@ type OnboardWebServer_Response struct {
 
 func (x *OnboardWebServer_Response) Reset() {
 	*x = OnboardWebServer_Response{}
-	mi := &file_webserver_api_proto_msgTypes[19]
+	mi := &file_webserver_api_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -994,7 +1293,7 @@ func (x *OnboardWebServer_Response) String() string {
 func (*OnboardWebServer_Response) ProtoMessage() {}
 
 func (x *OnboardWebServer_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[19]
+	mi := &file_webserver_api_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1040,7 +1339,7 @@ type ApplyWebServerOnboarding_Request struct {
 
 func (x *ApplyWebServerOnboarding_Request) Reset() {
 	*x = ApplyWebServerOnboarding_Request{}
-	mi := &file_webserver_api_proto_msgTypes[20]
+	mi := &file_webserver_api_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1052,7 +1351,7 @@ func (x *ApplyWebServerOnboarding_Request) String() string {
 func (*ApplyWebServerOnboarding_Request) ProtoMessage() {}
 
 func (x *ApplyWebServerOnboarding_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[20]
+	mi := &file_webserver_api_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1085,7 +1384,7 @@ type ApplyWebServerOnboarding_Response struct {
 
 func (x *ApplyWebServerOnboarding_Response) Reset() {
 	*x = ApplyWebServerOnboarding_Response{}
-	mi := &file_webserver_api_proto_msgTypes[21]
+	mi := &file_webserver_api_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1097,7 +1396,7 @@ func (x *ApplyWebServerOnboarding_Response) String() string {
 func (*ApplyWebServerOnboarding_Response) ProtoMessage() {}
 
 func (x *ApplyWebServerOnboarding_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_webserver_api_proto_msgTypes[21]
+	mi := &file_webserver_api_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1125,6 +1424,519 @@ func (x *ApplyWebServerOnboarding_Response) GetAction() string {
 		return x.Action
 	}
 	return ""
+}
+
+type ListWebServerConfigs_Request struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListWebServerConfigs_Request) Reset() {
+	*x = ListWebServerConfigs_Request{}
+	mi := &file_webserver_api_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListWebServerConfigs_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListWebServerConfigs_Request) ProtoMessage() {}
+
+func (x *ListWebServerConfigs_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_webserver_api_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListWebServerConfigs_Request.ProtoReflect.Descriptor instead.
+func (*ListWebServerConfigs_Request) Descriptor() ([]byte, []int) {
+	return file_webserver_api_proto_rawDescGZIP(), []int{9, 0}
+}
+
+func (x *ListWebServerConfigs_Request) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type ListWebServerConfigs_Response struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Files         []*WebServerConfigFile `protobuf:"bytes,1,rep,name=files,proto3" json:"files,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListWebServerConfigs_Response) Reset() {
+	*x = ListWebServerConfigs_Response{}
+	mi := &file_webserver_api_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListWebServerConfigs_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListWebServerConfigs_Response) ProtoMessage() {}
+
+func (x *ListWebServerConfigs_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_webserver_api_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListWebServerConfigs_Response.ProtoReflect.Descriptor instead.
+func (*ListWebServerConfigs_Response) Descriptor() ([]byte, []int) {
+	return file_webserver_api_proto_rawDescGZIP(), []int{9, 1}
+}
+
+func (x *ListWebServerConfigs_Response) GetFiles() []*WebServerConfigFile {
+	if x != nil {
+		return x.Files
+	}
+	return nil
+}
+
+type GetWebServerConfig_Request struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	FileName      string                 `protobuf:"bytes,2,opt,name=file_name,json=fileName,proto3" json:"file_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetWebServerConfig_Request) Reset() {
+	*x = GetWebServerConfig_Request{}
+	mi := &file_webserver_api_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetWebServerConfig_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetWebServerConfig_Request) ProtoMessage() {}
+
+func (x *GetWebServerConfig_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_webserver_api_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetWebServerConfig_Request.ProtoReflect.Descriptor instead.
+func (*GetWebServerConfig_Request) Descriptor() ([]byte, []int) {
+	return file_webserver_api_proto_rawDescGZIP(), []int{10, 0}
+}
+
+func (x *GetWebServerConfig_Request) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *GetWebServerConfig_Request) GetFileName() string {
+	if x != nil {
+		return x.FileName
+	}
+	return ""
+}
+
+type GetWebServerConfig_Response struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Content       string                 `protobuf:"bytes,1,opt,name=content,proto3" json:"content,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetWebServerConfig_Response) Reset() {
+	*x = GetWebServerConfig_Response{}
+	mi := &file_webserver_api_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetWebServerConfig_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetWebServerConfig_Response) ProtoMessage() {}
+
+func (x *GetWebServerConfig_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_webserver_api_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetWebServerConfig_Response.ProtoReflect.Descriptor instead.
+func (*GetWebServerConfig_Response) Descriptor() ([]byte, []int) {
+	return file_webserver_api_proto_rawDescGZIP(), []int{10, 1}
+}
+
+func (x *GetWebServerConfig_Response) GetContent() string {
+	if x != nil {
+		return x.Content
+	}
+	return ""
+}
+
+type PutWebServerConfig_Request struct {
+	state         protoimpl.MessageState  `protogen:"open.v1"`
+	Name          string                  `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	FileName      string                  `protobuf:"bytes,2,opt,name=file_name,json=fileName,proto3" json:"file_name,omitempty"`
+	Content       string                  `protobuf:"bytes,3,opt,name=content,proto3" json:"content,omitempty"`
+	SaveMode      WebServerConfigSaveMode `protobuf:"varint,4,opt,name=save_mode,json=saveMode,proto3,enum=velez_api.WebServerConfigSaveMode" json:"save_mode,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PutWebServerConfig_Request) Reset() {
+	*x = PutWebServerConfig_Request{}
+	mi := &file_webserver_api_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PutWebServerConfig_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PutWebServerConfig_Request) ProtoMessage() {}
+
+func (x *PutWebServerConfig_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_webserver_api_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PutWebServerConfig_Request.ProtoReflect.Descriptor instead.
+func (*PutWebServerConfig_Request) Descriptor() ([]byte, []int) {
+	return file_webserver_api_proto_rawDescGZIP(), []int{11, 0}
+}
+
+func (x *PutWebServerConfig_Request) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *PutWebServerConfig_Request) GetFileName() string {
+	if x != nil {
+		return x.FileName
+	}
+	return ""
+}
+
+func (x *PutWebServerConfig_Request) GetContent() string {
+	if x != nil {
+		return x.Content
+	}
+	return ""
+}
+
+func (x *PutWebServerConfig_Request) GetSaveMode() WebServerConfigSaveMode {
+	if x != nil {
+		return x.SaveMode
+	}
+	return WebServerConfigSaveMode_WEB_SERVER_CONFIG_SAVE_MODE_UNSPECIFIED
+}
+
+type PutWebServerConfig_Response struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	IsSaved bool                   `protobuf:"varint,1,opt,name=is_saved,json=isSaved,proto3" json:"is_saved,omitempty"`
+	// Full output of `nginx -t` run against the written config.
+	ValidatorOutput string `protobuf:"bytes,2,opt,name=validator_output,json=validatorOutput,proto3" json:"validator_output,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *PutWebServerConfig_Response) Reset() {
+	*x = PutWebServerConfig_Response{}
+	mi := &file_webserver_api_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PutWebServerConfig_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PutWebServerConfig_Response) ProtoMessage() {}
+
+func (x *PutWebServerConfig_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_webserver_api_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PutWebServerConfig_Response.ProtoReflect.Descriptor instead.
+func (*PutWebServerConfig_Response) Descriptor() ([]byte, []int) {
+	return file_webserver_api_proto_rawDescGZIP(), []int{11, 1}
+}
+
+func (x *PutWebServerConfig_Response) GetIsSaved() bool {
+	if x != nil {
+		return x.IsSaved
+	}
+	return false
+}
+
+func (x *PutWebServerConfig_Response) GetValidatorOutput() string {
+	if x != nil {
+		return x.ValidatorOutput
+	}
+	return ""
+}
+
+type CreateWebServerSite_Request struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	FileName      string                 `protobuf:"bytes,2,opt,name=file_name,json=fileName,proto3" json:"file_name,omitempty"`
+	Content       string                 `protobuf:"bytes,3,opt,name=content,proto3" json:"content,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateWebServerSite_Request) Reset() {
+	*x = CreateWebServerSite_Request{}
+	mi := &file_webserver_api_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateWebServerSite_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateWebServerSite_Request) ProtoMessage() {}
+
+func (x *CreateWebServerSite_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_webserver_api_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateWebServerSite_Request.ProtoReflect.Descriptor instead.
+func (*CreateWebServerSite_Request) Descriptor() ([]byte, []int) {
+	return file_webserver_api_proto_rawDescGZIP(), []int{12, 0}
+}
+
+func (x *CreateWebServerSite_Request) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CreateWebServerSite_Request) GetFileName() string {
+	if x != nil {
+		return x.FileName
+	}
+	return ""
+}
+
+func (x *CreateWebServerSite_Request) GetContent() string {
+	if x != nil {
+		return x.Content
+	}
+	return ""
+}
+
+type CreateWebServerSite_Response struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	IsCreated     bool                   `protobuf:"varint,1,opt,name=is_created,json=isCreated,proto3" json:"is_created,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateWebServerSite_Response) Reset() {
+	*x = CreateWebServerSite_Response{}
+	mi := &file_webserver_api_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateWebServerSite_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateWebServerSite_Response) ProtoMessage() {}
+
+func (x *CreateWebServerSite_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_webserver_api_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateWebServerSite_Response.ProtoReflect.Descriptor instead.
+func (*CreateWebServerSite_Response) Descriptor() ([]byte, []int) {
+	return file_webserver_api_proto_rawDescGZIP(), []int{12, 1}
+}
+
+func (x *CreateWebServerSite_Response) GetIsCreated() bool {
+	if x != nil {
+		return x.IsCreated
+	}
+	return false
+}
+
+type SetWebServerSiteEnabled_Request struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	FileName      string                 `protobuf:"bytes,2,opt,name=file_name,json=fileName,proto3" json:"file_name,omitempty"`
+	IsEnabled     bool                   `protobuf:"varint,3,opt,name=is_enabled,json=isEnabled,proto3" json:"is_enabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetWebServerSiteEnabled_Request) Reset() {
+	*x = SetWebServerSiteEnabled_Request{}
+	mi := &file_webserver_api_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetWebServerSiteEnabled_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetWebServerSiteEnabled_Request) ProtoMessage() {}
+
+func (x *SetWebServerSiteEnabled_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_webserver_api_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetWebServerSiteEnabled_Request.ProtoReflect.Descriptor instead.
+func (*SetWebServerSiteEnabled_Request) Descriptor() ([]byte, []int) {
+	return file_webserver_api_proto_rawDescGZIP(), []int{13, 0}
+}
+
+func (x *SetWebServerSiteEnabled_Request) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SetWebServerSiteEnabled_Request) GetFileName() string {
+	if x != nil {
+		return x.FileName
+	}
+	return ""
+}
+
+func (x *SetWebServerSiteEnabled_Request) GetIsEnabled() bool {
+	if x != nil {
+		return x.IsEnabled
+	}
+	return false
+}
+
+type SetWebServerSiteEnabled_Response struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	IsEnabled     bool                   `protobuf:"varint,1,opt,name=is_enabled,json=isEnabled,proto3" json:"is_enabled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetWebServerSiteEnabled_Response) Reset() {
+	*x = SetWebServerSiteEnabled_Response{}
+	mi := &file_webserver_api_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetWebServerSiteEnabled_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetWebServerSiteEnabled_Response) ProtoMessage() {}
+
+func (x *SetWebServerSiteEnabled_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_webserver_api_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetWebServerSiteEnabled_Response.ProtoReflect.Descriptor instead.
+func (*SetWebServerSiteEnabled_Response) Descriptor() ([]byte, []int) {
+	return file_webserver_api_proto_rawDescGZIP(), []int{13, 1}
+}
+
+func (x *SetWebServerSiteEnabled_Response) GetIsEnabled() bool {
+	if x != nil {
+		return x.IsEnabled
+	}
+	return false
 }
 
 var File_webserver_api_proto protoreflect.FileDescriptor
@@ -1204,7 +2016,53 @@ const file_webserver_api_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x1a?\n" +
 	"\bResponse\x12\x1b\n" +
 	"\tentity_id\x18\x01 \x01(\tR\bentityId\x12\x16\n" +
-	"\x06action\x18\x02 \x01(\tR\x06action2\x8f\a\n" +
+	"\x06action\x18\x02 \x01(\tR\x06action\"j\n" +
+	"\x13WebServerConfigFile\x12\x1b\n" +
+	"\tfile_name\x18\x01 \x01(\tR\bfileName\x12\x1d\n" +
+	"\n" +
+	"is_enabled\x18\x02 \x01(\bR\tisEnabled\x12\x17\n" +
+	"\ais_base\x18\x03 \x01(\bR\x06isBase\"w\n" +
+	"\x14ListWebServerConfigs\x1a\x1d\n" +
+	"\aRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x1a@\n" +
+	"\bResponse\x124\n" +
+	"\x05files\x18\x01 \x03(\v2\x1e.velez_api.WebServerConfigFileR\x05files\"v\n" +
+	"\x12GetWebServerConfig\x1a:\n" +
+	"\aRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1b\n" +
+	"\tfile_name\x18\x02 \x01(\tR\bfileName\x1a$\n" +
+	"\bResponse\x12\x18\n" +
+	"\acontent\x18\x01 \x01(\tR\acontent\"\xfe\x01\n" +
+	"\x12PutWebServerConfig\x1a\x95\x01\n" +
+	"\aRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1b\n" +
+	"\tfile_name\x18\x02 \x01(\tR\bfileName\x12\x18\n" +
+	"\acontent\x18\x03 \x01(\tR\acontent\x12?\n" +
+	"\tsave_mode\x18\x04 \x01(\x0e2\".velez_api.WebServerConfigSaveModeR\bsaveMode\x1aP\n" +
+	"\bResponse\x12\x19\n" +
+	"\bis_saved\x18\x01 \x01(\bR\aisSaved\x12)\n" +
+	"\x10validator_output\x18\x02 \x01(\tR\x0fvalidatorOutput\"\x96\x01\n" +
+	"\x13CreateWebServerSite\x1aT\n" +
+	"\aRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1b\n" +
+	"\tfile_name\x18\x02 \x01(\tR\bfileName\x12\x18\n" +
+	"\acontent\x18\x03 \x01(\tR\acontent\x1a)\n" +
+	"\bResponse\x12\x1d\n" +
+	"\n" +
+	"is_created\x18\x01 \x01(\bR\tisCreated\"\x9f\x01\n" +
+	"\x17SetWebServerSiteEnabled\x1aY\n" +
+	"\aRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1b\n" +
+	"\tfile_name\x18\x02 \x01(\tR\bfileName\x12\x1d\n" +
+	"\n" +
+	"is_enabled\x18\x03 \x01(\bR\tisEnabled\x1a)\n" +
+	"\bResponse\x12\x1d\n" +
+	"\n" +
+	"is_enabled\x18\x01 \x01(\bR\tisEnabled*\x97\x01\n" +
+	"\x17WebServerConfigSaveMode\x12+\n" +
+	"'WEB_SERVER_CONFIG_SAVE_MODE_UNSPECIFIED\x10\x00\x12(\n" +
+	"$WEB_SERVER_CONFIG_SAVE_MODE_VALIDATE\x10\x01\x12%\n" +
+	"!WEB_SERVER_CONFIG_SAVE_MODE_APPLY\x10\x022\xfe\f\n" +
 	"\fWebServerAPI\x12|\n" +
 	"\x0fCreateWebServer\x12\".velez_api.CreateWebServer.Request\x1a#.velez_api.CreateWebServer.Response\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/api/webserver/create\x12\x80\x01\n" +
 	"\x10OnboardWebServer\x12#.velez_api.OnboardWebServer.Request\x1a$.velez_api.OnboardWebServer.Response\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/api/webserver/onboard\x12\x9e\x01\n" +
@@ -1212,7 +2070,12 @@ const file_webserver_api_proto_rawDesc = "" +
 	"\x0eListWebServers\x12!.velez_api.ListWebServers.Request\x1a\".velez_api.ListWebServers.Response\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/webserver/list\x12p\n" +
 	"\fGetWebServer\x12\x1f.velez_api.GetWebServer.Request\x1a .velez_api.GetWebServer.Response\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/api/webserver/get\x12|\n" +
 	"\x0fReloadWebServer\x12\".velez_api.ReloadWebServer.Request\x1a#.velez_api.ReloadWebServer.Response\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/api/webserver/reload\x12t\n" +
-	"\rDropWebServer\x12 .velez_api.DropWebServer.Request\x1a!.velez_api.DropWebServer.Response\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/webserver/dropBC\x92\x82\x19\x10@vervstack/velezZ-go.vervstack.ru/velez/pkg/velez_api;velez_apib\x06proto3"
+	"\rDropWebServer\x12 .velez_api.DropWebServer.Request\x1a!.velez_api.DropWebServer.Response\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/webserver/drop\x12\x91\x01\n" +
+	"\x14ListWebServerConfigs\x12'.velez_api.ListWebServerConfigs.Request\x1a(.velez_api.ListWebServerConfigs.Response\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/api/webserver/configs/list\x12\x8a\x01\n" +
+	"\x12GetWebServerConfig\x12%.velez_api.GetWebServerConfig.Request\x1a&.velez_api.GetWebServerConfig.Response\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/webserver/configs/get\x12\x8a\x01\n" +
+	"\x12PutWebServerConfig\x12%.velez_api.PutWebServerConfig.Request\x1a&.velez_api.PutWebServerConfig.Response\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/webserver/configs/put\x12\x95\x01\n" +
+	"\x13CreateWebServerSite\x12&.velez_api.CreateWebServerSite.Request\x1a'.velez_api.CreateWebServerSite.Response\"-\x82\xd3\xe4\x93\x02':\x01*\"\"/api/webserver/configs/create_site\x12\xa6\x01\n" +
+	"\x17SetWebServerSiteEnabled\x12*.velez_api.SetWebServerSiteEnabled.Request\x1a+.velez_api.SetWebServerSiteEnabled.Response\"2\x82\xd3\xe4\x93\x02,:\x01*\"'/api/webserver/configs/set_site_enabledBC\x92\x82\x19\x10@vervstack/velezZ-go.vervstack.ru/velez/pkg/velez_api;velez_apib\x06proto3"
 
 var (
 	file_webserver_api_proto_rawDescOnce sync.Once
@@ -1226,59 +2089,89 @@ func file_webserver_api_proto_rawDescGZIP() []byte {
 	return file_webserver_api_proto_rawDescData
 }
 
-var file_webserver_api_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
+var file_webserver_api_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_webserver_api_proto_msgTypes = make([]protoimpl.MessageInfo, 38)
 var file_webserver_api_proto_goTypes = []any{
-	(*WebServer)(nil),                         // 0: velez_api.WebServer
-	(*CreateWebServer)(nil),                   // 1: velez_api.CreateWebServer
-	(*ListWebServers)(nil),                    // 2: velez_api.ListWebServers
-	(*GetWebServer)(nil),                      // 3: velez_api.GetWebServer
-	(*ReloadWebServer)(nil),                   // 4: velez_api.ReloadWebServer
-	(*DropWebServer)(nil),                     // 5: velez_api.DropWebServer
-	(*OnboardWebServer)(nil),                  // 6: velez_api.OnboardWebServer
-	(*ApplyWebServerOnboarding)(nil),          // 7: velez_api.ApplyWebServerOnboarding
-	(*CreateWebServer_Request)(nil),           // 8: velez_api.CreateWebServer.Request
-	(*CreateWebServer_Response)(nil),          // 9: velez_api.CreateWebServer.Response
-	(*ListWebServers_Request)(nil),            // 10: velez_api.ListWebServers.Request
-	(*ListWebServers_Response)(nil),           // 11: velez_api.ListWebServers.Response
-	(*GetWebServer_Request)(nil),              // 12: velez_api.GetWebServer.Request
-	(*GetWebServer_Response)(nil),             // 13: velez_api.GetWebServer.Response
-	(*ReloadWebServer_Request)(nil),           // 14: velez_api.ReloadWebServer.Request
-	(*ReloadWebServer_Response)(nil),          // 15: velez_api.ReloadWebServer.Response
-	(*DropWebServer_Request)(nil),             // 16: velez_api.DropWebServer.Request
-	(*DropWebServer_Response)(nil),            // 17: velez_api.DropWebServer.Response
-	(*OnboardWebServer_Request)(nil),          // 18: velez_api.OnboardWebServer.Request
-	(*OnboardWebServer_Response)(nil),         // 19: velez_api.OnboardWebServer.Response
-	(*ApplyWebServerOnboarding_Request)(nil),  // 20: velez_api.ApplyWebServerOnboarding.Request
-	(*ApplyWebServerOnboarding_Response)(nil), // 21: velez_api.ApplyWebServerOnboarding.Response
-	(*timestamppb.Timestamp)(nil),             // 22: google.protobuf.Timestamp
-	(*Paging)(nil),                            // 23: velez_api.Paging
-	(*ProvisioningTask)(nil),                  // 24: velez_api.ProvisioningTask
+	(WebServerConfigSaveMode)(0),              // 0: velez_api.WebServerConfigSaveMode
+	(*WebServer)(nil),                         // 1: velez_api.WebServer
+	(*CreateWebServer)(nil),                   // 2: velez_api.CreateWebServer
+	(*ListWebServers)(nil),                    // 3: velez_api.ListWebServers
+	(*GetWebServer)(nil),                      // 4: velez_api.GetWebServer
+	(*ReloadWebServer)(nil),                   // 5: velez_api.ReloadWebServer
+	(*DropWebServer)(nil),                     // 6: velez_api.DropWebServer
+	(*OnboardWebServer)(nil),                  // 7: velez_api.OnboardWebServer
+	(*ApplyWebServerOnboarding)(nil),          // 8: velez_api.ApplyWebServerOnboarding
+	(*WebServerConfigFile)(nil),               // 9: velez_api.WebServerConfigFile
+	(*ListWebServerConfigs)(nil),              // 10: velez_api.ListWebServerConfigs
+	(*GetWebServerConfig)(nil),                // 11: velez_api.GetWebServerConfig
+	(*PutWebServerConfig)(nil),                // 12: velez_api.PutWebServerConfig
+	(*CreateWebServerSite)(nil),               // 13: velez_api.CreateWebServerSite
+	(*SetWebServerSiteEnabled)(nil),           // 14: velez_api.SetWebServerSiteEnabled
+	(*CreateWebServer_Request)(nil),           // 15: velez_api.CreateWebServer.Request
+	(*CreateWebServer_Response)(nil),          // 16: velez_api.CreateWebServer.Response
+	(*ListWebServers_Request)(nil),            // 17: velez_api.ListWebServers.Request
+	(*ListWebServers_Response)(nil),           // 18: velez_api.ListWebServers.Response
+	(*GetWebServer_Request)(nil),              // 19: velez_api.GetWebServer.Request
+	(*GetWebServer_Response)(nil),             // 20: velez_api.GetWebServer.Response
+	(*ReloadWebServer_Request)(nil),           // 21: velez_api.ReloadWebServer.Request
+	(*ReloadWebServer_Response)(nil),          // 22: velez_api.ReloadWebServer.Response
+	(*DropWebServer_Request)(nil),             // 23: velez_api.DropWebServer.Request
+	(*DropWebServer_Response)(nil),            // 24: velez_api.DropWebServer.Response
+	(*OnboardWebServer_Request)(nil),          // 25: velez_api.OnboardWebServer.Request
+	(*OnboardWebServer_Response)(nil),         // 26: velez_api.OnboardWebServer.Response
+	(*ApplyWebServerOnboarding_Request)(nil),  // 27: velez_api.ApplyWebServerOnboarding.Request
+	(*ApplyWebServerOnboarding_Response)(nil), // 28: velez_api.ApplyWebServerOnboarding.Response
+	(*ListWebServerConfigs_Request)(nil),      // 29: velez_api.ListWebServerConfigs.Request
+	(*ListWebServerConfigs_Response)(nil),     // 30: velez_api.ListWebServerConfigs.Response
+	(*GetWebServerConfig_Request)(nil),        // 31: velez_api.GetWebServerConfig.Request
+	(*GetWebServerConfig_Response)(nil),       // 32: velez_api.GetWebServerConfig.Response
+	(*PutWebServerConfig_Request)(nil),        // 33: velez_api.PutWebServerConfig.Request
+	(*PutWebServerConfig_Response)(nil),       // 34: velez_api.PutWebServerConfig.Response
+	(*CreateWebServerSite_Request)(nil),       // 35: velez_api.CreateWebServerSite.Request
+	(*CreateWebServerSite_Response)(nil),      // 36: velez_api.CreateWebServerSite.Response
+	(*SetWebServerSiteEnabled_Request)(nil),   // 37: velez_api.SetWebServerSiteEnabled.Request
+	(*SetWebServerSiteEnabled_Response)(nil),  // 38: velez_api.SetWebServerSiteEnabled.Response
+	(*timestamppb.Timestamp)(nil),             // 39: google.protobuf.Timestamp
+	(*Paging)(nil),                            // 40: velez_api.Paging
+	(*ProvisioningTask)(nil),                  // 41: velez_api.ProvisioningTask
 }
 var file_webserver_api_proto_depIdxs = []int32{
-	22, // 0: velez_api.WebServer.created_at:type_name -> google.protobuf.Timestamp
-	23, // 1: velez_api.ListWebServers.Request.paging:type_name -> velez_api.Paging
-	0,  // 2: velez_api.ListWebServers.Response.instances:type_name -> velez_api.WebServer
-	24, // 3: velez_api.ListWebServers.Response.provisioning:type_name -> velez_api.ProvisioningTask
-	0,  // 4: velez_api.GetWebServer.Response.instance:type_name -> velez_api.WebServer
-	8,  // 5: velez_api.WebServerAPI.CreateWebServer:input_type -> velez_api.CreateWebServer.Request
-	18, // 6: velez_api.WebServerAPI.OnboardWebServer:input_type -> velez_api.OnboardWebServer.Request
-	20, // 7: velez_api.WebServerAPI.ApplyWebServerOnboarding:input_type -> velez_api.ApplyWebServerOnboarding.Request
-	10, // 8: velez_api.WebServerAPI.ListWebServers:input_type -> velez_api.ListWebServers.Request
-	12, // 9: velez_api.WebServerAPI.GetWebServer:input_type -> velez_api.GetWebServer.Request
-	14, // 10: velez_api.WebServerAPI.ReloadWebServer:input_type -> velez_api.ReloadWebServer.Request
-	16, // 11: velez_api.WebServerAPI.DropWebServer:input_type -> velez_api.DropWebServer.Request
-	9,  // 12: velez_api.WebServerAPI.CreateWebServer:output_type -> velez_api.CreateWebServer.Response
-	19, // 13: velez_api.WebServerAPI.OnboardWebServer:output_type -> velez_api.OnboardWebServer.Response
-	21, // 14: velez_api.WebServerAPI.ApplyWebServerOnboarding:output_type -> velez_api.ApplyWebServerOnboarding.Response
-	11, // 15: velez_api.WebServerAPI.ListWebServers:output_type -> velez_api.ListWebServers.Response
-	13, // 16: velez_api.WebServerAPI.GetWebServer:output_type -> velez_api.GetWebServer.Response
-	15, // 17: velez_api.WebServerAPI.ReloadWebServer:output_type -> velez_api.ReloadWebServer.Response
-	17, // 18: velez_api.WebServerAPI.DropWebServer:output_type -> velez_api.DropWebServer.Response
-	12, // [12:19] is the sub-list for method output_type
-	5,  // [5:12] is the sub-list for method input_type
-	5,  // [5:5] is the sub-list for extension type_name
-	5,  // [5:5] is the sub-list for extension extendee
-	0,  // [0:5] is the sub-list for field type_name
+	39, // 0: velez_api.WebServer.created_at:type_name -> google.protobuf.Timestamp
+	40, // 1: velez_api.ListWebServers.Request.paging:type_name -> velez_api.Paging
+	1,  // 2: velez_api.ListWebServers.Response.instances:type_name -> velez_api.WebServer
+	41, // 3: velez_api.ListWebServers.Response.provisioning:type_name -> velez_api.ProvisioningTask
+	1,  // 4: velez_api.GetWebServer.Response.instance:type_name -> velez_api.WebServer
+	9,  // 5: velez_api.ListWebServerConfigs.Response.files:type_name -> velez_api.WebServerConfigFile
+	0,  // 6: velez_api.PutWebServerConfig.Request.save_mode:type_name -> velez_api.WebServerConfigSaveMode
+	15, // 7: velez_api.WebServerAPI.CreateWebServer:input_type -> velez_api.CreateWebServer.Request
+	25, // 8: velez_api.WebServerAPI.OnboardWebServer:input_type -> velez_api.OnboardWebServer.Request
+	27, // 9: velez_api.WebServerAPI.ApplyWebServerOnboarding:input_type -> velez_api.ApplyWebServerOnboarding.Request
+	17, // 10: velez_api.WebServerAPI.ListWebServers:input_type -> velez_api.ListWebServers.Request
+	19, // 11: velez_api.WebServerAPI.GetWebServer:input_type -> velez_api.GetWebServer.Request
+	21, // 12: velez_api.WebServerAPI.ReloadWebServer:input_type -> velez_api.ReloadWebServer.Request
+	23, // 13: velez_api.WebServerAPI.DropWebServer:input_type -> velez_api.DropWebServer.Request
+	29, // 14: velez_api.WebServerAPI.ListWebServerConfigs:input_type -> velez_api.ListWebServerConfigs.Request
+	31, // 15: velez_api.WebServerAPI.GetWebServerConfig:input_type -> velez_api.GetWebServerConfig.Request
+	33, // 16: velez_api.WebServerAPI.PutWebServerConfig:input_type -> velez_api.PutWebServerConfig.Request
+	35, // 17: velez_api.WebServerAPI.CreateWebServerSite:input_type -> velez_api.CreateWebServerSite.Request
+	37, // 18: velez_api.WebServerAPI.SetWebServerSiteEnabled:input_type -> velez_api.SetWebServerSiteEnabled.Request
+	16, // 19: velez_api.WebServerAPI.CreateWebServer:output_type -> velez_api.CreateWebServer.Response
+	26, // 20: velez_api.WebServerAPI.OnboardWebServer:output_type -> velez_api.OnboardWebServer.Response
+	28, // 21: velez_api.WebServerAPI.ApplyWebServerOnboarding:output_type -> velez_api.ApplyWebServerOnboarding.Response
+	18, // 22: velez_api.WebServerAPI.ListWebServers:output_type -> velez_api.ListWebServers.Response
+	20, // 23: velez_api.WebServerAPI.GetWebServer:output_type -> velez_api.GetWebServer.Response
+	22, // 24: velez_api.WebServerAPI.ReloadWebServer:output_type -> velez_api.ReloadWebServer.Response
+	24, // 25: velez_api.WebServerAPI.DropWebServer:output_type -> velez_api.DropWebServer.Response
+	30, // 26: velez_api.WebServerAPI.ListWebServerConfigs:output_type -> velez_api.ListWebServerConfigs.Response
+	32, // 27: velez_api.WebServerAPI.GetWebServerConfig:output_type -> velez_api.GetWebServerConfig.Response
+	34, // 28: velez_api.WebServerAPI.PutWebServerConfig:output_type -> velez_api.PutWebServerConfig.Response
+	36, // 29: velez_api.WebServerAPI.CreateWebServerSite:output_type -> velez_api.CreateWebServerSite.Response
+	38, // 30: velez_api.WebServerAPI.SetWebServerSiteEnabled:output_type -> velez_api.SetWebServerSiteEnabled.Response
+	19, // [19:31] is the sub-list for method output_type
+	7,  // [7:19] is the sub-list for method input_type
+	7,  // [7:7] is the sub-list for extension type_name
+	7,  // [7:7] is the sub-list for extension extendee
+	0,  // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_webserver_api_proto_init() }
@@ -1287,20 +2180,21 @@ func file_webserver_api_proto_init() {
 		return
 	}
 	file_velez_common_proto_init()
-	file_webserver_api_proto_msgTypes[8].OneofWrappers = []any{}
-	file_webserver_api_proto_msgTypes[18].OneofWrappers = []any{}
+	file_webserver_api_proto_msgTypes[14].OneofWrappers = []any{}
+	file_webserver_api_proto_msgTypes[24].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_webserver_api_proto_rawDesc), len(file_webserver_api_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   22,
+			NumEnums:      1,
+			NumMessages:   38,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
 		GoTypes:           file_webserver_api_proto_goTypes,
 		DependencyIndexes: file_webserver_api_proto_depIdxs,
+		EnumInfos:         file_webserver_api_proto_enumTypes,
 		MessageInfos:      file_webserver_api_proto_msgTypes,
 	}.Build()
 	File_webserver_api_proto = out.File

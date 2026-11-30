@@ -1,0 +1,162 @@
+.WebServerConfigsContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    padding: 1rem 1.25rem;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    animation: reveal 0.15s ease-out;
+}
+
+.HeaderRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.Title {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--fg);
+}
+
+.FileList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.FileRow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.FileName,
+.FileNameActive {
+    flex: 1;
+    text-align: left;
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    color: var(--fg);
+    background: transparent;
+    border: none;
+    padding: 0.25rem 0;
+    cursor: pointer;
+}
+
+.FileName:hover,
+.FileNameActive {
+    color: var(--fg-dim);
+    text-decoration: underline;
+}
+
+.Badge {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--fg-dim);
+}
+
+.EmptyNote {
+    font-size: 0.78125rem;
+    color: var(--fg-dim);
+}
+
+.EditorSection {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.Editor {
+    width: 100%;
+    min-height: 16rem;
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    color: var(--fg);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 0.25rem;
+    padding: 0.5rem;
+    resize: vertical;
+    white-space: pre;
+}
+
+.Editor:focus {
+    outline: none;
+    border-color: var(--fg-dim);
+}
+
+.ValidationError {
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    white-space: pre-wrap;
+    color: var(--danger, #e06c75);
+    background: var(--bg3);
+    border: 1px solid var(--danger, #e06c75);
+    border-radius: 0.375rem;
+}
+
+.NewSiteForm {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 0.375rem;
+}
+
+.FieldRow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.FieldLabel {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--fg-dim);
+    width: 6rem;
+    flex-shrink: 0;
+}
+
+.FieldInput {
+    flex: 1;
+    font-family: var(--font-mono);
+    font-size: 0.78125rem;
+    color: var(--fg);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 0.25rem;
+    padding: 0.3rem 0.5rem;
+}
+
+.FieldInput:focus {
+    outline: none;
+    border-color: var(--fg-dim);
+}
+
+.ActionsRow {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+}
+
+@keyframes reveal {
+    from {
+        opacity: 0;
+        transform: translateY(-0.25rem);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

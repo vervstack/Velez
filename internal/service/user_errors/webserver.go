@@ -17,4 +17,11 @@ var (
 	ErrWebServerNotRunning = rerrors.New("the WebServer container is not running", codes.FailedPrecondition)
 	ErrWebServerNotManaged = rerrors.New(
 		"the WebServer container is not managed by Velez yet", codes.FailedPrecondition)
+	ErrWebServerConfigInvalidName = rerrors.New(
+		"config file name must be lowercase letters, digits, underscores or hyphens ending in .conf",
+		codes.InvalidArgument)
+	ErrWebServerConfigNotFound     = rerrors.New("config file not found", codes.NotFound)
+	ErrWebServerConfigExists       = rerrors.New("a config file with this name already exists", codes.AlreadyExists)
+	ErrWebServerBaseConfigReadOnly = rerrors.New("the base nginx.conf is read-only", codes.FailedPrecondition)
+	ErrWebServerInvalidSaveMode    = rerrors.New("save mode must be validate or apply", codes.InvalidArgument)
 )

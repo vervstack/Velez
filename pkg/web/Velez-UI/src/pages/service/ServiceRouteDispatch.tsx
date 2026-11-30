@@ -5,12 +5,14 @@ import SkeletonLoader from "@/components/base/SkeletonLoader.tsx";
 import ServiceInfoPage from "@/pages/service/ServiceInfoPage.tsx";
 import VervCoreServicePage from "@/pages/service/VervCoreServicePage.tsx";
 import GitlabRunnerServicePage from "@/pages/service/GitlabRunnerServicePage.tsx";
+import WebServerServicePage from "@/pages/service/WebServerServicePage.tsx";
 
 // Derived labels the API attaches to GetService.labels — see
 // internal/domain/service_labels.go's ClassifyService, the single source of
 // truth these strings must match.
 const CORE_LABEL = "service-core";
 const RUNNER_GITLAB_LABEL = "service-runner-gitlab";
+const WEBSERVER_LABEL = "service-webserver";
 
 // LABEL_PAGES is checked in order: the first matching label picks the detail
 // page for /service/:key. Everything else falls through to the generic
@@ -20,6 +22,7 @@ const RUNNER_GITLAB_LABEL = "service-runner-gitlab";
 const LABEL_PAGES: {label: string; Component: () => React.ReactElement}[] = [
     {label: RUNNER_GITLAB_LABEL, Component: GitlabRunnerServicePage},
     {label: CORE_LABEL, Component: VervCoreServicePage},
+    {label: WEBSERVER_LABEL, Component: WebServerServicePage},
 ];
 
 // ServiceRouteDispatch picks the detail page for /service/:key from the derived

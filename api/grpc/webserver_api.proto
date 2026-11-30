@@ -61,6 +61,41 @@ service WebServerAPI {
       body: "*"
     };
   }
+
+  rpc ListWebServerConfigs(ListWebServerConfigs.Request) returns (ListWebServerConfigs.Response) {
+    option (google.api.http) = {
+      post: "/api/webserver/configs/list"
+      body: "*"
+    };
+  }
+
+  rpc GetWebServerConfig(GetWebServerConfig.Request) returns (GetWebServerConfig.Response) {
+    option (google.api.http) = {
+      post: "/api/webserver/configs/get"
+      body: "*"
+    };
+  }
+
+  rpc PutWebServerConfig(PutWebServerConfig.Request) returns (PutWebServerConfig.Response) {
+    option (google.api.http) = {
+      post: "/api/webserver/configs/put"
+      body: "*"
+    };
+  }
+
+  rpc CreateWebServerSite(CreateWebServerSite.Request) returns (CreateWebServerSite.Response) {
+    option (google.api.http) = {
+      post: "/api/webserver/configs/create_site"
+      body: "*"
+    };
+  }
+
+  rpc SetWebServerSiteEnabled(SetWebServerSiteEnabled.Request) returns (SetWebServerSiteEnabled.Response) {
+    option (google.api.http) = {
+      post: "/api/webserver/configs/set_site_enabled"
+      body: "*"
+    };
+  }
 }
 
 message WebServer {
@@ -157,5 +192,82 @@ message ApplyWebServerOnboarding {
   message Response {
     string entity_id = 1;
     string action = 2;
+  }
+}
+
+// One nginx config file of a WebServer instance. file_name is the canonical
+// site file name (e.g. "site.conf"); a disabled site keeps that same name with
+// is_enabled=false, regardless of the ".disabled" suffix on disk.
+message WebServerConfigFile {
+  string file_name = 1;
+  bool is_enabled = 2;
+  // The base nginx.conf is listed read-only: it can be viewed, not edited.
+  bool is_base = 3;
+}
+
+message ListWebServerConfigs {
+  message Request {
+    string name = 1;
+  }
+  message Response {
+    repeated WebServerConfigFile files = 1;
+  }
+}
+
+message GetWebServerConfig {
+  message Request {
+    string name = 1;
+    string file_name = 2;
+  }
+  message Response {
+    string content = 1;
+  }
+}
+
+enum WebServerConfigSaveMode {
+  WEB_SERVER_CONFIG_SAVE_MODE_UNSPECIFIED = 0;
+  // Write the content, run `nginx -t`, then restore the previous file. The
+  // live file is never left changed; the validator output is returned.
+  WEB_SERVER_CONFIG_SAVE_MODE_VALIDATE = 1;
+  // Same validation, but a passing config replaces the live file. The caller
+  // applies it with ReloadWebServer.
+  WEB_SERVER_CONFIG_SAVE_MODE_APPLY = 2;
+}
+
+message PutWebServerConfig {
+  message Request {
+    string name = 1;
+    string file_name = 2;
+    string content = 3;
+    WebServerConfigSaveMode save_mode = 4;
+  }
+  message Response {
+    bool is_saved = 1;
+    // Full output of `nginx -t` run against the written config.
+    string validator_output = 2;
+  }
+}
+
+// Creates a new site config in conf.d, disabled by default (".conf.disabled"
+// on disk); enable it with SetWebServerSiteEnabled.
+message CreateWebServerSite {
+  message Request {
+    string name = 1;
+    string file_name = 2;
+    string content = 3;
+  }
+  message Response {
+    bool is_created = 1;
+  }
+}
+
+message SetWebServerSiteEnabled {
+  message Request {
+    string name = 1;
+    string file_name = 2;
+    bool is_enabled = 3;
+  }
+  message Response {
+    bool is_enabled = 1;
   }
 }

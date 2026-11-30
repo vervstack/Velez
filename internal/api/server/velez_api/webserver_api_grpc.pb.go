@@ -26,6 +26,11 @@ const (
 	WebServerAPI_GetWebServer_FullMethodName             = "/velez_api.WebServerAPI/GetWebServer"
 	WebServerAPI_ReloadWebServer_FullMethodName          = "/velez_api.WebServerAPI/ReloadWebServer"
 	WebServerAPI_DropWebServer_FullMethodName            = "/velez_api.WebServerAPI/DropWebServer"
+	WebServerAPI_ListWebServerConfigs_FullMethodName     = "/velez_api.WebServerAPI/ListWebServerConfigs"
+	WebServerAPI_GetWebServerConfig_FullMethodName       = "/velez_api.WebServerAPI/GetWebServerConfig"
+	WebServerAPI_PutWebServerConfig_FullMethodName       = "/velez_api.WebServerAPI/PutWebServerConfig"
+	WebServerAPI_CreateWebServerSite_FullMethodName      = "/velez_api.WebServerAPI/CreateWebServerSite"
+	WebServerAPI_SetWebServerSiteEnabled_FullMethodName  = "/velez_api.WebServerAPI/SetWebServerSiteEnabled"
 )
 
 // WebServerAPIClient is the client API for WebServerAPI service.
@@ -41,6 +46,11 @@ type WebServerAPIClient interface {
 	GetWebServer(ctx context.Context, in *GetWebServer_Request, opts ...grpc.CallOption) (*GetWebServer_Response, error)
 	ReloadWebServer(ctx context.Context, in *ReloadWebServer_Request, opts ...grpc.CallOption) (*ReloadWebServer_Response, error)
 	DropWebServer(ctx context.Context, in *DropWebServer_Request, opts ...grpc.CallOption) (*DropWebServer_Response, error)
+	ListWebServerConfigs(ctx context.Context, in *ListWebServerConfigs_Request, opts ...grpc.CallOption) (*ListWebServerConfigs_Response, error)
+	GetWebServerConfig(ctx context.Context, in *GetWebServerConfig_Request, opts ...grpc.CallOption) (*GetWebServerConfig_Response, error)
+	PutWebServerConfig(ctx context.Context, in *PutWebServerConfig_Request, opts ...grpc.CallOption) (*PutWebServerConfig_Response, error)
+	CreateWebServerSite(ctx context.Context, in *CreateWebServerSite_Request, opts ...grpc.CallOption) (*CreateWebServerSite_Response, error)
+	SetWebServerSiteEnabled(ctx context.Context, in *SetWebServerSiteEnabled_Request, opts ...grpc.CallOption) (*SetWebServerSiteEnabled_Response, error)
 }
 
 type webServerAPIClient struct {
@@ -121,6 +131,56 @@ func (c *webServerAPIClient) DropWebServer(ctx context.Context, in *DropWebServe
 	return out, nil
 }
 
+func (c *webServerAPIClient) ListWebServerConfigs(ctx context.Context, in *ListWebServerConfigs_Request, opts ...grpc.CallOption) (*ListWebServerConfigs_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListWebServerConfigs_Response)
+	err := c.cc.Invoke(ctx, WebServerAPI_ListWebServerConfigs_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *webServerAPIClient) GetWebServerConfig(ctx context.Context, in *GetWebServerConfig_Request, opts ...grpc.CallOption) (*GetWebServerConfig_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetWebServerConfig_Response)
+	err := c.cc.Invoke(ctx, WebServerAPI_GetWebServerConfig_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *webServerAPIClient) PutWebServerConfig(ctx context.Context, in *PutWebServerConfig_Request, opts ...grpc.CallOption) (*PutWebServerConfig_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PutWebServerConfig_Response)
+	err := c.cc.Invoke(ctx, WebServerAPI_PutWebServerConfig_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *webServerAPIClient) CreateWebServerSite(ctx context.Context, in *CreateWebServerSite_Request, opts ...grpc.CallOption) (*CreateWebServerSite_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateWebServerSite_Response)
+	err := c.cc.Invoke(ctx, WebServerAPI_CreateWebServerSite_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *webServerAPIClient) SetWebServerSiteEnabled(ctx context.Context, in *SetWebServerSiteEnabled_Request, opts ...grpc.CallOption) (*SetWebServerSiteEnabled_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetWebServerSiteEnabled_Response)
+	err := c.cc.Invoke(ctx, WebServerAPI_SetWebServerSiteEnabled_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // WebServerAPIServer is the server API for WebServerAPI service.
 // All implementations must embed UnimplementedWebServerAPIServer
 // for forward compatibility.
@@ -134,6 +194,11 @@ type WebServerAPIServer interface {
 	GetWebServer(context.Context, *GetWebServer_Request) (*GetWebServer_Response, error)
 	ReloadWebServer(context.Context, *ReloadWebServer_Request) (*ReloadWebServer_Response, error)
 	DropWebServer(context.Context, *DropWebServer_Request) (*DropWebServer_Response, error)
+	ListWebServerConfigs(context.Context, *ListWebServerConfigs_Request) (*ListWebServerConfigs_Response, error)
+	GetWebServerConfig(context.Context, *GetWebServerConfig_Request) (*GetWebServerConfig_Response, error)
+	PutWebServerConfig(context.Context, *PutWebServerConfig_Request) (*PutWebServerConfig_Response, error)
+	CreateWebServerSite(context.Context, *CreateWebServerSite_Request) (*CreateWebServerSite_Response, error)
+	SetWebServerSiteEnabled(context.Context, *SetWebServerSiteEnabled_Request) (*SetWebServerSiteEnabled_Response, error)
 	mustEmbedUnimplementedWebServerAPIServer()
 }
 
@@ -164,6 +229,21 @@ func (UnimplementedWebServerAPIServer) ReloadWebServer(context.Context, *ReloadW
 }
 func (UnimplementedWebServerAPIServer) DropWebServer(context.Context, *DropWebServer_Request) (*DropWebServer_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method DropWebServer not implemented")
+}
+func (UnimplementedWebServerAPIServer) ListWebServerConfigs(context.Context, *ListWebServerConfigs_Request) (*ListWebServerConfigs_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListWebServerConfigs not implemented")
+}
+func (UnimplementedWebServerAPIServer) GetWebServerConfig(context.Context, *GetWebServerConfig_Request) (*GetWebServerConfig_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetWebServerConfig not implemented")
+}
+func (UnimplementedWebServerAPIServer) PutWebServerConfig(context.Context, *PutWebServerConfig_Request) (*PutWebServerConfig_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method PutWebServerConfig not implemented")
+}
+func (UnimplementedWebServerAPIServer) CreateWebServerSite(context.Context, *CreateWebServerSite_Request) (*CreateWebServerSite_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateWebServerSite not implemented")
+}
+func (UnimplementedWebServerAPIServer) SetWebServerSiteEnabled(context.Context, *SetWebServerSiteEnabled_Request) (*SetWebServerSiteEnabled_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetWebServerSiteEnabled not implemented")
 }
 func (UnimplementedWebServerAPIServer) mustEmbedUnimplementedWebServerAPIServer() {}
 func (UnimplementedWebServerAPIServer) testEmbeddedByValue()                      {}
@@ -312,6 +392,96 @@ func _WebServerAPI_DropWebServer_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _WebServerAPI_ListWebServerConfigs_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListWebServerConfigs_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WebServerAPIServer).ListWebServerConfigs(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WebServerAPI_ListWebServerConfigs_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WebServerAPIServer).ListWebServerConfigs(ctx, req.(*ListWebServerConfigs_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _WebServerAPI_GetWebServerConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetWebServerConfig_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WebServerAPIServer).GetWebServerConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WebServerAPI_GetWebServerConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WebServerAPIServer).GetWebServerConfig(ctx, req.(*GetWebServerConfig_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _WebServerAPI_PutWebServerConfig_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PutWebServerConfig_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WebServerAPIServer).PutWebServerConfig(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WebServerAPI_PutWebServerConfig_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WebServerAPIServer).PutWebServerConfig(ctx, req.(*PutWebServerConfig_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _WebServerAPI_CreateWebServerSite_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateWebServerSite_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WebServerAPIServer).CreateWebServerSite(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WebServerAPI_CreateWebServerSite_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WebServerAPIServer).CreateWebServerSite(ctx, req.(*CreateWebServerSite_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _WebServerAPI_SetWebServerSiteEnabled_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetWebServerSiteEnabled_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WebServerAPIServer).SetWebServerSiteEnabled(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WebServerAPI_SetWebServerSiteEnabled_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WebServerAPIServer).SetWebServerSiteEnabled(ctx, req.(*SetWebServerSiteEnabled_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // WebServerAPI_ServiceDesc is the grpc.ServiceDesc for WebServerAPI service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -346,6 +516,26 @@ var WebServerAPI_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DropWebServer",
 			Handler:    _WebServerAPI_DropWebServer_Handler,
+		},
+		{
+			MethodName: "ListWebServerConfigs",
+			Handler:    _WebServerAPI_ListWebServerConfigs_Handler,
+		},
+		{
+			MethodName: "GetWebServerConfig",
+			Handler:    _WebServerAPI_GetWebServerConfig_Handler,
+		},
+		{
+			MethodName: "PutWebServerConfig",
+			Handler:    _WebServerAPI_PutWebServerConfig_Handler,
+		},
+		{
+			MethodName: "CreateWebServerSite",
+			Handler:    _WebServerAPI_CreateWebServerSite_Handler,
+		},
+		{
+			MethodName: "SetWebServerSiteEnabled",
+			Handler:    _WebServerAPI_SetWebServerSiteEnabled_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

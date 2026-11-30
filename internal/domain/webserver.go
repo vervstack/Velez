@@ -13,6 +13,10 @@ const (
 	WebServerConfigPath   = "/etc/nginx/nginx.conf"
 	WebServerConfigFile   = ".velez-nginx.conf"
 	WebServerSampleFile   = "_sample.conf.disabled"
+	// WebServerBaseConfigName is how the read-only base nginx.conf is exposed
+	// through the config-editing API.
+	WebServerBaseConfigName   = "nginx.conf"
+	WebServerDisabledFileMark = ".disabled"
 )
 
 type WebServer struct {
@@ -27,6 +31,15 @@ type WebServer struct {
 	Status            string
 	CreatedAt         time.Time
 	Environment       string
+}
+
+// WebServerConfigEntry is one nginx config file of a WebServer instance.
+// FileName is the canonical site file name (e.g. "site.conf") regardless of
+// the ".disabled" suffix on disk when the site is off.
+type WebServerConfigEntry struct {
+	FileName  string
+	IsEnabled bool
+	IsBase    bool
 }
 
 func WebServerConfigVolumeName(name string) string {

@@ -1,6 +1,13 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query"
 
-import type {CreateWebServerRequest, DropWebServerRequest, ReloadWebServerRequest} from "@/app/api/velez/webserver_api.pb"
+import type {
+    CreateWebServerRequest,
+    CreateWebServerSiteRequest,
+    DropWebServerRequest,
+    PutWebServerConfigRequest,
+    ReloadWebServerRequest,
+    SetWebServerSiteEnabledRequest,
+} from "@/app/api/velez/webserver_api.pb"
 import {queryClient} from "@/app/queryClient.ts"
 import {webServerService} from "@/processes/api/webserver.ts"
 import {provisioningRefetchInterval} from "@/processes/mappings/provisioning.ts"
@@ -51,6 +58,55 @@ export function useDropWebServerMutation() {
 export function useReloadWebServerMutation() {
     return useMutation({
         mutationFn: (req: ReloadWebServerRequest) => webServerService.reloadWebServer(req),
+    })
+}
+
+export function useListWebServerConfigsQuery(name: string) {
+    return useQuery({
+        queryKey: [...WEB_SERVERS_QUERY_KEY, name, "configs"],
+        queryFn: () => webServerService.listConfigs({name}),
+        enabled: Boolean(name),
+    })
+}
+
+export function useGetWebServerConfigQuery(name: string, fileName: string) {
+    return useQuery({
+        queryKey: [...WEB_SERVERS_QUERY_KEY, name, "configs", fileName],
+        queryFn: () => webServerService.getConfig({name, fileName}),
+        enabled: Boolean(name) && Boolean(fileName),
+    })
+}
+
+export function usePutWebServerConfigMutation() {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: (req: PutWebServerConfigRequest) => webServerService.putConfig(req),
+        onSuccess: (_data, req) => {
+            void queryClient.invalidateQueries({queryKey: [...WEB_SERVERS_QUERY_KEY, req.name, "configs"]})
+        },
+    })
+}
+
+export function useCreateWebServerSiteMutation() {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: (req: CreateWebServerSiteRequest) => webServerService.createSite(req),
+        onSuccess: (_data, req) => {
+            void queryClient.invalidateQueries({queryKey: [...WEB_SERVERS_QUERY_KEY, req.name, "configs"]})
+        },
+    })
+}
+
+export function useSetWebServerSiteEnabledMutation() {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: (req: SetWebServerSiteEnabledRequest) => webServerService.setSiteEnabled(req),
+        onSuccess: (_data, req) => {
+            void queryClient.invalidateQueries({queryKey: [...WEB_SERVERS_QUERY_KEY, req.name, "configs"]})
+        },
     })
 }
 

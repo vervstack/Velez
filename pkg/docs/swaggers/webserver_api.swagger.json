@@ -17,6 +17,166 @@
     "application/json"
   ],
   "paths": {
+    "/api/webserver/configs/create_site": {
+      "post": {
+        "operationId": "WebServerAPI_CreateWebServerSite",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiCreateWebServerSiteResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiCreateWebServerSiteRequest"
+            }
+          }
+        ],
+        "tags": [
+          "WebServerAPI"
+        ]
+      }
+    },
+    "/api/webserver/configs/get": {
+      "post": {
+        "operationId": "WebServerAPI_GetWebServerConfig",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiGetWebServerConfigResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiGetWebServerConfigRequest"
+            }
+          }
+        ],
+        "tags": [
+          "WebServerAPI"
+        ]
+      }
+    },
+    "/api/webserver/configs/list": {
+      "post": {
+        "operationId": "WebServerAPI_ListWebServerConfigs",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiListWebServerConfigsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiListWebServerConfigsRequest"
+            }
+          }
+        ],
+        "tags": [
+          "WebServerAPI"
+        ]
+      }
+    },
+    "/api/webserver/configs/put": {
+      "post": {
+        "operationId": "WebServerAPI_PutWebServerConfig",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiPutWebServerConfigResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiPutWebServerConfigRequest"
+            }
+          }
+        ],
+        "tags": [
+          "WebServerAPI"
+        ]
+      }
+    },
+    "/api/webserver/configs/set_site_enabled": {
+      "post": {
+        "operationId": "WebServerAPI_SetWebServerSiteEnabled",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiSetWebServerSiteEnabledResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiSetWebServerSiteEnabledRequest"
+            }
+          }
+        ],
+        "tags": [
+          "WebServerAPI"
+        ]
+      }
+    },
     "/api/webserver/create": {
       "post": {
         "operationId": "WebServerAPI_CreateWebServer",
@@ -337,6 +497,28 @@
         }
       }
     },
+    "velez_apiCreateWebServerSiteRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "fileName": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiCreateWebServerSiteResponse": {
+      "type": "object",
+      "properties": {
+        "isCreated": {
+          "type": "boolean"
+        }
+      }
+    },
     "velez_apiDropWebServerRequest": {
       "type": "object",
       "properties": {
@@ -356,6 +538,25 @@
         }
       }
     },
+    "velez_apiGetWebServerConfigRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "fileName": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiGetWebServerConfigResponse": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": "string"
+        }
+      }
+    },
     "velez_apiGetWebServerRequest": {
       "type": "object",
       "properties": {
@@ -369,6 +570,26 @@
       "properties": {
         "instance": {
           "$ref": "#/definitions/velez_apiWebServer"
+        }
+      }
+    },
+    "velez_apiListWebServerConfigsRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiListWebServerConfigsResponse": {
+      "type": "object",
+      "properties": {
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiWebServerConfigFile"
+          }
         }
       }
     },
@@ -493,6 +714,35 @@
       ],
       "default": "STATUS_UNSPECIFIED"
     },
+    "velez_apiPutWebServerConfigRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "fileName": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        },
+        "saveMode": {
+          "$ref": "#/definitions/velez_apiWebServerConfigSaveMode"
+        }
+      }
+    },
+    "velez_apiPutWebServerConfigResponse": {
+      "type": "object",
+      "properties": {
+        "isSaved": {
+          "type": "boolean"
+        },
+        "validatorOutput": {
+          "type": "string",
+          "description": "Full output of `nginx -t` run against the written config."
+        }
+      }
+    },
     "velez_apiReloadWebServerRequest": {
       "type": "object",
       "properties": {
@@ -510,6 +760,28 @@
         "validatorOutput": {
           "type": "string",
           "description": "Full output of `nginx -t` run inside the container before the reload."
+        }
+      }
+    },
+    "velez_apiSetWebServerSiteEnabledRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "fileName": {
+          "type": "string"
+        },
+        "isEnabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "velez_apiSetWebServerSiteEnabledResponse": {
+      "type": "object",
+      "properties": {
+        "isEnabled": {
+          "type": "boolean"
         }
       }
     },
@@ -547,6 +819,32 @@
           "type": "boolean"
         }
       }
+    },
+    "velez_apiWebServerConfigFile": {
+      "type": "object",
+      "properties": {
+        "fileName": {
+          "type": "string"
+        },
+        "isEnabled": {
+          "type": "boolean"
+        },
+        "isBase": {
+          "type": "boolean",
+          "description": "The base nginx.conf is listed read-only: it can be viewed, not edited."
+        }
+      },
+      "description": "One nginx config file of a WebServer instance. file_name is the canonical\nsite file name (e.g. \"site.conf\"); a disabled site keeps that same name with\nis_enabled=false, regardless of the \".disabled\" suffix on disk."
+    },
+    "velez_apiWebServerConfigSaveMode": {
+      "type": "string",
+      "enum": [
+        "WEB_SERVER_CONFIG_SAVE_MODE_UNSPECIFIED",
+        "WEB_SERVER_CONFIG_SAVE_MODE_VALIDATE",
+        "WEB_SERVER_CONFIG_SAVE_MODE_APPLY"
+      ],
+      "default": "WEB_SERVER_CONFIG_SAVE_MODE_UNSPECIFIED",
+      "description": " - WEB_SERVER_CONFIG_SAVE_MODE_VALIDATE: Write the content, run `nginx -t`, then restore the previous file. The\nlive file is never left changed; the validator output is returned.\n - WEB_SERVER_CONFIG_SAVE_MODE_APPLY: Same validation, but a passing config replaces the live file. The caller\napplies it with ReloadWebServer."
     }
   }
 }

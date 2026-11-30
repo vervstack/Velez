@@ -561,3 +561,184 @@ func requireWebServerBody(t *testing.T, env *TestEnvironment, port uint32, path,
 		return resp.StatusCode == http.StatusOK && strings.Contains(string(payload), body)
 	}, 10*time.Second, 200*time.Millisecond)
 }
+
+func (s *WebServerSuite) Test_ConfigEditing() {
+	t := s.T()
+	t.Parallel()
+
+	name := "web-config-" + string(s.plane.Mode)
+	env := s.plane.NewEnvironment(t, WithContainerSuffix(name))
+	containerName := name + "_" + name
+	volumeName := name + "_conf"
+	client := velez_api.NewWebServerAPIClient(env.grpcConn)
+	removeWebServerFixtureOnCleanup(t, env, containerName, volumeName)
+
+	httpPort := uint32(28080)
+	httpsPort := uint32(28443)
+	req := newWebServerFixtureRequest(name)
+	req.HttpPort = &httpPort
+	req.HttpsPort = &httpsPort
+	created, err := client.CreateWebServer(t.Context(), req)
+	require.NoError(t, err)
+	requireWebServerTask(t, env, created.GetEntityId(), created.GetAction())
+
+	requireFreshWebServerConfigs(t, client, name)
+
+	getBaseReq := &velez_api.GetWebServerConfig_Request{Name: name, FileName: "nginx.conf"}
+	base, err := client.GetWebServerConfig(t.Context(), getBaseReq)
+	require.NoError(t, err)
+	require.Contains(t, base.GetContent(), "worker_rlimit_nofile 4096")
+
+	const siteName = "e2e-site.conf"
+	site := `server { listen 80; server_name config.test; location / { return 200 "config-edited"; } }`
+	createSiteReq := &velez_api.CreateWebServerSite_Request{Name: name, FileName: siteName, Content: site}
+	createdSite, err := client.CreateWebServerSite(t.Context(), createSiteReq)
+	require.NoError(t, err)
+	require.True(t, createdSite.GetIsCreated())
+
+	requireWebServerConfigEntry(t, client, name, siteName, false)
+
+	getSiteReq := &velez_api.GetWebServerConfig_Request{Name: name, FileName: siteName}
+	gotSite, err := client.GetWebServerConfig(t.Context(), getSiteReq)
+	require.NoError(t, err)
+	require.Equal(t, site, gotSite.GetContent())
+
+	enableReq := &velez_api.SetWebServerSiteEnabled_Request{Name: name, FileName: siteName, IsEnabled: true}
+	enabled, err := client.SetWebServerSiteEnabled(t.Context(), enableReq)
+	require.NoError(t, err)
+	require.True(t, enabled.GetIsEnabled())
+
+	reloadReq := &velez_api.ReloadWebServer_Request{Name: name}
+	_, err = client.ReloadWebServer(t.Context(), reloadReq)
+	require.NoError(t, err)
+	requireWebServerBody(t, env, httpPort, "/", "config.test", "config-edited")
+
+	brokenSite := `server { listen 80; server_name config.test; location / { return 200 "broken-config" } }`
+	putBrokenReq := &velez_api.PutWebServerConfig_Request{
+		Name: name, FileName: siteName, Content: brokenSite,
+		SaveMode: velez_api.WebServerConfigSaveMode_WEB_SERVER_CONFIG_SAVE_MODE_APPLY,
+	}
+	_, err = client.PutWebServerConfig(t.Context(), putBrokenReq)
+	require.ErrorContains(t, err, "nginx -t failed")
+	requireWebServerBody(t, env, httpPort, "/", "config.test", "config-edited")
+
+	validatedSite := `server { listen 80; server_name config.test; location / { return 200 "config-validated"; } }`
+	putValidateReq := &velez_api.PutWebServerConfig_Request{
+		Name: name, FileName: siteName, Content: validatedSite,
+		SaveMode: velez_api.WebServerConfigSaveMode_WEB_SERVER_CONFIG_SAVE_MODE_VALIDATE,
+	}
+	validated, err := client.PutWebServerConfig(t.Context(), putValidateReq)
+	require.NoError(t, err)
+	require.False(t, validated.GetIsSaved())
+	require.NotEmpty(t, validated.GetValidatorOutput())
+	requireWebServerBody(t, env, httpPort, "/", "config.test", "config-edited")
+
+	putApplyReq := &velez_api.PutWebServerConfig_Request{
+		Name: name, FileName: siteName, Content: validatedSite,
+		SaveMode: velez_api.WebServerConfigSaveMode_WEB_SERVER_CONFIG_SAVE_MODE_APPLY,
+	}
+	applied, err := client.PutWebServerConfig(t.Context(), putApplyReq)
+	require.NoError(t, err)
+	require.True(t, applied.GetIsSaved())
+
+	_, err = client.ReloadWebServer(t.Context(), reloadReq)
+	require.NoError(t, err)
+	requireWebServerBody(t, env, httpPort, "/", "config.test", "config-validated")
+
+	disableReq := &velez_api.SetWebServerSiteEnabled_Request{Name: name, FileName: siteName, IsEnabled: false}
+	disabled, err := client.SetWebServerSiteEnabled(t.Context(), disableReq)
+	require.NoError(t, err)
+	require.False(t, disabled.GetIsEnabled())
+
+	_, err = client.ReloadWebServer(t.Context(), reloadReq)
+	require.NoError(t, err)
+	requireWebServerBody(t, env, httpPort, "/", "config.test", "WebServer is running")
+
+	badNameReq := &velez_api.CreateWebServerSite_Request{Name: name, FileName: "../evil.conf", Content: site}
+	_, err = client.CreateWebServerSite(t.Context(), badNameReq)
+	require.Error(t, err)
+
+	dupSiteReq := &velez_api.CreateWebServerSite_Request{Name: name, FileName: siteName, Content: site}
+	_, err = client.CreateWebServerSite(t.Context(), dupSiteReq)
+	require.ErrorContains(t, err, "already exists")
+
+	putBaseReq := &velez_api.PutWebServerConfig_Request{
+		Name: name, FileName: "nginx.conf", Content: "events {}",
+		SaveMode: velez_api.WebServerConfigSaveMode_WEB_SERVER_CONFIG_SAVE_MODE_APPLY,
+	}
+	_, err = client.PutWebServerConfig(t.Context(), putBaseReq)
+	require.ErrorContains(t, err, "read-only")
+}
+
+func requireFreshWebServerConfigs(t *testing.T, client velez_api.WebServerAPIClient, name string) {
+	t.Helper()
+
+	listReq := &velez_api.ListWebServerConfigs_Request{Name: name}
+	listed, err := client.ListWebServerConfigs(t.Context(), listReq)
+	require.NoError(t, err)
+
+	files := listed.GetFiles()
+	require.True(t, slices.ContainsFunc(files, func(f *velez_api.WebServerConfigFile) bool {
+		return f.GetFileName() == "nginx.conf" && f.GetIsBase() && f.GetIsEnabled()
+	}), "expected read-only base config in %v", files)
+	require.True(t, slices.ContainsFunc(files, func(f *velez_api.WebServerConfigFile) bool {
+		return f.GetFileName() == "_sample.conf" && !f.GetIsEnabled() && !f.GetIsBase()
+	}), "expected disabled sample config in %v", files)
+}
+
+func requireWebServerConfigEntry(
+	t *testing.T, client velez_api.WebServerAPIClient, name, fileName string, isEnabled bool,
+) {
+	t.Helper()
+
+	listReq := &velez_api.ListWebServerConfigs_Request{Name: name}
+	listed, err := client.ListWebServerConfigs(t.Context(), listReq)
+	require.NoError(t, err)
+	require.True(t, slices.ContainsFunc(listed.GetFiles(), func(f *velez_api.WebServerConfigFile) bool {
+		return f.GetFileName() == fileName && f.GetIsEnabled() == isEnabled && !f.GetIsBase()
+	}), "expected %s enabled=%v in %v", fileName, isEnabled, listed.GetFiles())
+}
+
+func (s *WebServerSuite) Test_ConfigEditingOnboarded() {
+	t := s.T()
+	t.Parallel()
+
+	name := "web-cfg-onboard-" + string(s.plane.Mode)
+	env := s.plane.NewEnvironment(t, WithContainerSuffix(name))
+	source, _ := startExternalWebServer(t, env, name, false)
+	client := velez_api.NewWebServerAPIClient(env.grpcConn)
+
+	onboardReq := &velez_api.OnboardWebServer_Request{ContainerName: name, RestartNow: true}
+	registered, err := client.OnboardWebServer(t.Context(), onboardReq)
+	require.NoError(t, err)
+	requireWebServerTask(t, env, registered.GetEntityId(), registered.GetAction())
+
+	listReq := &velez_api.ListWebServerConfigs_Request{Name: name}
+	listed, err := client.ListWebServerConfigs(t.Context(), listReq)
+	require.NoError(t, err)
+	require.True(t, slices.ContainsFunc(listed.GetFiles(), func(f *velez_api.WebServerConfigFile) bool {
+		return f.GetFileName() == "default.conf" && f.GetIsEnabled()
+	}), "expected external default.conf in %v", listed.GetFiles())
+	require.True(t, slices.ContainsFunc(listed.GetFiles(), func(f *velez_api.WebServerConfigFile) bool {
+		return f.GetFileName() == "nginx.conf" && f.GetIsBase()
+	}), "expected base config in %v", listed.GetFiles())
+
+	getReq := &velez_api.GetWebServerConfig_Request{Name: name, FileName: "default.conf"}
+	got, err := client.GetWebServerConfig(t.Context(), getReq)
+	require.NoError(t, err)
+	require.Contains(t, got.GetContent(), "external config")
+
+	edited := `server { listen 80; location / { return 200 "onboard-edited"; } }`
+	putReq := &velez_api.PutWebServerConfig_Request{
+		Name: name, FileName: "default.conf", Content: edited,
+		SaveMode: velez_api.WebServerConfigSaveMode_WEB_SERVER_CONFIG_SAVE_MODE_APPLY,
+	}
+	put, err := client.PutWebServerConfig(t.Context(), putReq)
+	require.NoError(t, err)
+	require.True(t, put.GetIsSaved())
+
+	reloadReq := &velez_api.ReloadWebServer_Request{Name: name}
+	_, err = client.ReloadWebServer(t.Context(), reloadReq)
+	require.NoError(t, err)
+	requireWebServerBody(t, env, webServerPublishedPort(t, source), "/", "", "onboard-edited")
+}

@@ -979,8 +979,14 @@ func (f *fakeStateManager) GetForUpdate() local_state.State {
 }
 
 func (f *fakeStateManager) SetAndRelease(st local_state.State) {
+	_ = f.SaveAndRelease(st)
+}
+
+func (f *fakeStateManager) SaveAndRelease(st local_state.State) error {
 	f.state = st
 	f.mu.Unlock()
+
+	return nil
 }
 
 func (f *fakeStateManager) ValidateVelezPrivateKey(_ string) bool { return false }

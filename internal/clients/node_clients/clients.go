@@ -77,6 +77,7 @@ type StateManager interface {
 
 	GetForUpdate() local_state.State
 	SetAndRelease(state local_state.State)
+	SaveAndRelease(state local_state.State) error
 
 	ValidateVelezPrivateKey(in string) bool
 }

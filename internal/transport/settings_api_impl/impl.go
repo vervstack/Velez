@@ -57,7 +57,11 @@ func (impl *Impl) Gateway(
 
 func settingsToPb(settings domain.Settings) *velez_api.Settings {
 	return &velez_api.Settings{
-		IsSysboxEnabled:          settings.IsSysboxEnabled,
-		IsSysboxWhitelistIgnored: settings.IsSysboxWhitelistIgnored,
+		IsSysboxEnabled:              settings.IsSysboxEnabled,
+		IsSysboxWhitelistIgnored:     settings.IsSysboxWhitelistIgnored,
+		IsAutoUpdateEnabled:          settings.IsAutoUpdateEnabled,
+		AutoUpdateCheckPeriodSeconds: settings.AutoUpdateCheckPeriodSeconds,
+		IsSelfUpgradeEnabled:         settings.IsSelfUpgradeEnabled,
+		SelfUpgradeTrack:             velez_api.SelfUpgradeTrack(settings.SelfUpgradeTrack),
 	}
 }

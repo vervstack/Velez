@@ -11,17 +11,21 @@ import (
 	"go.vervstack.ru/Velez/internal/storage"
 )
 
+type WorkerStatus interface {
+	WorkerSettings() (isEnabled bool, periodSeconds int64)
+}
+
 type pluginServiceImpl struct {
 	storage storage.Storage
 
-	isAutoUpdateEnabled bool
+	worker WorkerStatus
 }
 
-func New(stg storage.Storage, isAutoUpdateEnabled bool) service.PluginService {
+func New(stg storage.Storage, worker WorkerStatus) service.PluginService {
 	return &pluginServiceImpl{
 		storage: stg,
 
-		isAutoUpdateEnabled: isAutoUpdateEnabled,
+		worker: worker,
 	}
 }
 
@@ -45,7 +49,9 @@ func (p *pluginServiceImpl) ListPlugins(ctx context.Context) (*pb.ListPlugins_Re
 		active = append(active, plugin)
 	}
 
-	active = append(active, p.autoUpdatePlugin())
+	isEnabled, _ := p.worker.WorkerSettings()
+
+	active = append(active, autoUpdatePlugin(isEnabled))
 
 	active = append(active,
 		listInactivePlugins(active)...)
@@ -61,11 +67,9 @@ func (p *pluginServiceImpl) ListPlugins(ctx context.Context) (*pb.ListPlugins_Re
 	return resp, nil
 }
 
-// autoUpdatePlugin is in-process: it has no service, nodes or storage row and
-// its state follows the auto_update_is_enabled config key.
-func (p *pluginServiceImpl) autoUpdatePlugin() *pb.Plugin {
+func autoUpdatePlugin(isEnabled bool) *pb.Plugin {
 	state := pb.VervPlugin_disabled
-	if p.isAutoUpdateEnabled {
+	if isEnabled {
 		state = pb.VervPlugin_running
 	}
 

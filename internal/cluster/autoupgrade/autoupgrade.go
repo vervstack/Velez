@@ -2,7 +2,11 @@ package autoupgrade
 
 import (
 	"context"
+	"errors"
+	"math"
+	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/docker/docker/api/types/container"
@@ -16,6 +20,7 @@ import (
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/docker/dockerutils"
+	"go.vervstack.ru/Velez/internal/cluster/env"
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/labels"
 	"go.vervstack.ru/Velez/internal/jobs"
@@ -24,7 +29,7 @@ import (
 )
 
 const (
-	minCheckPeriod = time.Second
+	maxTimerPeriodSeconds = math.MaxInt64 / int64(time.Second)
 
 	// taskWatchTimeout bounds how long one auto-upgrade blocks waiting for its
 	// upgrade_smerd task to reach a terminal status - same safety-net role and
@@ -42,12 +47,15 @@ type taskRunner interface {
 type AutoUpgrade struct {
 	dockerAPI client.APIClient
 
-	starter sync.Once
-	closer  sync.Once
+	mu     sync.Mutex
+	cancel context.CancelFunc
+	done   <-chan struct{}
 
-	stopC chan struct{}
+	checkPeriod   atomic.Int64
+	periodChanged chan struct{}
 
-	checkPeriod time.Duration
+	selfUpgradeSettings SettingsReader
+	apiPort             string
 
 	// jobsEngine replaces the deleted internal/pipelines.Pipeliner: each
 	// upgrade is enqueued as a durable upgrade_smerd task and awaited
@@ -55,53 +63,107 @@ type AutoUpgrade struct {
 	jobsEngine taskRunner
 }
 
-func New(api client.APIClient, checkPeriod time.Duration, jobsEngine jobs.Engine) *AutoUpgrade {
-	return &AutoUpgrade{
-		dockerAPI: api,
-		stopC:     make(chan struct{}),
+func New(api client.APIClient, jobsEngine jobs.Engine) *AutoUpgrade {
+	au := &AutoUpgrade{
+		dockerAPI:     api,
+		jobsEngine:    jobsEngine,
+		periodChanged: make(chan struct{}, 1),
+	}
+	au.checkPeriod.Store(1)
 
-		checkPeriod: max(checkPeriod, minCheckPeriod),
-		jobsEngine:  jobsEngine,
+	return au
+}
+
+func (au *AutoUpgrade) SetPeriod(seconds int64) {
+	period := max(1, seconds)
+	if au.checkPeriod.Swap(period) == period {
+		return
+	}
+
+	select {
+	case au.periodChanged <- struct{}{}:
+	default:
 	}
 }
 
 func (au *AutoUpgrade) Start(ctx context.Context) error {
-	go au.starter.Do(func() {
-		err := au.do(ctx)
-		if err != nil {
-			log.Err(err).
-				Msg("autoupgrade start failed")
-		}
+	au.mu.Lock()
+	defer au.mu.Unlock()
 
-		for {
-			select {
-			case <-time.After(au.checkPeriod):
-				err = au.do(ctx)
-				if err != nil {
-					log.Err(err).
-						Msg("autoupgrade failed")
-				}
-			case <-au.stopC:
-				return
-			case <-ctx.Done():
-				return
-			}
+	if au.done != nil {
+		select {
+		case <-au.done:
+			au.cancel()
+		default:
+			return nil
 		}
-	})
+	}
+
+	runCtx, cancel := context.WithCancel(ctx)
+	done := make(chan struct{})
+
+	au.cancel = cancel
+	au.done = done
+
+	go au.run(runCtx, done)
 
 	return nil
 }
 
 func (au *AutoUpgrade) Stop() error {
-	au.closer.Do(
-		func() {
-			close(au.stopC)
-		})
+	au.mu.Lock()
+	defer au.mu.Unlock()
+
+	if au.done != nil {
+		au.cancel()
+		<-au.done
+
+		au.done = nil
+		au.cancel = nil
+	}
 
 	return nil
 }
 
+func (au *AutoUpgrade) run(ctx context.Context, done chan<- struct{}) {
+	defer close(done)
+
+	au.tick(ctx)
+
+	timer := time.NewTimer(au.period())
+	defer timer.Stop()
+
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-au.periodChanged:
+		case <-timer.C:
+			au.tick(ctx)
+		}
+
+		timer.Reset(au.period())
+	}
+}
+
+func (au *AutoUpgrade) period() time.Duration {
+	return time.Duration(min(au.checkPeriod.Load(), maxTimerPeriodSeconds)) * time.Second
+}
+
+func (au *AutoUpgrade) tick(ctx context.Context) {
+	if ctx.Err() != nil {
+		return
+	}
+
+	err := au.do(ctx)
+	if err != nil && ctx.Err() == nil {
+		log.Ctx(ctx).Error().Err(err).Msg("auto-update check failed")
+	}
+}
+
 func (au *AutoUpgrade) do(ctx context.Context) error {
+	selfId := env.GetContainerId()
+
 	smerds, err := au.getAutoUpdateSmerds(ctx)
 	if err != nil {
 		return rerrors.Wrap(err, "error getting smerds to upgrade")
@@ -110,6 +172,10 @@ func (au *AutoUpgrade) do(ctx context.Context) error {
 	eg := errgroup.Group{}
 
 	for _, smerd := range smerds {
+		if selfId != nil && strings.HasPrefix(smerd.ID, *selfId) {
+			continue
+		}
+
 		var newImage *string
 
 		newImage, err = au.getNewImageVersion(ctx, smerd.Image, domain.BumpLevelFromLabels(smerd.Labels))
@@ -151,8 +217,11 @@ func (au *AutoUpgrade) do(ctx context.Context) error {
 	}
 
 	err = eg.Wait()
-	if err != nil {
-		return rerrors.Wrap(err, "error returned from error group")
+
+	selfUpgradeErr := au.checkSelfUpgrade(ctx, selfId)
+
+	if err != nil || selfUpgradeErr != nil {
+		return rerrors.Wrap(errors.Join(err, selfUpgradeErr), "error checking upgrades")
 	}
 
 	return nil
@@ -217,7 +286,23 @@ func (au *AutoUpgrade) getNewImageVersion(
 ) (*string, error) {
 	image := splitImage(imageName)
 
-	repo, err := name.NewRepository(image.Repo)
+	tags, err := listImageTags(ctx, image.Repo)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	newTag, isMove := pickTag(image.Tag, tags, level)
+	if !isMove {
+		return nil, nil
+	}
+
+	newImage := image.Repo + ":" + newTag
+
+	return &newImage, nil
+}
+
+func listImageTags(ctx context.Context, repository string) ([]string, error) {
+	repo, err := name.NewRepository(repository)
 	if err != nil {
 		return nil, rerrors.Wrap(err, "error getting image base repo")
 	}
@@ -230,12 +315,5 @@ func (au *AutoUpgrade) getNewImageVersion(
 		return nil, rerrors.Wrap(err, "error listing tags")
 	}
 
-	newTag, isMove := pickTag(image.Tag, tags, level)
-	if !isMove {
-		return nil, nil
-	}
-
-	newImage := image.Repo + ":" + newTag
-
-	return &newImage, nil
+	return tags, nil
 }

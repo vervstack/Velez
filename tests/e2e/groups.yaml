@@ -21,7 +21,7 @@ groups:
         |Test_NetworkGroup_ListMarksSidecarOwner|Test_NetworkGroup_RegisterSingleMode\
         |Test_NetworkGroup_RegisterClusterMode|Test_NetworkGroup_RegisterSidecarIsRefused\
         |Test_NetworkGroup_PartialGroupAdoptsNewSidecar|Test_NetworkGroup_UpgradeReattachesSidecar\
-        |Test_Settings_RoundTrip|Test_Settings_PartialUpdate_LeavesOtherFieldUntouched\
+        |Test_Settings_RoundTrip|Test_Settings_PartialUpdate_LeavesOtherFieldUntouched|Test_Settings_AutoUpdateRoundTrip\
         |Test_RegisterContainer_Pg_SingleMode_EnvCredentials|Test_RegisterContainer_Pg_SingleMode_RequestCredentials\
         |Test_RegisterContainer_Pg_LoginFailuresChangeNothing|Test_RegisterContainer_Pg_ClusterMode\
         |Test_ListContainers_SuggestedPattern|Test_RegisterContainer_Runner_SingleMode\

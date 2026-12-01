@@ -261,6 +261,58 @@ func Test_Settings_PartialUpdate_LeavesOtherFieldUntouched(t *testing.T) {
 	})
 }
 
+func Test_Settings_AutoUpdateRoundTrip(t *testing.T) {
+	t.Parallel()
+
+	runOnEveryPlane(t, func(t *testing.T, env *TestEnvironment, _ Plane) {
+		restoreSettingsOnCleanup(t, env)
+		settingsClient := velez_api.NewSettingsAPIClient(env.grpcConn)
+
+		getReq := &velez_api.GetSettings_Request{}
+		initial, err := settingsClient.GetSettings(t.Context(), getReq)
+		require.NoError(t, err)
+		require.False(t, initial.GetSettings().GetIsSelfUpgradeEnabled())
+		require.Equal(t, velez_api.SelfUpgradeTrack_SELF_UPGRADE_TRACK_PATCH, initial.GetSettings().GetSelfUpgradeTrack())
+
+		t.Cleanup(func() {
+			current := initial.GetSettings()
+			restore := &velez_api.UpdateSettings_Request{
+				IsAutoUpdateEnabled:          toolbox.ToPtr(current.GetIsAutoUpdateEnabled()),
+				AutoUpdateCheckPeriodSeconds: toolbox.ToPtr(current.GetAutoUpdateCheckPeriodSeconds()),
+				IsSelfUpgradeEnabled:         toolbox.ToPtr(current.GetIsSelfUpgradeEnabled()),
+				SelfUpgradeTrack:             toolbox.ToPtr(current.GetSelfUpgradeTrack()),
+			}
+			_, restoreErr := settingsClient.UpdateSettings(context.Background(), restore)
+			require.NoError(t, restoreErr)
+		})
+
+		req := &velez_api.UpdateSettings_Request{
+			IsAutoUpdateEnabled:          toolbox.ToPtr(true),
+			AutoUpdateCheckPeriodSeconds: toolbox.ToPtr(int64(0)),
+			IsSelfUpgradeEnabled:         toolbox.ToPtr(false),
+			SelfUpgradeTrack:             toolbox.ToPtr(velez_api.SelfUpgradeTrack_SELF_UPGRADE_TRACK_RC),
+		}
+		updateSettings(t, env, req)
+		updateSettings(t, env, newUpdateSettingsRequest(nil, toolbox.ToPtr(true)))
+
+		result, err := settingsClient.GetSettings(t.Context(), getReq)
+		require.NoError(t, err)
+
+		current := result.GetSettings()
+		require.True(t, current.GetIsAutoUpdateEnabled())
+		require.EqualValues(t, 1, current.GetAutoUpdateCheckPeriodSeconds())
+		require.False(t, current.GetIsSelfUpgradeEnabled())
+		require.Equal(t, velez_api.SelfUpgradeTrack_SELF_UPGRADE_TRACK_RC, current.GetSelfUpgradeTrack())
+
+		autoUpdateClient := velez_api.NewAutoUpdateAPIClient(env.grpcConn)
+		listReq := &velez_api.ListAutoUpdateServices_Request{}
+		list, err := autoUpdateClient.ListAutoUpdateServices(t.Context(), listReq)
+		require.NoError(t, err)
+		require.True(t, list.GetIsWorkerEnabled())
+		require.EqualValues(t, 1, list.GetCheckPeriodSeconds())
+	})
+}
+
 func Test_Settings_EnableSysbox_WithoutRuntime_FailsAndLeavesSettingOff(t *testing.T) {
 	env := Planes[0].NewEnvironment(t)
 	restoreSettingsOnCleanup(t, env)

@@ -8,9 +8,19 @@
 import * as fm from "./fetch.pb";
 
 
+export enum SelfUpgradeTrack {
+  SELF_UPGRADE_TRACK_PATCH = "SELF_UPGRADE_TRACK_PATCH",
+  SELF_UPGRADE_TRACK_MINOR = "SELF_UPGRADE_TRACK_MINOR",
+  SELF_UPGRADE_TRACK_RC = "SELF_UPGRADE_TRACK_RC",
+}
+
 export type Settings = {
   isSysboxEnabled?: boolean;
   isSysboxWhitelistIgnored?: boolean;
+  isAutoUpdateEnabled?: boolean;
+  autoUpdateCheckPeriodSeconds?: string;
+  isSelfUpgradeEnabled?: boolean;
+  selfUpgradeTrack?: SelfUpgradeTrack;
 };
 
 export type GetSettingsRequest = Record<string, never>;
@@ -24,6 +34,10 @@ export type GetSettings = Record<string, never>;
 export type UpdateSettingsRequest = {
   isSysboxEnabled?: boolean;
   isSysboxWhitelistIgnored?: boolean;
+  isAutoUpdateEnabled?: boolean;
+  autoUpdateCheckPeriodSeconds?: string;
+  isSelfUpgradeEnabled?: boolean;
+  selfUpgradeTrack?: SelfUpgradeTrack;
 };
 
 export type UpdateSettingsResponse = {

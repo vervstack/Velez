@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"go.redsock.ru/toolbox"
 
 	"go.vervstack.ru/Velez/internal/domain"
 )
@@ -81,4 +82,39 @@ func Test_IsSnapRoot_DetectsSnapPath(t *testing.T) {
 			require.Equal(t, tc.want, isSnapRoot(tc.root))
 		})
 	}
+}
+
+func Test_ResolveSettings_UsesSeedsOnlyForNullFields(t *testing.T) {
+	defaults := domain.Settings{
+		IsAutoUpdateEnabled:          true,
+		AutoUpdateCheckPeriodSeconds: 30,
+		SelfUpgradeTrack:             domain.SelfUpgradeTrackPatch,
+	}
+
+	empty := domain.StoredSettings{}
+	require.Equal(t, defaults, resolveSettings(empty, defaults))
+
+	stored := domain.StoredSettings{
+		IsAutoUpdateEnabled:          toolbox.ToPtr(false),
+		AutoUpdateCheckPeriodSeconds: toolbox.ToPtr(int64(0)),
+		IsSelfUpgradeEnabled:         toolbox.ToPtr(true),
+		SelfUpgradeTrack:             toolbox.ToPtr(domain.SelfUpgradeTrackRc),
+	}
+	expected := domain.Settings{
+		AutoUpdateCheckPeriodSeconds: 1,
+		IsSelfUpgradeEnabled:         true,
+		SelfUpgradeTrack:             domain.SelfUpgradeTrackRc,
+	}
+
+	require.Equal(t, expected, resolveSettings(stored, defaults))
+
+	partial := domain.UpdateSettingsReq{
+		IsAutoUpdateEnabled: toolbox.ToPtr(true),
+		SelfUpgradeTrack:    toolbox.ToPtr(domain.SelfUpgradeTrackPatch),
+	}
+
+	expected.IsAutoUpdateEnabled = true
+	expected.SelfUpgradeTrack = domain.SelfUpgradeTrackPatch
+
+	require.Equal(t, expected, mergeSettings(resolveSettings(stored, defaults), partial))
 }

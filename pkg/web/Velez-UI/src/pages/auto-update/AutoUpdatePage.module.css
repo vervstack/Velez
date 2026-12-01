@@ -52,10 +52,17 @@
     }
 
     & .EmptyMessage {
+        display: grid;
+        justify-items: center;
+        gap: 0.5rem;
         padding: 2.5rem 1.25rem;
         text-align: center;
         font-family: var(--font-mono);
         font-size: 0.8125rem;
         color: var(--fg-dim);
+
+        & p {
+            margin: 0;
+        }
     }
 }

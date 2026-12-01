@@ -15,7 +15,6 @@ import (
 	"github.com/soheilhy/cmux"
 	"go.redsock.ru/rerrors"
 	"go.redsock.ru/toolbox/closer"
-	"golang.org/x/sync/errgroup"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/clients/cluster_clients"
@@ -27,6 +26,7 @@ import (
 	"go.vervstack.ru/Velez/internal/cluster/env"
 	"go.vervstack.ru/Velez/internal/jobs"
 	"go.vervstack.ru/Velez/internal/middleware"
+	"go.vervstack.ru/Velez/internal/selfswap"
 	"go.vervstack.ru/Velez/internal/service"
 	"go.vervstack.ru/Velez/internal/service/service_manager"
 	"go.vervstack.ru/Velez/internal/service/service_manager/vcn"
@@ -152,6 +152,10 @@ func (c *Custom) Init(a *App) (err error) {
 
 	if env.IsInContainer() {
 		ownContainerId = env.GetContainerId()
+	}
+
+	if ownContainerId != nil {
+		go selfswap.CleanupAutoUpgradeBackup(a.Ctx, c.NodeClients.Docker().Client(), *ownContainerId)
 	}
 
 	addressing := container_runtime.DetectAddressing(
@@ -280,12 +284,6 @@ func (c *Custom) Init(a *App) (err error) {
 		return rerrors.Wrap(err, "error during server initialization")
 	}
 
-	if a.Cfg.Environment.AutoUpdateIsEnabled {
-		autoUpgradeInterval := time.Duration(a.Cfg.Environment.AutoUpdateCheckPeriodSeconds) * time.Second
-
-		c.autoupgrader = autoupgrade.New(c.NodeClients.Docker().Client(), autoUpgradeInterval, c.JobsEngine)
-	}
-
 	c.DeployWatcher = workers.NewDeployWatcher(c.Services, c.JobsEngine, c.ClusterClients, runtimeResolver,
 		deployWatcherInterval)
 	go c.DeployWatcher.Start(a.Ctx)
@@ -320,30 +318,19 @@ func (c *Custom) Init(a *App) (err error) {
 }
 
 func (c *Custom) Start(ctx context.Context) error {
-	g := errgroup.Group{}
-	g.Go(func() error {
-		err := c.serverManager.Start()
-		if err != nil && !errors.Is(err, cmux.ErrServerClosed) {
-			return rerrors.Wrap(err, "server manager failed to start")
-		}
-
-		return nil
-	})
-
-	if c.autoupgrader != nil {
-		g.Go(func() error {
-			err := c.autoupgrader.Start(ctx)
-			if err != nil {
-				return rerrors.Wrap(err, "error starting autoupgrade")
-			}
-
-			return nil
-		})
+	current, err := c.Services.Settings().GetSettings(ctx)
+	if err != nil {
+		return rerrors.Wrap(err, "error reading initial auto-update settings")
 	}
 
-	err := g.Wait()
+	err = c.Services.AutoUpdate().ApplySettings(ctx, current.IsAutoUpdateEnabled, current.AutoUpdateCheckPeriodSeconds)
 	if err != nil {
-		return rerrors.Wrap(err, "waiting on sub tasks failed in custom")
+		return rerrors.Wrap(err, "error applying initial auto-update settings")
+	}
+
+	err = c.serverManager.Start()
+	if err != nil && !errors.Is(err, cmux.ErrServerClosed) {
+		return rerrors.Wrap(err, "server manager failed to start")
 	}
 
 	return nil
@@ -357,6 +344,13 @@ func (c *Custom) Stop() error {
 		firstErr = err
 	}
 
+	if c.autoupgrader != nil {
+		err = c.autoupgrader.Stop()
+		if err != nil && firstErr == nil {
+			firstErr = err
+		}
+	}
+
 	err = c.DeployWatcher.Stop()
 	if err != nil && firstErr == nil {
 		firstErr = err
@@ -365,13 +359,6 @@ func (c *Custom) Stop() error {
 	err = c.TaskWorker.Stop()
 	if err != nil && firstErr == nil {
 		firstErr = err
-	}
-
-	if c.autoupgrader != nil {
-		err = c.autoupgrader.Stop()
-		if err != nil && firstErr == nil {
-			firstErr = err
-		}
 	}
 
 	if firstErr != nil {
@@ -396,10 +383,15 @@ func (c *Custom) InitServiceLayer(a *App, runtimeResolver container_runtime.Runt
 	// Watch don't need it.
 	c.JobsEngine = jobs.NewEngine(c.ClusterClients.StateManager().Tasks(), c.ClusterClients.StateManager().Jobs())
 
-	c.Services, err = service_manager.New(a.Ctx, c.NodeClients, c.ClusterClients, a.Cfg, runtimeResolver, c.JobsEngine)
+	c.autoupgrader = autoupgrade.New(c.NodeClients.Docker().Client(), c.JobsEngine)
+
+	c.Services, err = service_manager.New(a.Ctx, c.NodeClients, c.ClusterClients, a.Cfg, runtimeResolver, c.JobsEngine,
+		c.autoupgrader)
 	if err != nil {
 		return rerrors.Wrap(err, "error initializing service manager")
 	}
+
+	c.autoupgrader.ConfigureSelfUpgrade(c.Services.Settings(), a.Cfg.Servers.MASTER.Port)
 
 	localState := c.NodeClients.LocalStateManager().Get()
 	if localState.ClusterState.PgNodeDsn != "" {

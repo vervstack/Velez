@@ -1,0 +1,187 @@
+import {useState} from "react"
+import {useQueryClient} from "@tanstack/react-query"
+import {Dropdown, SegmentedControl, Toggle} from "@vervstack/chures"
+
+import cls from "@/dialogs/AutoUpdateSettingsDialog/AutoUpdateSettingsDialog.module.css"
+import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
+import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
+import {AUTO_UPDATE_QUERY_KEY} from "@/processes/queries/autoUpdate.ts"
+import {SelfUpgradeTrack, UpdateSettingsMutation, useGetSettingsQuery} from "@/processes/queries/settings.ts"
+import type {UpdateSettingsRequest} from "@/processes/queries/settings.ts"
+import Button from "@/components/base/Button.tsx"
+import SkeletonLoader from "@/components/base/SkeletonLoader.tsx"
+import QueryErrorState from "@/components/complex/QueryErrorState/QueryErrorState.tsx"
+import DialogShell from "@/components/DialogShell/DialogShell.tsx"
+
+type AutoUpdateSettings = Pick<UpdateSettingsRequest,
+    "isAutoUpdateEnabled" | "autoUpdateCheckPeriodSeconds" | "isSelfUpgradeEnabled" | "selfUpgradeTrack"
+>
+
+const TITLE = "Auto-update settings"
+const CHECK_PERIOD_OPTIONS = [
+    {id: "30", name: "30s"},
+    {id: "60", name: "1m"},
+    {id: "300", name: "5m"},
+    {id: "900", name: "15m"},
+    {id: "1800", name: "30m"},
+    {id: "3600", name: "1h"},
+    {id: "21600", name: "6h"},
+    {id: "86400", name: "24h"},
+]
+const TRACK_OPTIONS = [
+    {value: SelfUpgradeTrack.SELF_UPGRADE_TRACK_PATCH, content: "patch and minor updates"},
+    {value: SelfUpgradeTrack.SELF_UPGRADE_TRACK_MINOR, content: "minor updates only"},
+    {value: SelfUpgradeTrack.SELF_UPGRADE_TRACK_RC, content: "release candidate channel"},
+]
+
+function renderAutoUpdateSection(
+    isAutoUpdateEnabled: boolean,
+    isPending: boolean,
+    periodOptions: typeof CHECK_PERIOD_OPTIONS,
+    checkPeriod: string,
+    handleAutoUpdateChange: (isChecked: boolean) => void,
+    handlePeriodChange: (value: string[]) => void,
+) {
+    return (
+        <section className={cls.Section}>
+            <h3 className={cls.SectionTitle}>Auto-update worker</h3>
+            <Toggle
+                label="Enable auto-update worker"
+                checked={isAutoUpdateEnabled}
+                onChange={handleAutoUpdateChange}
+                disabled={isPending}
+            />
+            <Dropdown
+                label="Check period"
+                options={periodOptions}
+                value={[checkPeriod]}
+                onChange={handlePeriodChange}
+                portal
+            />
+        </section>
+    )
+}
+
+function renderSelfUpgradeSection(
+    isSelfUpgradeEnabled: boolean,
+    isPending: boolean,
+    track: SelfUpgradeTrack,
+    handleSelfUpgradeChange: (isChecked: boolean) => void,
+    handleTrackChange: (value: string) => void,
+) {
+    return (
+        <section className={cls.Section}>
+            <h3 className={cls.SectionTitle}>Self-upgrade</h3>
+            <Toggle
+                label="Enable self-upgrade"
+                checked={isSelfUpgradeEnabled}
+                onChange={handleSelfUpgradeChange}
+                disabled={isPending}
+            />
+            <SegmentedControl
+                options={TRACK_OPTIONS}
+                value={track}
+                onChange={handleTrackChange}
+                disabled={isPending}
+            />
+        </section>
+    )
+}
+
+export default function AutoUpdateSettingsDialog() {
+    const {CloseDialog, LockClosing, UnlockClosing} = useDialog()
+    const toaster = useToaster()
+    const queryClient = useQueryClient()
+    const settingsQuery = useGetSettingsQuery()
+    const updateSettings = UpdateSettingsMutation()
+    const [draft, setDraft] = useState<AutoUpdateSettings>({})
+
+    const settings = settingsQuery.data?.settings
+    const savedIsAutoUpdateEnabled = settings?.isAutoUpdateEnabled ?? false
+    const savedCheckPeriod = String(settings?.autoUpdateCheckPeriodSeconds ?? 0)
+    const savedIsSelfUpgradeEnabled = settings?.isSelfUpgradeEnabled ?? false
+    const savedTrack = settings?.selfUpgradeTrack ?? SelfUpgradeTrack.SELF_UPGRADE_TRACK_PATCH
+    const isAutoUpdateEnabled = draft.isAutoUpdateEnabled ?? savedIsAutoUpdateEnabled
+    const checkPeriod = draft.autoUpdateCheckPeriodSeconds ?? savedCheckPeriod
+    const isSelfUpgradeEnabled = draft.isSelfUpgradeEnabled ?? savedIsSelfUpgradeEnabled
+    const track = draft.selfUpgradeTrack ?? savedTrack
+    const isPending = updateSettings.isPending
+
+    const periodOptions = CHECK_PERIOD_OPTIONS.some((option) => option.id === savedCheckPeriod)
+        ? CHECK_PERIOD_OPTIONS
+        : [...CHECK_PERIOD_OPTIONS, {id: savedCheckPeriod, name: `${savedCheckPeriod}s`}]
+
+    const request: UpdateSettingsRequest = {}
+    if (isAutoUpdateEnabled !== savedIsAutoUpdateEnabled) request.isAutoUpdateEnabled = isAutoUpdateEnabled
+    if (checkPeriod !== savedCheckPeriod) request.autoUpdateCheckPeriodSeconds = checkPeriod
+    if (isSelfUpgradeEnabled !== savedIsSelfUpgradeEnabled) request.isSelfUpgradeEnabled = isSelfUpgradeEnabled
+    if (track !== savedTrack) request.selfUpgradeTrack = track
+    const canSave = settingsQuery.isSuccess && !isPending && Object.keys(request).length > 0
+
+    function handleAutoUpdateChange(isChecked: boolean) {
+        setDraft((current) => ({...current, isAutoUpdateEnabled: isChecked}))
+    }
+
+    function handlePeriodChange(value: string[]) {
+        setDraft((current) => ({...current, autoUpdateCheckPeriodSeconds: value[0]}))
+    }
+
+    function handleSelfUpgradeChange(isChecked: boolean) {
+        setDraft((current) => ({...current, isSelfUpgradeEnabled: isChecked}))
+    }
+
+    function handleTrackChange(value: string) {
+        const option = TRACK_OPTIONS.find((trackOption) => trackOption.value === value)
+        if (option) setDraft((current) => ({...current, selfUpgradeTrack: option.value}))
+    }
+
+    function handleRetry() {
+        settingsQuery.refetch()
+    }
+
+    function handleSave() {
+        if (!canSave) return
+
+        LockClosing()
+        updateSettings.mutateAsync(request)
+            .finally(UnlockClosing)
+            .then(function handleSaved() {
+                queryClient.invalidateQueries({queryKey: AUTO_UPDATE_QUERY_KEY})
+                CloseDialog()
+            })
+            .catch(toaster.catchGrpc)
+    }
+
+    function renderContent() {
+        if (settingsQuery.isLoading) return <SkeletonLoader shape="block" height="5rem"/>
+        if (settingsQuery.isError) {
+            return <QueryErrorState message="Failed to load settings." onRetry={handleRetry}/>
+        }
+
+        return (
+            <fieldset className={cls.FieldsWrapper} disabled={isPending}>
+                {renderAutoUpdateSection(
+                    isAutoUpdateEnabled, isPending, periodOptions, checkPeriod,
+                    handleAutoUpdateChange, handlePeriodChange,
+                )}
+                {renderSelfUpgradeSection(
+                    isSelfUpgradeEnabled, isPending, track, handleSelfUpgradeChange, handleTrackChange,
+                )}
+            </fieldset>
+        )
+    }
+
+    return (
+        <div className={cls.AutoUpdateSettingsDialogContainer} role="dialog" aria-modal="true" aria-label={TITLE}>
+            <DialogShell title={TITLE} onClose={isPending ? undefined : CloseDialog}>
+                {renderContent()}
+                <div className={cls.ActionsRow}>
+                    <Button variant="secondary" onClick={CloseDialog} disabled={isPending}>Cancel</Button>
+                    <Button variant="primary" onClick={handleSave} disabled={!canSave}>
+                        {isPending ? "Saving…" : "Save"}
+                    </Button>
+                </div>
+            </DialogShell>
+        </div>
+    )
+}

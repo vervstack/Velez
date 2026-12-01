@@ -99,7 +99,7 @@ func (j *whitelistImageJob) Do(ctx context.Context) error {
 		return rerrors.Wrap(err, "error getting settings")
 	}
 
-	isAllowed := runtime_policy.IsElevatedAllowed(info.HostConfig, image, settings, info.Config.Labels)
+	isAllowed := runtime_policy.IsElevatedAllowed(info.HostConfig, image, settings.SysboxSettings(), info.Config.Labels)
 
 	action := decideWhitelistAction(isAllowed, j.req.GetIsElevatedAccessAllowed(), isCluster)
 

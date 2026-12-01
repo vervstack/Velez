@@ -252,8 +252,8 @@ type ContainerBindingsStorage interface {
 // and internal/storage/local_storage's local-state-backed storage
 // (single-node/dev mode).
 type SettingsStorage interface {
-	GetSettings(ctx context.Context) (domain.Settings, error)
-	UpdateSettings(ctx context.Context, settings domain.Settings) (domain.Settings, error)
+	GetSettings(ctx context.Context) (domain.StoredSettings, error)
+	UpdateSettings(ctx context.Context, req domain.UpdateSettingsReq) (domain.StoredSettings, error)
 }
 
 // WhitelistStorage - the user-extendable list of image repositories allowed to run with elevated access

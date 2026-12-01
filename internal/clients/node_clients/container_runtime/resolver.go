@@ -59,7 +59,7 @@ func (l *liveSettingsProvider) GetSettings(ctx context.Context) (domain.Settings
 		return domain.Settings{}, rerrors.Wrap(err, "error getting settings")
 	}
 
-	return settings, nil
+	return settings.SysboxSettings(), nil
 }
 
 // ResolverOption customizes NewResolver.

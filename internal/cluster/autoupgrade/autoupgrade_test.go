@@ -4,10 +4,12 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"math"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/docker/docker/client"
 	"github.com/stretchr/testify/require"
 	"go.redsock.ru/rerrors"
 
@@ -196,4 +198,38 @@ func TestAutoUpgrade_TimesOutOnStuckTask(t *testing.T) {
 
 	err := au.upgrade(ctx, testUpgradeRequest())
 	require.ErrorContains(t, err, "timed out waiting for upgrade_smerd task")
+}
+
+func Test_AutoUpgrade_RestartsAndAppliesPeriod(t *testing.T) {
+	docker, err := client.NewClientWithOpts(client.WithHost("tcp://127.0.0.1:0"))
+	require.NoError(t, err)
+	t.Cleanup(func() { require.NoError(t, docker.Close()) })
+
+	worker := New(docker, nil)
+
+	t.Cleanup(func() { require.NoError(t, worker.Stop()) })
+
+	worker.SetPeriod(0)
+	require.Equal(t, time.Second, worker.period())
+
+	worker.SetPeriod(math.MaxInt64)
+	require.Positive(t, worker.period())
+	require.EqualValues(t, math.MaxInt64, worker.checkPeriod.Load())
+
+	require.NoError(t, worker.Start(t.Context()))
+
+	first := worker.done
+	require.NotNil(t, first)
+	require.NoError(t, worker.Start(t.Context()))
+	require.True(t, first == worker.done)
+
+	worker.SetPeriod(2)
+	require.Equal(t, 2*time.Second, worker.period())
+
+	require.NoError(t, worker.Stop())
+	<-first
+	require.NoError(t, worker.Stop())
+
+	require.NoError(t, worker.Start(t.Context()))
+	require.True(t, first != worker.done)
 }

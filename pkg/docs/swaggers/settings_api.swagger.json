@@ -283,7 +283,7 @@
           "type": "string"
         }
       },
-      "additionalProperties": true
+      "additionalProperties": {}
     },
     "velez_apiBox": {
       "type": "object",
@@ -421,6 +421,15 @@
         }
       }
     },
+    "velez_apiSelfUpgradeTrack": {
+      "type": "string",
+      "enum": [
+        "SELF_UPGRADE_TRACK_PATCH",
+        "SELF_UPGRADE_TRACK_MINOR",
+        "SELF_UPGRADE_TRACK_RC"
+      ],
+      "default": "SELF_UPGRADE_TRACK_PATCH"
+    },
     "velez_apiSettings": {
       "type": "object",
       "properties": {
@@ -429,6 +438,19 @@
         },
         "isSysboxWhitelistIgnored": {
           "type": "boolean"
+        },
+        "isAutoUpdateEnabled": {
+          "type": "boolean"
+        },
+        "autoUpdateCheckPeriodSeconds": {
+          "type": "string",
+          "format": "int64"
+        },
+        "isSelfUpgradeEnabled": {
+          "type": "boolean"
+        },
+        "selfUpgradeTrack": {
+          "$ref": "#/definitions/velez_apiSelfUpgradeTrack"
         }
       }
     },
@@ -440,6 +462,19 @@
         },
         "isSysboxWhitelistIgnored": {
           "type": "boolean"
+        },
+        "isAutoUpdateEnabled": {
+          "type": "boolean"
+        },
+        "autoUpdateCheckPeriodSeconds": {
+          "type": "string",
+          "format": "int64"
+        },
+        "isSelfUpgradeEnabled": {
+          "type": "boolean"
+        },
+        "selfUpgradeTrack": {
+          "$ref": "#/definitions/velez_apiSelfUpgradeTrack"
         }
       }
     },

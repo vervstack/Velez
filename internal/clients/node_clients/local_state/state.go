@@ -89,10 +89,23 @@ func (s *Manager) GetForUpdate() State {
 }
 
 func (s *Manager) SetAndRelease(state State) {
-	s.state = state
-	s.m.Unlock()
+	err := s.SaveAndRelease(state)
+	if err != nil {
+		log.Error().Err(err).Msg("error saving local state")
+	}
+}
 
-	s.Set(s.state)
+func (s *Manager) SaveAndRelease(state State) error {
+	defer s.m.Unlock()
+
+	err := writeKey(s.buildPath, state)
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
+	s.state = state
+
+	return nil
 }
 
 func (s *Manager) ValidateVelezPrivateKey(in string) bool {
@@ -110,6 +123,9 @@ func (s *Manager) ValidateVelezPrivateKey(in string) bool {
 }
 
 func (s *Manager) Stop() error {
+	s.m.RLock()
+	defer s.m.RUnlock()
+
 	err := writeKey(s.buildPath, s.state)
 	if err != nil {
 		return rerrors.Wrap(err, "error saving state on exit")

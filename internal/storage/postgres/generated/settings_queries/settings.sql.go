@@ -7,52 +7,97 @@ package settings_queries
 
 import (
 	"context"
-	"time"
+	"database/sql"
 )
 
 const getSettings = `-- name: GetSettings :one
-SELECT is_sysbox_enabled, is_sysbox_whitelist_ignored, updated_at
+SELECT is_sysbox_enabled, is_sysbox_whitelist_ignored, is_auto_update_enabled,
+       auto_update_check_period_seconds, is_self_upgrade_enabled, self_upgrade_track
 FROM velez.settings
 WHERE is_singleton
 `
 
 type GetSettingsRow struct {
-	IsSysboxEnabled          bool
-	IsSysboxWhitelistIgnored bool
-	UpdatedAt                time.Time
+	IsSysboxEnabled              bool
+	IsSysboxWhitelistIgnored     bool
+	IsAutoUpdateEnabled          sql.NullBool
+	AutoUpdateCheckPeriodSeconds sql.NullInt64
+	IsSelfUpgradeEnabled         sql.NullBool
+	SelfUpgradeTrack             sql.NullInt32
 }
 
 func (q *Queries) GetSettings(ctx context.Context) (GetSettingsRow, error) {
 	row := q.db.QueryRowContext(ctx, getSettings)
 	var i GetSettingsRow
-	err := row.Scan(&i.IsSysboxEnabled, &i.IsSysboxWhitelistIgnored, &i.UpdatedAt)
+	err := row.Scan(
+		&i.IsSysboxEnabled,
+		&i.IsSysboxWhitelistIgnored,
+		&i.IsAutoUpdateEnabled,
+		&i.AutoUpdateCheckPeriodSeconds,
+		&i.IsSelfUpgradeEnabled,
+		&i.SelfUpgradeTrack,
+	)
 	return i, err
 }
 
 const upsertSettings = `-- name: UpsertSettings :one
-INSERT INTO velez.settings (is_singleton, is_sysbox_enabled, is_sysbox_whitelist_ignored)
-VALUES (TRUE, $1, $2)
+INSERT INTO velez.settings (
+    is_singleton, is_sysbox_enabled, is_sysbox_whitelist_ignored, is_auto_update_enabled,
+    auto_update_check_period_seconds, is_self_upgrade_enabled, self_upgrade_track
+)
+VALUES (
+    TRUE, COALESCE($1::BOOLEAN, FALSE),
+    COALESCE($2::BOOLEAN, FALSE),
+    $3, $4,
+    $5, $6
+)
 ON CONFLICT (is_singleton) DO UPDATE
-    SET is_sysbox_enabled           = EXCLUDED.is_sysbox_enabled,
-        is_sysbox_whitelist_ignored = EXCLUDED.is_sysbox_whitelist_ignored,
-        updated_at                  = NOW()
-RETURNING is_sysbox_enabled, is_sysbox_whitelist_ignored, updated_at
+    SET is_sysbox_enabled = COALESCE($1::BOOLEAN, settings.is_sysbox_enabled),
+        is_sysbox_whitelist_ignored = COALESCE($2::BOOLEAN, settings.is_sysbox_whitelist_ignored),
+        is_auto_update_enabled = COALESCE(EXCLUDED.is_auto_update_enabled, settings.is_auto_update_enabled),
+        auto_update_check_period_seconds = COALESCE(EXCLUDED.auto_update_check_period_seconds, settings.auto_update_check_period_seconds),
+        is_self_upgrade_enabled = COALESCE(EXCLUDED.is_self_upgrade_enabled, settings.is_self_upgrade_enabled),
+        self_upgrade_track = COALESCE(EXCLUDED.self_upgrade_track, settings.self_upgrade_track),
+        updated_at = NOW()
+RETURNING is_sysbox_enabled, is_sysbox_whitelist_ignored, is_auto_update_enabled,
+          auto_update_check_period_seconds, is_self_upgrade_enabled, self_upgrade_track
 `
 
 type UpsertSettingsParams struct {
-	IsSysboxEnabled          bool
-	IsSysboxWhitelistIgnored bool
+	IsSysboxEnabled              sql.NullBool
+	IsSysboxWhitelistIgnored     sql.NullBool
+	IsAutoUpdateEnabled          sql.NullBool
+	AutoUpdateCheckPeriodSeconds sql.NullInt64
+	IsSelfUpgradeEnabled         sql.NullBool
+	SelfUpgradeTrack             sql.NullInt32
 }
 
 type UpsertSettingsRow struct {
-	IsSysboxEnabled          bool
-	IsSysboxWhitelistIgnored bool
-	UpdatedAt                time.Time
+	IsSysboxEnabled              bool
+	IsSysboxWhitelistIgnored     bool
+	IsAutoUpdateEnabled          sql.NullBool
+	AutoUpdateCheckPeriodSeconds sql.NullInt64
+	IsSelfUpgradeEnabled         sql.NullBool
+	SelfUpgradeTrack             sql.NullInt32
 }
 
 func (q *Queries) UpsertSettings(ctx context.Context, arg UpsertSettingsParams) (UpsertSettingsRow, error) {
-	row := q.db.QueryRowContext(ctx, upsertSettings, arg.IsSysboxEnabled, arg.IsSysboxWhitelistIgnored)
+	row := q.db.QueryRowContext(ctx, upsertSettings,
+		arg.IsSysboxEnabled,
+		arg.IsSysboxWhitelistIgnored,
+		arg.IsAutoUpdateEnabled,
+		arg.AutoUpdateCheckPeriodSeconds,
+		arg.IsSelfUpgradeEnabled,
+		arg.SelfUpgradeTrack,
+	)
 	var i UpsertSettingsRow
-	err := row.Scan(&i.IsSysboxEnabled, &i.IsSysboxWhitelistIgnored, &i.UpdatedAt)
+	err := row.Scan(
+		&i.IsSysboxEnabled,
+		&i.IsSysboxWhitelistIgnored,
+		&i.IsAutoUpdateEnabled,
+		&i.AutoUpdateCheckPeriodSeconds,
+		&i.IsSelfUpgradeEnabled,
+		&i.SelfUpgradeTrack,
+	)
 	return i, err
 }

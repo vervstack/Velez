@@ -69,9 +69,19 @@ service SettingsAPI {
   }
 }
 
+enum SelfUpgradeTrack {
+  SELF_UPGRADE_TRACK_PATCH = 0;
+  SELF_UPGRADE_TRACK_MINOR = 1;
+  SELF_UPGRADE_TRACK_RC = 2;
+}
+
 message Settings {
   bool is_sysbox_enabled = 1;
   bool is_sysbox_whitelist_ignored = 2;
+  bool is_auto_update_enabled = 3;
+  int64 auto_update_check_period_seconds = 4;
+  bool is_self_upgrade_enabled = 5;
+  SelfUpgradeTrack self_upgrade_track = 6;
 }
 
 message GetSettings {
@@ -85,6 +95,10 @@ message UpdateSettings {
   message Request {
     optional bool is_sysbox_enabled = 1;
     optional bool is_sysbox_whitelist_ignored = 2;
+    optional bool is_auto_update_enabled = 3;
+    optional int64 auto_update_check_period_seconds = 4;
+    optional bool is_self_upgrade_enabled = 5;
+    optional SelfUpgradeTrack self_upgrade_track = 6;
   }
   message Response {
     Settings settings = 1;

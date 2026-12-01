@@ -13,4 +13,6 @@ var (
 	// ErrAutoUpdateServiceNotFound is returned by SetServiceAutoUpdate when the
 	// name doesn't resolve to a plain app service of the default environment.
 	ErrAutoUpdateServiceNotFound = rerrors.New("service not found", codes.NotFound)
+
+	ErrSelfUpgradeTrackInvalid = rerrors.New("invalid self-upgrade track", codes.InvalidArgument)
 )

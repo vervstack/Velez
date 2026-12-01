@@ -380,10 +380,14 @@ type VelezServiceResource struct {
 }
 
 type VelezSetting struct {
-	IsSingleton              bool
-	IsSysboxEnabled          bool
-	IsSysboxWhitelistIgnored bool
-	UpdatedAt                time.Time
+	IsSingleton                  bool
+	IsSysboxEnabled              bool
+	IsSysboxWhitelistIgnored     bool
+	UpdatedAt                    time.Time
+	IsAutoUpdateEnabled          sql.NullBool
+	AutoUpdateCheckPeriodSeconds sql.NullInt64
+	IsSelfUpgradeEnabled         sql.NullBool
+	SelfUpgradeTrack             sql.NullInt32
 }
 
 type VelezSharedVolume struct {

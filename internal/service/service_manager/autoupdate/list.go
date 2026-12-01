@@ -34,10 +34,11 @@ func (s *AutoUpdateServiceImpl) ListServices(ctx context.Context) (*velez_api.Li
 		return services[i].GetName() < services[j].GetName()
 	})
 
+	isEnabled, period := s.WorkerSettings()
 	resp := &velez_api.ListAutoUpdateServices_Response{
 		Services:           services,
-		CheckPeriodSeconds: s.checkPeriodSeconds,
-		IsWorkerEnabled:    s.isWorkerEnabled,
+		IsWorkerEnabled:    isEnabled,
+		CheckPeriodSeconds: period,
 	}
 
 	return resp, nil

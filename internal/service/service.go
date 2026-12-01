@@ -268,6 +268,7 @@ type ProvisioningService interface {
 }
 
 type AutoUpdateService interface {
+	ApplySettings(ctx context.Context, isEnabled bool, periodSeconds int64) error
 	ListServices(ctx context.Context) (*velez_api.ListAutoUpdateServices_Response, error)
 	SetService(
 		ctx context.Context, req *velez_api.SetServiceAutoUpdate_Request,

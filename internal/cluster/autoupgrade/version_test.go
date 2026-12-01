@@ -6,12 +6,18 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
+	"go.vervstack.ru/Velez/internal/domain"
 )
 
 const (
 	tag100       = "1.0.0"
 	tag102       = "1.0.2"
 	tag103       = "1.0.3"
+	tag120       = "1.2.0"
+	tag121       = "1.2.1"
+	tag130Rc2    = "1.3.0-rc.2"
+	tag130Rc10   = "1.3.0-rc.10"
+	tagV130      = "v1.3.0"
 	tag150       = "1.5.0"
 	tag200       = "2.0.0"
 	tagV103      = "v1.0.3"
@@ -49,7 +55,7 @@ func Test_PickTag_Scenarios(t *testing.T) {
 		{"minor level skips patch only", tag102, patchOnly, minor, "", false},
 		{"patch level takes patch bump", tag102, patchOnly, patch, tag103, true},
 		{"unspecified level behaves as patch", tag102, patchOnly, unspecified, tag103, true},
-		{"compares numerically", tag100, []string{"1.9.0", "1.10.0", "1.2.0"}, patch, "1.10.0", true},
+		{"compares numerically", tag100, []string{"1.9.0", "1.10.0", tag120}, patch, "1.10.0", true},
 		{"patch numerically beats lexical", tag102, []string{"1.0.9", "1.0.10"}, patch, "1.0.10", true},
 		{"ignores pre-release latest and short tags", tag102,
 			[]string{tagLatest, "2.0.0-rc1", "2.0", "3", "1.0.3+build", tag103}, patch, tag103, true},
@@ -93,6 +99,40 @@ func Test_SplitImage_Scenarios(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			require.Equal(t, tc.want, splitImage(tc.image))
+		})
+	}
+}
+
+func Test_PickSelfUpgradeTag_Tracks(t *testing.T) {
+	patch := domain.SelfUpgradeTrackPatch
+	minor := domain.SelfUpgradeTrackMinor
+	rc := domain.SelfUpgradeTrackRc
+
+	cases := []struct {
+		name    string
+		current string
+		tags    []string
+		track   domain.SelfUpgradeTrack
+		want    string
+	}{
+		{"patch accepts patch", tag120, []string{tag121}, patch, tag121},
+		{"patch accepts minor", tag120, []string{tag121, tagV130, "1.4.0-rc.2", tag200}, patch, tagV130},
+		{"patch skips prerelease and major", tag120, []string{tag130Rc2, tag200}, patch, ""},
+		{"minor skips patch and prerelease", tag120, []string{tag121, tag130Rc2, tag200}, minor, ""},
+		{"minor accepts minor", tag120, []string{tag121, "1.3.0", tag200}, minor, "1.3.0"},
+		{"rc accepts newer prerelease", tag120, []string{tag121, tag130Rc2, tag130Rc10, "2.0.0-rc.1"}, rc, tag130Rc10},
+		{"rc takes stable on same version", tag130Rc2, []string{tagV130, "1.3.0-rc.3", tag200}, rc, tagV130},
+		{"rc skips major", tag120, []string{tag200, "2.0.0-rc.1"}, rc, ""},
+		{"untagged release is unknown", "latest", []string{tag121}, patch, ""},
+		{"short semantic version is unknown", "1.2", []string{tag121}, rc, ""},
+		{"older and equal releases are ignored", tag121, []string{tag120, "v1.2.1"}, patch, ""},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, isMove := pickSelfUpgradeTag(tc.current, tc.tags, tc.track)
+			require.Equal(t, tc.want, got)
+			require.Equal(t, tc.want != "", isMove)
 		})
 	}
 }

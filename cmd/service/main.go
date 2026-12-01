@@ -11,6 +11,15 @@ import (
 )
 
 func main() {
+	if os.Getenv(selfswap.EnvAutoUpgradeSupervisor) == "1" {
+		err := selfswap.RunAutoUpgrade(context.Background())
+		if err != nil {
+			log.Fatal().Err(err).Send()
+		}
+
+		return
+	}
+
 	if os.Getenv(selfswap.EnvSelfSwap) == "1" {
 		err := selfswap.Run(context.Background())
 		if err != nil {

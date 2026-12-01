@@ -14,8 +14,17 @@ func (impl *Impl) UpdateSettings(
 	req *pb.UpdateSettings_Request,
 ) (*pb.UpdateSettings_Response, error) {
 	serviceReq := domain.UpdateSettingsReq{
-		IsSysboxEnabled:          req.IsSysboxEnabled,
-		IsSysboxWhitelistIgnored: req.IsSysboxWhitelistIgnored,
+		IsSysboxEnabled:              req.IsSysboxEnabled,
+		IsSysboxWhitelistIgnored:     req.IsSysboxWhitelistIgnored,
+		IsAutoUpdateEnabled:          req.IsAutoUpdateEnabled,
+		AutoUpdateCheckPeriodSeconds: req.AutoUpdateCheckPeriodSeconds,
+		IsSelfUpgradeEnabled:         req.IsSelfUpgradeEnabled,
+	}
+
+	if req.SelfUpgradeTrack != nil {
+		track := domain.SelfUpgradeTrack(req.GetSelfUpgradeTrack())
+
+		serviceReq.SelfUpgradeTrack = &track
 	}
 
 	settings, err := impl.settingsService.UpdateSettings(ctx, serviceReq)

@@ -4,6 +4,7 @@ package settings
 
 import (
 	"context"
+	"sync"
 
 	"github.com/google/uuid"
 	"go.redsock.ru/rerrors"
@@ -20,15 +21,26 @@ const (
 	sysboxRuntimeName = "sysbox-runc"
 )
 
+type WorkerSettingsApplier interface {
+	ApplySettings(ctx context.Context, isEnabled bool, periodSeconds int64) error
+}
+
 type SettingsServiceImpl struct {
 	dataStorage storage.Storage
 	docker      node_clients.Docker
+	defaults    domain.Settings
+	worker      WorkerSettingsApplier
+	updateMu    sync.Mutex
 }
 
-func New(dataStorage storage.Storage, docker node_clients.Docker) *SettingsServiceImpl {
+func New(
+	dataStorage storage.Storage, docker node_clients.Docker, defaults domain.Settings, worker WorkerSettingsApplier,
+) *SettingsServiceImpl {
 	return &SettingsServiceImpl{
 		dataStorage: dataStorage,
 		docker:      docker,
+		defaults:    defaults,
+		worker:      worker,
 	}
 }
 
@@ -38,17 +50,33 @@ func (s *SettingsServiceImpl) GetSettings(ctx context.Context) (domain.Settings,
 		return domain.Settings{}, rerrors.Wrap(err, "error getting settings")
 	}
 
-	return settings, nil
+	return resolveSettings(settings, s.defaults), nil
 }
 
 func (s *SettingsServiceImpl) UpdateSettings(
 	ctx context.Context, req domain.UpdateSettingsReq,
 ) (domain.Settings, error) {
-	current, err := s.dataStorage.Settings().GetSettings(ctx)
+	s.updateMu.Lock()
+	defer s.updateMu.Unlock()
+
+	if req.SelfUpgradeTrack != nil && !validSelfUpgradeTrack(*req.SelfUpgradeTrack) {
+		return domain.Settings{}, rerrors.Wrap(user_errors.ErrSelfUpgradeTrackInvalid)
+	}
+
+	if req.AutoUpdateCheckPeriodSeconds != nil {
+		clamped := max(1, *req.AutoUpdateCheckPeriodSeconds)
+
+		req.AutoUpdateCheckPeriodSeconds = &clamped
+	}
+
+	repository := s.dataStorage.Settings()
+
+	stored, err := repository.GetSettings(ctx)
 	if err != nil {
 		return domain.Settings{}, rerrors.Wrap(err, "error getting settings")
 	}
 
+	current := resolveSettings(stored, s.defaults)
 	updated := mergeSettings(current, req)
 
 	if updated.IsSysboxEnabled && !current.IsSysboxEnabled {
@@ -58,12 +86,22 @@ func (s *SettingsServiceImpl) UpdateSettings(
 		}
 	}
 
-	result, err := s.dataStorage.Settings().UpdateSettings(ctx, updated)
+	result, err := repository.UpdateSettings(ctx, req)
 	if err != nil {
 		return domain.Settings{}, rerrors.Wrap(err, "error updating settings")
 	}
 
-	return result, nil
+	resolved := resolveSettings(result, s.defaults)
+
+	if current.IsAutoUpdateEnabled != resolved.IsAutoUpdateEnabled ||
+		current.AutoUpdateCheckPeriodSeconds != resolved.AutoUpdateCheckPeriodSeconds {
+		err = s.worker.ApplySettings(ctx, resolved.IsAutoUpdateEnabled, resolved.AutoUpdateCheckPeriodSeconds)
+		if err != nil {
+			return domain.Settings{}, rerrors.Wrap(err, "error applying auto-update worker settings")
+		}
+	}
+
+	return resolved, nil
 }
 
 func (s *SettingsServiceImpl) ListWhitelistedImages(ctx context.Context) ([]domain.WhitelistedImageEntry, error) {
@@ -137,5 +175,48 @@ func mergeSettings(current domain.Settings, req domain.UpdateSettingsReq) domain
 		current.IsSysboxWhitelistIgnored = *req.IsSysboxWhitelistIgnored
 	}
 
+	if req.IsAutoUpdateEnabled != nil {
+		current.IsAutoUpdateEnabled = *req.IsAutoUpdateEnabled
+	}
+
+	if req.AutoUpdateCheckPeriodSeconds != nil {
+		current.AutoUpdateCheckPeriodSeconds = *req.AutoUpdateCheckPeriodSeconds
+	}
+
+	if req.IsSelfUpgradeEnabled != nil {
+		current.IsSelfUpgradeEnabled = *req.IsSelfUpgradeEnabled
+	}
+
+	if req.SelfUpgradeTrack != nil {
+		current.SelfUpgradeTrack = *req.SelfUpgradeTrack
+	}
+
 	return current
+}
+
+func resolveSettings(stored domain.StoredSettings, defaults domain.Settings) domain.Settings {
+	defaults.IsSysboxEnabled = stored.IsSysboxEnabled
+	defaults.IsSysboxWhitelistIgnored = stored.IsSysboxWhitelistIgnored
+	defaults.WhitelistedImages = stored.WhitelistedImages
+
+	overrides := domain.UpdateSettingsReq{
+		IsAutoUpdateEnabled:          stored.IsAutoUpdateEnabled,
+		AutoUpdateCheckPeriodSeconds: stored.AutoUpdateCheckPeriodSeconds,
+		IsSelfUpgradeEnabled:         stored.IsSelfUpgradeEnabled,
+		SelfUpgradeTrack:             stored.SelfUpgradeTrack,
+	}
+	resolved := mergeSettings(defaults, overrides)
+
+	resolved.AutoUpdateCheckPeriodSeconds = max(1, resolved.AutoUpdateCheckPeriodSeconds)
+
+	return resolved
+}
+
+func validSelfUpgradeTrack(track domain.SelfUpgradeTrack) bool {
+	switch track {
+	case domain.SelfUpgradeTrackPatch, domain.SelfUpgradeTrackMinor, domain.SelfUpgradeTrackRc:
+		return true
+	default:
+		return false
+	}
 }

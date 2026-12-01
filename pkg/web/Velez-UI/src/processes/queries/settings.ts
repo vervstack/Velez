@@ -3,6 +3,9 @@ import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query"
 import type {RemoveWhitelistedImageRequest, UpdateSettingsRequest} from "@/app/api/velez/settings_api.pb"
 import {settingsService} from "@/processes/api/settings.ts"
 
+export {SelfUpgradeTrack} from "@/app/api/velez/settings_api.pb"
+export type {GetSettingsResponse, UpdateSettingsRequest, UpdateSettingsResponse} from "@/app/api/velez/settings_api.pb"
+
 export const SETTINGS_QUERY_KEY = ["settings"]
 const SYSBOX_STATUS_QUERY_KEY = ["sysbox_status"]
 const WHITELISTED_IMAGES_QUERY_KEY = ["whitelisted_images"]

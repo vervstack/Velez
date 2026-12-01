@@ -10,6 +10,7 @@ import (
 	"go.vervstack.ru/Velez/internal/clients/node_clients"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
 	"go.vervstack.ru/Velez/internal/config"
+	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/jobs"
 	"go.vervstack.ru/Velez/internal/service"
 	"go.vervstack.ru/Velez/internal/service/secrets"
@@ -75,6 +76,7 @@ func New(
 	cfg config.Config,
 	runtimeResolver container_runtime.RuntimeResolver,
 	jobsEngine jobs.Engine,
+	autoUpdateWorker autoupdate.Worker,
 ) (service.Services, error) {
 	configService, err := configurator.New(clusterClients)
 	if err != nil {
@@ -91,7 +93,14 @@ func New(
 	storageContainer := storage.NewStorageContainer(
 		local_storage.New(nodeClients.Docker(), nodeClients.LocalStateManager(), cfg),
 	)
-	svc := plugins.New(storageContainer, cfg.Environment.AutoUpdateIsEnabled)
+	autoUpdateService := autoupdate.New(ctx, nodeClients.Docker().Client(), jobsEngine, autoUpdateWorker)
+	defaults := domain.Settings{
+		IsAutoUpdateEnabled:          cfg.Environment.AutoUpdateIsEnabled,
+		AutoUpdateCheckPeriodSeconds: int64(cfg.Environment.AutoUpdateCheckPeriodSeconds),
+		SelfUpgradeTrack:             domain.SelfUpgradeTrackPatch,
+	}
+	settingsService := settings.New(clusterClients.StateManager(), nodeClients.Docker(), defaults, autoUpdateService)
+	svc := plugins.New(storageContainer, autoUpdateService)
 	secretsStore := secrets.New(storageContainer)
 
 	addressBook := address_book.New(
@@ -140,7 +149,7 @@ func New(
 			clusterClients.StateManager(), vervServices, secretsStore, jobsEngine, configResolver,
 		),
 		imageVersions:   image_versions.New(runtimeResolver, nodeClients.Docker().Client()),
-		settingsService: settings.New(clusterClients.StateManager(), nodeClients.Docker()),
+		settingsService: settingsService,
 		dindService: dinds.New(
 			clusterClients.StateManager(), vervServices, jobsEngine, nodeClients.Docker(),
 		),
@@ -163,10 +172,7 @@ func New(
 		addressBook:      addressBook,
 
 		provisioningService: provisioning.New(jobsEngine),
-		autoUpdateService: autoupdate.New(
-			nodeClients.Docker().Client(), jobsEngine,
-			cfg.Environment.AutoUpdateIsEnabled, cfg.Environment.AutoUpdateCheckPeriodSeconds,
-		),
+		autoUpdateService:   autoUpdateService,
 	}
 
 	// TODO VERV-128

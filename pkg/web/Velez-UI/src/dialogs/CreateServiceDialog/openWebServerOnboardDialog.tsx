@@ -1,11 +1,13 @@
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
 import DialogShell from "@/components/DialogShell/DialogShell.tsx"
-import WebServerOnboardScreen from "@/dialogs/CreateServiceDialog/screens/WebServerOnboardScreen/WebServerOnboardScreen.tsx"
+import WebServerOnboardScreen, {
+    type WebServerOnboardSelection,
+} from "@/dialogs/CreateServiceDialog/screens/WebServerOnboardScreen/WebServerOnboardScreen.tsx"
 
-export function openWebServerOnboardDialog() {
+export function openWebServerOnboardDialog(selection?: WebServerOnboardSelection) {
     useDialog.getState().OpenDialog(
         <DialogShell title="Onboard WebServer">
-            <WebServerOnboardScreen/>
+            <WebServerOnboardScreen selection={selection}/>
         </DialogShell>,
     )
 }

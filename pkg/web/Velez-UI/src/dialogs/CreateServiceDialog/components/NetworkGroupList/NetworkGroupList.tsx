@@ -19,7 +19,7 @@ interface Props {
 }
 
 export default function NetworkGroupList({group, pattern, serviceScreen}: Props) {
-    const environment = useEnvironmentStore((state) => state.selectedEnvironment)
+    const environment = useEnvironmentStore((state) => group.environment ?? state.selectedEnvironment)
     const {containers, originalRootId, roles, serviceName, blockReason} = group
 
     const request = useMemo(() => buildPreviewRequest({

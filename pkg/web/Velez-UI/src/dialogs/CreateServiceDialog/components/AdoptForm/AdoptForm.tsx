@@ -69,7 +69,7 @@ export default function AdoptForm({
     const [runner, setRunner] = useState<RunnerForm | undefined>(initialRunner)
     const [selectedTag, setSelectedTag] = useState<string | undefined>(undefined)
 
-    const environment = useEnvironmentStore((state) => state.selectedEnvironment)
+    const environment = useEnvironmentStore((state) => group?.environment ?? state.selectedEnvironment)
     const isClusterMode = IsStatefullModeEnabled()
 
     const serviceName = group ? group.serviceName : localServiceName

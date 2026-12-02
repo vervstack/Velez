@@ -1,0 +1,96 @@
+.AvailableOnboardingsContainer {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 0.75rem;
+    min-width: 0;
+    animation: appear 180ms ease-out;
+
+    & .Header,
+    & .Skeletons {
+        display: flex;
+        gap: 0.75rem;
+    }
+
+    & .Header {
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    & .Header h2 {
+        margin: 0;
+        font-size: 1rem;
+    }
+
+    & .Skeletons {
+        flex-direction: column;
+    }
+
+    & .Row {
+        display: grid;
+        grid-template:
+            "name location action" auto
+            "image location action" auto / minmax(0, 1fr) minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0.25rem 1rem;
+        padding: 1rem;
+        border: 0.0625rem solid var(--border);
+        border-radius: 0.5rem;
+        overflow-wrap: anywhere;
+        animation: appear 180ms ease-out;
+    }
+
+    & .Name {
+        grid-area: name;
+    }
+
+    & .Image {
+        grid-area: image;
+    }
+
+    & .Location {
+        grid-area: location;
+    }
+
+    & .Action {
+        grid-area: action;
+    }
+
+    & .Error {
+        grid-column: 1 / -1;
+        color: var(--red);
+    }
+
+    & .Image,
+    & .Location,
+    & .Error {
+        font-size: 0.85rem;
+    }
+
+    & .Image,
+    & .Location {
+        color: var(--fg-dim);
+    }
+
+    @media (width <= 40rem) {
+        & .Row {
+            grid-template:
+                "name action" auto
+                "image action" auto
+                "location location" auto / minmax(0, 1fr) auto;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+
+        & .Row {
+            animation: none;
+        }
+    }
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+    }
+}

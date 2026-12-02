@@ -9,6 +9,7 @@ import {
     CreateSmerdRequest,
     ListServicesRequest,
     ListServicesResponse,
+    OnboardingCandidate,
     ListDeploymentsRequest,
     ListDeploymentsResponse,
     StopServiceRequest,
@@ -214,6 +215,13 @@ class ServiceService extends ApiService {
 
     async listServices(r: ListServicesRequest): Promise<ListServicesResponse> {
         return this.execute((req) => ServiceApi.ListServices(r, req))
+    }
+
+    async listOnboardingCandidates(): Promise<OnboardingCandidate[]> {
+        return this.execute(async function listCandidates(req) {
+            const response = await ServiceApi.ListOnboardingCandidates({}, req)
+            return response.candidates ?? []
+        })
     }
 
     async fetchDeploymentsByServiceName(serviceName: string): Promise<ListDeploymentsResponse> {

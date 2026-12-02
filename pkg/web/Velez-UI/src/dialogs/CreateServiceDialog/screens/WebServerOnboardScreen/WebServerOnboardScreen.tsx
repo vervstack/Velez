@@ -11,22 +11,34 @@ import cls from "@/dialogs/CreateServiceDialog/screens/WebServerScreen/WebServer
 import {webServerService} from "@/processes/api/webserver.ts"
 import {validateInstanceName} from "@/processes/mappings/instanceName.ts"
 import {ListEnvironmentsQuery} from "@/processes/queries/control_plane.ts"
+import {handleOnboardingError, refreshOnboardingCandidates} from "@/processes/queries/services.ts"
 import {refreshWebServers} from "@/processes/queries/webserver.ts"
 import TaskProgressScreen from "@/widgets/TaskProgressScreen/TaskProgressScreen.tsx"
 
-export default function WebServerOnboardScreen() {
+export interface WebServerOnboardSelection {
+    containerName: string
+    environment: string
+}
+
+interface Props {
+    selection?: WebServerOnboardSelection
+}
+
+export default function WebServerOnboardScreen({selection}: Props) {
     const {CloseDialog} = useDialog()
     const toaster = useToaster()
-    const environments = ListEnvironmentsQuery()
-    const [containerName, setContainerName] = useState("")
+    const environments = ListEnvironmentsQuery(!selection)
+    const [manualContainerName, setManualContainerName] = useState("")
     const [name, setName] = useState("")
-    const [environment, setEnvironment] = useState("")
+    const [manualEnvironment, setManualEnvironment] = useState("")
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [task, setTask] = useState<OnboardWebServerResponse | null>(null)
 
-    const serviceName = name.trim() || containerName.trim()
+    const containerName = selection?.containerName ?? manualContainerName.trim()
+    const environment = selection?.environment ?? manualEnvironment
+    const serviceName = name.trim() || containerName
     const nameError = validateInstanceName(serviceName)
-    const canSubmit = Boolean(containerName.trim()) && !nameError && !isSubmitting
+    const canSubmit = Boolean(containerName) && !nameError && !isSubmitting
     const options = (environments.data?.environments ?? []).map((env) => ({
         id: env.name ?? "",
         name: env.name ?? "",
@@ -37,7 +49,7 @@ export default function WebServerOnboardScreen() {
         setIsSubmitting(true)
         try {
             const response = await webServerService.onboardWebServer({
-                containerName: containerName.trim(),
+                containerName,
                 name: name.trim() || undefined,
                 environment: environment || undefined,
                 restartNow,
@@ -45,11 +57,13 @@ export default function WebServerOnboardScreen() {
             if (response.action) {
                 setTask(response)
             } else {
-                await refreshWebServers()
+                await handleTaskDone()
                 CloseDialog()
             }
         } catch (err) {
-            toaster.catchGrpc(parseGrpcError(err))
+            const error = parseGrpcError(err)
+            handleOnboardingError(error.message)
+            toaster.catchGrpc(error)
         } finally {
             setIsSubmitting(false)
         }
@@ -59,24 +73,36 @@ export default function WebServerOnboardScreen() {
         setTask(null)
     }
 
+    async function handleTaskDone() {
+        await Promise.all([refreshWebServers(), refreshOnboardingCandidates()])
+    }
+
     if (task) {
         return (
             <TaskProgressScreen
                 title="Onboarding WebServer"
                 metaLine={serviceName}
                 start={() => Promise.resolve(task)}
-                onTaskDone={refreshWebServers}
+                onTaskDone={handleTaskDone}
                 onClose={CloseDialog}
                 onBack={handleBack}
+                onError={handleOnboardingError}
             />
         )
     }
 
     return (
         <div className={cls.WebServerScreenContainer}>
-            <Input label="Docker container name" inputValue={containerName} onChange={setContainerName}/>
+            {selection
+                ? <p>Docker container <strong>{containerName}</strong> · Environment {environment || "Default"}</p>
+                : <Input
+                    label="Docker container name"
+                    inputValue={manualContainerName}
+                    onChange={setManualContainerName}
+                />
+            }
             <Input label="Service name (optional)" inputValue={name} onChange={setName} error={nameError}/>
-            {environments.isError ? (
+            {!selection && (environments.isError ? (
                 <QueryErrorState message="Failed to load environments." onRetry={environments.refetch}/>
             ) : (
                 <Dropdown
@@ -84,18 +110,22 @@ export default function WebServerOnboardScreen() {
                     placeholder="Default"
                     options={options}
                     value={environment ? [environment] : []}
-                    onChange={(ids) => setEnvironment(ids[0] ?? "")}
+                    onChange={(ids) => setManualEnvironment(ids[0] ?? "")}
                     isLoading={environments.isLoading}
                     onError={(err) => toaster.catchGrpc(parseGrpcError(err))}
                     portal
                 />
-            )}
+            ))}
             <p>On a single node, nginx and containers sharing its network namespace restart when adoption is applied.
                 In cluster mode, Velez binds the running container immediately.</p>
             <div className={cls.ActionsRow}>
                 <Button variant="secondary" onClick={CloseDialog}>Cancel</Button>
-                <Button variant="secondary" onClick={() => void onboard(false)} disabled={!canSubmit}>Restart later</Button>
-                <Button variant="primary" onClick={() => void onboard(true)} disabled={!canSubmit}>Restart now</Button>
+                <Button variant="secondary" onClick={() => void onboard(false)} disabled={!canSubmit}>
+                    Restart later
+                </Button>
+                <Button variant="primary" onClick={() => void onboard(true)} disabled={!canSubmit}>
+                    Restart now
+                </Button>
             </div>
         </div>
     )

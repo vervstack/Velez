@@ -5,6 +5,7 @@ import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {queryClient} from "@/app/queryClient.ts"
 import {CONTAINER_QUERY_KEY, CONTAINERS_QUERY_KEY, RegisterContainerMutation} from "@/processes/queries/containers.ts"
+import {handleOnboardingError, refreshOnboardingCandidates} from "@/processes/queries/services.ts"
 import TaskProgressScreen from "@/widgets/TaskProgressScreen/TaskProgressScreen.tsx"
 
 const SERVICES_QUERY_KEY = ["services"]
@@ -33,6 +34,7 @@ export default function RegisterProgress({request, containerName}: Props) {
         queryClient.invalidateQueries({queryKey: CONTAINERS_QUERY_KEY})
         queryClient.invalidateQueries({queryKey: CONTAINER_QUERY_KEY})
         queryClient.invalidateQueries({queryKey: SERVICES_QUERY_KEY})
+        void refreshOnboardingCandidates()
         toaster.bake({title: "Container onboarded", description: serviceName, level: "Info"})
     }
 
@@ -48,6 +50,7 @@ export default function RegisterProgress({request, containerName}: Props) {
             metaLineSecondary={containerName}
             start={handleStart}
             onSuccess={handleSuccess}
+            onError={handleOnboardingError}
             onClose={handleClose}
         />
     )

@@ -33,10 +33,17 @@ function shouldConfirmOnboard(context: OnboardContext): boolean {
     return context.form?.isRecreating ?? true
 }
 
-export function openOnboardDialog(container: DockerContainer, networkMembers: DockerContainer[] = []): void {
+export function openOnboardDialog(
+    container: DockerContainer,
+    networkMembers: DockerContainer[] = [],
+    environment?: string,
+): void {
+    const context = initialOnboardContext(container, networkMembers)
+    if (environment !== undefined) context.environment = environment
+
     OpenWizardDialog<OnboardContext>({
         steps: STEPS,
-        initialContext: initialOnboardContext(container, networkMembers),
+        initialContext: context,
         header: {icon: "⇪", eyebrow: "Onboard container", eyebrowDetail: container.name},
         railLabel: "Onboarding",
         initialStepIndex: networkMembers.length > 0 ? 0 : 1,

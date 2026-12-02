@@ -142,8 +142,11 @@ export async function FetchContainers(filters?: ContainerFilter[]): Promise<List
     return VelezAPI.ListContainers(req, GetInitReq())
 }
 
-export async function FetchContainer(id: string): Promise<DockerContainer> {
-    const req: GetContainerRequest = {id, environment: useEnvironmentStore.getState().selectedEnvironment}
+export async function FetchContainer(
+    id: string,
+    environment = useEnvironmentStore.getState().selectedEnvironment,
+): Promise<DockerContainer> {
+    const req: GetContainerRequest = {id, environment}
     return VelezAPI.GetContainer(req, GetInitReq())
 }
 

@@ -130,7 +130,9 @@ export default function WebServerScreen({onBusyChange}: Props) {
             <Input label="HTTPS port" inputValue={https} onChange={setHttps} error={httpsError}/>
             {renderEnvironment()}
             <div className={cls.ActionsRow}>
-                <Button variant="secondary" onClick={openWebServerOnboardDialog}>Onboard existing container</Button>
+                <Button variant="secondary" onClick={() => openWebServerOnboardDialog()}>
+                    Onboard existing container
+                </Button>
                 <Button variant="secondary" onClick={CloseDialog}>Cancel</Button>
                 <Button variant="primary" onClick={handleCreate} disabled={!canCreate}>Create</Button>
             </div>

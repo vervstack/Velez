@@ -28,10 +28,11 @@ export function ListPluginsQuery() {
     })
 }
 
-export function ListEnvironmentsQuery() {
+export function ListEnvironmentsQuery(isEnabled = true) {
     return useQuery({
         queryKey: ENVIRONMENTS_QUERY_KEY,
         queryFn: () => controlPlaneService.listEnvironments(),
+        enabled: isEnabled,
     })
 }
 

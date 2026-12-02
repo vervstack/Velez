@@ -17,6 +17,7 @@ export interface OnboardFormState {
 export interface OnboardContext {
     container: DockerContainer
     containers: DockerContainer[]
+    environment?: string
     roles: RegisterRoles
     serviceNameDraft?: string
     screen?: ProductScreen

@@ -2,10 +2,32 @@ import {useQuery, keepPreviousData} from '@tanstack/react-query'
 import {serviceService} from '@/processes/api/service'
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts";
 import {provisioningRefetchInterval} from '@/processes/mappings/provisioning'
+import {queryClient} from "@/app/queryClient.ts"
 
 export const SERVICES_QUERY_KEY = ['services'] as const
+const ONBOARDING_CANDIDATES_QUERY_KEY = ["onboarding-candidates"] as const
 
 const LIST_REQ = {paging: {limit: '50', offset: '0'}}
+
+export function useListOnboardingCandidatesQuery() {
+    return useQuery({
+        queryKey: ONBOARDING_CANDIDATES_QUERY_KEY,
+        queryFn: function listCandidates() {
+            return serviceService.listOnboardingCandidates()
+        },
+        staleTime: 30_000,
+    })
+}
+
+export function refreshOnboardingCandidates() {
+    return queryClient.invalidateQueries({queryKey: ONBOARDING_CANDIDATES_QUERY_KEY})
+}
+
+export function handleOnboardingError(message: string) {
+    if (message.includes("This container is no longer eligible for onboarding")) {
+        void refreshOnboardingCandidates()
+    }
+}
 
 export function useListServicesQuery(includeInternal: boolean = false) {
     return useQuery({

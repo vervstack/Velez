@@ -44,8 +44,8 @@ tab row — would have duplicated. Extended `EnvSwitcher` instead of building a 
 - [x] Tags strip renders below `EnvSwitcher` showing `key: value` chips from `verv.tag.*` labels of the active
   smerd (`ServiceTagsStrip`, new `TagChip` component); absent if no tags
 - [x] Chips use the existing chip pattern (`src/components/base/chips/`, new `TagChip.tsx` alongside `EnvChip.tsx`)
-- [x] `bun run build` passes with no new TypeScript errors (one pre-existing, unrelated error in
-  `HeadscalePluginForm.tsx` predates this change)
+- [x] `bun run build` passes with no new TypeScript errors (the former Headscale plugin dialog
+  had one unrelated error that predated this change)
 
 ## Files to Create / Modify
 

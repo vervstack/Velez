@@ -9,15 +9,17 @@ import cls from '@/widgets/controlplane/PluginMatrix.module.css';
 import SectionLabel from '@/components/base/SectionLabel';
 import StatusDot from '@/components/base/StatusDot';
 import IconButton from '@/components/base/IconButton';
-import PluginManageDialog from '@/dialogs/PluginManageDialog/PluginManageDialog';
+import PluginManageDialog, {type ManageablePluginType} from '@/dialogs/PluginManageDialog/PluginManageDialog';
 import {openStatefullPgDialog} from '@/dialogs/PluginManageDialog/plugins/openStatefullPgDialog.tsx';
 import {Routes} from '@/app/router/Routes';
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx";
 
 
+export type MatrixPlugin = VervPlugin & {type: ManageablePluginType};
+
 interface PluginMatrixProps {
     nodes: NodeBaseInfo[];
-    plugins: VervPlugin[];
+    plugins: MatrixPlugin[];
     onEnable?: (pluginType: VervPluginType, payload?: never) => Promise<void>;
     onDisable?: (pluginName: string, nodeId: string) => void;
 }
@@ -49,14 +51,14 @@ function getStatusRank(state?: VervPluginState): number {
     }
 }
 
-function sortPluginsByStatus(plugins: VervPlugin[]): VervPlugin[] {
+function sortPluginsByStatus(plugins: MatrixPlugin[]): MatrixPlugin[] {
     return [...plugins].sort((a, b) => getStatusRank(a.state) - getStatusRank(b.state));
 }
 
 // registry is superseded by the dedicated Container Registry page — the backend may still
 // report it in ListPlugins until its plugin call sites are removed, but it has no metaByType
 // entry any more, so it must not render as a row here.
-function excludeRetiredPlugins(plugins: VervPlugin[]): VervPlugin[] {
+function excludeRetiredPlugins(plugins: MatrixPlugin[]): MatrixPlugin[] {
     return plugins.filter((p) => p.type !== VervPluginType.registry);
 }
 
@@ -138,7 +140,7 @@ function NodeHeader(n: NodeBaseInfo) {
 
 
 interface PluginContentProps {
-    plugin: VervPlugin;
+    plugin: MatrixPlugin;
     colTemplate: string;
 }
 
@@ -151,7 +153,7 @@ function PluginContent({plugin, colTemplate}: PluginContentProps) {
     const isInProcess = plugin.type === VervPluginType.auto_update;
     const isNameClickable = !isDisabled && !isInProcess;
 
-    function handleManagePlugin(plugin: VervPlugin) {
+    function handleManagePlugin() {
         if (plugin.type == VervPluginType.auto_update) {
             navigate(Routes.AutoUpdate);
             return;
@@ -197,7 +199,7 @@ function PluginContent({plugin, colTemplate}: PluginContentProps) {
                         :
                         <IconButton
                             label="Manage"
-                            onClick={() => handleManagePlugin(plugin)}
+                            onClick={handleManagePlugin}
                             title="Manage plugin"
                         />
                 }

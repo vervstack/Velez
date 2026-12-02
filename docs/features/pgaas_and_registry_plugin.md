@@ -181,7 +181,7 @@ The registry becomes immediately usable for deploys because it lands in `velez.r
   Row detail shows the masked password with a reveal button and a copy-DSN action.
 - Sidebar gains a nav entry for it.
 - `model/services/VervPlugins.tsx` gains a `registry` meta entry; `PluginManageDialog` gains
-  `RegistryPluginForm.tsx`, mirroring `SimplePluginForm`/`HeadscalePluginForm`.
+  `RegistryPluginForm.tsx`, mirroring `SimplePluginForm`.
 
 ---
 

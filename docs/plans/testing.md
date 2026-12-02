@@ -164,8 +164,8 @@ Append an entry here each time a pipeline's status changes, newest first.
   `DeployWidget.tsx`. Both verified: `go build ./...`, full non-e2e
   `go test ./...`, and `Test_Lifecycle`'s full 10-subtest suite (including
   the new `Test_DropSmerd_ByUuid`) all green; `bun run build`/`tsc` clean
-  aside from one confirmed pre-existing, unrelated `HeadscalePluginForm.tsx`
-  error. This closes both items `docs/roadmap.md` §1 had tracked as open.
+  aside from one confirmed pre-existing, unrelated error in the former Headscale
+  plugin dialog. This closes both items `docs/roadmap.md` §1 had tracked as open.
 - 2026-07-19 — Pipeline #1 (`CreateSmerd`) unary handler cut over to the
   jobs engine (Step A-C complete). Step A baseline (`Test_Lifecycle`, 9
   subtests) was green against the old pipeliner. Step B cutover initially

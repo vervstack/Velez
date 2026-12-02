@@ -1,14 +1,15 @@
+import {useMemo} from 'react';
 import {UseQueryResult} from '@tanstack/react-query';
 
 import cls from '@/pages/controlplane/ControlPlanePage.module.css';
 
-import {ListNodesResponse, NodeStatus} from "@/app/api/velez";
+import {ListNodesResponse, NodeStatus, VervPluginType} from "@/app/api/velez";
 
 import StatCard, {Level} from '@/components/base/StatCard';
 import SectionLabel from '@/components/base/SectionLabel';
 import Button from '@/components/base/Button';
 import NodesPanel from '@/widgets/controlplane/NodesPanel';
-import PluginMatrix from '@/widgets/controlplane/PluginMatrix';
+import PluginMatrix, {type MatrixPlugin} from '@/widgets/controlplane/PluginMatrix';
 import SkeletonNodeCard from '@/components/node/SkeletonNodeCard';
 
 import {ListNodesQuery, ListPluginsQuery, NodeHardwareQuery} from '@/processes/queries/control_plane';
@@ -16,11 +17,16 @@ import {useDialog} from '@/app/hooks/dialog/Dialog';
 import SelfRedeployDialog from '@/dialogs/SelfRedeployDialog/SelfRedeployDialog';
 import {VervPlugin} from '@/model/services/VervPlugins';
 
+function isControlPlanePlugin(plugin: VervPlugin): plugin is MatrixPlugin {
+    return plugin.type !== VervPluginType.headscale;
+}
+
 export default function ControlPlanePage() {
 
     const nodesQuery = ListNodesQuery();
 
     const pluginsQuery = ListPluginsQuery();
+    const plugins = useMemo(() => (pluginsQuery.data || []).filter(isControlPlanePlugin), [pluginsQuery.data]);
 
     NodeHardwareQuery();
 
@@ -42,11 +48,11 @@ export default function ControlPlanePage() {
 
             <NodeList
                 nodesQuery={nodesQuery}
-                pluginsQuery={pluginsQuery}
+                plugins={plugins}
             />
 
             <PluginsList
-                pluginsQuery={pluginsQuery}
+                plugins={plugins}
                 nodesQuery={nodesQuery}
             />
 
@@ -92,10 +98,10 @@ function StatsGrid({nodesQuery}: StatsGridProps) {
 
 interface NodeListProps {
     nodesQuery: UseQueryResult<void | ListNodesResponse, Error>;
-    pluginsQuery: UseQueryResult<void | VervPlugin[], Error>;
+    plugins: VervPlugin[];
 }
 
-function NodeList({nodesQuery, pluginsQuery}: NodeListProps) {
+function NodeList({nodesQuery, plugins}: NodeListProps) {
     function handleShell() {
         alert('shell is not available yet');
     }
@@ -117,7 +123,7 @@ function NodeList({nodesQuery, pluginsQuery}: NodeListProps) {
     return (
         <NodesPanel
             nodes={nodesQuery.data?.nodes || []}
-            plugins={pluginsQuery.data || []}
+            plugins={plugins}
             onShell={handleShell}
             onDrain={handleDrain}
         />
@@ -125,11 +131,11 @@ function NodeList({nodesQuery, pluginsQuery}: NodeListProps) {
 }
 
 interface PluginsListProps {
-    pluginsQuery: UseQueryResult<void | VervPlugin[], Error>;
+    plugins: MatrixPlugin[];
     nodesQuery: UseQueryResult<void | ListNodesResponse, Error>;
 }
 
-function PluginsList({pluginsQuery, nodesQuery}: PluginsListProps) {
+function PluginsList({plugins, nodesQuery}: PluginsListProps) {
 
     function handleDisable(pluginName: string, nodeId: string) {
         alert(`not implemented: disable ${pluginName} on ${nodeId}`);
@@ -138,7 +144,7 @@ function PluginsList({pluginsQuery, nodesQuery}: PluginsListProps) {
     return (
         <PluginMatrix
             nodes={nodesQuery.data?.nodes || []}
-            plugins={pluginsQuery.data || []}
+            plugins={plugins}
             onDisable={handleDisable}/>
     )
 }

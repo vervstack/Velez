@@ -1,5 +1,5 @@
 import {afterEach, describe, expect, it, vi} from "vitest"
-import {fireEvent, render, screen, waitFor} from "@testing-library/react"
+import {fireEvent, render, screen, waitFor, within} from "@testing-library/react"
 
 import {queryClient} from "@/app/queryClient.ts"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
@@ -75,6 +75,21 @@ describe("PostgresScreen", () => {
 
         await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1))
         expect(mutateAsync.mock.calls[0][0]).toMatchObject({name: "orders", box: "small"})
+    })
+
+    it("submits the box selected in the shared BoxSelector", () => {
+        const {mutateAsync} = renderScreen()
+        typeName("orders")
+
+        const boxes = within(screen.getByRole("group", {name: "Box"}))
+        expect(boxes.getByRole("button", {pressed: true})).toHaveAccessibleName("small")
+        fireEvent.click(boxes.getByRole("button", {name: "medium"}))
+        expect(boxes.getByRole("button", {pressed: true})).toHaveAccessibleName("medium")
+
+        fireEvent.click(screen.getByRole("button", {name: "Create"}))
+        fireEvent.click(screen.getByRole("button", {name: "start task"}))
+
+        expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({name: "orders", box: "medium"}))
     })
 
     it("refreshes the lists and bakes a toast when the task succeeds", () => {

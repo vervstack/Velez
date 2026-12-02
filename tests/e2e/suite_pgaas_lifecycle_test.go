@@ -9,6 +9,7 @@ import (
 
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/client"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
 	"google.golang.org/grpc/metadata"
@@ -61,8 +62,8 @@ func (s *PgaasLifecycleSuite) Test_PgaasLifecycle_HappyPath() {
 	env := s.plane.NewEnvironment(t)
 	dockerClient := env.DockerClient()
 
-	removePgaasInstance(dockerClient)
-	t.Cleanup(func() { removePgaasInstance(dockerClient) })
+	removePgaasInstance(dockerClient, pgaasLifecycleServiceName)
+	t.Cleanup(func() { removePgaasInstance(dockerClient, pgaasLifecycleServiceName) })
 
 	createReq := &velez_api.CreatePgInstance_Request{
 		Name: pgaasLifecycleInstanceName,
@@ -115,11 +116,44 @@ func (s *PgaasLifecycleSuite) Test_PgaasLifecycle_HappyPath() {
 	require.Nil(t, dropped, "pg instance still listed after drop")
 }
 
+func (s *PgaasLifecycleSuite) Test_PgaasLifecycle_MediumBoxResources() {
+	t := s.T()
+
+	const instanceName = "e2e-pgaas-medium-box"
+	const serviceName = labels.PgaasNamePrefix + instanceName
+
+	ctx := t.Context()
+	env := s.plane.NewEnvironment(t)
+	dockerClient := env.DockerClient()
+
+	removePgaasInstance(dockerClient, serviceName)
+	t.Cleanup(func() { removePgaasInstance(dockerClient, serviceName) })
+
+	createReq := newPgaasBoxRequest(instanceName, "medium")
+	createResp, err := env.PgaasClient().CreatePgInstance(ctx, createReq)
+	require.NoError(t, err)
+
+	createTask := env.AwaitTask(t, createResp.GetEntityId(), createResp.GetAction())
+	require.Equal(t, velez_api.TaskStatus_DONE, createTask.GetStatus(),
+		"create_pg_instance task error: %s", createTask.GetError())
+
+	inspected, err := dockerClient.ContainerInspect(ctx, serviceName)
+	require.NoError(t, err)
+	require.NotNil(t, inspected.HostConfig)
+	resources := inspected.HostConfig.Resources
+	assert.Equal(t, int64(1_000_000_000), resources.NanoCPUs, "medium box CPU limit")
+	assert.Equal(t, int64(1<<30), resources.Memory, "medium box memory limit in bytes")
+}
+
 func Test_PgaasLifecycle(t *testing.T) {
 	t.Parallel()
 	RunPlaneSuite(t, Planes, func(plane Plane) suite.TestingSuite {
 		return &PgaasLifecycleSuite{plane: plane}
 	})
+}
+
+func newPgaasBoxRequest(name, box string) *velez_api.CreatePgInstance_Request {
+	return &velez_api.CreatePgInstance_Request{Name: name, Box: &box}
 }
 
 func newPgaasCredentialsRequest(serviceName string) *velez_api.GetPgInstanceCredentials_Request {
@@ -171,13 +205,13 @@ func findPgInstance(t *testing.T, env *TestEnvironment, name string) *velez_api.
 	return nil
 }
 
-// removePgaasInstance force-removes the fixed-name pg instance container and
+// removePgaasInstance force-removes the named pg instance container and
 // its per-instance data volume (pgaas.pgVolumeName is "<service name>-data"),
 // ignoring "no such container/volume".
-func removePgaasInstance(dockerClient client.APIClient) {
+func removePgaasInstance(dockerClient client.APIClient, serviceName string) {
 	ctx := context.Background()
 	removeOpts := container.RemoveOptions{Force: true}
 
-	_ = dockerClient.ContainerRemove(ctx, pgaasLifecycleServiceName, removeOpts)
-	_ = dockerClient.VolumeRemove(ctx, pgaasLifecycleServiceName+"-data", true)
+	_ = dockerClient.ContainerRemove(ctx, serviceName, removeOpts)
+	_ = dockerClient.VolumeRemove(ctx, serviceName+"-data", true)
 }

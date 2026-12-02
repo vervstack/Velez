@@ -1,5 +1,6 @@
 import type {CreatePgInstanceRequest} from "@/app/api/velez"
 import {validateInstanceName} from "@/processes/mappings/instanceName.ts"
+import {resolveBox} from "@/widgets/BoxSelector/processes/boxes.ts"
 
 interface CreatePgInstanceFormState {
     name: string
@@ -17,7 +18,7 @@ export function buildCreatePgInstanceRequest(form: CreatePgInstanceFormState): C
     return {
         name: trimmedName,
         environment: form.environment || undefined,
-        box: form.box,
+        box: resolveBox(form.box),
         exposeToPort: form.exposePort && form.port.trim() ? Number(form.port.trim()) : undefined,
         ownerService: form.ownerService || undefined,
     }

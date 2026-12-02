@@ -69,6 +69,19 @@ describe("buildCreatePgInstanceRequest", () => {
         })
     })
 
+    it("uses the default box when the form supplies an unknown value", () => {
+        const req = buildCreatePgInstanceRequest({
+            name: "my-db",
+            environment: "",
+            box: "unknown",
+            exposePort: false,
+            port: "",
+            ownerService: "",
+        })
+
+        expect(req?.box).toBe("small")
+    })
+
     it("omits exposeToPort when exposePort is checked but the port is blank", () => {
         const req = buildCreatePgInstanceRequest({
             name: "my-db",

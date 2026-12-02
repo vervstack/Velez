@@ -13,14 +13,12 @@ import {CreatePgInstanceMutation, PG_INSTANCES_QUERY_KEY} from "@/processes/quer
 import Button from "@/components/base/Button.tsx"
 import Input from "@/components/base/Input.tsx"
 import Choice from "@/components/base/Choice.tsx"
+import BoxSelector from "@/widgets/BoxSelector/BoxSelector.tsx"
+import {DEFAULT_BOX, type Box} from "@/widgets/BoxSelector/processes/boxes.ts"
 import TaskProgressScreen from "@/widgets/TaskProgressScreen/TaskProgressScreen.tsx"
 import {
     buildCreatePgInstanceRequest,
 } from "@/dialogs/CreateServiceDialog/screens/PostgresScreen/processes/buildCreatePgInstanceRequest.ts"
-
-const BOX_OPTIONS = ["small", "medium", "large"] as const
-
-type Box = typeof BOX_OPTIONS[number]
 
 const ISOLATION_OPTIONS: Array<{ id: string, title: string, sub?: string, disabled?: boolean }> = [
     {id: "separate_instance", title: "Separate instance"},
@@ -50,7 +48,7 @@ interface Props {
 export default function PostgresScreen({onBusyChange}: Props) {
     const [name, setName] = useState("")
     const [environment, setEnvironment] = useState("")
-    const [box, setBox] = useState<Box>("small")
+    const [box, setBox] = useState<Box>(DEFAULT_BOX)
     const [exposePort, setExposePort] = useState(false)
     const [port, setPort] = useState("")
     const [ownerService, setOwnerService] = useState("")
@@ -88,14 +86,6 @@ export default function PostgresScreen({onBusyChange}: Props) {
 
     function handleOwnerServiceChange(ids: string[]) {
         setOwnerService(ids[0] ?? "")
-    }
-
-    function renderBoxChoice(option: Box) {
-        function handleClick() {
-            setBox(option)
-        }
-
-        return <Choice key={option} title={option} active={box === option} onClick={handleClick}/>
     }
 
     function handleToggleExposePort() {
@@ -162,10 +152,7 @@ export default function PostgresScreen({onBusyChange}: Props) {
                         portal
                     />
 
-                    <span className={cls.FieldLabel}>Box</span>
-                    <div className={cls.ChoiceRow}>
-                        {BOX_OPTIONS.map(renderBoxChoice)}
-                    </div>
+                    <BoxSelector value={box} onChange={setBox}/>
 
                     <span className={cls.FieldLabel}>Isolation</span>
                     <div className={cls.ChoiceRow}>

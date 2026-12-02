@@ -1,30 +1,43 @@
-import {useState} from "react"
 import {Button} from "@vervstack/chures"
 
 import type {NetworkApiKey} from "@/app/api/velez/verv_closed_network.pb"
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
+import QueryErrorState from "@/components/complex/QueryErrorState/QueryErrorState.tsx"
 import VcnApiKeyRow from "@/pages/vcn/components/VcnApiKeyRow/VcnApiKeyRow.tsx"
-import {useIssueNetworkApiKeyMutation} from "@/processes/queries/vcn.ts"
+import {
+    useExpireNetworkApiKeyMutation,
+    useIssueNetworkApiKeyMutation,
+} from "@/processes/queries/vcn.ts"
 import cls from "@/pages/vcn/components/VcnApiKeys/VcnApiKeys.module.css"
 
 interface Props {
     networkId: string
     apiKeys?: NetworkApiKey[]
+    loadError: Error | null
+    onReload: () => void
 }
 
-export default function VcnApiKeys({networkId, apiKeys = []}: Props) {
-    const [secret, setSecret] = useState("")
+export default function VcnApiKeys({networkId, apiKeys = [], loadError, onReload}: Props) {
     const toaster = useToaster()
     const issueKey = useIssueNetworkApiKeyMutation(networkId)
+    const expireKey = useExpireNetworkApiKeyMutation(networkId)
+    const secret = issueKey.data?.key ?? ""
+    const errorMessage = issueKey.error?.message || expireKey.error?.message || loadError?.message
 
     function handleIssue() {
-        issueKey.mutateAsync()
-            .then(function handleIssued(response) {
-                if (!response.key) throw new Error("Headscale did not return an API key.")
-                setSecret(response.key)
-            })
-            .catch(toaster.catchGrpc)
-            .finally(issueKey.reset)
+        issueKey.mutate()
+    }
+
+    function handleExpire(prefix: string) {
+        return expireKey.mutateAsync(prefix).then(function handleExpired() {
+            toaster.bake({title: "API key expired", description: prefix, level: "Info"})
+        })
+    }
+
+    function handleRetry() {
+        if (issueKey.isError) issueKey.reset()
+        if (expireKey.isError) expireKey.reset()
+        onReload()
     }
 
     function handleCopy() {
@@ -40,7 +53,7 @@ export default function VcnApiKeys({networkId, apiKeys = []}: Props) {
     }
 
     function handleClose() {
-        setSecret("")
+        issueKey.reset()
     }
 
     function renderSecret() {
@@ -59,7 +72,14 @@ export default function VcnApiKeys({networkId, apiKeys = []}: Props) {
     }
 
     function renderKeyRow(apiKey: NetworkApiKey) {
-        return <VcnApiKeyRow key={apiKey.prefix} networkId={networkId} apiKey={apiKey}/>
+        return (
+            <VcnApiKeyRow
+                key={apiKey.prefix}
+                apiKey={apiKey}
+                isExpiryPending={expireKey.isPending}
+                onExpire={handleExpire}
+            />
+        )
     }
 
     function renderTableHeading() {
@@ -95,6 +115,7 @@ export default function VcnApiKeys({networkId, apiKeys = []}: Props) {
                     {issueKey.isPending ? "Issuing…" : "Issue API key"}
                 </Button>
             </header>
+            {errorMessage && <QueryErrorState message={errorMessage} onRetry={handleRetry}/>}
             {renderSecret()}
             <div className={cls.TableWrapper}>{renderApiKeys()}</div>
         </section>

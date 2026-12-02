@@ -1214,6 +1214,114 @@ func (*RemoveVcnPeer) Descriptor() ([]byte, []int) {
 	return file_verv_closed_network_proto_rawDescGZIP(), []int{24}
 }
 
+type ListVcnNetworkUsers struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListVcnNetworkUsers) Reset() {
+	*x = ListVcnNetworkUsers{}
+	mi := &file_verv_closed_network_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListVcnNetworkUsers) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListVcnNetworkUsers) ProtoMessage() {}
+
+func (x *ListVcnNetworkUsers) ProtoReflect() protoreflect.Message {
+	mi := &file_verv_closed_network_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListVcnNetworkUsers.ProtoReflect.Descriptor instead.
+func (*ListVcnNetworkUsers) Descriptor() ([]byte, []int) {
+	return file_verv_closed_network_proto_rawDescGZIP(), []int{25}
+}
+
+type CreateVcnNetworkUser struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateVcnNetworkUser) Reset() {
+	*x = CreateVcnNetworkUser{}
+	mi := &file_verv_closed_network_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateVcnNetworkUser) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateVcnNetworkUser) ProtoMessage() {}
+
+func (x *CreateVcnNetworkUser) ProtoReflect() protoreflect.Message {
+	mi := &file_verv_closed_network_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateVcnNetworkUser.ProtoReflect.Descriptor instead.
+func (*CreateVcnNetworkUser) Descriptor() ([]byte, []int) {
+	return file_verv_closed_network_proto_rawDescGZIP(), []int{26}
+}
+
+type DeleteVcnNetworkUser struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteVcnNetworkUser) Reset() {
+	*x = DeleteVcnNetworkUser{}
+	mi := &file_verv_closed_network_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteVcnNetworkUser) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteVcnNetworkUser) ProtoMessage() {}
+
+func (x *DeleteVcnNetworkUser) ProtoReflect() protoreflect.Message {
+	mi := &file_verv_closed_network_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteVcnNetworkUser.ProtoReflect.Descriptor instead.
+func (*DeleteVcnNetworkUser) Descriptor() ([]byte, []int) {
+	return file_verv_closed_network_proto_rawDescGZIP(), []int{27}
+}
+
 type CreateVcnNamespace_Request struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -1223,7 +1331,7 @@ type CreateVcnNamespace_Request struct {
 
 func (x *CreateVcnNamespace_Request) Reset() {
 	*x = CreateVcnNamespace_Request{}
-	mi := &file_verv_closed_network_proto_msgTypes[25]
+	mi := &file_verv_closed_network_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1235,7 +1343,7 @@ func (x *CreateVcnNamespace_Request) String() string {
 func (*CreateVcnNamespace_Request) ProtoMessage() {}
 
 func (x *CreateVcnNamespace_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[25]
+	mi := &file_verv_closed_network_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1267,7 +1375,7 @@ type CreateVcnNamespace_Response struct {
 
 func (x *CreateVcnNamespace_Response) Reset() {
 	*x = CreateVcnNamespace_Response{}
-	mi := &file_verv_closed_network_proto_msgTypes[26]
+	mi := &file_verv_closed_network_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1279,7 +1387,7 @@ func (x *CreateVcnNamespace_Response) String() string {
 func (*CreateVcnNamespace_Response) ProtoMessage() {}
 
 func (x *CreateVcnNamespace_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[26]
+	mi := &file_verv_closed_network_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1310,7 +1418,7 @@ type ListVcnNamespaces_Request struct {
 
 func (x *ListVcnNamespaces_Request) Reset() {
 	*x = ListVcnNamespaces_Request{}
-	mi := &file_verv_closed_network_proto_msgTypes[27]
+	mi := &file_verv_closed_network_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1322,7 +1430,7 @@ func (x *ListVcnNamespaces_Request) String() string {
 func (*ListVcnNamespaces_Request) ProtoMessage() {}
 
 func (x *ListVcnNamespaces_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[27]
+	mi := &file_verv_closed_network_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1347,7 +1455,7 @@ type ListVcnNamespaces_Response struct {
 
 func (x *ListVcnNamespaces_Response) Reset() {
 	*x = ListVcnNamespaces_Response{}
-	mi := &file_verv_closed_network_proto_msgTypes[28]
+	mi := &file_verv_closed_network_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1359,7 +1467,7 @@ func (x *ListVcnNamespaces_Response) String() string {
 func (*ListVcnNamespaces_Response) ProtoMessage() {}
 
 func (x *ListVcnNamespaces_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[28]
+	mi := &file_verv_closed_network_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1391,7 +1499,7 @@ type DeleteVcnNamespace_Request struct {
 
 func (x *DeleteVcnNamespace_Request) Reset() {
 	*x = DeleteVcnNamespace_Request{}
-	mi := &file_verv_closed_network_proto_msgTypes[29]
+	mi := &file_verv_closed_network_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1403,7 +1511,7 @@ func (x *DeleteVcnNamespace_Request) String() string {
 func (*DeleteVcnNamespace_Request) ProtoMessage() {}
 
 func (x *DeleteVcnNamespace_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[29]
+	mi := &file_verv_closed_network_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1434,7 +1542,7 @@ type DeleteVcnNamespace_Response struct {
 
 func (x *DeleteVcnNamespace_Response) Reset() {
 	*x = DeleteVcnNamespace_Response{}
-	mi := &file_verv_closed_network_proto_msgTypes[30]
+	mi := &file_verv_closed_network_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1446,7 +1554,7 @@ func (x *DeleteVcnNamespace_Response) String() string {
 func (*DeleteVcnNamespace_Response) ProtoMessage() {}
 
 func (x *DeleteVcnNamespace_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[30]
+	mi := &file_verv_closed_network_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1479,7 +1587,7 @@ type ConnectService_Request struct {
 
 func (x *ConnectService_Request) Reset() {
 	*x = ConnectService_Request{}
-	mi := &file_verv_closed_network_proto_msgTypes[31]
+	mi := &file_verv_closed_network_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1491,7 +1599,7 @@ func (x *ConnectService_Request) String() string {
 func (*ConnectService_Request) ProtoMessage() {}
 
 func (x *ConnectService_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[31]
+	mi := &file_verv_closed_network_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1564,7 +1672,7 @@ type ConnectService_Response struct {
 
 func (x *ConnectService_Response) Reset() {
 	*x = ConnectService_Response{}
-	mi := &file_verv_closed_network_proto_msgTypes[32]
+	mi := &file_verv_closed_network_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1576,7 +1684,7 @@ func (x *ConnectService_Response) String() string {
 func (*ConnectService_Response) ProtoMessage() {}
 
 func (x *ConnectService_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[32]
+	mi := &file_verv_closed_network_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1602,7 +1710,7 @@ type ConnectUser_Request struct {
 
 func (x *ConnectUser_Request) Reset() {
 	*x = ConnectUser_Request{}
-	mi := &file_verv_closed_network_proto_msgTypes[33]
+	mi := &file_verv_closed_network_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1614,7 +1722,7 @@ func (x *ConnectUser_Request) String() string {
 func (*ConnectUser_Request) ProtoMessage() {}
 
 func (x *ConnectUser_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[33]
+	mi := &file_verv_closed_network_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1652,7 +1760,7 @@ type ConnectUser_Response struct {
 
 func (x *ConnectUser_Response) Reset() {
 	*x = ConnectUser_Response{}
-	mi := &file_verv_closed_network_proto_msgTypes[34]
+	mi := &file_verv_closed_network_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1664,7 +1772,7 @@ func (x *ConnectUser_Response) String() string {
 func (*ConnectUser_Response) ProtoMessage() {}
 
 func (x *ConnectUser_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[34]
+	mi := &file_verv_closed_network_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1690,7 +1798,7 @@ type ListPeers_Request struct {
 
 func (x *ListPeers_Request) Reset() {
 	*x = ListPeers_Request{}
-	mi := &file_verv_closed_network_proto_msgTypes[35]
+	mi := &file_verv_closed_network_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1702,7 +1810,7 @@ func (x *ListPeers_Request) String() string {
 func (*ListPeers_Request) ProtoMessage() {}
 
 func (x *ListPeers_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[35]
+	mi := &file_verv_closed_network_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1741,7 +1849,7 @@ type ListPeers_Response struct {
 
 func (x *ListPeers_Response) Reset() {
 	*x = ListPeers_Response{}
-	mi := &file_verv_closed_network_proto_msgTypes[36]
+	mi := &file_verv_closed_network_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1753,7 +1861,7 @@ func (x *ListPeers_Response) String() string {
 func (*ListPeers_Response) ProtoMessage() {}
 
 func (x *ListPeers_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[36]
+	mi := &file_verv_closed_network_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1786,7 +1894,7 @@ type CreateVcnNetwork_Deploy struct {
 
 func (x *CreateVcnNetwork_Deploy) Reset() {
 	*x = CreateVcnNetwork_Deploy{}
-	mi := &file_verv_closed_network_proto_msgTypes[37]
+	mi := &file_verv_closed_network_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1798,7 +1906,7 @@ func (x *CreateVcnNetwork_Deploy) String() string {
 func (*CreateVcnNetwork_Deploy) ProtoMessage() {}
 
 func (x *CreateVcnNetwork_Deploy) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[37]
+	mi := &file_verv_closed_network_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1838,7 +1946,7 @@ type CreateVcnNetwork_External struct {
 
 func (x *CreateVcnNetwork_External) Reset() {
 	*x = CreateVcnNetwork_External{}
-	mi := &file_verv_closed_network_proto_msgTypes[38]
+	mi := &file_verv_closed_network_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1850,7 +1958,7 @@ func (x *CreateVcnNetwork_External) String() string {
 func (*CreateVcnNetwork_External) ProtoMessage() {}
 
 func (x *CreateVcnNetwork_External) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[38]
+	mi := &file_verv_closed_network_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1894,7 +2002,7 @@ type CreateVcnNetwork_Request struct {
 
 func (x *CreateVcnNetwork_Request) Reset() {
 	*x = CreateVcnNetwork_Request{}
-	mi := &file_verv_closed_network_proto_msgTypes[39]
+	mi := &file_verv_closed_network_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1906,7 +2014,7 @@ func (x *CreateVcnNetwork_Request) String() string {
 func (*CreateVcnNetwork_Request) ProtoMessage() {}
 
 func (x *CreateVcnNetwork_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[39]
+	mi := &file_verv_closed_network_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1979,7 +2087,7 @@ type CreateVcnNetwork_Response struct {
 
 func (x *CreateVcnNetwork_Response) Reset() {
 	*x = CreateVcnNetwork_Response{}
-	mi := &file_verv_closed_network_proto_msgTypes[40]
+	mi := &file_verv_closed_network_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1991,7 +2099,7 @@ func (x *CreateVcnNetwork_Response) String() string {
 func (*CreateVcnNetwork_Response) ProtoMessage() {}
 
 func (x *CreateVcnNetwork_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[40]
+	mi := &file_verv_closed_network_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2022,7 +2130,7 @@ type ListVcnNetworks_Request struct {
 
 func (x *ListVcnNetworks_Request) Reset() {
 	*x = ListVcnNetworks_Request{}
-	mi := &file_verv_closed_network_proto_msgTypes[41]
+	mi := &file_verv_closed_network_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2034,7 +2142,7 @@ func (x *ListVcnNetworks_Request) String() string {
 func (*ListVcnNetworks_Request) ProtoMessage() {}
 
 func (x *ListVcnNetworks_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[41]
+	mi := &file_verv_closed_network_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2059,7 +2167,7 @@ type ListVcnNetworks_Response struct {
 
 func (x *ListVcnNetworks_Response) Reset() {
 	*x = ListVcnNetworks_Response{}
-	mi := &file_verv_closed_network_proto_msgTypes[42]
+	mi := &file_verv_closed_network_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2071,7 +2179,7 @@ func (x *ListVcnNetworks_Response) String() string {
 func (*ListVcnNetworks_Response) ProtoMessage() {}
 
 func (x *ListVcnNetworks_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[42]
+	mi := &file_verv_closed_network_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2103,7 +2211,7 @@ type GetVcnNetwork_Request struct {
 
 func (x *GetVcnNetwork_Request) Reset() {
 	*x = GetVcnNetwork_Request{}
-	mi := &file_verv_closed_network_proto_msgTypes[43]
+	mi := &file_verv_closed_network_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2115,7 +2223,7 @@ func (x *GetVcnNetwork_Request) String() string {
 func (*GetVcnNetwork_Request) ProtoMessage() {}
 
 func (x *GetVcnNetwork_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[43]
+	mi := &file_verv_closed_network_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2149,7 +2257,7 @@ type GetVcnNetwork_Response struct {
 
 func (x *GetVcnNetwork_Response) Reset() {
 	*x = GetVcnNetwork_Response{}
-	mi := &file_verv_closed_network_proto_msgTypes[44]
+	mi := &file_verv_closed_network_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2161,7 +2269,7 @@ func (x *GetVcnNetwork_Response) String() string {
 func (*GetVcnNetwork_Response) ProtoMessage() {}
 
 func (x *GetVcnNetwork_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[44]
+	mi := &file_verv_closed_network_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2207,7 +2315,7 @@ type DropVcnNetwork_Request struct {
 
 func (x *DropVcnNetwork_Request) Reset() {
 	*x = DropVcnNetwork_Request{}
-	mi := &file_verv_closed_network_proto_msgTypes[45]
+	mi := &file_verv_closed_network_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2219,7 +2327,7 @@ func (x *DropVcnNetwork_Request) String() string {
 func (*DropVcnNetwork_Request) ProtoMessage() {}
 
 func (x *DropVcnNetwork_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[45]
+	mi := &file_verv_closed_network_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2250,7 +2358,7 @@ type DropVcnNetwork_Response struct {
 
 func (x *DropVcnNetwork_Response) Reset() {
 	*x = DropVcnNetwork_Response{}
-	mi := &file_verv_closed_network_proto_msgTypes[46]
+	mi := &file_verv_closed_network_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2262,7 +2370,7 @@ func (x *DropVcnNetwork_Response) String() string {
 func (*DropVcnNetwork_Response) ProtoMessage() {}
 
 func (x *DropVcnNetwork_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[46]
+	mi := &file_verv_closed_network_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2287,7 +2395,7 @@ type IssueNetworkApiKey_Request struct {
 
 func (x *IssueNetworkApiKey_Request) Reset() {
 	*x = IssueNetworkApiKey_Request{}
-	mi := &file_verv_closed_network_proto_msgTypes[47]
+	mi := &file_verv_closed_network_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2299,7 +2407,7 @@ func (x *IssueNetworkApiKey_Request) String() string {
 func (*IssueNetworkApiKey_Request) ProtoMessage() {}
 
 func (x *IssueNetworkApiKey_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[47]
+	mi := &file_verv_closed_network_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2332,7 +2440,7 @@ type IssueNetworkApiKey_Response struct {
 
 func (x *IssueNetworkApiKey_Response) Reset() {
 	*x = IssueNetworkApiKey_Response{}
-	mi := &file_verv_closed_network_proto_msgTypes[48]
+	mi := &file_verv_closed_network_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2344,7 +2452,7 @@ func (x *IssueNetworkApiKey_Response) String() string {
 func (*IssueNetworkApiKey_Response) ProtoMessage() {}
 
 func (x *IssueNetworkApiKey_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[48]
+	mi := &file_verv_closed_network_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2384,7 +2492,7 @@ type ExpireNetworkApiKey_Request struct {
 
 func (x *ExpireNetworkApiKey_Request) Reset() {
 	*x = ExpireNetworkApiKey_Request{}
-	mi := &file_verv_closed_network_proto_msgTypes[49]
+	mi := &file_verv_closed_network_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2396,7 +2504,7 @@ func (x *ExpireNetworkApiKey_Request) String() string {
 func (*ExpireNetworkApiKey_Request) ProtoMessage() {}
 
 func (x *ExpireNetworkApiKey_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[49]
+	mi := &file_verv_closed_network_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2434,7 +2542,7 @@ type ExpireNetworkApiKey_Response struct {
 
 func (x *ExpireNetworkApiKey_Response) Reset() {
 	*x = ExpireNetworkApiKey_Response{}
-	mi := &file_verv_closed_network_proto_msgTypes[50]
+	mi := &file_verv_closed_network_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2446,7 +2554,7 @@ func (x *ExpireNetworkApiKey_Response) String() string {
 func (*ExpireNetworkApiKey_Response) ProtoMessage() {}
 
 func (x *ExpireNetworkApiKey_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[50]
+	mi := &file_verv_closed_network_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2471,7 +2579,7 @@ type ListVcnRoutes_Request struct {
 
 func (x *ListVcnRoutes_Request) Reset() {
 	*x = ListVcnRoutes_Request{}
-	mi := &file_verv_closed_network_proto_msgTypes[51]
+	mi := &file_verv_closed_network_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2483,7 +2591,7 @@ func (x *ListVcnRoutes_Request) String() string {
 func (*ListVcnRoutes_Request) ProtoMessage() {}
 
 func (x *ListVcnRoutes_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[51]
+	mi := &file_verv_closed_network_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2515,7 +2623,7 @@ type ListVcnRoutes_Response struct {
 
 func (x *ListVcnRoutes_Response) Reset() {
 	*x = ListVcnRoutes_Response{}
-	mi := &file_verv_closed_network_proto_msgTypes[52]
+	mi := &file_verv_closed_network_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2527,7 +2635,7 @@ func (x *ListVcnRoutes_Response) String() string {
 func (*ListVcnRoutes_Response) ProtoMessage() {}
 
 func (x *ListVcnRoutes_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[52]
+	mi := &file_verv_closed_network_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2561,7 +2669,7 @@ type SetVcnRouteEnabled_Request struct {
 
 func (x *SetVcnRouteEnabled_Request) Reset() {
 	*x = SetVcnRouteEnabled_Request{}
-	mi := &file_verv_closed_network_proto_msgTypes[53]
+	mi := &file_verv_closed_network_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2573,7 +2681,7 @@ func (x *SetVcnRouteEnabled_Request) String() string {
 func (*SetVcnRouteEnabled_Request) ProtoMessage() {}
 
 func (x *SetVcnRouteEnabled_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[53]
+	mi := &file_verv_closed_network_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2618,7 +2726,7 @@ type SetVcnRouteEnabled_Response struct {
 
 func (x *SetVcnRouteEnabled_Response) Reset() {
 	*x = SetVcnRouteEnabled_Response{}
-	mi := &file_verv_closed_network_proto_msgTypes[54]
+	mi := &file_verv_closed_network_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2630,7 +2738,7 @@ func (x *SetVcnRouteEnabled_Response) String() string {
 func (*SetVcnRouteEnabled_Response) ProtoMessage() {}
 
 func (x *SetVcnRouteEnabled_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[54]
+	mi := &file_verv_closed_network_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2656,7 +2764,7 @@ type DeleteVcnRoute_Request struct {
 
 func (x *DeleteVcnRoute_Request) Reset() {
 	*x = DeleteVcnRoute_Request{}
-	mi := &file_verv_closed_network_proto_msgTypes[55]
+	mi := &file_verv_closed_network_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2668,7 +2776,7 @@ func (x *DeleteVcnRoute_Request) String() string {
 func (*DeleteVcnRoute_Request) ProtoMessage() {}
 
 func (x *DeleteVcnRoute_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[55]
+	mi := &file_verv_closed_network_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2706,7 +2814,7 @@ type DeleteVcnRoute_Response struct {
 
 func (x *DeleteVcnRoute_Response) Reset() {
 	*x = DeleteVcnRoute_Response{}
-	mi := &file_verv_closed_network_proto_msgTypes[56]
+	mi := &file_verv_closed_network_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2718,7 +2826,7 @@ func (x *DeleteVcnRoute_Response) String() string {
 func (*DeleteVcnRoute_Response) ProtoMessage() {}
 
 func (x *DeleteVcnRoute_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[56]
+	mi := &file_verv_closed_network_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2744,7 +2852,7 @@ type ListVcnPreauthKeys_Request struct {
 
 func (x *ListVcnPreauthKeys_Request) Reset() {
 	*x = ListVcnPreauthKeys_Request{}
-	mi := &file_verv_closed_network_proto_msgTypes[57]
+	mi := &file_verv_closed_network_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2756,7 +2864,7 @@ func (x *ListVcnPreauthKeys_Request) String() string {
 func (*ListVcnPreauthKeys_Request) ProtoMessage() {}
 
 func (x *ListVcnPreauthKeys_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[57]
+	mi := &file_verv_closed_network_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2795,7 +2903,7 @@ type ListVcnPreauthKeys_Response struct {
 
 func (x *ListVcnPreauthKeys_Response) Reset() {
 	*x = ListVcnPreauthKeys_Response{}
-	mi := &file_verv_closed_network_proto_msgTypes[58]
+	mi := &file_verv_closed_network_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2807,7 +2915,7 @@ func (x *ListVcnPreauthKeys_Response) String() string {
 func (*ListVcnPreauthKeys_Response) ProtoMessage() {}
 
 func (x *ListVcnPreauthKeys_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[58]
+	mi := &file_verv_closed_network_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2844,7 +2952,7 @@ type CreateVcnPreauthKey_Request struct {
 
 func (x *CreateVcnPreauthKey_Request) Reset() {
 	*x = CreateVcnPreauthKey_Request{}
-	mi := &file_verv_closed_network_proto_msgTypes[59]
+	mi := &file_verv_closed_network_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2856,7 +2964,7 @@ func (x *CreateVcnPreauthKey_Request) String() string {
 func (*CreateVcnPreauthKey_Request) ProtoMessage() {}
 
 func (x *CreateVcnPreauthKey_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[59]
+	mi := &file_verv_closed_network_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2916,7 +3024,7 @@ type CreateVcnPreauthKey_Response struct {
 
 func (x *CreateVcnPreauthKey_Response) Reset() {
 	*x = CreateVcnPreauthKey_Response{}
-	mi := &file_verv_closed_network_proto_msgTypes[60]
+	mi := &file_verv_closed_network_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2928,7 +3036,7 @@ func (x *CreateVcnPreauthKey_Response) String() string {
 func (*CreateVcnPreauthKey_Response) ProtoMessage() {}
 
 func (x *CreateVcnPreauthKey_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[60]
+	mi := &file_verv_closed_network_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2962,7 +3070,7 @@ type ExpireVcnPreauthKey_Request struct {
 
 func (x *ExpireVcnPreauthKey_Request) Reset() {
 	*x = ExpireVcnPreauthKey_Request{}
-	mi := &file_verv_closed_network_proto_msgTypes[61]
+	mi := &file_verv_closed_network_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2974,7 +3082,7 @@ func (x *ExpireVcnPreauthKey_Request) String() string {
 func (*ExpireVcnPreauthKey_Request) ProtoMessage() {}
 
 func (x *ExpireVcnPreauthKey_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[61]
+	mi := &file_verv_closed_network_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3019,7 +3127,7 @@ type ExpireVcnPreauthKey_Response struct {
 
 func (x *ExpireVcnPreauthKey_Response) Reset() {
 	*x = ExpireVcnPreauthKey_Response{}
-	mi := &file_verv_closed_network_proto_msgTypes[62]
+	mi := &file_verv_closed_network_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3031,7 +3139,7 @@ func (x *ExpireVcnPreauthKey_Response) String() string {
 func (*ExpireVcnPreauthKey_Response) ProtoMessage() {}
 
 func (x *ExpireVcnPreauthKey_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[62]
+	mi := &file_verv_closed_network_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3057,7 +3165,7 @@ type RemoveVcnPeer_Request struct {
 
 func (x *RemoveVcnPeer_Request) Reset() {
 	*x = RemoveVcnPeer_Request{}
-	mi := &file_verv_closed_network_proto_msgTypes[63]
+	mi := &file_verv_closed_network_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3069,7 +3177,7 @@ func (x *RemoveVcnPeer_Request) String() string {
 func (*RemoveVcnPeer_Request) ProtoMessage() {}
 
 func (x *RemoveVcnPeer_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[63]
+	mi := &file_verv_closed_network_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3107,7 +3215,7 @@ type RemoveVcnPeer_Response struct {
 
 func (x *RemoveVcnPeer_Response) Reset() {
 	*x = RemoveVcnPeer_Response{}
-	mi := &file_verv_closed_network_proto_msgTypes[64]
+	mi := &file_verv_closed_network_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3119,7 +3227,7 @@ func (x *RemoveVcnPeer_Response) String() string {
 func (*RemoveVcnPeer_Response) ProtoMessage() {}
 
 func (x *RemoveVcnPeer_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_verv_closed_network_proto_msgTypes[64]
+	mi := &file_verv_closed_network_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3133,6 +3241,278 @@ func (x *RemoveVcnPeer_Response) ProtoReflect() protoreflect.Message {
 // Deprecated: Use RemoveVcnPeer_Response.ProtoReflect.Descriptor instead.
 func (*RemoveVcnPeer_Response) Descriptor() ([]byte, []int) {
 	return file_verv_closed_network_proto_rawDescGZIP(), []int{24, 1}
+}
+
+type ListVcnNetworkUsers_Request struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	NetworkId     string                 `protobuf:"bytes,1,opt,name=network_id,json=networkId,proto3" json:"network_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListVcnNetworkUsers_Request) Reset() {
+	*x = ListVcnNetworkUsers_Request{}
+	mi := &file_verv_closed_network_proto_msgTypes[68]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListVcnNetworkUsers_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListVcnNetworkUsers_Request) ProtoMessage() {}
+
+func (x *ListVcnNetworkUsers_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_verv_closed_network_proto_msgTypes[68]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListVcnNetworkUsers_Request.ProtoReflect.Descriptor instead.
+func (*ListVcnNetworkUsers_Request) Descriptor() ([]byte, []int) {
+	return file_verv_closed_network_proto_rawDescGZIP(), []int{25, 0}
+}
+
+func (x *ListVcnNetworkUsers_Request) GetNetworkId() string {
+	if x != nil {
+		return x.NetworkId
+	}
+	return ""
+}
+
+type ListVcnNetworkUsers_Response struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Users         []*Namespace           `protobuf:"bytes,1,rep,name=users,proto3" json:"users,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListVcnNetworkUsers_Response) Reset() {
+	*x = ListVcnNetworkUsers_Response{}
+	mi := &file_verv_closed_network_proto_msgTypes[69]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListVcnNetworkUsers_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListVcnNetworkUsers_Response) ProtoMessage() {}
+
+func (x *ListVcnNetworkUsers_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_verv_closed_network_proto_msgTypes[69]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListVcnNetworkUsers_Response.ProtoReflect.Descriptor instead.
+func (*ListVcnNetworkUsers_Response) Descriptor() ([]byte, []int) {
+	return file_verv_closed_network_proto_rawDescGZIP(), []int{25, 1}
+}
+
+func (x *ListVcnNetworkUsers_Response) GetUsers() []*Namespace {
+	if x != nil {
+		return x.Users
+	}
+	return nil
+}
+
+type CreateVcnNetworkUser_Request struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	NetworkId     string                 `protobuf:"bytes,1,opt,name=network_id,json=networkId,proto3" json:"network_id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateVcnNetworkUser_Request) Reset() {
+	*x = CreateVcnNetworkUser_Request{}
+	mi := &file_verv_closed_network_proto_msgTypes[70]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateVcnNetworkUser_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateVcnNetworkUser_Request) ProtoMessage() {}
+
+func (x *CreateVcnNetworkUser_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_verv_closed_network_proto_msgTypes[70]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateVcnNetworkUser_Request.ProtoReflect.Descriptor instead.
+func (*CreateVcnNetworkUser_Request) Descriptor() ([]byte, []int) {
+	return file_verv_closed_network_proto_rawDescGZIP(), []int{26, 0}
+}
+
+func (x *CreateVcnNetworkUser_Request) GetNetworkId() string {
+	if x != nil {
+		return x.NetworkId
+	}
+	return ""
+}
+
+func (x *CreateVcnNetworkUser_Request) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type CreateVcnNetworkUser_Response struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	User          *Namespace             `protobuf:"bytes,1,opt,name=user,proto3" json:"user,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateVcnNetworkUser_Response) Reset() {
+	*x = CreateVcnNetworkUser_Response{}
+	mi := &file_verv_closed_network_proto_msgTypes[71]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateVcnNetworkUser_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateVcnNetworkUser_Response) ProtoMessage() {}
+
+func (x *CreateVcnNetworkUser_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_verv_closed_network_proto_msgTypes[71]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateVcnNetworkUser_Response.ProtoReflect.Descriptor instead.
+func (*CreateVcnNetworkUser_Response) Descriptor() ([]byte, []int) {
+	return file_verv_closed_network_proto_rawDescGZIP(), []int{26, 1}
+}
+
+func (x *CreateVcnNetworkUser_Response) GetUser() *Namespace {
+	if x != nil {
+		return x.User
+	}
+	return nil
+}
+
+type DeleteVcnNetworkUser_Request struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	NetworkId     string                 `protobuf:"bytes,1,opt,name=network_id,json=networkId,proto3" json:"network_id,omitempty"`
+	UserId        string                 `protobuf:"bytes,2,opt,name=user_id,json=userId,proto3" json:"user_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteVcnNetworkUser_Request) Reset() {
+	*x = DeleteVcnNetworkUser_Request{}
+	mi := &file_verv_closed_network_proto_msgTypes[72]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteVcnNetworkUser_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteVcnNetworkUser_Request) ProtoMessage() {}
+
+func (x *DeleteVcnNetworkUser_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_verv_closed_network_proto_msgTypes[72]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteVcnNetworkUser_Request.ProtoReflect.Descriptor instead.
+func (*DeleteVcnNetworkUser_Request) Descriptor() ([]byte, []int) {
+	return file_verv_closed_network_proto_rawDescGZIP(), []int{27, 0}
+}
+
+func (x *DeleteVcnNetworkUser_Request) GetNetworkId() string {
+	if x != nil {
+		return x.NetworkId
+	}
+	return ""
+}
+
+func (x *DeleteVcnNetworkUser_Request) GetUserId() string {
+	if x != nil {
+		return x.UserId
+	}
+	return ""
+}
+
+type DeleteVcnNetworkUser_Response struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteVcnNetworkUser_Response) Reset() {
+	*x = DeleteVcnNetworkUser_Response{}
+	mi := &file_verv_closed_network_proto_msgTypes[73]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteVcnNetworkUser_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteVcnNetworkUser_Response) ProtoMessage() {}
+
+func (x *DeleteVcnNetworkUser_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_verv_closed_network_proto_msgTypes[73]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteVcnNetworkUser_Response.ProtoReflect.Descriptor instead.
+func (*DeleteVcnNetworkUser_Response) Descriptor() ([]byte, []int) {
+	return file_verv_closed_network_proto_rawDescGZIP(), []int{27, 1}
 }
 
 var File_verv_closed_network_proto protoreflect.FileDescriptor
@@ -3340,7 +3720,27 @@ const file_verv_closed_network_proto_rawDesc = "" +
 	"network_id\x18\x01 \x01(\tR\tnetworkId\x12\x17\n" +
 	"\apeer_id\x18\x02 \x01(\tR\x06peerId\x1a\n" +
 	"\n" +
-	"\bResponse2\xb1\x13\n" +
+	"\bResponse\"w\n" +
+	"\x13ListVcnNetworkUsers\x1a(\n" +
+	"\aRequest\x12\x1d\n" +
+	"\n" +
+	"network_id\x18\x01 \x01(\tR\tnetworkId\x1a6\n" +
+	"\bResponse\x12*\n" +
+	"\x05users\x18\x01 \x03(\v2\x14.velez_api.NamespaceR\x05users\"\x8a\x01\n" +
+	"\x14CreateVcnNetworkUser\x1a<\n" +
+	"\aRequest\x12\x1d\n" +
+	"\n" +
+	"network_id\x18\x01 \x01(\tR\tnetworkId\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x1a4\n" +
+	"\bResponse\x12(\n" +
+	"\x04user\x18\x01 \x01(\v2\x14.velez_api.NamespaceR\x04user\"e\n" +
+	"\x14DeleteVcnNetworkUser\x1aA\n" +
+	"\aRequest\x12\x1d\n" +
+	"\n" +
+	"network_id\x18\x01 \x01(\tR\tnetworkId\x12\x17\n" +
+	"\auser_id\x18\x02 \x01(\tR\x06userId\x1a\n" +
+	"\n" +
+	"\bResponse2\xd3\x16\n" +
 	"\x06VcnApi\x12\x84\x01\n" +
 	"\x0fCreateNamespace\x12%.velez_api.CreateVcnNamespace.Request\x1a&.velez_api.CreateVcnNamespace.Response\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/api/vcn/namespaces/new\x12\x82\x01\n" +
 	"\x0eListNamespaces\x12$.velez_api.ListVcnNamespaces.Request\x1a%.velez_api.ListVcnNamespaces.Response\"#\x82\xd3\xe4\x93\x02\x1d:\x01*\"\x18/api/vcn/namespaces/list\x12}\n" +
@@ -3361,7 +3761,10 @@ const file_verv_closed_network_proto_rawDesc = "" +
 	"\x12ListVcnPreauthKeys\x12%.velez_api.ListVcnPreauthKeys.Request\x1a&.velez_api.ListVcnPreauthKeys.Response\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/vcn/preauth_keys/list\x12\x8c\x01\n" +
 	"\x13CreateVcnPreauthKey\x12&.velez_api.CreateVcnPreauthKey.Request\x1a'.velez_api.CreateVcnPreauthKey.Response\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/api/vcn/preauth_keys/new\x12\x8f\x01\n" +
 	"\x13ExpireVcnPreauthKey\x12&.velez_api.ExpireVcnPreauthKey.Request\x1a'.velez_api.ExpireVcnPreauthKey.Response\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/vcn/preauth_keys/expire\x12v\n" +
-	"\rRemoveVcnPeer\x12 .velez_api.RemoveVcnPeer.Request\x1a!.velez_api.RemoveVcnPeer.Response\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/api/vcn/peers/removeBC\x92\x82\x19\x10@vervstack/velezZ-go.vervstack.ru/velez/pkg/velez_api;velez_apib\x06proto3"
+	"\rRemoveVcnPeer\x12 .velez_api.RemoveVcnPeer.Request\x1a!.velez_api.RemoveVcnPeer.Response\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/api/vcn/peers/remove\x12\x86\x01\n" +
+	"\x13ListVcnNetworkUsers\x12&.velez_api.ListVcnNetworkUsers.Request\x1a'.velez_api.ListVcnNetworkUsers.Response\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/vcn/users/list\x12\x88\x01\n" +
+	"\x14CreateVcnNetworkUser\x12'.velez_api.CreateVcnNetworkUser.Request\x1a(.velez_api.CreateVcnNetworkUser.Response\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/api/vcn/users/new\x12\x8b\x01\n" +
+	"\x14DeleteVcnNetworkUser\x12'.velez_api.DeleteVcnNetworkUser.Request\x1a(.velez_api.DeleteVcnNetworkUser.Response\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/api/vcn/users/deleteBC\x92\x82\x19\x10@vervstack/velezZ-go.vervstack.ru/velez/pkg/velez_api;velez_apib\x06proto3"
 
 var (
 	file_verv_closed_network_proto_rawDescOnce sync.Once
@@ -3375,87 +3778,96 @@ func file_verv_closed_network_proto_rawDescGZIP() []byte {
 	return file_verv_closed_network_proto_rawDescData
 }
 
-var file_verv_closed_network_proto_msgTypes = make([]protoimpl.MessageInfo, 65)
+var file_verv_closed_network_proto_msgTypes = make([]protoimpl.MessageInfo, 74)
 var file_verv_closed_network_proto_goTypes = []any{
-	(*CreateVcnNamespace)(nil),           // 0: velez_api.CreateVcnNamespace
-	(*ListVcnNamespaces)(nil),            // 1: velez_api.ListVcnNamespaces
-	(*DeleteVcnNamespace)(nil),           // 2: velez_api.DeleteVcnNamespace
-	(*ConnectService)(nil),               // 3: velez_api.ConnectService
-	(*Namespace)(nil),                    // 4: velez_api.Namespace
-	(*ConnectUser)(nil),                  // 5: velez_api.ConnectUser
-	(*VcnPeer)(nil),                      // 6: velez_api.VcnPeer
-	(*ListPeers)(nil),                    // 7: velez_api.ListPeers
-	(*VcnNetwork)(nil),                   // 8: velez_api.VcnNetwork
-	(*NetworkApiKey)(nil),                // 9: velez_api.NetworkApiKey
-	(*CreateVcnNetwork)(nil),             // 10: velez_api.CreateVcnNetwork
-	(*ListVcnNetworks)(nil),              // 11: velez_api.ListVcnNetworks
-	(*GetVcnNetwork)(nil),                // 12: velez_api.GetVcnNetwork
-	(*DropVcnNetwork)(nil),               // 13: velez_api.DropVcnNetwork
-	(*IssueNetworkApiKey)(nil),           // 14: velez_api.IssueNetworkApiKey
-	(*ExpireNetworkApiKey)(nil),          // 15: velez_api.ExpireNetworkApiKey
-	(*VcnRoute)(nil),                     // 16: velez_api.VcnRoute
-	(*VcnPreauthKey)(nil),                // 17: velez_api.VcnPreauthKey
-	(*ListVcnRoutes)(nil),                // 18: velez_api.ListVcnRoutes
-	(*SetVcnRouteEnabled)(nil),           // 19: velez_api.SetVcnRouteEnabled
-	(*DeleteVcnRoute)(nil),               // 20: velez_api.DeleteVcnRoute
-	(*ListVcnPreauthKeys)(nil),           // 21: velez_api.ListVcnPreauthKeys
-	(*CreateVcnPreauthKey)(nil),          // 22: velez_api.CreateVcnPreauthKey
-	(*ExpireVcnPreauthKey)(nil),          // 23: velez_api.ExpireVcnPreauthKey
-	(*RemoveVcnPeer)(nil),                // 24: velez_api.RemoveVcnPeer
-	(*CreateVcnNamespace_Request)(nil),   // 25: velez_api.CreateVcnNamespace.Request
-	(*CreateVcnNamespace_Response)(nil),  // 26: velez_api.CreateVcnNamespace.Response
-	(*ListVcnNamespaces_Request)(nil),    // 27: velez_api.ListVcnNamespaces.Request
-	(*ListVcnNamespaces_Response)(nil),   // 28: velez_api.ListVcnNamespaces.Response
-	(*DeleteVcnNamespace_Request)(nil),   // 29: velez_api.DeleteVcnNamespace.Request
-	(*DeleteVcnNamespace_Response)(nil),  // 30: velez_api.DeleteVcnNamespace.Response
-	(*ConnectService_Request)(nil),       // 31: velez_api.ConnectService.Request
-	(*ConnectService_Response)(nil),      // 32: velez_api.ConnectService.Response
-	(*ConnectUser_Request)(nil),          // 33: velez_api.ConnectUser.Request
-	(*ConnectUser_Response)(nil),         // 34: velez_api.ConnectUser.Response
-	(*ListPeers_Request)(nil),            // 35: velez_api.ListPeers.Request
-	(*ListPeers_Response)(nil),           // 36: velez_api.ListPeers.Response
-	(*CreateVcnNetwork_Deploy)(nil),      // 37: velez_api.CreateVcnNetwork.Deploy
-	(*CreateVcnNetwork_External)(nil),    // 38: velez_api.CreateVcnNetwork.External
-	(*CreateVcnNetwork_Request)(nil),     // 39: velez_api.CreateVcnNetwork.Request
-	(*CreateVcnNetwork_Response)(nil),    // 40: velez_api.CreateVcnNetwork.Response
-	(*ListVcnNetworks_Request)(nil),      // 41: velez_api.ListVcnNetworks.Request
-	(*ListVcnNetworks_Response)(nil),     // 42: velez_api.ListVcnNetworks.Response
-	(*GetVcnNetwork_Request)(nil),        // 43: velez_api.GetVcnNetwork.Request
-	(*GetVcnNetwork_Response)(nil),       // 44: velez_api.GetVcnNetwork.Response
-	(*DropVcnNetwork_Request)(nil),       // 45: velez_api.DropVcnNetwork.Request
-	(*DropVcnNetwork_Response)(nil),      // 46: velez_api.DropVcnNetwork.Response
-	(*IssueNetworkApiKey_Request)(nil),   // 47: velez_api.IssueNetworkApiKey.Request
-	(*IssueNetworkApiKey_Response)(nil),  // 48: velez_api.IssueNetworkApiKey.Response
-	(*ExpireNetworkApiKey_Request)(nil),  // 49: velez_api.ExpireNetworkApiKey.Request
-	(*ExpireNetworkApiKey_Response)(nil), // 50: velez_api.ExpireNetworkApiKey.Response
-	(*ListVcnRoutes_Request)(nil),        // 51: velez_api.ListVcnRoutes.Request
-	(*ListVcnRoutes_Response)(nil),       // 52: velez_api.ListVcnRoutes.Response
-	(*SetVcnRouteEnabled_Request)(nil),   // 53: velez_api.SetVcnRouteEnabled.Request
-	(*SetVcnRouteEnabled_Response)(nil),  // 54: velez_api.SetVcnRouteEnabled.Response
-	(*DeleteVcnRoute_Request)(nil),       // 55: velez_api.DeleteVcnRoute.Request
-	(*DeleteVcnRoute_Response)(nil),      // 56: velez_api.DeleteVcnRoute.Response
-	(*ListVcnPreauthKeys_Request)(nil),   // 57: velez_api.ListVcnPreauthKeys.Request
-	(*ListVcnPreauthKeys_Response)(nil),  // 58: velez_api.ListVcnPreauthKeys.Response
-	(*CreateVcnPreauthKey_Request)(nil),  // 59: velez_api.CreateVcnPreauthKey.Request
-	(*CreateVcnPreauthKey_Response)(nil), // 60: velez_api.CreateVcnPreauthKey.Response
-	(*ExpireVcnPreauthKey_Request)(nil),  // 61: velez_api.ExpireVcnPreauthKey.Request
-	(*ExpireVcnPreauthKey_Response)(nil), // 62: velez_api.ExpireVcnPreauthKey.Response
-	(*RemoveVcnPeer_Request)(nil),        // 63: velez_api.RemoveVcnPeer.Request
-	(*RemoveVcnPeer_Response)(nil),       // 64: velez_api.RemoveVcnPeer.Response
-	(*timestamppb.Timestamp)(nil),        // 65: google.protobuf.Timestamp
+	(*CreateVcnNamespace)(nil),            // 0: velez_api.CreateVcnNamespace
+	(*ListVcnNamespaces)(nil),             // 1: velez_api.ListVcnNamespaces
+	(*DeleteVcnNamespace)(nil),            // 2: velez_api.DeleteVcnNamespace
+	(*ConnectService)(nil),                // 3: velez_api.ConnectService
+	(*Namespace)(nil),                     // 4: velez_api.Namespace
+	(*ConnectUser)(nil),                   // 5: velez_api.ConnectUser
+	(*VcnPeer)(nil),                       // 6: velez_api.VcnPeer
+	(*ListPeers)(nil),                     // 7: velez_api.ListPeers
+	(*VcnNetwork)(nil),                    // 8: velez_api.VcnNetwork
+	(*NetworkApiKey)(nil),                 // 9: velez_api.NetworkApiKey
+	(*CreateVcnNetwork)(nil),              // 10: velez_api.CreateVcnNetwork
+	(*ListVcnNetworks)(nil),               // 11: velez_api.ListVcnNetworks
+	(*GetVcnNetwork)(nil),                 // 12: velez_api.GetVcnNetwork
+	(*DropVcnNetwork)(nil),                // 13: velez_api.DropVcnNetwork
+	(*IssueNetworkApiKey)(nil),            // 14: velez_api.IssueNetworkApiKey
+	(*ExpireNetworkApiKey)(nil),           // 15: velez_api.ExpireNetworkApiKey
+	(*VcnRoute)(nil),                      // 16: velez_api.VcnRoute
+	(*VcnPreauthKey)(nil),                 // 17: velez_api.VcnPreauthKey
+	(*ListVcnRoutes)(nil),                 // 18: velez_api.ListVcnRoutes
+	(*SetVcnRouteEnabled)(nil),            // 19: velez_api.SetVcnRouteEnabled
+	(*DeleteVcnRoute)(nil),                // 20: velez_api.DeleteVcnRoute
+	(*ListVcnPreauthKeys)(nil),            // 21: velez_api.ListVcnPreauthKeys
+	(*CreateVcnPreauthKey)(nil),           // 22: velez_api.CreateVcnPreauthKey
+	(*ExpireVcnPreauthKey)(nil),           // 23: velez_api.ExpireVcnPreauthKey
+	(*RemoveVcnPeer)(nil),                 // 24: velez_api.RemoveVcnPeer
+	(*ListVcnNetworkUsers)(nil),           // 25: velez_api.ListVcnNetworkUsers
+	(*CreateVcnNetworkUser)(nil),          // 26: velez_api.CreateVcnNetworkUser
+	(*DeleteVcnNetworkUser)(nil),          // 27: velez_api.DeleteVcnNetworkUser
+	(*CreateVcnNamespace_Request)(nil),    // 28: velez_api.CreateVcnNamespace.Request
+	(*CreateVcnNamespace_Response)(nil),   // 29: velez_api.CreateVcnNamespace.Response
+	(*ListVcnNamespaces_Request)(nil),     // 30: velez_api.ListVcnNamespaces.Request
+	(*ListVcnNamespaces_Response)(nil),    // 31: velez_api.ListVcnNamespaces.Response
+	(*DeleteVcnNamespace_Request)(nil),    // 32: velez_api.DeleteVcnNamespace.Request
+	(*DeleteVcnNamespace_Response)(nil),   // 33: velez_api.DeleteVcnNamespace.Response
+	(*ConnectService_Request)(nil),        // 34: velez_api.ConnectService.Request
+	(*ConnectService_Response)(nil),       // 35: velez_api.ConnectService.Response
+	(*ConnectUser_Request)(nil),           // 36: velez_api.ConnectUser.Request
+	(*ConnectUser_Response)(nil),          // 37: velez_api.ConnectUser.Response
+	(*ListPeers_Request)(nil),             // 38: velez_api.ListPeers.Request
+	(*ListPeers_Response)(nil),            // 39: velez_api.ListPeers.Response
+	(*CreateVcnNetwork_Deploy)(nil),       // 40: velez_api.CreateVcnNetwork.Deploy
+	(*CreateVcnNetwork_External)(nil),     // 41: velez_api.CreateVcnNetwork.External
+	(*CreateVcnNetwork_Request)(nil),      // 42: velez_api.CreateVcnNetwork.Request
+	(*CreateVcnNetwork_Response)(nil),     // 43: velez_api.CreateVcnNetwork.Response
+	(*ListVcnNetworks_Request)(nil),       // 44: velez_api.ListVcnNetworks.Request
+	(*ListVcnNetworks_Response)(nil),      // 45: velez_api.ListVcnNetworks.Response
+	(*GetVcnNetwork_Request)(nil),         // 46: velez_api.GetVcnNetwork.Request
+	(*GetVcnNetwork_Response)(nil),        // 47: velez_api.GetVcnNetwork.Response
+	(*DropVcnNetwork_Request)(nil),        // 48: velez_api.DropVcnNetwork.Request
+	(*DropVcnNetwork_Response)(nil),       // 49: velez_api.DropVcnNetwork.Response
+	(*IssueNetworkApiKey_Request)(nil),    // 50: velez_api.IssueNetworkApiKey.Request
+	(*IssueNetworkApiKey_Response)(nil),   // 51: velez_api.IssueNetworkApiKey.Response
+	(*ExpireNetworkApiKey_Request)(nil),   // 52: velez_api.ExpireNetworkApiKey.Request
+	(*ExpireNetworkApiKey_Response)(nil),  // 53: velez_api.ExpireNetworkApiKey.Response
+	(*ListVcnRoutes_Request)(nil),         // 54: velez_api.ListVcnRoutes.Request
+	(*ListVcnRoutes_Response)(nil),        // 55: velez_api.ListVcnRoutes.Response
+	(*SetVcnRouteEnabled_Request)(nil),    // 56: velez_api.SetVcnRouteEnabled.Request
+	(*SetVcnRouteEnabled_Response)(nil),   // 57: velez_api.SetVcnRouteEnabled.Response
+	(*DeleteVcnRoute_Request)(nil),        // 58: velez_api.DeleteVcnRoute.Request
+	(*DeleteVcnRoute_Response)(nil),       // 59: velez_api.DeleteVcnRoute.Response
+	(*ListVcnPreauthKeys_Request)(nil),    // 60: velez_api.ListVcnPreauthKeys.Request
+	(*ListVcnPreauthKeys_Response)(nil),   // 61: velez_api.ListVcnPreauthKeys.Response
+	(*CreateVcnPreauthKey_Request)(nil),   // 62: velez_api.CreateVcnPreauthKey.Request
+	(*CreateVcnPreauthKey_Response)(nil),  // 63: velez_api.CreateVcnPreauthKey.Response
+	(*ExpireVcnPreauthKey_Request)(nil),   // 64: velez_api.ExpireVcnPreauthKey.Request
+	(*ExpireVcnPreauthKey_Response)(nil),  // 65: velez_api.ExpireVcnPreauthKey.Response
+	(*RemoveVcnPeer_Request)(nil),         // 66: velez_api.RemoveVcnPeer.Request
+	(*RemoveVcnPeer_Response)(nil),        // 67: velez_api.RemoveVcnPeer.Response
+	(*ListVcnNetworkUsers_Request)(nil),   // 68: velez_api.ListVcnNetworkUsers.Request
+	(*ListVcnNetworkUsers_Response)(nil),  // 69: velez_api.ListVcnNetworkUsers.Response
+	(*CreateVcnNetworkUser_Request)(nil),  // 70: velez_api.CreateVcnNetworkUser.Request
+	(*CreateVcnNetworkUser_Response)(nil), // 71: velez_api.CreateVcnNetworkUser.Response
+	(*DeleteVcnNetworkUser_Request)(nil),  // 72: velez_api.DeleteVcnNetworkUser.Request
+	(*DeleteVcnNetworkUser_Response)(nil), // 73: velez_api.DeleteVcnNetworkUser.Response
+	(*timestamppb.Timestamp)(nil),         // 74: google.protobuf.Timestamp
 }
 var file_verv_closed_network_proto_depIdxs = []int32{
-	65, // 0: velez_api.VcnNetwork.created_at:type_name -> google.protobuf.Timestamp
-	65, // 1: velez_api.NetworkApiKey.created_at:type_name -> google.protobuf.Timestamp
-	65, // 2: velez_api.NetworkApiKey.expiration:type_name -> google.protobuf.Timestamp
-	65, // 3: velez_api.NetworkApiKey.last_seen:type_name -> google.protobuf.Timestamp
-	65, // 4: velez_api.VcnPreauthKey.created_at:type_name -> google.protobuf.Timestamp
-	65, // 5: velez_api.VcnPreauthKey.expiration:type_name -> google.protobuf.Timestamp
+	74, // 0: velez_api.VcnNetwork.created_at:type_name -> google.protobuf.Timestamp
+	74, // 1: velez_api.NetworkApiKey.created_at:type_name -> google.protobuf.Timestamp
+	74, // 2: velez_api.NetworkApiKey.expiration:type_name -> google.protobuf.Timestamp
+	74, // 3: velez_api.NetworkApiKey.last_seen:type_name -> google.protobuf.Timestamp
+	74, // 4: velez_api.VcnPreauthKey.created_at:type_name -> google.protobuf.Timestamp
+	74, // 5: velez_api.VcnPreauthKey.expiration:type_name -> google.protobuf.Timestamp
 	4,  // 6: velez_api.CreateVcnNamespace.Response.namespace:type_name -> velez_api.Namespace
 	4,  // 7: velez_api.ListVcnNamespaces.Response.namespaces:type_name -> velez_api.Namespace
 	6,  // 8: velez_api.ListPeers.Response.peers:type_name -> velez_api.VcnPeer
-	37, // 9: velez_api.CreateVcnNetwork.Request.deploy:type_name -> velez_api.CreateVcnNetwork.Deploy
-	38, // 10: velez_api.CreateVcnNetwork.Request.external:type_name -> velez_api.CreateVcnNetwork.External
+	40, // 9: velez_api.CreateVcnNetwork.Request.deploy:type_name -> velez_api.CreateVcnNetwork.Deploy
+	41, // 10: velez_api.CreateVcnNetwork.Request.external:type_name -> velez_api.CreateVcnNetwork.External
 	8,  // 11: velez_api.CreateVcnNetwork.Response.network:type_name -> velez_api.VcnNetwork
 	8,  // 12: velez_api.ListVcnNetworks.Response.networks:type_name -> velez_api.VcnNetwork
 	8,  // 13: velez_api.GetVcnNetwork.Response.network:type_name -> velez_api.VcnNetwork
@@ -3465,49 +3877,57 @@ var file_verv_closed_network_proto_depIdxs = []int32{
 	16, // 17: velez_api.ListVcnRoutes.Response.routes:type_name -> velez_api.VcnRoute
 	17, // 18: velez_api.ListVcnPreauthKeys.Response.keys:type_name -> velez_api.VcnPreauthKey
 	17, // 19: velez_api.CreateVcnPreauthKey.Response.key:type_name -> velez_api.VcnPreauthKey
-	25, // 20: velez_api.VcnApi.CreateNamespace:input_type -> velez_api.CreateVcnNamespace.Request
-	27, // 21: velez_api.VcnApi.ListNamespaces:input_type -> velez_api.ListVcnNamespaces.Request
-	31, // 22: velez_api.VcnApi.ConnectService:input_type -> velez_api.ConnectService.Request
-	33, // 23: velez_api.VcnApi.ConnectUser:input_type -> velez_api.ConnectUser.Request
-	29, // 24: velez_api.VcnApi.DeleteNamespace:input_type -> velez_api.DeleteVcnNamespace.Request
-	35, // 25: velez_api.VcnApi.ListPeers:input_type -> velez_api.ListPeers.Request
-	39, // 26: velez_api.VcnApi.CreateNetwork:input_type -> velez_api.CreateVcnNetwork.Request
-	41, // 27: velez_api.VcnApi.ListNetworks:input_type -> velez_api.ListVcnNetworks.Request
-	43, // 28: velez_api.VcnApi.GetNetwork:input_type -> velez_api.GetVcnNetwork.Request
-	45, // 29: velez_api.VcnApi.DropNetwork:input_type -> velez_api.DropVcnNetwork.Request
-	47, // 30: velez_api.VcnApi.IssueNetworkApiKey:input_type -> velez_api.IssueNetworkApiKey.Request
-	49, // 31: velez_api.VcnApi.ExpireNetworkApiKey:input_type -> velez_api.ExpireNetworkApiKey.Request
-	51, // 32: velez_api.VcnApi.ListVcnRoutes:input_type -> velez_api.ListVcnRoutes.Request
-	53, // 33: velez_api.VcnApi.SetVcnRouteEnabled:input_type -> velez_api.SetVcnRouteEnabled.Request
-	55, // 34: velez_api.VcnApi.DeleteVcnRoute:input_type -> velez_api.DeleteVcnRoute.Request
-	57, // 35: velez_api.VcnApi.ListVcnPreauthKeys:input_type -> velez_api.ListVcnPreauthKeys.Request
-	59, // 36: velez_api.VcnApi.CreateVcnPreauthKey:input_type -> velez_api.CreateVcnPreauthKey.Request
-	61, // 37: velez_api.VcnApi.ExpireVcnPreauthKey:input_type -> velez_api.ExpireVcnPreauthKey.Request
-	63, // 38: velez_api.VcnApi.RemoveVcnPeer:input_type -> velez_api.RemoveVcnPeer.Request
-	26, // 39: velez_api.VcnApi.CreateNamespace:output_type -> velez_api.CreateVcnNamespace.Response
-	28, // 40: velez_api.VcnApi.ListNamespaces:output_type -> velez_api.ListVcnNamespaces.Response
-	32, // 41: velez_api.VcnApi.ConnectService:output_type -> velez_api.ConnectService.Response
-	34, // 42: velez_api.VcnApi.ConnectUser:output_type -> velez_api.ConnectUser.Response
-	30, // 43: velez_api.VcnApi.DeleteNamespace:output_type -> velez_api.DeleteVcnNamespace.Response
-	36, // 44: velez_api.VcnApi.ListPeers:output_type -> velez_api.ListPeers.Response
-	40, // 45: velez_api.VcnApi.CreateNetwork:output_type -> velez_api.CreateVcnNetwork.Response
-	42, // 46: velez_api.VcnApi.ListNetworks:output_type -> velez_api.ListVcnNetworks.Response
-	44, // 47: velez_api.VcnApi.GetNetwork:output_type -> velez_api.GetVcnNetwork.Response
-	46, // 48: velez_api.VcnApi.DropNetwork:output_type -> velez_api.DropVcnNetwork.Response
-	48, // 49: velez_api.VcnApi.IssueNetworkApiKey:output_type -> velez_api.IssueNetworkApiKey.Response
-	50, // 50: velez_api.VcnApi.ExpireNetworkApiKey:output_type -> velez_api.ExpireNetworkApiKey.Response
-	52, // 51: velez_api.VcnApi.ListVcnRoutes:output_type -> velez_api.ListVcnRoutes.Response
-	54, // 52: velez_api.VcnApi.SetVcnRouteEnabled:output_type -> velez_api.SetVcnRouteEnabled.Response
-	56, // 53: velez_api.VcnApi.DeleteVcnRoute:output_type -> velez_api.DeleteVcnRoute.Response
-	58, // 54: velez_api.VcnApi.ListVcnPreauthKeys:output_type -> velez_api.ListVcnPreauthKeys.Response
-	60, // 55: velez_api.VcnApi.CreateVcnPreauthKey:output_type -> velez_api.CreateVcnPreauthKey.Response
-	62, // 56: velez_api.VcnApi.ExpireVcnPreauthKey:output_type -> velez_api.ExpireVcnPreauthKey.Response
-	64, // 57: velez_api.VcnApi.RemoveVcnPeer:output_type -> velez_api.RemoveVcnPeer.Response
-	39, // [39:58] is the sub-list for method output_type
-	20, // [20:39] is the sub-list for method input_type
-	20, // [20:20] is the sub-list for extension type_name
-	20, // [20:20] is the sub-list for extension extendee
-	0,  // [0:20] is the sub-list for field type_name
+	4,  // 20: velez_api.ListVcnNetworkUsers.Response.users:type_name -> velez_api.Namespace
+	4,  // 21: velez_api.CreateVcnNetworkUser.Response.user:type_name -> velez_api.Namespace
+	28, // 22: velez_api.VcnApi.CreateNamespace:input_type -> velez_api.CreateVcnNamespace.Request
+	30, // 23: velez_api.VcnApi.ListNamespaces:input_type -> velez_api.ListVcnNamespaces.Request
+	34, // 24: velez_api.VcnApi.ConnectService:input_type -> velez_api.ConnectService.Request
+	36, // 25: velez_api.VcnApi.ConnectUser:input_type -> velez_api.ConnectUser.Request
+	32, // 26: velez_api.VcnApi.DeleteNamespace:input_type -> velez_api.DeleteVcnNamespace.Request
+	38, // 27: velez_api.VcnApi.ListPeers:input_type -> velez_api.ListPeers.Request
+	42, // 28: velez_api.VcnApi.CreateNetwork:input_type -> velez_api.CreateVcnNetwork.Request
+	44, // 29: velez_api.VcnApi.ListNetworks:input_type -> velez_api.ListVcnNetworks.Request
+	46, // 30: velez_api.VcnApi.GetNetwork:input_type -> velez_api.GetVcnNetwork.Request
+	48, // 31: velez_api.VcnApi.DropNetwork:input_type -> velez_api.DropVcnNetwork.Request
+	50, // 32: velez_api.VcnApi.IssueNetworkApiKey:input_type -> velez_api.IssueNetworkApiKey.Request
+	52, // 33: velez_api.VcnApi.ExpireNetworkApiKey:input_type -> velez_api.ExpireNetworkApiKey.Request
+	54, // 34: velez_api.VcnApi.ListVcnRoutes:input_type -> velez_api.ListVcnRoutes.Request
+	56, // 35: velez_api.VcnApi.SetVcnRouteEnabled:input_type -> velez_api.SetVcnRouteEnabled.Request
+	58, // 36: velez_api.VcnApi.DeleteVcnRoute:input_type -> velez_api.DeleteVcnRoute.Request
+	60, // 37: velez_api.VcnApi.ListVcnPreauthKeys:input_type -> velez_api.ListVcnPreauthKeys.Request
+	62, // 38: velez_api.VcnApi.CreateVcnPreauthKey:input_type -> velez_api.CreateVcnPreauthKey.Request
+	64, // 39: velez_api.VcnApi.ExpireVcnPreauthKey:input_type -> velez_api.ExpireVcnPreauthKey.Request
+	66, // 40: velez_api.VcnApi.RemoveVcnPeer:input_type -> velez_api.RemoveVcnPeer.Request
+	68, // 41: velez_api.VcnApi.ListVcnNetworkUsers:input_type -> velez_api.ListVcnNetworkUsers.Request
+	70, // 42: velez_api.VcnApi.CreateVcnNetworkUser:input_type -> velez_api.CreateVcnNetworkUser.Request
+	72, // 43: velez_api.VcnApi.DeleteVcnNetworkUser:input_type -> velez_api.DeleteVcnNetworkUser.Request
+	29, // 44: velez_api.VcnApi.CreateNamespace:output_type -> velez_api.CreateVcnNamespace.Response
+	31, // 45: velez_api.VcnApi.ListNamespaces:output_type -> velez_api.ListVcnNamespaces.Response
+	35, // 46: velez_api.VcnApi.ConnectService:output_type -> velez_api.ConnectService.Response
+	37, // 47: velez_api.VcnApi.ConnectUser:output_type -> velez_api.ConnectUser.Response
+	33, // 48: velez_api.VcnApi.DeleteNamespace:output_type -> velez_api.DeleteVcnNamespace.Response
+	39, // 49: velez_api.VcnApi.ListPeers:output_type -> velez_api.ListPeers.Response
+	43, // 50: velez_api.VcnApi.CreateNetwork:output_type -> velez_api.CreateVcnNetwork.Response
+	45, // 51: velez_api.VcnApi.ListNetworks:output_type -> velez_api.ListVcnNetworks.Response
+	47, // 52: velez_api.VcnApi.GetNetwork:output_type -> velez_api.GetVcnNetwork.Response
+	49, // 53: velez_api.VcnApi.DropNetwork:output_type -> velez_api.DropVcnNetwork.Response
+	51, // 54: velez_api.VcnApi.IssueNetworkApiKey:output_type -> velez_api.IssueNetworkApiKey.Response
+	53, // 55: velez_api.VcnApi.ExpireNetworkApiKey:output_type -> velez_api.ExpireNetworkApiKey.Response
+	55, // 56: velez_api.VcnApi.ListVcnRoutes:output_type -> velez_api.ListVcnRoutes.Response
+	57, // 57: velez_api.VcnApi.SetVcnRouteEnabled:output_type -> velez_api.SetVcnRouteEnabled.Response
+	59, // 58: velez_api.VcnApi.DeleteVcnRoute:output_type -> velez_api.DeleteVcnRoute.Response
+	61, // 59: velez_api.VcnApi.ListVcnPreauthKeys:output_type -> velez_api.ListVcnPreauthKeys.Response
+	63, // 60: velez_api.VcnApi.CreateVcnPreauthKey:output_type -> velez_api.CreateVcnPreauthKey.Response
+	65, // 61: velez_api.VcnApi.ExpireVcnPreauthKey:output_type -> velez_api.ExpireVcnPreauthKey.Response
+	67, // 62: velez_api.VcnApi.RemoveVcnPeer:output_type -> velez_api.RemoveVcnPeer.Response
+	69, // 63: velez_api.VcnApi.ListVcnNetworkUsers:output_type -> velez_api.ListVcnNetworkUsers.Response
+	71, // 64: velez_api.VcnApi.CreateVcnNetworkUser:output_type -> velez_api.CreateVcnNetworkUser.Response
+	73, // 65: velez_api.VcnApi.DeleteVcnNetworkUser:output_type -> velez_api.DeleteVcnNetworkUser.Response
+	44, // [44:66] is the sub-list for method output_type
+	22, // [22:44] is the sub-list for method input_type
+	22, // [22:22] is the sub-list for extension type_name
+	22, // [22:22] is the sub-list for extension extendee
+	0,  // [0:22] is the sub-list for field type_name
 }
 
 func init() { file_verv_closed_network_proto_init() }
@@ -3515,21 +3935,21 @@ func file_verv_closed_network_proto_init() {
 	if File_verv_closed_network_proto != nil {
 		return
 	}
-	file_verv_closed_network_proto_msgTypes[31].OneofWrappers = []any{}
-	file_verv_closed_network_proto_msgTypes[35].OneofWrappers = []any{}
-	file_verv_closed_network_proto_msgTypes[37].OneofWrappers = []any{}
-	file_verv_closed_network_proto_msgTypes[39].OneofWrappers = []any{
+	file_verv_closed_network_proto_msgTypes[34].OneofWrappers = []any{}
+	file_verv_closed_network_proto_msgTypes[38].OneofWrappers = []any{}
+	file_verv_closed_network_proto_msgTypes[40].OneofWrappers = []any{}
+	file_verv_closed_network_proto_msgTypes[42].OneofWrappers = []any{
 		(*CreateVcnNetwork_Request_Deploy)(nil),
 		(*CreateVcnNetwork_Request_External)(nil),
 	}
-	file_verv_closed_network_proto_msgTypes[59].OneofWrappers = []any{}
+	file_verv_closed_network_proto_msgTypes[62].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_verv_closed_network_proto_rawDesc), len(file_verv_closed_network_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   65,
+			NumMessages:   74,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

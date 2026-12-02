@@ -279,6 +279,36 @@ export type RemoveVcnPeerResponse = Record<string, never>;
 
 export type RemoveVcnPeer = Record<string, never>;
 
+export type ListVcnNetworkUsersRequest = {
+  networkId?: string;
+};
+
+export type ListVcnNetworkUsersResponse = {
+  users?: Namespace[];
+};
+
+export type ListVcnNetworkUsers = Record<string, never>;
+
+export type CreateVcnNetworkUserRequest = {
+  networkId?: string;
+  name?: string;
+};
+
+export type CreateVcnNetworkUserResponse = {
+  user?: Namespace;
+};
+
+export type CreateVcnNetworkUser = Record<string, never>;
+
+export type DeleteVcnNetworkUserRequest = {
+  networkId?: string;
+  userId?: string;
+};
+
+export type DeleteVcnNetworkUserResponse = Record<string, never>;
+
+export type DeleteVcnNetworkUser = Record<string, never>;
+
 export class VcnApi {
   static CreateNamespace(this:void, req: CreateVcnNamespaceRequest, initReq?: fm.InitReq): Promise<CreateVcnNamespaceResponse> {
     return fm.fetchRequest<CreateVcnNamespaceResponse>(`/api/vcn/namespaces/new`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
@@ -336,5 +366,14 @@ export class VcnApi {
   }
   static RemoveVcnPeer(this:void, req: RemoveVcnPeerRequest, initReq?: fm.InitReq): Promise<RemoveVcnPeerResponse> {
     return fm.fetchRequest<RemoveVcnPeerResponse>(`/api/vcn/peers/remove`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static ListVcnNetworkUsers(this:void, req: ListVcnNetworkUsersRequest, initReq?: fm.InitReq): Promise<ListVcnNetworkUsersResponse> {
+    return fm.fetchRequest<ListVcnNetworkUsersResponse>(`/api/vcn/users/list`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static CreateVcnNetworkUser(this:void, req: CreateVcnNetworkUserRequest, initReq?: fm.InitReq): Promise<CreateVcnNetworkUserResponse> {
+    return fm.fetchRequest<CreateVcnNetworkUserResponse>(`/api/vcn/users/new`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static DeleteVcnNetworkUser(this:void, req: DeleteVcnNetworkUserRequest, initReq?: fm.InitReq): Promise<DeleteVcnNetworkUserResponse> {
+    return fm.fetchRequest<DeleteVcnNetworkUserResponse>(`/api/vcn/users/delete`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
   }
 }

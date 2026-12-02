@@ -25,6 +25,9 @@ type VcnManagementService interface {
 	CreatePreauthKey(ctx context.Context, id string, req domain.CreatePreauthKeyReq) (domain.VcnPreauthKey, error)
 	ExpirePreauthKey(ctx context.Context, id string, namespaceId, key string) error
 	RemovePeer(ctx context.Context, id string, peerId string) error
+	ListNetworkUsers(ctx context.Context, id string) ([]domain.VcnNamespace, error)
+	CreateNetworkUser(ctx context.Context, id, name string) (domain.VcnNamespace, error)
+	DeleteNetworkUser(ctx context.Context, id, userId string) error
 }
 
 type CreateVcnNetworkRequest struct {

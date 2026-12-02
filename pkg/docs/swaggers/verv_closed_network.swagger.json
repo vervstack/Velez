@@ -624,6 +624,102 @@
           "VcnApi"
         ]
       }
+    },
+    "/api/vcn/users/delete": {
+      "post": {
+        "operationId": "VcnApi_DeleteVcnNetworkUser",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiDeleteVcnNetworkUserResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiDeleteVcnNetworkUserRequest"
+            }
+          }
+        ],
+        "tags": [
+          "VcnApi"
+        ]
+      }
+    },
+    "/api/vcn/users/list": {
+      "post": {
+        "operationId": "VcnApi_ListVcnNetworkUsers",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiListVcnNetworkUsersResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiListVcnNetworkUsersRequest"
+            }
+          }
+        ],
+        "tags": [
+          "VcnApi"
+        ]
+      }
+    },
+    "/api/vcn/users/new": {
+      "post": {
+        "operationId": "VcnApi_CreateVcnNetworkUser",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiCreateVcnNetworkUserResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiCreateVcnNetworkUserRequest"
+            }
+          }
+        ],
+        "tags": [
+          "VcnApi"
+        ]
+      }
     }
   },
   "definitions": {
@@ -761,6 +857,25 @@
         }
       }
     },
+    "velez_apiCreateVcnNetworkUserRequest": {
+      "type": "object",
+      "properties": {
+        "networkId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiCreateVcnNetworkUserResponse": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "$ref": "#/definitions/velez_apiNamespace"
+        }
+      }
+    },
     "velez_apiCreateVcnPreauthKeyRequest": {
       "type": "object",
       "properties": {
@@ -800,6 +915,20 @@
       }
     },
     "velez_apiDeleteVcnNamespaceResponse": {
+      "type": "object"
+    },
+    "velez_apiDeleteVcnNetworkUserRequest": {
+      "type": "object",
+      "properties": {
+        "networkId": {
+          "type": "string"
+        },
+        "userId": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiDeleteVcnNetworkUserResponse": {
       "type": "object"
     },
     "velez_apiDeleteVcnRouteRequest": {
@@ -929,6 +1058,26 @@
       "type": "object",
       "properties": {
         "namespaces": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiNamespace"
+          }
+        }
+      }
+    },
+    "velez_apiListVcnNetworkUsersRequest": {
+      "type": "object",
+      "properties": {
+        "networkId": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiListVcnNetworkUsersResponse": {
+      "type": "object",
+      "properties": {
+        "users": {
           "type": "array",
           "items": {
             "type": "object",

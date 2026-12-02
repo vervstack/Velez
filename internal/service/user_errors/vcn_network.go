@@ -19,6 +19,8 @@ var (
 	ErrVcnInvalidRouteId        = rerrors.NewUserError("a valid route ID is required", codes.InvalidArgument)
 	ErrVcnRouteNotFound         = rerrors.NewUserError("VPN route not found", codes.NotFound)
 	ErrVcnInvalidPeerId         = rerrors.NewUserError("a valid peer ID is required", codes.InvalidArgument)
+	ErrVcnUserNameRequired      = rerrors.NewUserError("a user name is required", codes.InvalidArgument)
+	ErrVcnInvalidUserId         = rerrors.NewUserError("a valid user ID is required", codes.InvalidArgument)
 	ErrVcnNetworkSourceRequired = rerrors.NewUserError("a network source is required", codes.InvalidArgument)
 	ErrVcnInvalidHeadscaleUrl   = rerrors.NewUserError(
 		"a valid HTTP or HTTPS Headscale URL is required", codes.InvalidArgument,

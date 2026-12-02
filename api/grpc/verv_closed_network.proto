@@ -145,6 +145,27 @@ service VcnApi {
       body: "*",
     };
   }
+
+  rpc ListVcnNetworkUsers(ListVcnNetworkUsers.Request) returns (ListVcnNetworkUsers.Response) {
+    option (google.api.http) = {
+      post: "/api/vcn/users/list",
+      body: "*",
+    };
+  }
+
+  rpc CreateVcnNetworkUser(CreateVcnNetworkUser.Request) returns (CreateVcnNetworkUser.Response) {
+    option (google.api.http) = {
+      post: "/api/vcn/users/new",
+      body: "*",
+    };
+  }
+
+  rpc DeleteVcnNetworkUser(DeleteVcnNetworkUser.Request) returns (DeleteVcnNetworkUser.Response) {
+    option (google.api.http) = {
+      post: "/api/vcn/users/delete",
+      body: "*",
+    };
+  }
 }
 
 message CreateVcnNamespace {
@@ -403,6 +424,36 @@ message RemoveVcnPeer {
   message Request {
     string network_id = 1;
     string peer_id = 2;
+  }
+
+  message Response {}
+}
+
+message ListVcnNetworkUsers {
+  message Request {
+    string network_id = 1;
+  }
+
+  message Response {
+    repeated Namespace users = 1;
+  }
+}
+
+message CreateVcnNetworkUser {
+  message Request {
+    string network_id = 1;
+    string name = 2;
+  }
+
+  message Response {
+    Namespace user = 1;
+  }
+}
+
+message DeleteVcnNetworkUser {
+  message Request {
+    string network_id = 1;
+    string user_id = 2;
   }
 
   message Response {}

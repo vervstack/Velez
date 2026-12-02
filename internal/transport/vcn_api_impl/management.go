@@ -118,6 +118,44 @@ func (impl *Impl) RemoveVcnPeer(ctx context.Context, req *pb.RemoveVcnPeer_Reque
 	return &pb.RemoveVcnPeer_Response{}, nil
 }
 
+func (impl *Impl) ListVcnNetworkUsers(ctx context.Context, req *pb.ListVcnNetworkUsers_Request) (
+	*pb.ListVcnNetworkUsers_Response, error,
+) {
+	users, err := impl.management.ListNetworkUsers(ctx, req.GetNetworkId())
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	resp := &pb.ListVcnNetworkUsers_Response{Users: make([]*pb.Namespace, 0, len(users))}
+	for _, user := range users {
+		resp.Users = append(resp.Users, namespaceToPb(user))
+	}
+
+	return resp, nil
+}
+
+func (impl *Impl) CreateVcnNetworkUser(ctx context.Context, req *pb.CreateVcnNetworkUser_Request) (
+	*pb.CreateVcnNetworkUser_Response, error,
+) {
+	user, err := impl.management.CreateNetworkUser(ctx, req.GetNetworkId(), req.GetName())
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	return &pb.CreateVcnNetworkUser_Response{User: namespaceToPb(user)}, nil
+}
+
+func (impl *Impl) DeleteVcnNetworkUser(ctx context.Context, req *pb.DeleteVcnNetworkUser_Request) (
+	*pb.DeleteVcnNetworkUser_Response, error,
+) {
+	err := impl.management.DeleteNetworkUser(ctx, req.GetNetworkId(), req.GetUserId())
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	return &pb.DeleteVcnNetworkUser_Response{}, nil
+}
+
 func toPreauthKey(key domain.VcnPreauthKey) *pb.VcnPreauthKey {
 	return &pb.VcnPreauthKey{
 		Id:            key.Id,

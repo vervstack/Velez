@@ -19,25 +19,28 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	VcnApi_CreateNamespace_FullMethodName     = "/velez_api.VcnApi/CreateNamespace"
-	VcnApi_ListNamespaces_FullMethodName      = "/velez_api.VcnApi/ListNamespaces"
-	VcnApi_ConnectService_FullMethodName      = "/velez_api.VcnApi/ConnectService"
-	VcnApi_ConnectUser_FullMethodName         = "/velez_api.VcnApi/ConnectUser"
-	VcnApi_DeleteNamespace_FullMethodName     = "/velez_api.VcnApi/DeleteNamespace"
-	VcnApi_ListPeers_FullMethodName           = "/velez_api.VcnApi/ListPeers"
-	VcnApi_CreateNetwork_FullMethodName       = "/velez_api.VcnApi/CreateNetwork"
-	VcnApi_ListNetworks_FullMethodName        = "/velez_api.VcnApi/ListNetworks"
-	VcnApi_GetNetwork_FullMethodName          = "/velez_api.VcnApi/GetNetwork"
-	VcnApi_DropNetwork_FullMethodName         = "/velez_api.VcnApi/DropNetwork"
-	VcnApi_IssueNetworkApiKey_FullMethodName  = "/velez_api.VcnApi/IssueNetworkApiKey"
-	VcnApi_ExpireNetworkApiKey_FullMethodName = "/velez_api.VcnApi/ExpireNetworkApiKey"
-	VcnApi_ListVcnRoutes_FullMethodName       = "/velez_api.VcnApi/ListVcnRoutes"
-	VcnApi_SetVcnRouteEnabled_FullMethodName  = "/velez_api.VcnApi/SetVcnRouteEnabled"
-	VcnApi_DeleteVcnRoute_FullMethodName      = "/velez_api.VcnApi/DeleteVcnRoute"
-	VcnApi_ListVcnPreauthKeys_FullMethodName  = "/velez_api.VcnApi/ListVcnPreauthKeys"
-	VcnApi_CreateVcnPreauthKey_FullMethodName = "/velez_api.VcnApi/CreateVcnPreauthKey"
-	VcnApi_ExpireVcnPreauthKey_FullMethodName = "/velez_api.VcnApi/ExpireVcnPreauthKey"
-	VcnApi_RemoveVcnPeer_FullMethodName       = "/velez_api.VcnApi/RemoveVcnPeer"
+	VcnApi_CreateNamespace_FullMethodName      = "/velez_api.VcnApi/CreateNamespace"
+	VcnApi_ListNamespaces_FullMethodName       = "/velez_api.VcnApi/ListNamespaces"
+	VcnApi_ConnectService_FullMethodName       = "/velez_api.VcnApi/ConnectService"
+	VcnApi_ConnectUser_FullMethodName          = "/velez_api.VcnApi/ConnectUser"
+	VcnApi_DeleteNamespace_FullMethodName      = "/velez_api.VcnApi/DeleteNamespace"
+	VcnApi_ListPeers_FullMethodName            = "/velez_api.VcnApi/ListPeers"
+	VcnApi_CreateNetwork_FullMethodName        = "/velez_api.VcnApi/CreateNetwork"
+	VcnApi_ListNetworks_FullMethodName         = "/velez_api.VcnApi/ListNetworks"
+	VcnApi_GetNetwork_FullMethodName           = "/velez_api.VcnApi/GetNetwork"
+	VcnApi_DropNetwork_FullMethodName          = "/velez_api.VcnApi/DropNetwork"
+	VcnApi_IssueNetworkApiKey_FullMethodName   = "/velez_api.VcnApi/IssueNetworkApiKey"
+	VcnApi_ExpireNetworkApiKey_FullMethodName  = "/velez_api.VcnApi/ExpireNetworkApiKey"
+	VcnApi_ListVcnRoutes_FullMethodName        = "/velez_api.VcnApi/ListVcnRoutes"
+	VcnApi_SetVcnRouteEnabled_FullMethodName   = "/velez_api.VcnApi/SetVcnRouteEnabled"
+	VcnApi_DeleteVcnRoute_FullMethodName       = "/velez_api.VcnApi/DeleteVcnRoute"
+	VcnApi_ListVcnPreauthKeys_FullMethodName   = "/velez_api.VcnApi/ListVcnPreauthKeys"
+	VcnApi_CreateVcnPreauthKey_FullMethodName  = "/velez_api.VcnApi/CreateVcnPreauthKey"
+	VcnApi_ExpireVcnPreauthKey_FullMethodName  = "/velez_api.VcnApi/ExpireVcnPreauthKey"
+	VcnApi_RemoveVcnPeer_FullMethodName        = "/velez_api.VcnApi/RemoveVcnPeer"
+	VcnApi_ListVcnNetworkUsers_FullMethodName  = "/velez_api.VcnApi/ListVcnNetworkUsers"
+	VcnApi_CreateVcnNetworkUser_FullMethodName = "/velez_api.VcnApi/CreateVcnNetworkUser"
+	VcnApi_DeleteVcnNetworkUser_FullMethodName = "/velez_api.VcnApi/DeleteVcnNetworkUser"
 )
 
 // VcnApiClient is the client API for VcnApi service.
@@ -67,6 +70,9 @@ type VcnApiClient interface {
 	CreateVcnPreauthKey(ctx context.Context, in *CreateVcnPreauthKey_Request, opts ...grpc.CallOption) (*CreateVcnPreauthKey_Response, error)
 	ExpireVcnPreauthKey(ctx context.Context, in *ExpireVcnPreauthKey_Request, opts ...grpc.CallOption) (*ExpireVcnPreauthKey_Response, error)
 	RemoveVcnPeer(ctx context.Context, in *RemoveVcnPeer_Request, opts ...grpc.CallOption) (*RemoveVcnPeer_Response, error)
+	ListVcnNetworkUsers(ctx context.Context, in *ListVcnNetworkUsers_Request, opts ...grpc.CallOption) (*ListVcnNetworkUsers_Response, error)
+	CreateVcnNetworkUser(ctx context.Context, in *CreateVcnNetworkUser_Request, opts ...grpc.CallOption) (*CreateVcnNetworkUser_Response, error)
+	DeleteVcnNetworkUser(ctx context.Context, in *DeleteVcnNetworkUser_Request, opts ...grpc.CallOption) (*DeleteVcnNetworkUser_Response, error)
 }
 
 type vcnApiClient struct {
@@ -267,6 +273,36 @@ func (c *vcnApiClient) RemoveVcnPeer(ctx context.Context, in *RemoveVcnPeer_Requ
 	return out, nil
 }
 
+func (c *vcnApiClient) ListVcnNetworkUsers(ctx context.Context, in *ListVcnNetworkUsers_Request, opts ...grpc.CallOption) (*ListVcnNetworkUsers_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListVcnNetworkUsers_Response)
+	err := c.cc.Invoke(ctx, VcnApi_ListVcnNetworkUsers_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *vcnApiClient) CreateVcnNetworkUser(ctx context.Context, in *CreateVcnNetworkUser_Request, opts ...grpc.CallOption) (*CreateVcnNetworkUser_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateVcnNetworkUser_Response)
+	err := c.cc.Invoke(ctx, VcnApi_CreateVcnNetworkUser_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *vcnApiClient) DeleteVcnNetworkUser(ctx context.Context, in *DeleteVcnNetworkUser_Request, opts ...grpc.CallOption) (*DeleteVcnNetworkUser_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteVcnNetworkUser_Response)
+	err := c.cc.Invoke(ctx, VcnApi_DeleteVcnNetworkUser_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // VcnApiServer is the server API for VcnApi service.
 // All implementations must embed UnimplementedVcnApiServer
 // for forward compatibility.
@@ -294,6 +330,9 @@ type VcnApiServer interface {
 	CreateVcnPreauthKey(context.Context, *CreateVcnPreauthKey_Request) (*CreateVcnPreauthKey_Response, error)
 	ExpireVcnPreauthKey(context.Context, *ExpireVcnPreauthKey_Request) (*ExpireVcnPreauthKey_Response, error)
 	RemoveVcnPeer(context.Context, *RemoveVcnPeer_Request) (*RemoveVcnPeer_Response, error)
+	ListVcnNetworkUsers(context.Context, *ListVcnNetworkUsers_Request) (*ListVcnNetworkUsers_Response, error)
+	CreateVcnNetworkUser(context.Context, *CreateVcnNetworkUser_Request) (*CreateVcnNetworkUser_Response, error)
+	DeleteVcnNetworkUser(context.Context, *DeleteVcnNetworkUser_Request) (*DeleteVcnNetworkUser_Response, error)
 	mustEmbedUnimplementedVcnApiServer()
 }
 
@@ -360,6 +399,15 @@ func (UnimplementedVcnApiServer) ExpireVcnPreauthKey(context.Context, *ExpireVcn
 }
 func (UnimplementedVcnApiServer) RemoveVcnPeer(context.Context, *RemoveVcnPeer_Request) (*RemoveVcnPeer_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method RemoveVcnPeer not implemented")
+}
+func (UnimplementedVcnApiServer) ListVcnNetworkUsers(context.Context, *ListVcnNetworkUsers_Request) (*ListVcnNetworkUsers_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListVcnNetworkUsers not implemented")
+}
+func (UnimplementedVcnApiServer) CreateVcnNetworkUser(context.Context, *CreateVcnNetworkUser_Request) (*CreateVcnNetworkUser_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateVcnNetworkUser not implemented")
+}
+func (UnimplementedVcnApiServer) DeleteVcnNetworkUser(context.Context, *DeleteVcnNetworkUser_Request) (*DeleteVcnNetworkUser_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteVcnNetworkUser not implemented")
 }
 func (UnimplementedVcnApiServer) mustEmbedUnimplementedVcnApiServer() {}
 func (UnimplementedVcnApiServer) testEmbeddedByValue()                {}
@@ -724,6 +772,60 @@ func _VcnApi_RemoveVcnPeer_Handler(srv interface{}, ctx context.Context, dec fun
 	return interceptor(ctx, in, info, handler)
 }
 
+func _VcnApi_ListVcnNetworkUsers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListVcnNetworkUsers_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VcnApiServer).ListVcnNetworkUsers(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VcnApi_ListVcnNetworkUsers_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VcnApiServer).ListVcnNetworkUsers(ctx, req.(*ListVcnNetworkUsers_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _VcnApi_CreateVcnNetworkUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateVcnNetworkUser_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VcnApiServer).CreateVcnNetworkUser(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VcnApi_CreateVcnNetworkUser_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VcnApiServer).CreateVcnNetworkUser(ctx, req.(*CreateVcnNetworkUser_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _VcnApi_DeleteVcnNetworkUser_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteVcnNetworkUser_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VcnApiServer).DeleteVcnNetworkUser(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VcnApi_DeleteVcnNetworkUser_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VcnApiServer).DeleteVcnNetworkUser(ctx, req.(*DeleteVcnNetworkUser_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // VcnApi_ServiceDesc is the grpc.ServiceDesc for VcnApi service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -806,6 +908,18 @@ var VcnApi_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "RemoveVcnPeer",
 			Handler:    _VcnApi_RemoveVcnPeer_Handler,
+		},
+		{
+			MethodName: "ListVcnNetworkUsers",
+			Handler:    _VcnApi_ListVcnNetworkUsers_Handler,
+		},
+		{
+			MethodName: "CreateVcnNetworkUser",
+			Handler:    _VcnApi_CreateVcnNetworkUser_Handler,
+		},
+		{
+			MethodName: "DeleteVcnNetworkUser",
+			Handler:    _VcnApi_DeleteVcnNetworkUser_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

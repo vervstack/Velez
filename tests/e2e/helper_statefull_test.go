@@ -49,7 +49,9 @@ func enableStatefullPgUnderDind(t *testing.T, plane Plane, containerSuffix strin
 // newStatefullEnvironment builds the environment enableStatefullPgUnderDind
 // enables statefull on, without enabling it, so a test can create resources
 // in single mode first. It also registers the sidecar cleanup.
-func newStatefullEnvironment(t *testing.T, plane Plane, containerSuffix string) (*TestEnvironment, string) {
+func newStatefullEnvironment(
+	t *testing.T, plane Plane, containerSuffix string, extraOpts ...TestEnvOpt,
+) (*TestEnvironment, string) {
 	t.Helper()
 
 	lockContainerSuffix(t, containerSuffix)
@@ -74,10 +76,13 @@ func newStatefullEnvironment(t *testing.T, plane Plane, containerSuffix string) 
 
 	migrationsDir := filepath.Join(repoRoot(t), "migrations")
 
-	env := plane.NewEnvironment(t,
+	opts := []TestEnvOpt{
 		WithContainerSuffix(containerSuffix),
 		WithClusterPgDsn(advertisePg.ConnectionString()),
-		WithMigrationsDir(migrationsDir))
+		WithMigrationsDir(migrationsDir),
+	}
+	opts = append(opts, extraOpts...)
+	env := plane.NewEnvironment(t, opts...)
 
 	pgName := state.PgName(containerSuffix)
 	dockerClient := env.DockerClient()

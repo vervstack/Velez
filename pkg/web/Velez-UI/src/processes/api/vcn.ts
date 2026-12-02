@@ -1,5 +1,9 @@
 import {VcnApi} from "@/app/api/velez/verv_closed_network.pb"
-import type {ConnectServiceRequest, CreateVcnNetworkRequest} from "@/app/api/velez/verv_closed_network.pb"
+import type {
+    ConnectServiceRequest,
+    CreateVcnNetworkRequest,
+    CreateVcnPreauthKeyRequest,
+} from "@/app/api/velez/verv_closed_network.pb"
 import {ApiService} from "@/processes/ApiService.ts"
 
 // ConnectService can wait up to 60 seconds for the sidecar task to finish.
@@ -35,6 +39,46 @@ class VcnService extends ApiService {
 
     expireApiKey(networkId: string, prefix: string) {
         return this.mutate((initReq) => VcnApi.ExpireNetworkApiKey({networkId, prefix}, initReq))
+    }
+
+    listNetworkUsers(networkId: string) {
+        return this.execute((initReq) => VcnApi.ListVcnNetworkUsers({networkId}, initReq))
+    }
+
+    createNetworkUser(networkId: string, name: string) {
+        return this.mutate((initReq) => VcnApi.CreateVcnNetworkUser({networkId, name}, initReq))
+    }
+
+    deleteNetworkUser(networkId: string, userId: string) {
+        return this.mutate((initReq) => VcnApi.DeleteVcnNetworkUser({networkId, userId}, initReq))
+    }
+
+    listRoutes(networkId: string) {
+        return this.execute((initReq) => VcnApi.ListVcnRoutes({networkId}, initReq))
+    }
+
+    setRouteEnabled(networkId: string, routeId: string, isEnabled: boolean) {
+        return this.mutate((initReq) => VcnApi.SetVcnRouteEnabled({networkId, routeId, enabled: isEnabled}, initReq))
+    }
+
+    deleteRoute(networkId: string, routeId: string) {
+        return this.mutate((initReq) => VcnApi.DeleteVcnRoute({networkId, routeId}, initReq))
+    }
+
+    listPreauthKeys(networkId: string, namespaceId: string) {
+        return this.execute((initReq) => VcnApi.ListVcnPreauthKeys({networkId, namespaceId}, initReq))
+    }
+
+    createPreauthKey(req: CreateVcnPreauthKeyRequest) {
+        return this.mutate((initReq) => VcnApi.CreateVcnPreauthKey(req, initReq))
+    }
+
+    expirePreauthKey(networkId: string, namespaceId: string, key: string) {
+        return this.mutate((initReq) => VcnApi.ExpireVcnPreauthKey({networkId, namespaceId, key}, initReq))
+    }
+
+    removePeer(networkId: string, peerId: string) {
+        return this.mutate((initReq) => VcnApi.RemoveVcnPeer({networkId, peerId}, initReq))
     }
 }
 

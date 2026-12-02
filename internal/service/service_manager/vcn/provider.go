@@ -38,6 +38,8 @@ type networkManagementProvider interface {
 	CreatePreauthKey(ctx context.Context, req domain.CreatePreauthKeyReq) (domain.VcnPreauthKey, error)
 	ExpirePreauthKey(ctx context.Context, namespaceId, key string) error
 	RemoveNode(ctx context.Context, peerId string) error
+	ListNamespaces(ctx context.Context) ([]domain.VcnNamespace, error)
+	DeleteNamespace(ctx context.Context, id string) error
 }
 
 func (s *Service) Peers(ctx context.Context, id string) ([]domain.VcnNode, error) {

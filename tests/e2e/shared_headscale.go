@@ -141,7 +141,9 @@ func getSharedHeadscale(t *testing.T) *sharedHeadscaleInstance {
 	t.Helper()
 
 	initSharedHeadscaleOnce.Do(func() {
-		sharedHeadscale, errInitSharedHeadscale = startSharedHeadscale(context.Background())
+		sharedHeadscale, errInitSharedHeadscale = startHeadscaleFixture(
+			context.Background(), sharedHeadscaleContainerName, dindHeadscalePort,
+		)
 	})
 
 	require.NoError(t, errInitSharedHeadscale, "shared headscale fixture must come up")
@@ -149,7 +151,7 @@ func getSharedHeadscale(t *testing.T) *sharedHeadscaleInstance {
 	return sharedHeadscale
 }
 
-func startSharedHeadscale(ctx context.Context) (*sharedHeadscaleInstance, error) {
+func startHeadscaleFixture(ctx context.Context, containerName string, port int) (*sharedHeadscaleInstance, error) {
 	dockerClient, err := docker.NewClient(nil)
 	if err != nil {
 		return nil, rerrors.Wrap(err, "error creating docker client for headscale fixture")
@@ -160,7 +162,7 @@ func startSharedHeadscale(ctx context.Context) (*sharedHeadscaleInstance, error)
 	removeOpts := container.RemoveOptions{Force: true}
 
 	// Drop a stale container from a crashed previous run before recreating.
-	_ = api.ContainerRemove(ctx, sharedHeadscaleContainerName, removeOpts)
+	_ = api.ContainerRemove(ctx, containerName, removeOpts)
 
 	gateway, err := dindGateway()
 	if err != nil {
@@ -176,7 +178,7 @@ func startSharedHeadscale(ctx context.Context) (*sharedHeadscaleInstance, error)
 
 	hostCfg := &container.HostConfig{
 		PortBindings: nat.PortMap{
-			sharedHeadscaleContainerPort: []nat.PortBinding{{HostPort: strconv.Itoa(dindHeadscalePort)}},
+			sharedHeadscaleContainerPort: []nat.PortBinding{{HostPort: strconv.Itoa(port)}},
 		},
 	}
 
@@ -186,7 +188,7 @@ func startSharedHeadscale(ctx context.Context) (*sharedHeadscaleInstance, error)
 		},
 	}
 
-	created, err := api.ContainerCreate(ctx, cfg, hostCfg, netCfg, nil, sharedHeadscaleContainerName)
+	created, err := api.ContainerCreate(ctx, cfg, hostCfg, netCfg, nil, containerName)
 	if err != nil {
 		return nil, rerrors.Wrap(err, "error creating headscale container")
 	}
@@ -209,7 +211,7 @@ func startSharedHeadscale(ctx context.Context) (*sharedHeadscaleInstance, error)
 	instance := &sharedHeadscaleInstance{
 		docker:      dockerClient,
 		containerID: created.ID,
-		apiURL:      "http://" + net.JoinHostPort(gateway, strconv.Itoa(dindHeadscalePort)),
+		apiURL:      "http://" + net.JoinHostPort(gateway, strconv.Itoa(port)),
 	}
 
 	instance.loginURL, err = instance.bridgeLoginURL(ctx)

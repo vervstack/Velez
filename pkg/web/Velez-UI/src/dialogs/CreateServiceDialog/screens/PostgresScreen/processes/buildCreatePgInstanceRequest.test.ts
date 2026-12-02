@@ -82,16 +82,35 @@ describe("buildCreatePgInstanceRequest", () => {
         expect(req?.box).toBe("small")
     })
 
-    it("omits exposeToPort when exposePort is checked but the port is blank", () => {
+    it.each([
+        {exposePort: false, port: "65536", expected: undefined},
+        {exposePort: true, port: "", expected: undefined},
+        {exposePort: true, port: "  ", expected: undefined},
+        {exposePort: true, port: "1", expected: 1},
+        {exposePort: true, port: "65535", expected: 65535},
+    ])("maps port $port with exposure $exposePort to $expected", ({exposePort, port, expected}) => {
+        const req = buildCreatePgInstanceRequest({
+            name: "my-db",
+            environment: "",
+            box: "small",
+            exposePort,
+            port,
+            ownerService: "",
+        })
+
+        expect(req).toMatchObject({name: "my-db", exposeToPort: expected})
+    })
+
+    it.each(["0", "-1", "1.5", "1e2", "65536"])("rejects invalid exposed port %s", (port) => {
         const req = buildCreatePgInstanceRequest({
             name: "my-db",
             environment: "",
             box: "small",
             exposePort: true,
-            port: "  ",
+            port,
             ownerService: "",
         })
 
-        expect(req?.exposeToPort).toBeUndefined()
+        expect(req).toBeNull()
     })
 })

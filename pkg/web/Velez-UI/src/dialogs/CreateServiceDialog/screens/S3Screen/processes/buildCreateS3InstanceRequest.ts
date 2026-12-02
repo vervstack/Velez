@@ -1,5 +1,6 @@
 import type {CreateS3InstanceRequest} from "@/app/api/velez/s3_api.pb"
 import {validateInstanceName} from "@/processes/mappings/instanceName.ts"
+import {parsePortExposure} from "@/widgets/PortExposure/processes/parsePortExposure.ts"
 
 export const LOCKED_REPLICATION_FACTOR = 1
 
@@ -17,13 +18,14 @@ export function buildCreateS3InstanceRequest(form: CreateS3InstanceFormState): C
     const trimmedName = form.name.trim()
     if (!trimmedName || validateInstanceName(trimmedName)) return null
 
-    const trimmedPort = form.port.trim()
+    const port = form.isPortExposed ? parsePortExposure(form.port) : undefined
+    if (port === null) return null
 
     return {
         name: trimmedName,
         environment: form.environment || undefined,
         box: form.box,
-        exposeToPort: form.isPortExposed && trimmedPort ? Number(trimmedPort) : undefined,
+        exposeToPort: port,
         replicationFactor: LOCKED_REPLICATION_FACTOR,
         region: form.region.trim() || undefined,
         enableWebUi: form.isWebUiEnabled,

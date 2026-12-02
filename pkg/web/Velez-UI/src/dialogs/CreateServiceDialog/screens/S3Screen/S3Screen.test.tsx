@@ -92,6 +92,29 @@ describe("S3Screen", () => {
         }))
     })
 
+    it("omits the port when exposure is turned off after invalid input", () => {
+        const {mutateAsync} = renderScreen()
+        fireEvent.change(inputFor("Name"), {target: {value: "main"}})
+
+        const exposePort = screen.getByRole("checkbox", {name: "Expose port"})
+        fireEvent.click(exposePort)
+
+        const port = screen.getByRole("textbox", {name: "Port"})
+        const create = screen.getByRole("button", {name: "Create"})
+        fireEvent.change(port, {target: {value: "1.5"}})
+
+        expect(port).toBeInvalid()
+        expect(create).toBeDisabled()
+
+        fireEvent.click(exposePort)
+        expect(create).toBeEnabled()
+        fireEvent.click(create)
+        fireEvent.click(screen.getByRole("button", {name: "start task"}))
+
+        expect(mutateAsync).toHaveBeenCalledOnce()
+        expect(mutateAsync.mock.calls[0][0].exposeToPort).toBeUndefined()
+    })
+
     it("shows the name error and keeps Create disabled when the name is invalid", () => {
         renderScreen()
 

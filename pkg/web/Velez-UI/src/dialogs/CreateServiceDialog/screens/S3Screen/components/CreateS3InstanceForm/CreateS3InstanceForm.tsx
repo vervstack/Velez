@@ -9,6 +9,7 @@ import {ListEnvironmentsQuery} from "@/processes/queries/control_plane.ts"
 import Button from "@/components/base/Button.tsx"
 import Choice from "@/components/base/Choice.tsx"
 import Input from "@/components/base/Input.tsx"
+import PortExposure from "@/widgets/PortExposure/PortExposure.tsx"
 import {
     buildCreateS3InstanceRequest,
     LOCKED_REPLICATION_FACTOR,
@@ -86,8 +87,12 @@ export default function CreateS3InstanceForm({isHidden, onSubmit, onCancel}: Pro
                     {BOX_OPTIONS.map(renderBoxChoice)}
                 </div>
 
-                <Checkbox label="Expose port" checked={isPortExposed} onChange={setIsPortExposed}/>
-                {isPortExposed && <Input label="Port" inputValue={port} onChange={setPort}/>}
+                <PortExposure
+                    isExposed={isPortExposed}
+                    value={port}
+                    onExposureChange={setIsPortExposed}
+                    onValueChange={setPort}
+                />
 
                 <Input label="Region" inputValue={region} onChange={setRegion} placeholder="garage"/>
 

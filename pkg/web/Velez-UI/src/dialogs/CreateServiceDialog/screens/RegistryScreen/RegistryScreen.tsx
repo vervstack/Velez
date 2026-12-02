@@ -16,6 +16,7 @@ import {
 import Button from "@/components/base/Button.tsx"
 import Input from "@/components/base/Input.tsx"
 import Choice from "@/components/base/Choice.tsx"
+import PortExposure from "@/widgets/PortExposure/PortExposure.tsx"
 import {
     buildCreateRegistryInstanceRequest,
 } from "@/dialogs/CreateServiceDialog/screens/RegistryScreen/processes/buildCreateRegistryInstanceRequest.ts"
@@ -59,6 +60,9 @@ export default function RegistryScreen({onBusyChange}: Props) {
     }, [submittedReq, createRegistryInstance.isPending])
 
     const nameError = validateInstanceName(name)
+    const req = buildCreateRegistryInstanceRequest({
+        name, environment, box, exposePort, port, ownerService, enableUi, storage,
+    })
 
     const environmentOptions: DropdownOption[] = (environmentsQuery.data?.environments ?? []).map((env) => ({
         id: env.name ?? "",
@@ -89,21 +93,12 @@ export default function RegistryScreen({onBusyChange}: Props) {
         return <Choice key={option} title={option} active={box === option} onClick={handleClick}/>
     }
 
-    function handleToggleExposePort() {
-        setExposePort(!exposePort)
-    }
-
     function handleToggleEnableUi() {
         setEnableUi(!enableUi)
     }
 
     function handleCreate() {
-        const req = buildCreateRegistryInstanceRequest({
-            name, environment, box, exposePort, port, ownerService, enableUi, storage,
-        })
-        if (!req) return
-
-        setSubmittedReq(req)
+        if (req) setSubmittedReq(req)
     }
 
     function handleStart(): Promise<CreateRegistryInstanceResponse> {
@@ -162,11 +157,12 @@ export default function RegistryScreen({onBusyChange}: Props) {
                         {BOX_OPTIONS.map(renderBoxChoice)}
                     </div>
 
-                    <Checkbox label="Expose port" checked={exposePort} onChange={handleToggleExposePort}/>
-
-                    {exposePort && (
-                        <Input label="Port" inputValue={port} onChange={setPort}/>
-                    )}
+                    <PortExposure
+                        isExposed={exposePort}
+                        value={port}
+                        onExposureChange={setExposePort}
+                        onValueChange={setPort}
+                    />
 
                     <Checkbox label="Enable UI" checked={enableUi} onChange={handleToggleEnableUi}/>
 
@@ -193,8 +189,7 @@ export default function RegistryScreen({onBusyChange}: Props) {
                         onClick={handleCreate}
                         disabled={
                             createRegistryInstance.isPending
-                            || !name.trim()
-                            || Boolean(nameError)
+                            || !req
                             || !isRegistryStorageValid(storage)
                         }
                     >

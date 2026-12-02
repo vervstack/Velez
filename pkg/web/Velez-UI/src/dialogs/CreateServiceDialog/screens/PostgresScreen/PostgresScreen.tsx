@@ -1,5 +1,5 @@
 import {useEffect, useState} from "react"
-import {Checkbox, Dropdown, DropdownOption, parseGrpcError} from "@vervstack/chures"
+import {Dropdown, DropdownOption, parseGrpcError} from "@vervstack/chures"
 
 import cls from "@/dialogs/CreateServiceDialog/screens/PostgresScreen/PostgresScreen.module.css"
 import {CreatePgInstanceRequest, CreatePgInstanceResponse} from "@/app/api/velez"
@@ -15,6 +15,7 @@ import Input from "@/components/base/Input.tsx"
 import Choice from "@/components/base/Choice.tsx"
 import BoxSelector from "@/widgets/BoxSelector/BoxSelector.tsx"
 import {DEFAULT_BOX, type Box} from "@/widgets/BoxSelector/processes/boxes.ts"
+import PortExposure from "@/widgets/PortExposure/PortExposure.tsx"
 import TaskProgressScreen from "@/widgets/TaskProgressScreen/TaskProgressScreen.tsx"
 import {
     buildCreatePgInstanceRequest,
@@ -66,6 +67,7 @@ export default function PostgresScreen({onBusyChange}: Props) {
     }, [submittedReq, createPgInstance.isPending])
 
     const nameError = validateInstanceName(name)
+    const req = buildCreatePgInstanceRequest({name, environment, box, exposePort, port, ownerService})
 
     const environmentOptions: DropdownOption[] = (environmentsQuery.data?.environments ?? []).map((env) => ({
         id: env.name ?? "",
@@ -88,15 +90,8 @@ export default function PostgresScreen({onBusyChange}: Props) {
         setOwnerService(ids[0] ?? "")
     }
 
-    function handleToggleExposePort() {
-        setExposePort(!exposePort)
-    }
-
     function handleCreate() {
-        const req = buildCreatePgInstanceRequest({name, environment, box, exposePort, port, ownerService})
-        if (!req) return
-
-        setSubmittedReq(req)
+        if (req) setSubmittedReq(req)
     }
 
     function handleStart(): Promise<CreatePgInstanceResponse> {
@@ -159,11 +154,12 @@ export default function PostgresScreen({onBusyChange}: Props) {
                         {ISOLATION_OPTIONS.map(renderIsolationChoice)}
                     </div>
 
-                    <Checkbox label="Expose port" checked={exposePort} onChange={handleToggleExposePort}/>
-
-                    {exposePort && (
-                        <Input label="Port" inputValue={port} onChange={setPort}/>
-                    )}
+                    <PortExposure
+                        isExposed={exposePort}
+                        value={port}
+                        onExposureChange={setExposePort}
+                        onValueChange={setPort}
+                    />
 
                     <Dropdown
                         label="Owner service (optional)"
@@ -184,7 +180,7 @@ export default function PostgresScreen({onBusyChange}: Props) {
                     <Button
                         variant="primary"
                         onClick={handleCreate}
-                        disabled={createPgInstance.isPending || !name.trim() || Boolean(nameError)}
+                        disabled={createPgInstance.isPending || !req}
                     >
                         {createPgInstance.isPending ? "Creating…" : "Create"}
                     </Button>

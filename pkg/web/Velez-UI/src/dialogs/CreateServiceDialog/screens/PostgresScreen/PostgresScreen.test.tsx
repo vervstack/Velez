@@ -77,6 +77,26 @@ describe("PostgresScreen", () => {
         expect(mutateAsync.mock.calls[0][0]).toMatchObject({name: "orders", box: "small"})
     })
 
+    it("submits port 1 when an invalid exposed port is corrected", () => {
+        const {mutateAsync} = renderScreen()
+        typeName("orders")
+        fireEvent.click(screen.getByRole("checkbox", {name: "Expose port"}))
+
+        const port = screen.getByRole("textbox", {name: "Port"})
+        const create = screen.getByRole("button", {name: "Create"})
+        fireEvent.change(port, {target: {value: "0"}})
+
+        expect(port).toBeInvalid()
+        expect(create).toBeDisabled()
+
+        fireEvent.change(port, {target: {value: "1"}})
+        expect(create).toBeEnabled()
+        fireEvent.click(create)
+        fireEvent.click(screen.getByRole("button", {name: "start task"}))
+
+        expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({name: "orders", exposeToPort: 1}))
+    })
+
     it("submits the box selected in the shared BoxSelector", () => {
         const {mutateAsync} = renderScreen()
         typeName("orders")

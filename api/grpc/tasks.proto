@@ -97,6 +97,7 @@ message TaskStatus {
   int64 task_id = 4;
   repeated JobStatus jobs = 5;
   optional string container_id = 6;
+  optional uint32 published_port = 7;
 
   message JobStatus {
     string name = 1;
@@ -606,11 +607,16 @@ message SetRunnerBuildkitTaskPayload {
 message CreateHaproxyInstanceTaskPayload {
   CreateHaproxyInstance.Request request = 1;
   optional int64 deploy_baseline_task_id = 2;
+  string port_reservation_id = 3;
+  optional uint32 exposed_port = 4;
 }
 
 message BootstrapVcnSidecarTaskPayload {
   BootstrapVcnSidecar.Request request = 1;
   string container_id = 2;
+  string port_reservation_id = 3;
+  optional uint32 published_port = 4;
+  repeated Port resolved_ports = 5;
 }
 
 message SelectHaproxyMasterTaskPayload {
@@ -623,6 +629,8 @@ message SelectHaproxyMasterTaskPayload {
 message DropHaproxyInstanceTaskPayload {
   string name = 1;
   string environment = 2;
+  string port_reservation_id = 3;
+  uint32 port = 4;
 }
 
 message CreateWebServerTaskPayload {

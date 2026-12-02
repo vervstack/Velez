@@ -244,6 +244,7 @@ type TaskStatus struct {
 	TaskId        int64                   `protobuf:"varint,4,opt,name=task_id,json=taskId,proto3" json:"task_id,omitempty"`
 	Jobs          []*TaskStatus_JobStatus `protobuf:"bytes,5,rep,name=jobs,proto3" json:"jobs,omitempty"`
 	ContainerId   *string                 `protobuf:"bytes,6,opt,name=container_id,json=containerId,proto3,oneof" json:"container_id,omitempty"`
+	PublishedPort *uint32                 `protobuf:"varint,7,opt,name=published_port,json=publishedPort,proto3,oneof" json:"published_port,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -318,6 +319,13 @@ func (x *TaskStatus) GetContainerId() string {
 		return *x.ContainerId
 	}
 	return ""
+}
+
+func (x *TaskStatus) GetPublishedPort() uint32 {
+	if x != nil && x.PublishedPort != nil {
+		return *x.PublishedPort
+	}
+	return 0
 }
 
 // CreateSmerdTaskPayload is the task context for the "create_smerd" action.
@@ -2679,6 +2687,8 @@ type CreateHaproxyInstanceTaskPayload struct {
 	state                protoimpl.MessageState         `protogen:"open.v1"`
 	Request              *CreateHaproxyInstance_Request `protobuf:"bytes,1,opt,name=request,proto3" json:"request,omitempty"`
 	DeployBaselineTaskId *int64                         `protobuf:"varint,2,opt,name=deploy_baseline_task_id,json=deployBaselineTaskId,proto3,oneof" json:"deploy_baseline_task_id,omitempty"`
+	PortReservationId    string                         `protobuf:"bytes,3,opt,name=port_reservation_id,json=portReservationId,proto3" json:"port_reservation_id,omitempty"`
+	ExposedPort          *uint32                        `protobuf:"varint,4,opt,name=exposed_port,json=exposedPort,proto3,oneof" json:"exposed_port,omitempty"`
 	unknownFields        protoimpl.UnknownFields
 	sizeCache            protoimpl.SizeCache
 }
@@ -2727,12 +2737,29 @@ func (x *CreateHaproxyInstanceTaskPayload) GetDeployBaselineTaskId() int64 {
 	return 0
 }
 
+func (x *CreateHaproxyInstanceTaskPayload) GetPortReservationId() string {
+	if x != nil {
+		return x.PortReservationId
+	}
+	return ""
+}
+
+func (x *CreateHaproxyInstanceTaskPayload) GetExposedPort() uint32 {
+	if x != nil && x.ExposedPort != nil {
+		return *x.ExposedPort
+	}
+	return 0
+}
+
 type BootstrapVcnSidecarTaskPayload struct {
-	state         protoimpl.MessageState       `protogen:"open.v1"`
-	Request       *BootstrapVcnSidecar_Request `protobuf:"bytes,1,opt,name=request,proto3" json:"request,omitempty"`
-	ContainerId   string                       `protobuf:"bytes,2,opt,name=container_id,json=containerId,proto3" json:"container_id,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state             protoimpl.MessageState       `protogen:"open.v1"`
+	Request           *BootstrapVcnSidecar_Request `protobuf:"bytes,1,opt,name=request,proto3" json:"request,omitempty"`
+	ContainerId       string                       `protobuf:"bytes,2,opt,name=container_id,json=containerId,proto3" json:"container_id,omitempty"`
+	PortReservationId string                       `protobuf:"bytes,3,opt,name=port_reservation_id,json=portReservationId,proto3" json:"port_reservation_id,omitempty"`
+	PublishedPort     *uint32                      `protobuf:"varint,4,opt,name=published_port,json=publishedPort,proto3,oneof" json:"published_port,omitempty"`
+	ResolvedPorts     []*Port                      `protobuf:"bytes,5,rep,name=resolved_ports,json=resolvedPorts,proto3" json:"resolved_ports,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *BootstrapVcnSidecarTaskPayload) Reset() {
@@ -2777,6 +2804,27 @@ func (x *BootstrapVcnSidecarTaskPayload) GetContainerId() string {
 		return x.ContainerId
 	}
 	return ""
+}
+
+func (x *BootstrapVcnSidecarTaskPayload) GetPortReservationId() string {
+	if x != nil {
+		return x.PortReservationId
+	}
+	return ""
+}
+
+func (x *BootstrapVcnSidecarTaskPayload) GetPublishedPort() uint32 {
+	if x != nil && x.PublishedPort != nil {
+		return *x.PublishedPort
+	}
+	return 0
+}
+
+func (x *BootstrapVcnSidecarTaskPayload) GetResolvedPorts() []*Port {
+	if x != nil {
+		return x.ResolvedPorts
+	}
+	return nil
 }
 
 type SelectHaproxyMasterTaskPayload struct {
@@ -2848,11 +2896,13 @@ func (x *SelectHaproxyMasterTaskPayload) GetPort() uint32 {
 }
 
 type DropHaproxyInstanceTaskPayload struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	Environment   string                 `protobuf:"bytes,2,opt,name=environment,proto3" json:"environment,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	Name              string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Environment       string                 `protobuf:"bytes,2,opt,name=environment,proto3" json:"environment,omitempty"`
+	PortReservationId string                 `protobuf:"bytes,3,opt,name=port_reservation_id,json=portReservationId,proto3" json:"port_reservation_id,omitempty"`
+	Port              uint32                 `protobuf:"varint,4,opt,name=port,proto3" json:"port,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *DropHaproxyInstanceTaskPayload) Reset() {
@@ -2897,6 +2947,20 @@ func (x *DropHaproxyInstanceTaskPayload) GetEnvironment() string {
 		return x.Environment
 	}
 	return ""
+}
+
+func (x *DropHaproxyInstanceTaskPayload) GetPortReservationId() string {
+	if x != nil {
+		return x.PortReservationId
+	}
+	return ""
+}
+
+func (x *DropHaproxyInstanceTaskPayload) GetPort() uint32 {
+	if x != nil {
+		return x.Port
+	}
+	return 0
 }
 
 type CreateWebServerTaskPayload struct {
@@ -3436,7 +3500,7 @@ const file_tasks_proto_rawDesc = "" +
 	"\x06action\x18\x02 \x01(\tR\x06action\"C\n" +
 	"\x13WatchServiceUpgrade\x1a,\n" +
 	"\aRequest\x12!\n" +
-	"\fservice_name\x18\x01 \x01(\tR\vserviceName\"\xc7\x03\n" +
+	"\fservice_name\x18\x01 \x01(\tR\vserviceName\"\x86\x04\n" +
 	"\n" +
 	"TaskStatus\x124\n" +
 	"\x06status\x18\x01 \x01(\x0e2\x1c.velez_api.TaskStatus.StatusR\x06status\x12\x19\n" +
@@ -3445,7 +3509,8 @@ const file_tasks_proto_rawDesc = "" +
 	"updated_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x17\n" +
 	"\atask_id\x18\x04 \x01(\x03R\x06taskId\x123\n" +
 	"\x04jobs\x18\x05 \x03(\v2\x1f.velez_api.TaskStatus.JobStatusR\x04jobs\x12&\n" +
-	"\fcontainer_id\x18\x06 \x01(\tH\x01R\vcontainerId\x88\x01\x01\x1aU\n" +
+	"\fcontainer_id\x18\x06 \x01(\tH\x01R\vcontainerId\x88\x01\x01\x12*\n" +
+	"\x0epublished_port\x18\a \x01(\rH\x02R\rpublishedPort\x88\x01\x01\x1aU\n" +
 	"\tJobStatus\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x124\n" +
 	"\x06status\x18\x02 \x01(\x0e2\x1c.velez_api.TaskStatus.StatusR\x06status\"E\n" +
@@ -3457,7 +3522,8 @@ const file_tasks_proto_rawDesc = "" +
 	"\n" +
 	"\x06FAILED\x10\x04B\b\n" +
 	"\x06_errorB\x0f\n" +
-	"\r_container_id\"\xd3\x05\n" +
+	"\r_container_idB\x11\n" +
+	"\x0f_published_port\"\xd3\x05\n" +
 	"\x16CreateSmerdTaskPayload\x128\n" +
 	"\arequest\x18\x01 \x01(\v2\x1e.velez_api.CreateSmerd.RequestR\arequest\x12\x1e\n" +
 	"\bimage_id\x18\x02 \x01(\tH\x00R\aimageId\x88\x01\x01\x12&\n" +
@@ -3741,22 +3807,31 @@ const file_tasks_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\"\x95\x01\n" +
 	"\x1cSetRunnerBuildkitTaskPayload\x12>\n" +
 	"\arequest\x18\x01 \x01(\v2$.velez_api.SetRunnerBuildkit.RequestR\arequest\x125\n" +
-	"\x17is_waiting_for_redeploy\x18\x02 \x01(\bR\x14isWaitingForRedeploy\"\xbe\x01\n" +
+	"\x17is_waiting_for_redeploy\x18\x02 \x01(\bR\x14isWaitingForRedeploy\"\xa7\x02\n" +
 	" CreateHaproxyInstanceTaskPayload\x12B\n" +
 	"\arequest\x18\x01 \x01(\v2(.velez_api.CreateHaproxyInstance.RequestR\arequest\x12:\n" +
-	"\x17deploy_baseline_task_id\x18\x02 \x01(\x03H\x00R\x14deployBaselineTaskId\x88\x01\x01B\x1a\n" +
-	"\x18_deploy_baseline_task_id\"\x85\x01\n" +
+	"\x17deploy_baseline_task_id\x18\x02 \x01(\x03H\x00R\x14deployBaselineTaskId\x88\x01\x01\x12.\n" +
+	"\x13port_reservation_id\x18\x03 \x01(\tR\x11portReservationId\x12&\n" +
+	"\fexposed_port\x18\x04 \x01(\rH\x01R\vexposedPort\x88\x01\x01B\x1a\n" +
+	"\x18_deploy_baseline_task_idB\x0f\n" +
+	"\r_exposed_port\"\xac\x02\n" +
 	"\x1eBootstrapVcnSidecarTaskPayload\x12@\n" +
 	"\arequest\x18\x01 \x01(\v2&.velez_api.BootstrapVcnSidecar.RequestR\arequest\x12!\n" +
-	"\fcontainer_id\x18\x02 \x01(\tR\vcontainerId\"\xbb\x01\n" +
+	"\fcontainer_id\x18\x02 \x01(\tR\vcontainerId\x12.\n" +
+	"\x13port_reservation_id\x18\x03 \x01(\tR\x11portReservationId\x12*\n" +
+	"\x0epublished_port\x18\x04 \x01(\rH\x00R\rpublishedPort\x88\x01\x01\x126\n" +
+	"\x0eresolved_ports\x18\x05 \x03(\v2\x0f.velez_api.PortR\rresolvedPortsB\x11\n" +
+	"\x0f_published_port\"\xbb\x01\n" +
 	"\x1eSelectHaproxyMasterTaskPayload\x12@\n" +
 	"\arequest\x18\x01 \x01(\v2&.velez_api.SelectHaproxyMaster.RequestR\arequest\x12 \n" +
 	"\venvironment\x18\x02 \x01(\tR\venvironment\x12!\n" +
 	"\fcontainer_id\x18\x03 \x01(\tR\vcontainerId\x12\x12\n" +
-	"\x04port\x18\x04 \x01(\rR\x04port\"V\n" +
+	"\x04port\x18\x04 \x01(\rR\x04port\"\x9a\x01\n" +
 	"\x1eDropHaproxyInstanceTaskPayload\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
-	"\venvironment\x18\x02 \x01(\tR\venvironment\"\xb2\x01\n" +
+	"\venvironment\x18\x02 \x01(\tR\venvironment\x12.\n" +
+	"\x13port_reservation_id\x18\x03 \x01(\tR\x11portReservationId\x12\x12\n" +
+	"\x04port\x18\x04 \x01(\rR\x04port\"\xb2\x01\n" +
 	"\x1aCreateWebServerTaskPayload\x12<\n" +
 	"\arequest\x18\x01 \x01(\v2\".velez_api.CreateWebServer.RequestR\arequest\x12:\n" +
 	"\x17deploy_baseline_task_id\x18\x02 \x01(\x03H\x00R\x14deployBaselineTaskId\x88\x01\x01B\x1a\n" +
@@ -3912,25 +3987,26 @@ var file_tasks_proto_depIdxs = []int32{
 	71, // 33: velez_api.SetRunnerBuildkitTaskPayload.request:type_name -> velez_api.SetRunnerBuildkit.Request
 	72, // 34: velez_api.CreateHaproxyInstanceTaskPayload.request:type_name -> velez_api.CreateHaproxyInstance.Request
 	73, // 35: velez_api.BootstrapVcnSidecarTaskPayload.request:type_name -> velez_api.BootstrapVcnSidecar.Request
-	74, // 36: velez_api.SelectHaproxyMasterTaskPayload.request:type_name -> velez_api.SelectHaproxyMaster.Request
-	75, // 37: velez_api.CreateWebServerTaskPayload.request:type_name -> velez_api.CreateWebServer.Request
-	1,  // 38: velez_api.TaskStatus.JobStatus.status:type_name -> velez_api.TaskStatus.Status
-	61, // 39: velez_api.UpgradeSmerdTaskPayload.PortsOverride.ports:type_name -> velez_api.Port
-	76, // 40: velez_api.UpgradeSmerdTaskPayload.VolumesOverride.volumes:type_name -> velez_api.Volume
-	77, // 41: velez_api.UpgradeSmerdTaskPayload.VolumesOverride.bind_mounts:type_name -> velez_api.BindMount
-	40, // 42: velez_api.TasksApi.WatchTask:input_type -> velez_api.WatchTask.Request
-	53, // 43: velez_api.TasksApi.CreateSmerdStream:input_type -> velez_api.CreateSmerd.Request
-	41, // 44: velez_api.TasksApi.WatchServiceUpgrade:input_type -> velez_api.WatchServiceUpgrade.Request
-	38, // 45: velez_api.TasksApi.DismissTask:input_type -> velez_api.DismissTask.Request
-	5,  // 46: velez_api.TasksApi.WatchTask:output_type -> velez_api.TaskStatus
-	5,  // 47: velez_api.TasksApi.CreateSmerdStream:output_type -> velez_api.TaskStatus
-	5,  // 48: velez_api.TasksApi.WatchServiceUpgrade:output_type -> velez_api.TaskStatus
-	39, // 49: velez_api.TasksApi.DismissTask:output_type -> velez_api.DismissTask.Response
-	46, // [46:50] is the sub-list for method output_type
-	42, // [42:46] is the sub-list for method input_type
-	42, // [42:42] is the sub-list for extension type_name
-	42, // [42:42] is the sub-list for extension extendee
-	0,  // [0:42] is the sub-list for field type_name
+	61, // 36: velez_api.BootstrapVcnSidecarTaskPayload.resolved_ports:type_name -> velez_api.Port
+	74, // 37: velez_api.SelectHaproxyMasterTaskPayload.request:type_name -> velez_api.SelectHaproxyMaster.Request
+	75, // 38: velez_api.CreateWebServerTaskPayload.request:type_name -> velez_api.CreateWebServer.Request
+	1,  // 39: velez_api.TaskStatus.JobStatus.status:type_name -> velez_api.TaskStatus.Status
+	61, // 40: velez_api.UpgradeSmerdTaskPayload.PortsOverride.ports:type_name -> velez_api.Port
+	76, // 41: velez_api.UpgradeSmerdTaskPayload.VolumesOverride.volumes:type_name -> velez_api.Volume
+	77, // 42: velez_api.UpgradeSmerdTaskPayload.VolumesOverride.bind_mounts:type_name -> velez_api.BindMount
+	40, // 43: velez_api.TasksApi.WatchTask:input_type -> velez_api.WatchTask.Request
+	53, // 44: velez_api.TasksApi.CreateSmerdStream:input_type -> velez_api.CreateSmerd.Request
+	41, // 45: velez_api.TasksApi.WatchServiceUpgrade:input_type -> velez_api.WatchServiceUpgrade.Request
+	38, // 46: velez_api.TasksApi.DismissTask:input_type -> velez_api.DismissTask.Request
+	5,  // 47: velez_api.TasksApi.WatchTask:output_type -> velez_api.TaskStatus
+	5,  // 48: velez_api.TasksApi.CreateSmerdStream:output_type -> velez_api.TaskStatus
+	5,  // 49: velez_api.TasksApi.WatchServiceUpgrade:output_type -> velez_api.TaskStatus
+	39, // 50: velez_api.TasksApi.DismissTask:output_type -> velez_api.DismissTask.Response
+	47, // [47:51] is the sub-list for method output_type
+	43, // [43:47] is the sub-list for method input_type
+	43, // [43:43] is the sub-list for extension type_name
+	43, // [43:43] is the sub-list for extension extendee
+	0,  // [0:43] is the sub-list for field type_name
 }
 
 func init() { file_tasks_proto_init() }
@@ -3962,6 +4038,7 @@ func file_tasks_proto_init() {
 	file_tasks_proto_msgTypes[17].OneofWrappers = []any{}
 	file_tasks_proto_msgTypes[18].OneofWrappers = []any{}
 	file_tasks_proto_msgTypes[29].OneofWrappers = []any{}
+	file_tasks_proto_msgTypes[30].OneofWrappers = []any{}
 	file_tasks_proto_msgTypes[33].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

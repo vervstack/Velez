@@ -55,4 +55,11 @@ describe("PortExposure", () => {
         expect(screen.getByRole("textbox", {name: "Port"})).toBeInvalid()
         expect(screen.getByText("Enter a whole port from 1 to 65535")).toBeInTheDocument()
     })
+
+    it("locks both controls when disabled", () => {
+        render(<PortExposure isExposed value="15432" disabled onExposureChange={vi.fn()} onValueChange={vi.fn()}/>)
+
+        expect(screen.getByRole("checkbox", {name: "Expose port"})).toBeDisabled()
+        expect(screen.getByRole("textbox", {name: "Port"})).toBeDisabled()
+    })
 })

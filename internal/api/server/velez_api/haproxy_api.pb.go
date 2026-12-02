@@ -605,7 +605,8 @@ type CreateHaproxyInstance_Request struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	Name             string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	MasterPgInstance string                 `protobuf:"bytes,2,opt,name=master_pg_instance,json=masterPgInstance,proto3" json:"master_pg_instance,omitempty"`
-	// The listener and published port. Defaults to 5432 when absent.
+	// The listener and published port. Legacy callers default to 5432 when absent.
+	// With publish_port=true, absence requests automatic allocation.
 	Port             *uint32                  `protobuf:"varint,3,opt,name=port,proto3,oneof" json:"port,omitempty"`
 	Environment      *string                  `protobuf:"bytes,4,opt,name=environment,proto3,oneof" json:"environment,omitempty"`
 	Box              *string                  `protobuf:"bytes,5,opt,name=box,proto3,oneof" json:"box,omitempty"`
@@ -905,6 +906,7 @@ type BootstrapVcnSidecar_Response struct {
 	ContainerId   string                 `protobuf:"bytes,1,opt,name=container_id,json=containerId,proto3" json:"container_id,omitempty"`
 	EntityId      string                 `protobuf:"bytes,2,opt,name=entity_id,json=entityId,proto3" json:"entity_id,omitempty"`
 	Action        string                 `protobuf:"bytes,3,opt,name=action,proto3" json:"action,omitempty"`
+	PublishedPort *uint32                `protobuf:"varint,4,opt,name=published_port,json=publishedPort,proto3,oneof" json:"published_port,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -958,6 +960,13 @@ func (x *BootstrapVcnSidecar_Response) GetAction() string {
 		return x.Action
 	}
 	return ""
+}
+
+func (x *BootstrapVcnSidecar_Response) GetPublishedPort() uint32 {
+	if x != nil && x.PublishedPort != nil {
+		return *x.PublishedPort
+	}
+	return 0
 }
 
 type ValidatePgBackend_Request struct {
@@ -1544,7 +1553,7 @@ const file_haproxy_api_proto_rawDesc = "" +
 	"\x06BACKUP\x10\x01\x12\f\n" +
 	"\bBALANCED\x10\x02B\b\n" +
 	"\x06sourceB\x0e\n" +
-	"\f_environment\"\xbc\x02\n" +
+	"\f_environment\"\xfc\x02\n" +
 	"\x13BootstrapVcnSidecar\x1a\xc0\x01\n" +
 	"\aRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x19\n" +
@@ -1552,11 +1561,13 @@ const file_haproxy_api_proto_rawDesc = "" +
 	"\x10login_server_url\x18\x03 \x01(\tR\x0eloginServerUrl\x12\x1a\n" +
 	"\bhostname\x18\x04 \x01(\tR\bhostname\x12%\n" +
 	"\x05ports\x18\x05 \x03(\v2\x0f.velez_api.PortR\x05ports\x12\x19\n" +
-	"\bis_async\x18\x06 \x01(\bR\aisAsync\x1ab\n" +
+	"\bis_async\x18\x06 \x01(\bR\aisAsync\x1a\xa1\x01\n" +
 	"\bResponse\x12!\n" +
 	"\fcontainer_id\x18\x01 \x01(\tR\vcontainerId\x12\x1b\n" +
 	"\tentity_id\x18\x02 \x01(\tR\bentityId\x12\x16\n" +
-	"\x06action\x18\x03 \x01(\tR\x06action\"\xe0\x01\n" +
+	"\x06action\x18\x03 \x01(\tR\x06action\x12*\n" +
+	"\x0epublished_port\x18\x04 \x01(\rH\x00R\rpublishedPort\x88\x01\x01B\x11\n" +
+	"\x0f_published_port\"\xe0\x01\n" +
 	"\x11ValidatePgBackend\x1a\x89\x01\n" +
 	"\aRequest\x12.\n" +
 	"\abackend\x18\x01 \x01(\v2\x14.velez_api.PgBackendR\abackend\x125\n" +
@@ -1699,6 +1710,7 @@ func file_haproxy_api_proto_init() {
 		(*PgBackend_Endpoint)(nil),
 	}
 	file_haproxy_api_proto_msgTypes[10].OneofWrappers = []any{}
+	file_haproxy_api_proto_msgTypes[14].OneofWrappers = []any{}
 	file_haproxy_api_proto_msgTypes[15].OneofWrappers = []any{}
 	file_haproxy_api_proto_msgTypes[17].OneofWrappers = []any{}
 	type x struct{}

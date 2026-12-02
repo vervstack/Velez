@@ -310,7 +310,7 @@
           "type": "string"
         }
       },
-      "additionalProperties": true
+      "additionalProperties": {}
     },
     "velez_apiBootstrapVcnSidecarRequest": {
       "type": "object",
@@ -351,6 +351,10 @@
         },
         "action": {
           "type": "string"
+        },
+        "publishedPort": {
+          "type": "integer",
+          "format": "int64"
         }
       }
     },
@@ -366,7 +370,7 @@
         "port": {
           "type": "integer",
           "format": "int64",
-          "description": "The listener and published port. Defaults to 5432 when absent."
+          "description": "The listener and published port. Legacy callers default to 5432 when absent.\nWith publish_port=true, absence requests automatic allocation."
         },
         "environment": {
           "type": "string"

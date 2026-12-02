@@ -84,12 +84,15 @@ func (impl *Impl) WatchTask(
 
 		status := taskToProto(task, jobStatuses)
 		if req.GetAction() == jobs.BootstrapVcnSidecarAction && status.GetStatus() == velez_api.TaskStatus_DONE {
-			id, resultErr := jobs.BootstrapSidecarResult(task)
+			id, publishedPort, resultErr := jobs.BootstrapSidecarResult(task)
 			if resultErr != nil {
 				return rerrors.Wrap(resultErr)
 			}
 
 			status.ContainerId = &id
+			if publishedPort != 0 {
+				status.PublishedPort = &publishedPort
+			}
 		}
 
 		err = stream.Send(status)

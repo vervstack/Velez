@@ -24,4 +24,5 @@ export interface ConfirmFinishProps<TContext> {
 export interface FinalStepProps<TContext> {
     context: TContext;
     onClose(): void;
+    onBack?(): void;
 }

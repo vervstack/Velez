@@ -10,10 +10,13 @@ import (
 	"strings"
 	"text/template"
 
+	"github.com/google/uuid"
 	"go.redsock.ru/rerrors"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
+	"go.vervstack.ru/Velez/internal/clients/node_clients"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
+	"go.vervstack.ru/Velez/internal/clients/node_clients/ports"
 	"go.vervstack.ru/Velez/internal/cluster/env"
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/labels"
@@ -28,6 +31,7 @@ import (
 const (
 	CreateHaproxyInstanceAction     = "create_haproxy_instance"
 	stepValidateHaproxyMaster       = "validate_master"
+	stepResolveHaproxyPorts         = "resolve_ports"
 	stepDeployHaproxy               = "deploy_haproxy"
 	stepRecordHaproxyDeployBaseline = "record_deploy_baseline"
 	stepWaitHaproxy                 = "wait_haproxy"
@@ -65,6 +69,7 @@ var (
 )
 
 type createHaproxyInstanceHandler struct {
+	nodeClients    node_clients.NodeClients
 	dataStorage    storage.Storage
 	vervServices   service.VervServicesService
 	configResolver service.ServiceConfigResolver
@@ -74,6 +79,7 @@ type createHaproxyInstanceHandler struct {
 }
 
 func NewCreateHaproxyInstanceHandler(
+	nodeClients node_clients.NodeClients,
 	dataStorage storage.Storage,
 	vervServices service.VervServicesService,
 	configResolver service.ServiceConfigResolver,
@@ -82,6 +88,7 @@ func NewCreateHaproxyInstanceHandler(
 	addressBook service.AddressBook,
 ) TaskHandler {
 	return &createHaproxyInstanceHandler{
+		nodeClients:    nodeClients,
 		dataStorage:    dataStorage,
 		vervServices:   vervServices,
 		configResolver: configResolver,
@@ -121,6 +128,13 @@ func (h *createHaproxyInstanceHandler) BuildJobs(taskCtx TaskContext) []NamedJob
 			},
 		},
 		{
+			Name: stepResolveHaproxyPorts,
+			Job: &resolveHaproxyPortsJob{
+				ports:   deployPortHolds{manager: h.nodeClients.PortManager()},
+				payload: payload,
+			},
+		},
+		{
 			Name: stepRecordHaproxyDeployBaseline,
 			Job: &recordHaproxyDeployBaselineJob{
 				jobsEngine: h.jobsEngine,
@@ -135,7 +149,7 @@ func (h *createHaproxyInstanceHandler) BuildJobs(taskCtx TaskContext) []NamedJob
 				dataStorage:    h.dataStorage,
 				vervServices:   h.vervServices,
 				configResolver: h.configResolver,
-				request:        request,
+				payload:        payload,
 				runtimes:       h.runtimes,
 			},
 		},
@@ -248,36 +262,88 @@ func haproxyMasterInstance(ctx context.Context, dataStorage storage.Storage, mas
 	return pg, nil
 }
 
+type resolveHaproxyPortsJob struct {
+	ports   deployPortHolds
+	payload *velez_api.CreateHaproxyInstanceTaskPayload
+}
+
+func (j *resolveHaproxyPortsJob) Do(ctx context.Context) error {
+	request := j.payload.GetRequest()
+	if request.PublishPort == nil || !request.GetPublishPort() || request.GetSidecarContainerId() != "" {
+		return nil
+	}
+
+	if j.payload.GetPortReservationId() == "" {
+		j.payload.PortReservationId = uuid.NewString()
+	}
+
+	if j.payload.ExposedPort != nil {
+		return nil
+	}
+
+	port, err := j.ports.hold(ctx, j.reservation(), request.GetPort())
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
+	j.payload.ExposedPort = &port
+
+	return nil
+}
+
+func (j *resolveHaproxyPortsJob) Rollback(_ context.Context) error {
+	if j.payload.GetPortReservationId() != "" && j.payload.ExposedPort != nil {
+		port := j.payload.GetExposedPort()
+
+		j.ports.release(j.reservation(), port)
+		j.ports.manager.UnlockPorts([]uint32{port})
+	}
+
+	return nil
+}
+
+func (j *resolveHaproxyPortsJob) reservation() ports.Reservation {
+	request := j.payload.GetRequest()
+
+	return newPortReservation(
+		request.GetEnvironment(), domain.HaproxyServiceName(request.GetName()), j.payload.GetPortReservationId(),
+	)
+}
+
 type deployHaproxyJob struct {
 	boxes          vervonomicon.BoxLookup
 	dataStorage    storage.Storage
 	vervServices   service.VervServicesService
 	configResolver service.ServiceConfigResolver
+	payload        *velez_api.CreateHaproxyInstanceTaskPayload
 	request        *velez_api.CreateHaproxyInstance_Request
 	runtimes       container_runtime.RuntimeResolver
 }
 
 func (j *deployHaproxyJob) Do(ctx context.Context) error {
+	if j.request == nil {
+		j.request = j.payload.GetRequest()
+	}
+
 	port := uint32(domain.HaproxyDefaultPort)
 	if j.request.Port != nil {
 		port = j.request.GetPort()
 	}
 
-	config, networkName, networkIds, err := j.prepareConfig(ctx, port)
+	if j.payload != nil && j.payload.ExposedPort != nil {
+		port = j.payload.GetExposedPort()
+	}
+
+	sidecarId := j.request.GetSidecarContainerId()
+
+	port, err := j.resolveSidecarPort(ctx, sidecarId, port)
 	if err != nil {
 		return rerrors.Wrap(err)
 	}
 
-	sidecarId := j.request.GetSidecarContainerId()
-	if sidecarId != "" {
-		sidecar, inspectErr := inspectHaproxySidecar(ctx, j.runtimes, sidecarId, j.request.GetName())
-		if inspectErr != nil {
-			return rerrors.Wrap(inspectErr)
-		}
-
-		if (j.request.PublishPort == nil || j.request.GetPublishPort()) && !sidecarPublishesHaproxyPort(sidecar, port) {
-			return user_errors.New("The VCN sidecar does not publish the chosen HAProxy listener port")
-		}
+	config, networkName, networkIds, err := j.prepareConfig(ctx, port)
+	if err != nil {
+		return rerrors.Wrap(err)
 	}
 
 	descriptor, err := haproxyDescriptor(j.request, port)
@@ -321,11 +387,23 @@ func (j *deployHaproxyJob) Do(ctx context.Context) error {
 		return rerrors.Wrap(err, "error writing HAProxy config")
 	}
 
+	portReservationId := ""
+	if j.payload != nil {
+		portReservationId = j.payload.GetPortReservationId()
+
+		if portReservationId != "" {
+			smerdRequest.Labels[labels.HaproxyPortReservationLabel] = portReservationId
+		}
+	}
+
 	deployReq := domain.CreateDeployReq{
 		ServiceName:    serviceName,
 		DisplayName:    name,
 		VervDescriptor: &descriptor,
-		LaunchSmerd:    domain.LaunchSmerd{CreateSmerd_Request: smerdRequest},
+		LaunchSmerd: domain.LaunchSmerd{
+			CreateSmerd_Request: smerdRequest,
+			PortReservationId:   portReservationId,
+		},
 	}
 
 	err = j.vervServices.CreateNewDeploy(ctx, deployReq)
@@ -334,6 +412,32 @@ func (j *deployHaproxyJob) Do(ctx context.Context) error {
 	}
 
 	return nil
+}
+
+func (j *deployHaproxyJob) resolveSidecarPort(ctx context.Context, sidecarId string, port uint32) (uint32, error) {
+	if sidecarId == "" {
+		return port, nil
+	}
+
+	sidecar, err := inspectHaproxySidecar(ctx, j.runtimes, sidecarId, j.request.GetName())
+	if err != nil {
+		return 0, rerrors.Wrap(err)
+	}
+
+	isAutomatic := j.request.PublishPort != nil && j.request.GetPublishPort() && j.request.Port == nil &&
+		(j.payload == nil || j.payload.ExposedPort == nil)
+	if isAutomatic {
+		port, err = haproxySidecarPublishedPort(sidecar)
+		if err != nil {
+			return 0, rerrors.Wrap(err)
+		}
+	}
+
+	if (j.request.PublishPort == nil || j.request.GetPublishPort()) && !sidecarPublishesHaproxyPort(sidecar, port) {
+		return 0, user_errors.New("The VCN sidecar does not publish the chosen HAProxy listener port")
+	}
+
+	return port, nil
 }
 
 func haproxyDescriptor(request *velez_api.CreateHaproxyInstance_Request, port uint32) (verv.Descriptor, error) {

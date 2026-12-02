@@ -3,15 +3,13 @@ import CreateHaproxyProgress
 import InstanceScreen from "@/dialogs/CreateHaproxyInstanceDialog/InstanceScreen/InstanceScreen.tsx"
 import PostgresScreen from "@/dialogs/CreateHaproxyInstanceDialog/PostgresScreen/PostgresScreen.tsx"
 import VcnSetupScreen from "@/dialogs/CreateHaproxyInstanceDialog/VcnSetupScreen/VcnSetupScreen.tsx"
-import {type HaproxyWizardContext, initialContext} from "@/dialogs/CreateHaproxyInstanceDialog/haproxyWizardContext.ts"
+import {
+    canProceedFromInstance,
+    type HaproxyWizardContext,
+    initialContext,
+} from "@/dialogs/CreateHaproxyInstanceDialog/haproxyWizardContext.ts"
 import type {Step} from "@/dialogs/StepsDialog/Step.ts"
 import {OpenWizardDialog} from "@/dialogs/StepsDialog/openWizardDialog.tsx"
-import {validateInstanceName} from "@/processes/mappings/instanceName.ts"
-
-function canProceedFromInstance(context: HaproxyWizardContext): boolean {
-    const name = context.name.trim()
-    return Boolean(name && !validateInstanceName(name) && (!context.isPortExposed || context.isPortReady))
-}
 
 const STEPS: Step<HaproxyWizardContext>[] = [
     {name: "instance", label: "Instance", component: InstanceScreen, canProceed: canProceedFromInstance},

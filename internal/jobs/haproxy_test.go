@@ -2,20 +2,26 @@ package jobs
 
 import (
 	"encoding/json"
+	"strconv"
 	"testing"
 
 	"github.com/docker/docker/api/types/container"
+	"github.com/docker/go-connections/nat"
 	"github.com/stretchr/testify/require"
+	goproto "google.golang.org/protobuf/proto"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
+	"go.vervstack.ru/Velez/internal/clients/node_clients/ports"
 	"go.vervstack.ru/Velez/internal/domain"
+	"go.vervstack.ru/Velez/internal/domain/labels"
 	"go.vervstack.ru/Velez/internal/storage/local_storage"
 	"go.vervstack.ru/Velez/internal/storage/postgres/generated/jobs_queries"
 	"go.vervstack.ru/Velez/internal/storage/postgres/generated/tasks_queries"
 )
 
 const (
-	testHaproxyName = "database"
+	testHaproxyName           = "database"
+	testWrongReservationOwner = "other"
 )
 
 func TestHaproxyConfigRender(t *testing.T) {
@@ -216,4 +222,312 @@ func TestHaproxyStabilityCheck(t *testing.T) {
 			require.Equal(t, tt.wantReason, reason)
 		})
 	}
+}
+
+func TestHaproxyDescriptorUsesSelectedBox(t *testing.T) {
+	t.Parallel()
+
+	request := &velez_api.CreateHaproxyInstance_Request{Name: testHaproxyName, Box: goproto.String("medium")}
+	descriptor, err := haproxyDescriptor(request, domain.HaproxyDefaultPort)
+	require.NoError(t, err)
+	require.Equal(t, "medium", descriptor.Deployment.App.Box)
+}
+
+func TestHaproxyDirectPublishing(t *testing.T) {
+	t.Parallel()
+
+	t.Run("automatic", func(t *testing.T) {
+		t.Parallel()
+
+		available := publishingPortsForTest(t, 1)
+		pool := ports.NewPortManager(available, nil)
+		request := &velez_api.CreateHaproxyInstance_Request{
+			Name: testHaproxyName, Environment: goproto.String(testDropEnvironment), PublishPort: goproto.Bool(true),
+		}
+		payload := &velez_api.CreateHaproxyInstanceTaskPayload{Request: request}
+		job := &resolveHaproxyPortsJob{ports: deployPortHolds{manager: pool}, payload: payload}
+
+		err := job.Do(t.Context())
+		require.NoError(t, err)
+		require.EqualValues(t, available[0], payload.GetExposedPort())
+		require.NotEmpty(t, payload.GetPortReservationId())
+
+		reservation := job.reservation()
+		wrongEnvironment := reservation
+
+		wrongEnvironment.Environment = testWrongReservationOwner
+		require.False(t, pool.TakeReservedPort(wrongEnvironment, payload.GetExposedPort()))
+
+		wrongService := reservation
+
+		wrongService.ServiceName = testWrongReservationOwner
+		require.False(t, pool.TakeReservedPort(wrongService, payload.GetExposedPort()))
+
+		wrongDeployment := reservation
+
+		wrongDeployment.DeploymentId = testWrongReservationOwner
+		require.False(t, pool.TakeReservedPort(wrongDeployment, payload.GetExposedPort()))
+
+		require.True(t, pool.TakeReservedPort(reservation, payload.GetExposedPort()))
+		require.True(t, pool.FinishReservedPort(reservation, payload.GetExposedPort(), false))
+	})
+
+	t.Run("explicit", func(t *testing.T) {
+		t.Parallel()
+
+		available := publishingPortsForTest(t, 1)
+		requested := uint32(available[0]) //nolint:gosec
+		pool := ports.NewPortManager(available, nil)
+		request := &velez_api.CreateHaproxyInstance_Request{
+			Name: testHaproxyName, PublishPort: goproto.Bool(true), Port: &requested,
+		}
+		payload := &velez_api.CreateHaproxyInstanceTaskPayload{Request: request}
+		job := &resolveHaproxyPortsJob{ports: deployPortHolds{manager: pool}, payload: payload}
+
+		err := job.Do(t.Context())
+		require.NoError(t, err)
+		require.Equal(t, requested, payload.GetExposedPort())
+	})
+
+	t.Run("off and legacy keep their listener behavior", func(t *testing.T) {
+		t.Parallel()
+
+		for _, request := range []*velez_api.CreateHaproxyInstance_Request{
+			{Name: testHaproxyName, PublishPort: goproto.Bool(false)},
+			{Name: testHaproxyName},
+		} {
+			pool := ports.NewPortManager(publishingPortsForTest(t, 1), nil)
+			payload := &velez_api.CreateHaproxyInstanceTaskPayload{Request: request}
+			job := &resolveHaproxyPortsJob{ports: deployPortHolds{manager: pool}, payload: payload}
+
+			err := job.Do(t.Context())
+			require.NoError(t, err)
+			require.Nil(t, payload.ExposedPort)
+			require.Empty(t, payload.GetPortReservationId())
+
+			descriptor, err := haproxyDescriptor(request, domain.HaproxyDefaultPort)
+			require.NoError(t, err)
+
+			if request.PublishPort == nil {
+				require.Len(t, descriptor.Deployment.App.Ports, 1)
+			} else {
+				require.Empty(t, descriptor.Deployment.App.Ports)
+			}
+		}
+	})
+}
+
+func TestHaproxyPublishingErrorsAndCleanup(t *testing.T) {
+	t.Parallel()
+
+	available := publishingPortsForTest(t, 1)
+	requested := uint32(available[0]) //nolint:gosec
+
+	t.Run("occupied", func(t *testing.T) {
+		t.Parallel()
+
+		pool := ports.NewPortManager(available, []uint32{requested})
+		payload := &velez_api.CreateHaproxyInstanceTaskPayload{Request: &velez_api.CreateHaproxyInstance_Request{
+			Name: testHaproxyName, PublishPort: goproto.Bool(true), Port: &requested,
+		}}
+		job := &resolveHaproxyPortsJob{ports: deployPortHolds{manager: pool}, payload: payload}
+
+		err := job.Do(t.Context())
+		require.ErrorContains(t, err, "Port "+strconv.Itoa(available[0])+" is already in use")
+	})
+
+	t.Run("outside pool", func(t *testing.T) {
+		t.Parallel()
+
+		pool := ports.NewPortManager(available, nil)
+		outside := requested + 1
+		payload := &velez_api.CreateHaproxyInstanceTaskPayload{Request: &velez_api.CreateHaproxyInstance_Request{
+			Name: testHaproxyName, PublishPort: goproto.Bool(true), Port: &outside,
+		}}
+		job := &resolveHaproxyPortsJob{ports: deployPortHolds{manager: pool}, payload: payload}
+
+		err := job.Do(t.Context())
+		require.ErrorContains(t, err, "outside the configured port pool")
+	})
+
+	t.Run("exhausted", func(t *testing.T) {
+		t.Parallel()
+
+		pool := ports.NewPortManager(available, []uint32{requested})
+		payload := &velez_api.CreateHaproxyInstanceTaskPayload{Request: &velez_api.CreateHaproxyInstance_Request{
+			Name: testHaproxyName, Environment: goproto.String(testDropEnvironment), PublishPort: goproto.Bool(true),
+		}}
+		job := &resolveHaproxyPortsJob{ports: deployPortHolds{manager: pool}, payload: payload}
+
+		err := job.Do(t.Context())
+		require.ErrorContains(t, err, "No ports are available for automatic selection")
+	})
+
+	t.Run("rollback releases only the matching reservation", func(t *testing.T) {
+		t.Parallel()
+
+		pool := ports.NewPortManager(available, nil)
+		payload := &velez_api.CreateHaproxyInstanceTaskPayload{Request: &velez_api.CreateHaproxyInstance_Request{
+			Name: testHaproxyName, PublishPort: goproto.Bool(true),
+		}}
+		job := &resolveHaproxyPortsJob{ports: deployPortHolds{manager: pool}, payload: payload}
+
+		err := job.Do(t.Context())
+		require.NoError(t, err)
+		require.True(t, pool.TakeReservedPort(job.reservation(), payload.GetExposedPort()))
+		require.True(t, pool.FinishReservedPort(job.reservation(), payload.GetExposedPort(), true))
+
+		err = job.Rollback(t.Context())
+		require.NoError(t, err)
+		require.False(t, pool.TakeReservedPort(job.reservation(), payload.GetExposedPort()))
+
+		err = pool.LockPort(payload.GetExposedPort())
+		require.NoError(t, err)
+	})
+}
+
+func TestVcnSidecarPublishingUsesAssignedPort(t *testing.T) {
+	t.Parallel()
+
+	for _, isAutomatic := range []bool{true, false} {
+		t.Run(strconv.FormatBool(isAutomatic), func(t *testing.T) {
+			t.Parallel()
+
+			available := publishingPortsForTest(t, 1)
+			pool := ports.NewPortManager(available, nil)
+			port := &velez_api.Port{Protocol: velez_api.Port_tcp}
+			requested := uint32(available[0]) //nolint:gosec
+
+			if !isAutomatic {
+				port.ServicePortNumber = requested
+				port.ExposedTo = &requested
+			}
+
+			request := &velez_api.BootstrapVcnSidecar_Request{Name: testHaproxyName, Ports: []*velez_api.Port{port}}
+			payload := &velez_api.BootstrapVcnSidecarTaskPayload{Request: request}
+			launch := &container.CreateRequest{Config: &container.Config{}, HostConfig: &container.HostConfig{}}
+			job := &resolveVcnSidecarPortsJob{
+				ports: deployPortHolds{manager: pool}, payload: payload, launch: launch,
+			}
+
+			err := job.Do(t.Context())
+			require.NoError(t, err)
+			require.EqualValues(t, available[0], payload.GetPublishedPort())
+			require.Len(t, payload.GetResolvedPorts(), 1)
+
+			resolved := payload.GetResolvedPorts()[0]
+			require.Equal(t, payload.GetPublishedPort(), resolved.GetServicePortNumber())
+			require.Equal(t, payload.GetPublishedPort(), resolved.GetExposedTo())
+
+			if isAutomatic {
+				require.Nil(t, port.ExposedTo)
+				require.Zero(t, port.GetServicePortNumber())
+			} else {
+				require.Equal(t, requested, port.GetExposedTo())
+			}
+
+			key := nat.Port(strconv.Itoa(available[0]) + "/tcp")
+			bindings := launch.HostConfig.PortBindings[key]
+			require.Len(t, bindings, 1)
+			require.Equal(t, strconv.Itoa(available[0]), bindings[0].HostPort)
+			require.Contains(t, launch.ExposedPorts, key)
+
+			err = job.Rollback(t.Context())
+			require.NoError(t, err)
+
+			err = pool.LockPort(payload.GetPublishedPort())
+			require.NoError(t, err)
+		})
+	}
+}
+
+func TestHaproxySidecarPublishedPort(t *testing.T) {
+	t.Parallel()
+
+	port := publishingPortsForTest(t, 1)[0]
+	key := nat.Port(strconv.Itoa(port) + "/tcp")
+	sidecar := container.InspectResponse{
+		ContainerJSONBase: &container.ContainerJSONBase{
+			HostConfig: &container.HostConfig{PortBindings: nat.PortMap{
+				key: []nat.PortBinding{{HostPort: strconv.Itoa(port)}},
+			}},
+		},
+	}
+
+	published, err := haproxySidecarPublishedPort(sidecar)
+	require.NoError(t, err)
+	require.EqualValues(t, port, published)
+}
+
+func TestReleaseHaproxyPort(t *testing.T) {
+	t.Parallel()
+
+	t.Run("scoped reservation", func(t *testing.T) {
+		t.Parallel()
+
+		available := publishingPortsForTest(t, 1)
+		port := uint32(available[0]) //nolint:gosec
+		pool := ports.NewPortManager(available, nil)
+		reservation := newPortReservation(testDropEnvironment, domain.HaproxyServiceName(testHaproxyName), "deployment")
+
+		reserved, err := pool.ReservePort(t.Context(), reservation, port)
+		require.NoError(t, err)
+		require.Equal(t, port, reserved)
+		require.True(t, pool.TakeReservedPort(reservation, port))
+		require.True(t, pool.FinishReservedPort(reservation, port, true))
+
+		payload := &velez_api.DropHaproxyInstanceTaskPayload{
+			Name: testHaproxyName, Environment: testDropEnvironment, Port: port, PortReservationId: "deployment",
+		}
+		job := &releaseHaproxyPortJob{portManager: pool, payload: payload}
+
+		err = job.Do(t.Context())
+		require.NoError(t, err)
+
+		err = pool.LockPort(port)
+		require.NoError(t, err)
+	})
+
+	t.Run("legacy instance without reservation", func(t *testing.T) {
+		t.Parallel()
+
+		available := publishingPortsForTest(t, 1)
+		port := uint32(available[0]) //nolint:gosec
+		pool := ports.NewPortManager(available, nil)
+
+		err := pool.LockPortForEnvironment(testDropEnvironment, port)
+		require.NoError(t, err)
+
+		payload := &velez_api.DropHaproxyInstanceTaskPayload{
+			Name: testHaproxyName, Environment: testDropEnvironment, Port: port,
+		}
+		job := &releaseHaproxyPortJob{portManager: pool, payload: payload}
+
+		err = job.Do(t.Context())
+		require.NoError(t, err)
+
+		err = pool.LockPort(port)
+		require.NoError(t, err)
+	})
+}
+
+func TestLegacyHaproxyPortCanUseDefaultOutsidePool(t *testing.T) {
+	t.Parallel()
+
+	pool := ports.NewPortManager(publishingPortsForTest(t, 1), nil)
+	request := &velez_api.CreateSmerd_Request{
+		Name: domain.HaproxyServiceName(testHaproxyName),
+		Labels: map[string]string{
+			labels.HaproxyInstanceLabel: testHaproxyName,
+		},
+	}
+
+	err := lockSmerdExplicitPort(pool, request, domain.HaproxyDefaultPort)
+	require.NoError(t, err)
+
+	pool.UnlockPorts([]uint32{domain.HaproxyDefaultPort})
+
+	request.Labels[labels.HaproxyPortReservationLabel] = "deployment"
+	err = lockSmerdExplicitPort(pool, request, domain.HaproxyDefaultPort)
+	require.ErrorContains(t, err, "not in Velez's available ports pool")
 }

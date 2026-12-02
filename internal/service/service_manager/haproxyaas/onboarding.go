@@ -63,9 +63,15 @@ func (s *HaproxyServiceImpl) BootstrapVcnSidecar(
 	for update := range s.jobsEngine.WatchAfter(ctx, name, jobs.BootstrapVcnSidecarAction, task.ID-1) {
 		switch update.Status {
 		case tasks_queries.VelezTaskStatusDONE:
-			resp.ContainerId, err = jobs.BootstrapSidecarResult(update)
+			var publishedPort uint32
+
+			resp.ContainerId, publishedPort, err = jobs.BootstrapSidecarResult(update)
 			if err != nil {
 				return nil, rerrors.Wrap(err)
+			}
+
+			if publishedPort != 0 {
+				resp.PublishedPort = &publishedPort
 			}
 
 			return resp, nil
@@ -100,8 +106,13 @@ func validateBootstrapRequest(req *velez_api.BootstrapVcnSidecar_Request) error 
 	ports := make(map[uint32]struct{})
 
 	for _, port := range req.GetPorts() {
-		if port.GetServicePortNumber() == 0 || port.GetServicePortNumber() > domain.HaproxyMaxPort ||
-			port.GetExposedTo() == 0 || port.GetExposedTo() > domain.HaproxyMaxPort ||
+		isAutomatic := port.ExposedTo == nil
+		isInvalidServicePort := port.GetServicePortNumber() > domain.HaproxyMaxPort ||
+			(!isAutomatic && port.GetServicePortNumber() == 0)
+		isInvalidHostPort := !isAutomatic &&
+			(port.GetExposedTo() == 0 || port.GetExposedTo() > domain.HaproxyMaxPort)
+
+		if isInvalidServicePort || isInvalidHostPort ||
 			(port.GetProtocol() != velez_api.Port_tcp && port.GetProtocol() != velez_api.Port_udp) {
 			return rerrors.Wrap(user_errors.ErrHaproxyInvalidPort)
 		}
@@ -140,10 +151,23 @@ func checkActiveBootstrapRequest(task tasks_queries.VelezTask, req *velez_api.Bo
 		return user_errors.New("The active VCN bootstrap request is unavailable")
 	}
 
-	activeRequest.IsAsync = req.GetIsAsync()
-	if !proto.Equal(activeRequest, req) {
+	activeRequest = canonicalBootstrapRequest(activeRequest, req.GetIsAsync())
+
+	request := canonicalBootstrapRequest(req, req.GetIsAsync())
+
+	if !proto.Equal(activeRequest, request) {
 		return user_errors.New("VCN bootstrap is already running with different settings")
 	}
 
 	return nil
+}
+
+func canonicalBootstrapRequest(
+	req *velez_api.BootstrapVcnSidecar_Request, isAsync bool,
+) *velez_api.BootstrapVcnSidecar_Request {
+	canonical := proto.CloneOf(req)
+
+	canonical.IsAsync = isAsync
+
+	return canonical
 }

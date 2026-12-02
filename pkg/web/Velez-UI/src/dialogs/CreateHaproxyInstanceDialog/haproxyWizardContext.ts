@@ -1,13 +1,15 @@
 import type {CreateHaproxyInstanceRequest, PgBackend} from "@/app/api/velez/haproxy_api.pb"
+import {validateInstanceName} from "@/processes/mappings/instanceName.ts"
+import {DEFAULT_BOX, type Box, resolveBox} from "@/widgets/BoxSelector/processes/boxes.ts"
+import {parsePortExposure} from "@/widgets/PortExposure/processes/parsePortExposure.ts"
 
 export const DEFAULT_PORT = 5432
 
 export interface HaproxyWizardContext {
     name: string
-    box: string
+    box: Box
     isPortExposed: boolean
-    isPortReady: boolean
-    port?: string
+    port: string
     isBootstrapping: boolean
     sidecarContainerId?: string
     backends: PgBackend[]
@@ -15,23 +17,29 @@ export interface HaproxyWizardContext {
 
 export const initialContext: HaproxyWizardContext = {
     name: "",
-    box: "",
+    box: DEFAULT_BOX,
     isPortExposed: false,
-    isPortReady: false,
+    port: "",
     isBootstrapping: false,
     backends: [],
 }
 
 export function parsePort(port: string): number | undefined {
-    const number = Number(port)
-    return /^\d+$/.test(port) && number >= 1 && number <= 65535 ? number : undefined
+    return parsePortExposure(port) ?? undefined
+}
+
+export function canProceedFromInstance(context: HaproxyWizardContext): boolean {
+    const name = context.name.trim()
+    const isPortValid = !context.isPortExposed || parsePortExposure(context.port) !== null
+
+    return Boolean(name && !validateInstanceName(name) && isPortValid)
 }
 
 export function createRequest(context: HaproxyWizardContext): CreateHaproxyInstanceRequest {
     return {
         name: context.name.trim(),
-        box: context.box || undefined,
-        port: context.isPortExposed ? parsePort(context.port ?? "") : undefined,
+        box: resolveBox(context.box),
+        port: context.isPortExposed ? parsePortExposure(context.port) ?? undefined : undefined,
         publishPort: context.isPortExposed,
         sidecarContainerId: context.sidecarContainerId,
         backends: context.backends,

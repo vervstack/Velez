@@ -91,6 +91,7 @@ export type BootstrapVcnSidecarResponse = {
   containerId?: string;
   entityId?: string;
   action?: string;
+  publishedPort?: number;
 };
 
 export type BootstrapVcnSidecar = Record<string, never>;

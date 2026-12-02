@@ -593,6 +593,10 @@
         },
         "containerId": {
           "type": "string"
+        },
+        "publishedPort": {
+          "type": "integer",
+          "format": "int64"
         }
       }
     },

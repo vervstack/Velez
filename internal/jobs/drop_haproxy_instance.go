@@ -17,6 +17,7 @@ const (
 	DropHaproxyInstanceAction = "drop_haproxy_instance"
 
 	stepRemoveHaproxyService = "remove_service"
+	stepReleaseHaproxyPort   = "release_port"
 	stepRemoveHaproxyVolume  = "remove_config_volume"
 	stepRemoveHaproxySidecar = "remove_vcn_sidecar"
 )
@@ -55,6 +56,10 @@ func (h *dropHaproxyInstanceHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 			Job:  &removeHaproxyServiceJob{vervServices: h.vervServices, payload: payload},
 		},
 		{
+			Name: stepReleaseHaproxyPort,
+			Job:  &releaseHaproxyPortJob{portManager: h.portManager, payload: payload},
+		},
+		{
 			Name: stepRemoveHaproxySidecar,
 			Job: &removeHaproxySidecarJob{
 				runtimes: h.runtimes, name: payload.GetName(), portManager: h.portManager,
@@ -83,6 +88,31 @@ func (j *removeHaproxyServiceJob) Do(ctx context.Context) error {
 	if err != nil {
 		return rerrors.Wrap(err, "error removing HAProxy service")
 	}
+
+	return nil
+}
+
+type releaseHaproxyPortJob struct {
+	portManager node_clients.PortManager
+	payload     *velez_api.DropHaproxyInstanceTaskPayload
+}
+
+func (j *releaseHaproxyPortJob) Do(_ context.Context) error {
+	port := j.payload.GetPort()
+	if port == 0 {
+		return nil
+	}
+
+	if j.payload.GetPortReservationId() != "" {
+		reservation := newPortReservation(
+			j.payload.GetEnvironment(), domain.HaproxyServiceName(j.payload.GetName()), j.payload.GetPortReservationId(),
+		)
+
+		j.portManager.ReleaseReservedPort(reservation, port)
+		j.portManager.FinishReservedPort(reservation, port, false)
+	}
+
+	j.portManager.UnlockPorts([]uint32{port})
 
 	return nil
 }

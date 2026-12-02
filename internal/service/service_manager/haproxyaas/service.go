@@ -10,6 +10,7 @@ import (
 	"go.vervstack.ru/Velez/internal/clients/node_clients"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
 	"go.vervstack.ru/Velez/internal/domain"
+	"go.vervstack.ru/Velez/internal/domain/labels"
 	"go.vervstack.ru/Velez/internal/jobs"
 	"go.vervstack.ru/Velez/internal/service"
 	"go.vervstack.ru/Velez/internal/service/secrets"
@@ -142,7 +143,10 @@ func (s *HaproxyServiceImpl) DropInstance(ctx context.Context, name string) erro
 		return rerrors.Wrap(err)
 	}
 
-	payload := &velez_api.DropHaproxyInstanceTaskPayload{Name: name, Environment: ref.environment}
+	payload := &velez_api.DropHaproxyInstanceTaskPayload{
+		Name: name, Environment: ref.environment, Port: publishedPort(ref.summary),
+		PortReservationId: ref.summary.Labels[labels.HaproxyPortReservationLabel],
+	}
 
 	_, err = s.jobsEngine.EnqueueReplacing(ctx, name, jobs.DropHaproxyInstanceAction, payload)
 	if err != nil {

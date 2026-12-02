@@ -67,6 +67,7 @@ export type TaskStatus = {
   taskId?: string;
   jobs?: TaskStatusJobStatus[];
   containerId?: string;
+  publishedPort?: number;
 };
 
 export type CreateSmerdTaskPayload = {
@@ -314,11 +315,16 @@ export type SetRunnerBuildkitTaskPayload = {
 export type CreateHaproxyInstanceTaskPayload = {
   request?: VelezApiHaproxyApi.CreateHaproxyInstanceRequest;
   deployBaselineTaskId?: string;
+  portReservationId?: string;
+  exposedPort?: number;
 };
 
 export type BootstrapVcnSidecarTaskPayload = {
   request?: VelezApiHaproxyApi.BootstrapVcnSidecarRequest;
   containerId?: string;
+  portReservationId?: string;
+  publishedPort?: number;
+  resolvedPorts?: VelezApiVelezCommon.Port[];
 };
 
 export type SelectHaproxyMasterTaskPayload = {
@@ -331,6 +337,8 @@ export type SelectHaproxyMasterTaskPayload = {
 export type DropHaproxyInstanceTaskPayload = {
   name?: string;
   environment?: string;
+  portReservationId?: string;
+  port?: number;
 };
 
 export type CreateWebServerTaskPayload = {

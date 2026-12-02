@@ -10,17 +10,18 @@ const PORT_ERROR = "Enter a whole port from 1 to 65535"
 interface Props {
     isExposed: boolean
     value: string
+    disabled?: boolean
     onExposureChange(isExposed: boolean): void
     onValueChange(value: string): void
 }
 
-export default function PortExposure({isExposed, value, onExposureChange, onValueChange}: Props) {
+export default function PortExposure({isExposed, value, disabled, onExposureChange, onValueChange}: Props) {
     const descriptionId = useId()
     const port = parsePortExposure(value)
 
     return (
         <div className={cls.PortExposureContainer}>
-            <Checkbox label="Expose port" checked={isExposed} onChange={onExposureChange}/>
+            <Checkbox label="Expose port" checked={isExposed} disabled={disabled} onChange={onExposureChange}/>
 
             <div className={cn(cls.CollapseWrapper, isExposed && cls.Open)} aria-hidden={!isExposed}>
                 <div className={cls.ContentWrapper}>
@@ -33,7 +34,7 @@ export default function PortExposure({isExposed, value, onExposureChange, onValu
                         inputMode="numeric"
                         value={value}
                         setValue={onValueChange}
-                        disabled={!isExposed}
+                        disabled={!isExposed || disabled}
                         error={port === null ? PORT_ERROR : undefined}
                     />
                     {port === undefined && (

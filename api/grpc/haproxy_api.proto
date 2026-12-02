@@ -76,7 +76,8 @@ message CreateHaproxyInstance {
   message Request {
     string name = 1;
     string master_pg_instance = 2;
-    // The listener and published port. Defaults to 5432 when absent.
+    // The listener and published port. Legacy callers default to 5432 when absent.
+    // With publish_port=true, absence requests automatic allocation.
     optional uint32 port = 3;
     optional string environment = 4;
     optional string box = 5;
@@ -137,6 +138,7 @@ message BootstrapVcnSidecar {
     string container_id = 1;
     string entity_id = 2;
     string action = 3;
+    optional uint32 published_port = 4;
   }
 }
 

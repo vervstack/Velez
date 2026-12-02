@@ -3,12 +3,15 @@ package tasks_api_impl
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"testing"
 	"time"
 
+	"github.com/sqlc-dev/pqtype"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc/metadata"
+	goproto "google.golang.org/protobuf/proto"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/jobs"
@@ -333,4 +336,29 @@ func Test_WatchServiceUpgrade_ScheduledIsPendingWithoutJobs(t *testing.T) {
 	require.Equal(t, velez_api.TaskStatus_RUNNING, stream.sent[1].GetStatus())
 	require.Equal(t, int64(7), stream.sent[1].GetTaskId())
 	require.Len(t, stream.sent[1].GetJobs(), 1)
+}
+
+func Test_WatchTask_ReturnsVcnSidecarPublication(t *testing.T) {
+	t.Parallel()
+
+	payload := &velez_api.BootstrapVcnSidecarTaskPayload{
+		ContainerId: "sidecar", PublishedPort: goproto.Uint32(15432),
+	}
+	raw, err := json.Marshal(payload)
+	require.NoError(t, err)
+
+	engine := &fakeJobsEngine{watchSequence: []tasks_queries.VelezTask{{
+		ID: 9, EntityID: "proxy", Action: jobs.BootstrapVcnSidecarAction,
+		Status: tasks_queries.VelezTaskStatusDONE, UpdatedAt: time.Now(),
+		Context: pqtype.NullRawMessage{RawMessage: raw, Valid: true},
+	}}}
+	impl := New(engine, fakeVervServices{}, nil, nil)
+	stream := &fakeTaskStatusStream{ctx: context.Background()}
+	req := &velez_api.WatchTask_Request{EntityId: "proxy", Action: jobs.BootstrapVcnSidecarAction}
+
+	err = impl.WatchTask(req, stream)
+	require.NoError(t, err)
+	require.Len(t, stream.sent, 1)
+	require.Equal(t, "sidecar", stream.sent[0].GetContainerId())
+	require.EqualValues(t, 15432, stream.sent[0].GetPublishedPort())
 }

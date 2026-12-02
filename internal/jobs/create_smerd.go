@@ -642,7 +642,10 @@ func lockSmerdExplicitPort(
 
 	var err error
 
-	if isWebServerSmerd(request) {
+	isLegacyHaproxy := request.GetLabels()[labels.HaproxyInstanceLabel] != "" &&
+		request.GetLabels()[labels.HaproxyPortReservationLabel] == ""
+
+	if isWebServerSmerd(request) || isLegacyHaproxy {
 		err = portManager.LockExplicitPortForEnvironment(environment, port)
 	} else {
 		err = portManager.LockPortForEnvironment(environment, port)

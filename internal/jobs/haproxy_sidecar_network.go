@@ -94,6 +94,48 @@ func sidecarPublishesHaproxyPort(sidecar container.InspectResponse, port uint32)
 	return len(sidecar.HostConfig.PortBindings[key]) > 0
 }
 
+func haproxySidecarPublishedPort(sidecar container.InspectResponse) (uint32, error) {
+	if sidecar.HostConfig == nil {
+		return 0, user_errors.New("The VCN sidecar does not publish an HAProxy listener port")
+	}
+
+	var published uint32
+
+	for containerPort, bindings := range sidecar.HostConfig.PortBindings {
+		if !strings.HasSuffix(string(containerPort), "/tcp") {
+			continue
+		}
+
+		for _, binding := range bindings {
+			containerNumber, err := strconv.ParseUint(containerPort.Port(), 10, 32)
+			if err != nil {
+				return 0, rerrors.Wrap(err, "error parsing VCN sidecar container port")
+			}
+
+			hostNumber, err := strconv.ParseUint(binding.HostPort, 10, 32)
+			if err != nil {
+				return 0, rerrors.Wrap(err, "error parsing VCN sidecar host port")
+			}
+
+			if containerNumber == 0 || containerNumber != hostNumber {
+				continue
+			}
+
+			if published != 0 && published != uint32(containerNumber) {
+				return 0, user_errors.New("The VCN sidecar publishes more than one HAProxy listener port")
+			}
+
+			published = uint32(containerNumber)
+		}
+	}
+
+	if published == 0 {
+		return 0, user_errors.New("The VCN sidecar does not publish an HAProxy listener port")
+	}
+
+	return published, nil
+}
+
 func connectHaproxyDefaultNetwork(
 	ctx context.Context, runtime container_runtime.ContainerRuntime, cli client.APIClient,
 	sidecar container.InspectResponse, alias string,

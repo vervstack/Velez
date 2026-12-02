@@ -115,6 +115,10 @@ export default function StepsDialog<TContext extends object>(
     }
 
     function handleBack() {
+        if (isFinished) {
+            setIsFinished(false);
+            return;
+        }
         if (isFirstStep) {
             handleCancel();
             return;
@@ -144,7 +148,7 @@ export default function StepsDialog<TContext extends object>(
             />
 
             {showFinalStep && FinalStepComponent ? (
-                <FinalStepComponent context={context} onClose={CloseDialog}/>
+                <FinalStepComponent context={context} onClose={CloseDialog} onBack={handleBack}/>
             ) : isConfirmingFinish && ConfirmFinishComponent ? (
                 <ConfirmFinishComponent
                     context={context}

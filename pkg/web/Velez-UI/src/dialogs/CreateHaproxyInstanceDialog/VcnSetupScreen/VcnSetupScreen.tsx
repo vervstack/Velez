@@ -6,10 +6,13 @@ import type {StepScreenProps} from "@/dialogs/StepsDialog/Step.ts"
 import {haproxyService} from "@/processes/api/haproxy.ts"
 import {WatchTaskStream} from "@/processes/api/tasks.ts"
 import ProgressStepChip from "@/widgets/TaskProgressScreen/components/ProgressStepChip/ProgressStepChip.tsx"
-import {type HaproxyWizardContext, parsePort} from "@/dialogs/CreateHaproxyInstanceDialog/haproxyWizardContext.ts"
+import type {HaproxyWizardContext} from "@/dialogs/CreateHaproxyInstanceDialog/haproxyWizardContext.ts"
 import cls from "@/dialogs/CreateHaproxyInstanceDialog/CreateHaproxyInstanceDialog.module.css"
+import {parsePortExposure} from "@/widgets/PortExposure/processes/parsePortExposure.ts"
+import {formatPublishingError} from "@/widgets/PortExposure/processes/formatPublishingError.ts"
 
 const JOBS = [
+    {name: "resolve_ports", label: "Allocate port"},
     {name: "prepare_image", label: "Pull image"},
     {name: "create_container", label: "Create container"},
     {name: "connect_tailnet", label: "Connect to tailnet"},
@@ -40,14 +43,14 @@ export default function VcnSetupScreen(props: StepScreenProps<HaproxyWizardConte
         setStatus(undefined)
 
         try {
-            const publishedPort = props.isPortExposed ? parsePort(props.port ?? "") : undefined
+            const publishedPort = props.isPortExposed ? parsePortExposure(props.port) ?? undefined : undefined
             const {entityId, action} = await haproxyService.bootstrapVcnSidecar({
                 name: props.name.trim(),
                 loginServerUrl: loginServerUrl.trim(),
                 authKey: authKey.trim(),
                 hostname: hostname.trim(),
                 isAsync: true,
-            }, publishedPort)
+            }, props.isPortExposed, publishedPort)
             if (!entityId || !action) throw new Error("The VCN bootstrap task could not be found.")
 
             let finalStatus: TaskStatus | undefined
@@ -59,11 +62,18 @@ export default function VcnSetupScreen(props: StepScreenProps<HaproxyWizardConte
             if (finalStatus?.status !== TaskStatusStatus.DONE || !finalStatus.containerId) {
                 throw new Error(finalStatus?.error || "VCN setup ended without a running sidecar.")
             }
+            if (props.isPortExposed && !finalStatus.publishedPort) {
+                throw new Error("VCN setup ended without a published port.")
+            }
 
-            updateContext({sidecarContainerId: finalStatus.containerId})
+            updateContext({
+                sidecarContainerId: finalStatus.containerId,
+                port: props.isPortExposed ? String(finalStatus.publishedPort) : props.port,
+            })
             setAuthKey("")
         } catch (failure) {
-            setError(failure instanceof Error ? failure.message : String(failure))
+            const message = failure instanceof Error ? failure.message : String(failure)
+            setError(formatPublishingError(message))
         } finally {
             updateContext({isBootstrapping: false})
         }

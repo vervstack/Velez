@@ -6,10 +6,20 @@ import type {
     SelectHaproxyMasterRequest,
     ValidatePgBackendRequest,
 } from "@/app/api/velez/haproxy_api.pb"
-import {PortProtocol} from "@/app/api/velez/velez_common.pb"
+import {type Port, PortProtocol} from "@/app/api/velez/velez_common.pb"
 import {ApiService} from "@/processes/ApiService.ts"
 
 export {PgBackendRole} from "@/app/api/velez/haproxy_api.pb"
+
+export function createVcnSidecarPorts(isExposed: boolean, publishedPort?: number): Port[] {
+    if (!isExposed) return []
+
+    return [{
+        servicePortNumber: publishedPort ?? 0,
+        exposedTo: publishedPort,
+        protocol: PortProtocol.tcp,
+    }]
+}
 
 class HaproxyService extends ApiService {
     listHaproxyInstances() {
@@ -20,12 +30,8 @@ class HaproxyService extends ApiService {
         return this.mutate((initReq) => HaproxyAPI.CreateHaproxyInstance(req, initReq))
     }
 
-    bootstrapVcnSidecar(req: BootstrapVcnSidecarRequest, publishedPort?: number) {
-        const ports = publishedPort === undefined ? [] : [{
-            servicePortNumber: publishedPort,
-            exposedTo: publishedPort,
-            protocol: PortProtocol.tcp,
-        }]
+    bootstrapVcnSidecar(req: BootstrapVcnSidecarRequest, isExposed: boolean, publishedPort?: number) {
+        const ports = createVcnSidecarPorts(isExposed, publishedPort)
         return this.mutate((initReq) => HaproxyAPI.BootstrapVcnSidecar({...req, ports}, initReq))
     }
 

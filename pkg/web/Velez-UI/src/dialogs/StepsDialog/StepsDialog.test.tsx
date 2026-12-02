@@ -31,12 +31,13 @@ function SecondScreen({name}: StepScreenProps<TestContext>) {
     );
 }
 
-function TestFinalStep({context, onClose}: {context: TestContext; onClose(): void}) {
+function TestFinalStep({context, onClose, onBack}: {context: TestContext; onClose(): void; onBack?(): void}) {
     return (
         <div>
             <span>Final screen</span>
             <span data-testid="final-name-value">{context.name}</span>
             <button onClick={onClose}>Close final</button>
+            <button onClick={onBack}>Back to form</button>
         </div>
     );
 }
@@ -220,6 +221,28 @@ describe('StepsDialog', () => {
         expect(screen.queryByText('Second screen')).not.toBeInTheDocument();
         expect(screen.queryByText('Back')).not.toBeInTheDocument();
         expect(screen.queryByText('Finish')).not.toBeInTheDocument();
+    });
+
+    it('returns from finalStep to the completed form with its context intact', () => {
+        render(
+            <StepsDialog<TestContext>
+                steps={[
+                    {name: 'first', component: FirstScreen},
+                    {name: 'second', component: SecondScreen},
+                ]}
+                initialContext={{name: 'initial'}}
+                finalStep={TestFinalStep}
+            />
+        );
+
+        fireEvent.click(screen.getByText('Set name'));
+        fireEvent.click(screen.getByText('Next'));
+        fireEvent.click(screen.getByText('Finish'));
+        fireEvent.click(screen.getByText('Back to form'));
+
+        expect(screen.getByText('Second screen')).toBeInTheDocument();
+        expect(screen.getByTestId('name-value')).toHaveTextContent('updated-by-step-one');
+        expect(screen.queryByText('Final screen')).not.toBeInTheDocument();
     });
 
     it('keeps the header visible while showing finalStep', () => {

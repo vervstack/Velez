@@ -11,12 +11,15 @@ import (
 
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/go-connections/nat"
+	"github.com/google/uuid"
 	"go.redsock.ru/rerrors"
+	goproto "google.golang.org/protobuf/proto"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/clients/node_clients"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/docker/dockerutils/parser"
+	"go.vervstack.ru/Velez/internal/clients/node_clients/ports"
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/labels"
 	"go.vervstack.ru/Velez/internal/patterns"
@@ -76,26 +79,98 @@ func (h *bootstrapVcnSidecarHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 	launch.ExposedPorts = parser.ToExposedPorts(launch.HostConfig.PortBindings)
 
 	return []NamedJob{
+		{Name: stepResolveHaproxyPorts, Job: &resolveVcnSidecarPortsJob{
+			ports: deployPortHolds{manager: h.nodeClients.PortManager()}, payload: payload, launch: &launch,
+		}},
 		{Name: stepPrepareSidecarImage, Job: &prepareSidecarImageJob{runtimes: h.runtimes, req: &launch}},
 		{Name: "create_container", Job: &createBootstrapSidecarJob{
 			runtimes: h.runtimes, payload: payload, request: &launch, name: name,
-			portManager: h.nodeClients.PortManagerContainer(), ports: haproxyPublishedPorts(launch.HostConfig.PortBindings),
+			portManager: h.nodeClients.PortManagerContainer(),
 		}},
-		{Name: "connect_tailnet", Job: &startSidecarContainerJob{
-			dockerAPI: h.nodeClients.Docker().Client(), ctx: payload,
+		{Name: "connect_tailnet", Job: &startBootstrapSidecarJob{
+			dockerAPI: h.nodeClients.Docker().Client(), payload: payload, request: &launch,
+			portManager: h.nodeClients.PortManagerContainer(),
 		}},
 		{Name: "wait_tailnet_healthy", Job: &waitBootstrapSidecarJob{runtimes: h.runtimes, payload: payload}},
 	}
 }
 
+type resolveVcnSidecarPortsJob struct {
+	ports   deployPortHolds
+	payload *velez_api.BootstrapVcnSidecarTaskPayload
+	launch  *container.CreateRequest
+}
+
+func (j *resolveVcnSidecarPortsJob) Do(ctx context.Context) error {
+	request := j.payload.GetRequest()
+	if len(request.GetPorts()) == 0 {
+		return nil
+	}
+
+	if j.payload.GetPortReservationId() == "" {
+		j.payload.PortReservationId = uuid.NewString()
+	}
+
+	j.payload.ResolvedPorts = make([]*velez_api.Port, 0, len(request.GetPorts()))
+
+	for index, requestPort := range request.GetPorts() {
+		port := goproto.CloneOf(requestPort)
+		isAutomatic := port.ExposedTo == nil
+
+		reserved, err := j.ports.hold(ctx, j.reservation(), port.GetExposedTo())
+		if err != nil {
+			return rerrors.Wrap(err)
+		}
+
+		port.ExposedTo = &reserved
+		if isAutomatic {
+			port.ServicePortNumber = reserved
+		}
+
+		j.payload.ResolvedPorts = append(j.payload.ResolvedPorts, port)
+
+		if index == 0 {
+			j.payload.PublishedPort = &reserved
+		}
+	}
+
+	settings := &velez_api.Container_Settings{Ports: j.payload.GetResolvedPorts()}
+
+	j.launch.HostConfig.PortBindings = parser.FromPorts(settings)
+	j.launch.ExposedPorts = parser.ToExposedPorts(j.launch.HostConfig.PortBindings)
+
+	return nil
+}
+
+func (j *resolveVcnSidecarPortsJob) Rollback(_ context.Context) error {
+	resolvedPorts := j.payload.GetResolvedPorts()
+	if len(resolvedPorts) == 0 {
+		resolvedPorts = j.payload.GetRequest().GetPorts()
+	}
+
+	for _, port := range resolvedPorts {
+		if port.ExposedTo != nil {
+			j.ports.release(j.reservation(), port.GetExposedTo())
+		}
+	}
+
+	return nil
+}
+
+func (j *resolveVcnSidecarPortsJob) reservation() ports.Reservation {
+	return newPortReservation(
+		"", domain.HaproxyServiceName(j.payload.GetRequest().GetName()), j.payload.GetPortReservationId(),
+	)
+}
+
 type createBootstrapSidecarJob struct {
 	runtimes       container_runtime.RuntimeResolver
-	payload        containerIDAccessor
+	payload        *velez_api.BootstrapVcnSidecarTaskPayload
 	request        *container.CreateRequest
 	name           string
 	portManager    node_clients.PortManager
-	ports          []uint32
 	hasLockedPorts bool
+	hasTakenPorts  bool
 }
 
 func (j *createBootstrapSidecarJob) Do(ctx context.Context) error {
@@ -123,12 +198,23 @@ func (j *createBootstrapSidecarJob) Do(ctx context.Context) error {
 		return nil
 	}
 
-	err = j.portManager.LockPort(j.ports...)
-	if err != nil {
-		return rerrors.Wrap(err, "error reserving VCN sidecar ports")
-	}
+	publishedPorts := haproxyPublishedPorts(j.request.HostConfig.PortBindings)
+	if j.payload.GetPortReservationId() == "" {
+		err = j.portManager.LockPort(publishedPorts...)
+		if err != nil {
+			return rerrors.Wrap(err, "error reserving VCN sidecar ports")
+		}
 
-	j.hasLockedPorts = true
+		j.hasLockedPorts = true
+	} else {
+		j.hasTakenPorts = len(publishedPorts) > 0
+
+		for _, port := range publishedPorts {
+			if !j.portManager.TakeReservedPort(j.reservation(), port) {
+				return user_errors.New("The HAProxy port reservation is unavailable")
+			}
+		}
+	}
 
 	config := &container_runtime.ContainerConfig{Config: j.request.Config}
 	host := &container_runtime.HostConfig{HostConfig: j.request.HostConfig}
@@ -136,7 +222,7 @@ func (j *createBootstrapSidecarJob) Do(ctx context.Context) error {
 
 	created, err := runtime.ContainerCreate(ctx, req)
 	if err != nil {
-		return rerrors.Wrap(err, "error creating VCN sidecar")
+		return rerrors.Wrap(dockerPublishError(err), "error creating VCN sidecar")
 	}
 
 	j.payload.SetContainerId(created.ID)
@@ -158,11 +244,69 @@ func (j *createBootstrapSidecarJob) Rollback(ctx context.Context) error {
 		}
 	}
 
-	if id != "" || j.hasLockedPorts {
-		j.portManager.UnlockPorts(j.ports)
+	publishedPorts := haproxyPublishedPorts(j.request.HostConfig.PortBindings)
+	if j.hasTakenPorts {
+		for _, port := range publishedPorts {
+			j.portManager.FinishReservedPort(j.reservation(), port, false)
+		}
+	} else if id != "" || j.hasLockedPorts {
+		j.portManager.UnlockPorts(publishedPorts)
 	}
 
 	return nil
+}
+
+func (j *createBootstrapSidecarJob) reservation() ports.Reservation {
+	return newPortReservation(
+		"", domain.HaproxyServiceName(j.payload.GetRequest().GetName()), j.payload.GetPortReservationId(),
+	)
+}
+
+type startBootstrapSidecarJob struct {
+	dockerAPI   startAPI
+	payload     *velez_api.BootstrapVcnSidecarTaskPayload
+	request     *container.CreateRequest
+	portManager node_clients.PortManager
+}
+
+func (j *startBootstrapSidecarJob) Do(ctx context.Context) error {
+	containerId := j.payload.GetContainerId()
+	if containerId == "" {
+		return rerrors.Wrap(user_errors.ErrContainerIdMissing)
+	}
+
+	err := j.dockerAPI.ContainerStart(ctx, containerId, container.StartOptions{})
+	if err != nil {
+		return rerrors.Wrap(dockerPublishError(err), "error starting sidecar container")
+	}
+
+	for _, port := range haproxyPublishedPorts(j.request.HostConfig.PortBindings) {
+		j.portManager.FinishReservedPort(j.reservation(), port, true)
+	}
+
+	return nil
+}
+
+func (j *startBootstrapSidecarJob) Rollback(ctx context.Context) error {
+	containerId := j.payload.GetContainerId()
+	if containerId == "" {
+		return nil
+	}
+
+	err := j.dockerAPI.ContainerStop(ctx, containerId, container.StopOptions{})
+	j.portManager.UnlockPorts(haproxyPublishedPorts(j.request.HostConfig.PortBindings))
+
+	if err != nil {
+		return rerrors.Wrapf(err, "error stopping sidecar container '%s'", containerId)
+	}
+
+	return nil
+}
+
+func (j *startBootstrapSidecarJob) reservation() ports.Reservation {
+	return newPortReservation(
+		"", domain.HaproxyServiceName(j.payload.GetRequest().GetName()), j.payload.GetPortReservationId(),
+	)
 }
 
 type waitBootstrapSidecarJob struct {
@@ -234,19 +378,19 @@ func containsSidecarEnv(actual, expected []string) bool {
 	return true
 }
 
-func BootstrapSidecarResult(task tasks_queries.VelezTask) (string, error) {
+func BootstrapSidecarResult(task tasks_queries.VelezTask) (string, uint32, error) {
 	var payload velez_api.BootstrapVcnSidecarTaskPayload
 
 	err := json.Unmarshal(task.Context.RawMessage, &payload)
 	if err != nil {
-		return "", rerrors.Wrap(err, "error decoding VCN bootstrap task")
+		return "", 0, rerrors.Wrap(err, "error decoding VCN bootstrap task")
 	}
 
 	if payload.GetContainerId() == "" {
-		return "", rerrors.Wrap(user_errors.ErrContainerIdMissing)
+		return "", 0, rerrors.Wrap(user_errors.ErrContainerIdMissing)
 	}
 
-	return payload.GetContainerId(), nil
+	return payload.GetContainerId(), payload.GetPublishedPort(), nil
 }
 
 func haproxySidecarName(name string) string {

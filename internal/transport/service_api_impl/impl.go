@@ -13,21 +13,27 @@ import (
 	"go.vervstack.ru/Velez/internal/service"
 )
 
+type OnboardingService interface {
+	ListOnboardingCandidates(ctx context.Context) ([]*velez_api.OnboardingCandidate, error)
+}
+
 type Impl struct {
 	velez_api.UnimplementedServiceApiServer
 
 	servicesService service.VervServicesService
 	provisioning    service.ProvisioningService
 	runnersService  service.RunnersService
+	onboarding      OnboardingService
 
 	jobsEngine jobs.Engine
 }
 
-func New(services service.Services, jobsEngine jobs.Engine) *Impl {
+func New(services service.Services, jobsEngine jobs.Engine, onboarding OnboardingService) *Impl {
 	return &Impl{
 		servicesService: services.VervServices(),
 		provisioning:    services.Provisioning(),
 		runnersService:  services.Runners(),
+		onboarding:      onboarding,
 		jobsEngine:      jobsEngine,
 	}
 }

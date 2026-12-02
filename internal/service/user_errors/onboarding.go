@@ -6,6 +6,9 @@ import (
 )
 
 var (
+	ErrOnboardingCandidateStale = rerrors.NewUserError(
+		"This container is no longer eligible for onboarding", codes.FailedPrecondition)
+
 	// ErrContainerIsOnboardingLeftover is returned by RegisterContainer for a container that already has an
 	// onboarded replacement and waits for FinishOnboarding.
 	ErrContainerIsOnboardingLeftover = rerrors.New(

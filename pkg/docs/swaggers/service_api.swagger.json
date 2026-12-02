@@ -273,6 +273,38 @@
         ]
       }
     },
+    "/api/service/onboarding_candidates/list": {
+      "post": {
+        "operationId": "ServiceApi_ListOnboardingCandidates",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiListOnboardingCandidatesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiListOnboardingCandidatesRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ServiceApi"
+        ]
+      }
+    },
     "/api/service/proxy/set": {
       "post": {
         "summary": "SetServiceProxy recreates the running service's container with outbound\nproxy env vars; for a runner it also mirrors the proxy into the job\ncontainers' environment.",
@@ -1178,6 +1210,21 @@
         }
       }
     },
+    "velez_apiListOnboardingCandidatesRequest": {
+      "type": "object"
+    },
+    "velez_apiListOnboardingCandidatesResponse": {
+      "type": "object",
+      "properties": {
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiOnboardingCandidate"
+          }
+        }
+      }
+    },
     "velez_apiListServicesRequest": {
       "type": "object",
       "properties": {
@@ -1263,6 +1310,30 @@
         "NODE_TYPE_RESOURCE"
       ],
       "default": "NODE_TYPE_SERVICE"
+    },
+    "velez_apiOnboardingCandidate": {
+      "type": "object",
+      "properties": {
+        "containerId": {
+          "type": "string"
+        },
+        "containerName": {
+          "type": "string"
+        },
+        "image": {
+          "type": "string"
+        },
+        "nodeName": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "serviceType": {
+          "type": "string",
+          "description": "postgres, registry, gitlab_runner, github_runner, or webserver."
+        }
+      }
     },
     "velez_apiPaging": {
       "type": "object",

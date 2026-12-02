@@ -491,7 +491,7 @@ func (j *inspectContainerToRegisterJob) Do(ctx context.Context) error {
 	}
 
 	if !found || info.Config == nil {
-		return rerrors.Wrap(user_errors.ErrRegisterContainerNotFound)
+		return rerrors.Wrap(user_errors.ErrOnboardingCandidateStale)
 	}
 
 	_, isSidecar := info.Config.Labels[labels.Sidecar]
@@ -716,7 +716,7 @@ func (j *bindExistingContainerJob) Do(ctx context.Context) error {
 	}
 
 	if !found {
-		return rerrors.Wrap(user_errors.ErrRegisterContainerNotFound)
+		return rerrors.Wrap(user_errors.ErrOnboardingCandidateStale)
 	}
 
 	plan, err := resolveBindMountLinks(j.req.GetServiceName(), info.Mounts, j.req.GetBindMountLinks())
@@ -842,7 +842,7 @@ func (j *recreateWithLabelsJob) Do(ctx context.Context) error {
 	}
 
 	if !found || info.Config == nil {
-		return rerrors.Wrap(user_errors.ErrRegisterContainerNotFound)
+		return rerrors.Wrap(user_errors.ErrOnboardingCandidateStale)
 	}
 
 	image := j.container.GetImageName()

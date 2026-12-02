@@ -226,7 +226,7 @@ func (j *linkBindMountsJob) Do(ctx context.Context) error {
 	}
 
 	if !found {
-		return rerrors.Wrap(user_errors.ErrRegisterContainerNotFound)
+		return rerrors.Wrap(user_errors.ErrOnboardingCandidateStale)
 	}
 
 	plan, err := resolveBindMountLinks(j.req.GetServiceName(), info.Mounts, j.req.GetBindMountLinks())

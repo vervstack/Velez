@@ -55,6 +55,10 @@ func Test_VcnClusterStorage(t *testing.T) {
 	nodeA := openVcnStorageNode(t, address, vcnStorageNodeA)
 	nodeB := openVcnStorageNode(t, address, vcnStorageNodeB)
 
+	t.Run("discovers onboarding candidates across nodes", func(t *testing.T) {
+		verifyOnboardingAcrossNodes(t, address, nodeA, nodeB)
+	})
+
 	t.Run("persists network across nodes", func(t *testing.T) {
 		t.Parallel()
 

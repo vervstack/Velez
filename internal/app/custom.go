@@ -29,6 +29,8 @@ import (
 	"go.vervstack.ru/Velez/internal/selfswap"
 	"go.vervstack.ru/Velez/internal/service"
 	"go.vervstack.ru/Velez/internal/service/service_manager"
+	"go.vervstack.ru/Velez/internal/service/service_manager/container_manager"
+	"go.vervstack.ru/Velez/internal/service/service_manager/onboarding"
 	"go.vervstack.ru/Velez/internal/service/service_manager/vcn"
 	"go.vervstack.ru/Velez/internal/storage"
 	"go.vervstack.ru/Velez/internal/storage/local_storage"
@@ -82,6 +84,7 @@ type Custom struct {
 	// JobsEngine - durable, resumable task/job engine (see internal/jobs)
 	JobsEngine  jobs.Engine
 	VcnNetworks *vcn.Service
+	onboarding  *onboarding.Service
 	// Api implementation
 	ApiGrpcImpl              *velez_api_impl.Impl
 	ControlPlaneApiImpl      *control_plane_api_impl.Impl
@@ -196,7 +199,13 @@ func (c *Custom) Init(a *App) (err error) {
 
 	c.VcnNetworks = vcn.New(c.Services.StorageContainer(), runtimeResolver, c.NodeClients, c.JobsEngine)
 
+	scanner := container_manager.NewOnboardingScanner(
+		c.Services.StorageContainer(), runtimeResolver, c.NodeClients.Docker().Host())
+
+	c.onboarding = onboarding.New(c.Services.StorageContainer(), scanner, c.JobsEngine)
+
 	registry := jobs.NewRegistry()
+	registry.Register(jobs.NewDiscoverOnboardingCandidatesHandler(scanner))
 	registry.Register(jobs.NewCreateSmerdHandler(
 		c.NodeClients, c.Services.ConfigurationService(), runtimeResolver, c.Services.AddressBook()))
 	registry.Register(jobs.NewCreateServiceHandler(c.ClusterClients.StateManager()))
@@ -420,7 +429,7 @@ func (c *Custom) InitApiServer(a *App) error {
 	c.ApiGrpcImpl = velez_api_impl.NewImpl(a.Cfg, c.Services, c.JobsEngine)
 	c.ControlPlaneApiImpl = control_plane_api_impl.New(c.Services, c.JobsEngine, c.VcnNetworks)
 	c.VpnApiImpl = vcn_api_impl.New(c.ClusterClients, c.JobsEngine, c.VcnNetworks, c.VcnNetworks)
-	c.ServiceApiImpl = service_api_impl.New(c.Services, c.JobsEngine)
+	c.ServiceApiImpl = service_api_impl.New(c.Services, c.JobsEngine, c.onboarding)
 
 	upgradeWatcher := jobs.NewServiceUpgradeWatcher(c.ClusterClients.StateManager(), c.JobsEngine)
 

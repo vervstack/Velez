@@ -259,6 +259,10 @@ func (j *verifyPgLoginJob) Do(ctx context.Context) error {
 		return rerrors.Wrap(err)
 	}
 
+	if !isRunningOnboardingSource(info.State) {
+		return rerrors.Wrap(user_errors.ErrOnboardingCandidateStale)
+	}
+
 	login, err := loadPgLogin(ctx, j.secrets, parser.ToDockerEnv(info.Config.Env), j.req, j.pg, false)
 	if err != nil {
 		return rerrors.Wrap(err)
@@ -318,7 +322,7 @@ func inspectRegisteredContainer(
 	}
 
 	if !found || info.Config == nil {
-		return container.InspectResponse{}, rerrors.Wrap(user_errors.ErrRegisterContainerNotFound)
+		return container.InspectResponse{}, rerrors.Wrap(user_errors.ErrOnboardingCandidateStale)
 	}
 
 	return info, nil

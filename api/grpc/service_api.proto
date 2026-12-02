@@ -56,6 +56,13 @@ service ServiceApi {
     };
   }
 
+  rpc ListOnboardingCandidates(ListOnboardingCandidates.Request) returns (ListOnboardingCandidates.Response) {
+    option (google.api.http) = {
+      post: "/api/service/onboarding_candidates/list"
+      body: "*"
+    };
+  }
+
   rpc StopService(StopService.Request) returns (StopService.Response) {
     option (google.api.http) = {
       post: "/api/service/stop"
@@ -496,3 +503,20 @@ message GetVervonomicon {
   }
 }
 
+message ListOnboardingCandidates {
+  message Request {}
+
+  message Response {
+    repeated OnboardingCandidate candidates = 1;
+  }
+}
+
+message OnboardingCandidate {
+  string container_id = 1;
+  string container_name = 2;
+  string image = 3;
+  string node_name = 4;
+  string environment = 5;
+  // postgres, registry, gitlab_runner, github_runner, or webserver.
+  string service_type = 6;
+}

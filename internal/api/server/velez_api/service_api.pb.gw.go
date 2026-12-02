@@ -170,6 +170,33 @@ func local_request_ServiceApi_ListServices_0(ctx context.Context, marshaler runt
 	return msg, metadata, err
 }
 
+func request_ServiceApi_ListOnboardingCandidates_0(ctx context.Context, marshaler runtime.Marshaler, client ServiceApiClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+	var (
+		protoReq ListOnboardingCandidates_Request
+		metadata runtime.ServerMetadata
+	)
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
+	}
+	if req.Body != nil {
+		_, _ = io.Copy(io.Discard, req.Body)
+	}
+	msg, err := client.ListOnboardingCandidates(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	return msg, metadata, err
+}
+
+func local_request_ServiceApi_ListOnboardingCandidates_0(ctx context.Context, marshaler runtime.Marshaler, server ServiceApiServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+	var (
+		protoReq ListOnboardingCandidates_Request
+		metadata runtime.ServerMetadata
+	)
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
+	}
+	msg, err := server.ListOnboardingCandidates(ctx, &protoReq)
+	return msg, metadata, err
+}
+
 func request_ServiceApi_StopService_0(ctx context.Context, marshaler runtime.Marshaler, client ServiceApiClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
 		protoReq StopService_Request
@@ -519,6 +546,26 @@ func RegisterServiceApiHandlerServer(ctx context.Context, mux *runtime.ServeMux,
 		}
 		forward_ServiceApi_ListServices_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
+	mux.Handle(http.MethodPost, pattern_ServiceApi_ListOnboardingCandidates_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+		ctx, cancel := context.WithCancel(req.Context())
+		defer cancel()
+		var stream runtime.ServerTransportStream
+		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
+		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/velez_api.ServiceApi/ListOnboardingCandidates", runtime.WithHTTPPathPattern("/api/service/onboarding_candidates/list"))
+		if err != nil {
+			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
+			return
+		}
+		resp, md, err := local_request_ServiceApi_ListOnboardingCandidates_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
+		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
+		if err != nil {
+			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
+			return
+		}
+		forward_ServiceApi_ListOnboardingCandidates_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+	})
 	mux.Handle(http.MethodPost, pattern_ServiceApi_StopService_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
@@ -824,6 +871,23 @@ func RegisterServiceApiHandlerClient(ctx context.Context, mux *runtime.ServeMux,
 		}
 		forward_ServiceApi_ListServices_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
+	mux.Handle(http.MethodPost, pattern_ServiceApi_ListOnboardingCandidates_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+		ctx, cancel := context.WithCancel(req.Context())
+		defer cancel()
+		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/velez_api.ServiceApi/ListOnboardingCandidates", runtime.WithHTTPPathPattern("/api/service/onboarding_candidates/list"))
+		if err != nil {
+			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
+			return
+		}
+		resp, md, err := request_ServiceApi_ListOnboardingCandidates_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
+		if err != nil {
+			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
+			return
+		}
+		forward_ServiceApi_ListOnboardingCandidates_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+	})
 	mux.Handle(http.MethodPost, pattern_ServiceApi_StopService_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
@@ -981,35 +1045,37 @@ func RegisterServiceApiHandlerClient(ctx context.Context, mux *runtime.ServeMux,
 }
 
 var (
-	pattern_ServiceApi_CreateService_0          = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "service", "create"}, ""))
-	pattern_ServiceApi_GetService_0             = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "service", "get"}, ""))
-	pattern_ServiceApi_CreateDeploy_0           = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "service", "deploy", "create"}, ""))
-	pattern_ServiceApi_ListDeployments_0        = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "service", "deploy", "list"}, ""))
-	pattern_ServiceApi_ListServices_0           = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "service", "list"}, ""))
-	pattern_ServiceApi_StopService_0            = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "service", "stop"}, ""))
-	pattern_ServiceApi_RestartService_0         = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "service", "restart"}, ""))
-	pattern_ServiceApi_RemoveService_0          = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "service", "remove"}, ""))
-	pattern_ServiceApi_GetServiceMetrics_0      = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "service", "metrics"}, ""))
-	pattern_ServiceApi_GetServiceResources_0    = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "service", "resources"}, ""))
-	pattern_ServiceApi_GetServiceGraph_0        = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "service", "graph"}, ""))
-	pattern_ServiceApi_GetServiceEnvironments_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "service", "environments"}, ""))
-	pattern_ServiceApi_SetServiceProxy_0        = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "service", "proxy", "set"}, ""))
-	pattern_ServiceApi_GetVervonomicon_0        = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "service", "vervonomicon"}, ""))
+	pattern_ServiceApi_CreateService_0            = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "service", "create"}, ""))
+	pattern_ServiceApi_GetService_0               = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "service", "get"}, ""))
+	pattern_ServiceApi_CreateDeploy_0             = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "service", "deploy", "create"}, ""))
+	pattern_ServiceApi_ListDeployments_0          = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "service", "deploy", "list"}, ""))
+	pattern_ServiceApi_ListServices_0             = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "service", "list"}, ""))
+	pattern_ServiceApi_ListOnboardingCandidates_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "service", "onboarding_candidates", "list"}, ""))
+	pattern_ServiceApi_StopService_0              = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "service", "stop"}, ""))
+	pattern_ServiceApi_RestartService_0           = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "service", "restart"}, ""))
+	pattern_ServiceApi_RemoveService_0            = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "service", "remove"}, ""))
+	pattern_ServiceApi_GetServiceMetrics_0        = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "service", "metrics"}, ""))
+	pattern_ServiceApi_GetServiceResources_0      = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "service", "resources"}, ""))
+	pattern_ServiceApi_GetServiceGraph_0          = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "service", "graph"}, ""))
+	pattern_ServiceApi_GetServiceEnvironments_0   = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "service", "environments"}, ""))
+	pattern_ServiceApi_SetServiceProxy_0          = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "service", "proxy", "set"}, ""))
+	pattern_ServiceApi_GetVervonomicon_0          = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "service", "vervonomicon"}, ""))
 )
 
 var (
-	forward_ServiceApi_CreateService_0          = runtime.ForwardResponseMessage
-	forward_ServiceApi_GetService_0             = runtime.ForwardResponseMessage
-	forward_ServiceApi_CreateDeploy_0           = runtime.ForwardResponseMessage
-	forward_ServiceApi_ListDeployments_0        = runtime.ForwardResponseMessage
-	forward_ServiceApi_ListServices_0           = runtime.ForwardResponseMessage
-	forward_ServiceApi_StopService_0            = runtime.ForwardResponseMessage
-	forward_ServiceApi_RestartService_0         = runtime.ForwardResponseMessage
-	forward_ServiceApi_RemoveService_0          = runtime.ForwardResponseMessage
-	forward_ServiceApi_GetServiceMetrics_0      = runtime.ForwardResponseMessage
-	forward_ServiceApi_GetServiceResources_0    = runtime.ForwardResponseMessage
-	forward_ServiceApi_GetServiceGraph_0        = runtime.ForwardResponseMessage
-	forward_ServiceApi_GetServiceEnvironments_0 = runtime.ForwardResponseMessage
-	forward_ServiceApi_SetServiceProxy_0        = runtime.ForwardResponseMessage
-	forward_ServiceApi_GetVervonomicon_0        = runtime.ForwardResponseMessage
+	forward_ServiceApi_CreateService_0            = runtime.ForwardResponseMessage
+	forward_ServiceApi_GetService_0               = runtime.ForwardResponseMessage
+	forward_ServiceApi_CreateDeploy_0             = runtime.ForwardResponseMessage
+	forward_ServiceApi_ListDeployments_0          = runtime.ForwardResponseMessage
+	forward_ServiceApi_ListServices_0             = runtime.ForwardResponseMessage
+	forward_ServiceApi_ListOnboardingCandidates_0 = runtime.ForwardResponseMessage
+	forward_ServiceApi_StopService_0              = runtime.ForwardResponseMessage
+	forward_ServiceApi_RestartService_0           = runtime.ForwardResponseMessage
+	forward_ServiceApi_RemoveService_0            = runtime.ForwardResponseMessage
+	forward_ServiceApi_GetServiceMetrics_0        = runtime.ForwardResponseMessage
+	forward_ServiceApi_GetServiceResources_0      = runtime.ForwardResponseMessage
+	forward_ServiceApi_GetServiceGraph_0          = runtime.ForwardResponseMessage
+	forward_ServiceApi_GetServiceEnvironments_0   = runtime.ForwardResponseMessage
+	forward_ServiceApi_SetServiceProxy_0          = runtime.ForwardResponseMessage
+	forward_ServiceApi_GetVervonomicon_0          = runtime.ForwardResponseMessage
 )

@@ -3,7 +3,6 @@ package jobs
 import (
 	"context"
 	"maps"
-	"strings"
 
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/api/types/mount"
@@ -11,10 +10,10 @@ import (
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
-	"go.vervstack.ru/Velez/internal/clients/node_clients/runtime_policy"
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/labels"
 	"go.vervstack.ru/Velez/internal/service"
+	"go.vervstack.ru/Velez/internal/service/service_manager/container_manager"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
 )
@@ -61,7 +60,7 @@ func (h *onboardWebServerHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 // ValidateWebServerSource checks the live container both when adoption is
 // requested and immediately before applying it.
 func ValidateWebServerSource(info container.InspectResponse) error {
-	if info.State == nil || !info.State.Running || info.State.Paused || info.State.Restarting {
+	if !isRunningOnboardingSource(info.State) {
 		return user_errors.New("the WebServer container must be running")
 	}
 
@@ -74,21 +73,19 @@ func ValidateWebServerSource(info container.InspectResponse) error {
 		return rerrors.Wrap(user_errors.ErrContainerAlreadyLinked)
 	}
 
-	repository := runtime_policy.RepositoryOf(info.Config.Image)
-	image := strings.ToLower(repository[strings.LastIndex(repository, "/")+1:])
-
-	if !strings.Contains(image, "nginx") && !strings.Contains(image, "angie") {
+	if !container_manager.IsWebServerImage(info.Config.Image) {
 		return user_errors.New("the WebServer container must use an nginx or angie image")
 	}
 
-	for _, point := range info.Mounts {
-		isConfigMount := point.Type == mount.TypeBind || point.Type == mount.TypeVolume
-		if point.Destination == domain.WebServerConfigDir && isConfigMount {
-			return nil
-		}
+	if container_manager.HasWebServerConfigMount(info.Mounts) {
+		return nil
 	}
 
 	return user_errors.New("the WebServer container needs a bind mount or volume at " + domain.WebServerConfigDir)
+}
+
+func isRunningOnboardingSource(state *container.State) bool {
+	return state != nil && state.Running && !state.Paused && !state.Restarting
 }
 
 type adoptWebServerJob struct {
@@ -116,12 +113,16 @@ func (j *adoptWebServerJob) Do(ctx context.Context) error {
 	}
 
 	if !found || info.ID != p.GetContainerId() {
-		return rerrors.Wrap(user_errors.ErrRegisterContainerNotFound, p.GetContainerName())
+		return rerrors.Wrap(user_errors.ErrOnboardingCandidateStale)
 	}
 
 	err = ValidateWebServerSource(info)
 	if err != nil {
-		return rerrors.Wrap(err)
+		if rerrors.Is(err, user_errors.ErrContainerAlreadyLinked) {
+			return rerrors.Wrap(err)
+		}
+
+		return rerrors.Wrap(user_errors.ErrOnboardingCandidateStale)
 	}
 
 	overlay := registeredServiceLabels(p.GetName())

@@ -12,14 +12,21 @@ import (
 	"go.vervstack.ru/Velez/internal/service/service_manager/vervonomicon/builtin"
 )
 
-// registerPatternDescriptors maps a builtin descriptor to the register
-// pattern its image is suggested for. registry_ui is not a pattern.
+const (
+	postgresServiceType     = "postgres"
+	registryServiceType     = "registry"
+	githubRunnerServiceType = "github_runner"
+	gitlabRunnerServiceType = "gitlab_runner"
+)
+
+// registerPatternDescriptors maps each register pattern to its builtin
+// descriptor, whose name is also its onboarding service type.
 var (
-	registerPatternDescriptors = map[string]velez_api.ServicePattern{
-		"postgres":      velez_api.ServicePattern_SERVICE_PATTERN_POSTGRES,
-		"registry":      velez_api.ServicePattern_SERVICE_PATTERN_REGISTRY,
-		"github_runner": velez_api.ServicePattern_SERVICE_PATTERN_GITHUB_RUNNER,
-		"gitlab_runner": velez_api.ServicePattern_SERVICE_PATTERN_GITLAB_RUNNER,
+	registerPatternDescriptors = map[velez_api.ServicePattern]string{
+		velez_api.ServicePattern_SERVICE_PATTERN_POSTGRES:      postgresServiceType,
+		velez_api.ServicePattern_SERVICE_PATTERN_REGISTRY:      registryServiceType,
+		velez_api.ServicePattern_SERVICE_PATTERN_GITHUB_RUNNER: githubRunnerServiceType,
+		velez_api.ServicePattern_SERVICE_PATTERN_GITLAB_RUNNER: gitlabRunnerServiceType,
 	}
 
 	patternRepositories = sync.OnceValue(loadPatternRepositories)
@@ -40,7 +47,7 @@ func imageRepositoryName(image string) string {
 func loadPatternRepositories() map[string]velez_api.ServicePattern {
 	repositories := make(map[string]velez_api.ServicePattern, len(registerPatternDescriptors))
 
-	for descriptorName, pattern := range registerPatternDescriptors {
+	for pattern, descriptorName := range registerPatternDescriptors {
 		files, err := builtin.Read(descriptorName)
 		if err != nil {
 			log.Error().Err(rerrors.Wrap(err)).Str("descriptor", descriptorName).Msg("error reading builtin descriptor")

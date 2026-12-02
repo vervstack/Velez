@@ -221,6 +221,10 @@ func (j *verifyRegistryLoginJob) Do(ctx context.Context) error {
 		return nil
 	}
 
+	if !isRunningOnboardingSource(info.State) {
+		return rerrors.Wrap(user_errors.ErrOnboardingCandidateStale)
+	}
+
 	login, err := loadRegistryLogin(ctx, j.secrets, j.registry)
 	if err != nil {
 		return rerrors.Wrap(err)

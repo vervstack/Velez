@@ -24,7 +24,7 @@ groups:
         |Test_Settings_RoundTrip|Test_Settings_PartialUpdate_LeavesOtherFieldUntouched|Test_Settings_AutoUpdateRoundTrip\
         |Test_RegisterContainer_Pg_SingleMode_EnvCredentials|Test_RegisterContainer_Pg_SingleMode_RequestCredentials\
         |Test_RegisterContainer_Pg_LoginFailuresChangeNothing|Test_RegisterContainer_Pg_ClusterMode\
-        |Test_ListContainers_SuggestedPattern|Test_RegisterContainer_Runner_SingleMode\
+        |Test_ListContainers_SuggestedPattern|Test_ListOnboardingCandidates_RegisterPostgres|Test_RegisterContainer_Runner_SingleMode\
         |Test_RegisterContainer_Runner_ClusterMode|Test_RegisterContainer_Runner_SuggestsDefaultsFromContainer\
         |Test_RegisterContainer_Runner_RejectsBadRequests|Test_RegisterContainer_Registry_LoginFailuresChangeNothing\
         |Test_RegisterContainer_Registry_SingleMode|Test_RegisterContainer_Registry_SingleMode_NoAuthNeedsNoCredentials\

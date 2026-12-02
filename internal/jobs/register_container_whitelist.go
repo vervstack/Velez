@@ -82,6 +82,10 @@ func (j *whitelistImageJob) Do(ctx context.Context) error {
 	}
 
 	if !found || info.Config == nil {
+		if targetId == j.req.GetContainerId() {
+			return rerrors.Wrap(user_errors.ErrOnboardingCandidateStale)
+		}
+
 		return rerrors.Wrap(user_errors.ErrRegisterContainerNotFound)
 	}
 

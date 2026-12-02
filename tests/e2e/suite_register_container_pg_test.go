@@ -474,10 +474,10 @@ func Test_ListContainers_SuggestedPattern(t *testing.T) {
 	require.Equal(t, velez_api.ServicePattern_SERVICE_PATTERN_UNSPECIFIED, nginxListed.GetSuggestedPattern())
 }
 
-func startForeignPgWithoutPort(t *testing.T, env *TestEnvironment, name string) {
+func startForeignPgWithoutPort(t *testing.T, env *TestEnvironment, name string) string {
 	t.Helper()
 
-	dockerClient := env.DockerClient()
+	dockerClient := env.ManagedDockerClient()
 
 	pullPgImage(t, dockerClient)
 
@@ -494,4 +494,6 @@ func startForeignPgWithoutPort(t *testing.T, env *TestEnvironment, name string) 
 
 	err = dockerClient.ContainerStart(t.Context(), created.ID, container.StartOptions{})
 	require.NoError(t, err)
+
+	return created.ID
 }

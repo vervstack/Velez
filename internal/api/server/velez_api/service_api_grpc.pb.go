@@ -19,20 +19,21 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	ServiceApi_CreateService_FullMethodName          = "/velez_api.ServiceApi/CreateService"
-	ServiceApi_GetService_FullMethodName             = "/velez_api.ServiceApi/GetService"
-	ServiceApi_CreateDeploy_FullMethodName           = "/velez_api.ServiceApi/CreateDeploy"
-	ServiceApi_ListDeployments_FullMethodName        = "/velez_api.ServiceApi/ListDeployments"
-	ServiceApi_ListServices_FullMethodName           = "/velez_api.ServiceApi/ListServices"
-	ServiceApi_StopService_FullMethodName            = "/velez_api.ServiceApi/StopService"
-	ServiceApi_RestartService_FullMethodName         = "/velez_api.ServiceApi/RestartService"
-	ServiceApi_RemoveService_FullMethodName          = "/velez_api.ServiceApi/RemoveService"
-	ServiceApi_GetServiceMetrics_FullMethodName      = "/velez_api.ServiceApi/GetServiceMetrics"
-	ServiceApi_GetServiceResources_FullMethodName    = "/velez_api.ServiceApi/GetServiceResources"
-	ServiceApi_GetServiceGraph_FullMethodName        = "/velez_api.ServiceApi/GetServiceGraph"
-	ServiceApi_GetServiceEnvironments_FullMethodName = "/velez_api.ServiceApi/GetServiceEnvironments"
-	ServiceApi_SetServiceProxy_FullMethodName        = "/velez_api.ServiceApi/SetServiceProxy"
-	ServiceApi_GetVervonomicon_FullMethodName        = "/velez_api.ServiceApi/GetVervonomicon"
+	ServiceApi_CreateService_FullMethodName            = "/velez_api.ServiceApi/CreateService"
+	ServiceApi_GetService_FullMethodName               = "/velez_api.ServiceApi/GetService"
+	ServiceApi_CreateDeploy_FullMethodName             = "/velez_api.ServiceApi/CreateDeploy"
+	ServiceApi_ListDeployments_FullMethodName          = "/velez_api.ServiceApi/ListDeployments"
+	ServiceApi_ListServices_FullMethodName             = "/velez_api.ServiceApi/ListServices"
+	ServiceApi_ListOnboardingCandidates_FullMethodName = "/velez_api.ServiceApi/ListOnboardingCandidates"
+	ServiceApi_StopService_FullMethodName              = "/velez_api.ServiceApi/StopService"
+	ServiceApi_RestartService_FullMethodName           = "/velez_api.ServiceApi/RestartService"
+	ServiceApi_RemoveService_FullMethodName            = "/velez_api.ServiceApi/RemoveService"
+	ServiceApi_GetServiceMetrics_FullMethodName        = "/velez_api.ServiceApi/GetServiceMetrics"
+	ServiceApi_GetServiceResources_FullMethodName      = "/velez_api.ServiceApi/GetServiceResources"
+	ServiceApi_GetServiceGraph_FullMethodName          = "/velez_api.ServiceApi/GetServiceGraph"
+	ServiceApi_GetServiceEnvironments_FullMethodName   = "/velez_api.ServiceApi/GetServiceEnvironments"
+	ServiceApi_SetServiceProxy_FullMethodName          = "/velez_api.ServiceApi/SetServiceProxy"
+	ServiceApi_GetVervonomicon_FullMethodName          = "/velez_api.ServiceApi/GetVervonomicon"
 )
 
 // ServiceApiClient is the client API for ServiceApi service.
@@ -52,6 +53,7 @@ type ServiceApiClient interface {
 	CreateDeploy(ctx context.Context, in *CreateDeploy_Request, opts ...grpc.CallOption) (*CreateDeploy_Response, error)
 	ListDeployments(ctx context.Context, in *ListDeployments_Request, opts ...grpc.CallOption) (*ListDeployments_Response, error)
 	ListServices(ctx context.Context, in *ListServices_Request, opts ...grpc.CallOption) (*ListServices_Response, error)
+	ListOnboardingCandidates(ctx context.Context, in *ListOnboardingCandidates_Request, opts ...grpc.CallOption) (*ListOnboardingCandidates_Response, error)
 	StopService(ctx context.Context, in *StopService_Request, opts ...grpc.CallOption) (*StopService_Response, error)
 	RestartService(ctx context.Context, in *RestartService_Request, opts ...grpc.CallOption) (*RestartService_Response, error)
 	RemoveService(ctx context.Context, in *RemoveService_Request, opts ...grpc.CallOption) (*RemoveService_Response, error)
@@ -118,6 +120,16 @@ func (c *serviceApiClient) ListServices(ctx context.Context, in *ListServices_Re
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ListServices_Response)
 	err := c.cc.Invoke(ctx, ServiceApi_ListServices_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *serviceApiClient) ListOnboardingCandidates(ctx context.Context, in *ListOnboardingCandidates_Request, opts ...grpc.CallOption) (*ListOnboardingCandidates_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListOnboardingCandidates_Response)
+	err := c.cc.Invoke(ctx, ServiceApi_ListOnboardingCandidates_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -231,6 +243,7 @@ type ServiceApiServer interface {
 	CreateDeploy(context.Context, *CreateDeploy_Request) (*CreateDeploy_Response, error)
 	ListDeployments(context.Context, *ListDeployments_Request) (*ListDeployments_Response, error)
 	ListServices(context.Context, *ListServices_Request) (*ListServices_Response, error)
+	ListOnboardingCandidates(context.Context, *ListOnboardingCandidates_Request) (*ListOnboardingCandidates_Response, error)
 	StopService(context.Context, *StopService_Request) (*StopService_Response, error)
 	RestartService(context.Context, *RestartService_Request) (*RestartService_Response, error)
 	RemoveService(context.Context, *RemoveService_Request) (*RemoveService_Response, error)
@@ -267,6 +280,9 @@ func (UnimplementedServiceApiServer) ListDeployments(context.Context, *ListDeplo
 }
 func (UnimplementedServiceApiServer) ListServices(context.Context, *ListServices_Request) (*ListServices_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListServices not implemented")
+}
+func (UnimplementedServiceApiServer) ListOnboardingCandidates(context.Context, *ListOnboardingCandidates_Request) (*ListOnboardingCandidates_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListOnboardingCandidates not implemented")
 }
 func (UnimplementedServiceApiServer) StopService(context.Context, *StopService_Request) (*StopService_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method StopService not implemented")
@@ -402,6 +418,24 @@ func _ServiceApi_ListServices_Handler(srv interface{}, ctx context.Context, dec 
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(ServiceApiServer).ListServices(ctx, req.(*ListServices_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _ServiceApi_ListOnboardingCandidates_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListOnboardingCandidates_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ServiceApiServer).ListOnboardingCandidates(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ServiceApi_ListOnboardingCandidates_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ServiceApiServer).ListOnboardingCandidates(ctx, req.(*ListOnboardingCandidates_Request))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -594,6 +628,10 @@ var ServiceApi_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ListServices",
 			Handler:    _ServiceApi_ListServices_Handler,
+		},
+		{
+			MethodName: "ListOnboardingCandidates",
+			Handler:    _ServiceApi_ListOnboardingCandidates_Handler,
 		},
 		{
 			MethodName: "StopService",

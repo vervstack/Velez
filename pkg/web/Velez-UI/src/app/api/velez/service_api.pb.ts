@@ -325,6 +325,23 @@ export type GetVervonomiconResponse = {
 
 export type GetVervonomicon = Record<string, never>;
 
+export type ListOnboardingCandidatesRequest = Record<string, never>;
+
+export type ListOnboardingCandidatesResponse = {
+  candidates?: OnboardingCandidate[];
+};
+
+export type ListOnboardingCandidates = Record<string, never>;
+
+export type OnboardingCandidate = {
+  containerId?: string;
+  containerName?: string;
+  image?: string;
+  nodeName?: string;
+  environment?: string;
+  serviceType?: string;
+};
+
 export class ServiceApi {
   static CreateService(this:void, req: CreateServiceRequest, initReq?: fm.InitReq): Promise<CreateServiceResponse> {
     return fm.fetchRequest<CreateServiceResponse>(`/api/service/create`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
@@ -340,6 +357,9 @@ export class ServiceApi {
   }
   static ListServices(this:void, req: ListServicesRequest, initReq?: fm.InitReq): Promise<ListServicesResponse> {
     return fm.fetchRequest<ListServicesResponse>(`/api/service/list`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static ListOnboardingCandidates(this:void, req: ListOnboardingCandidatesRequest, initReq?: fm.InitReq): Promise<ListOnboardingCandidatesResponse> {
+    return fm.fetchRequest<ListOnboardingCandidatesResponse>(`/api/service/onboarding_candidates/list`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
   }
   static StopService(this:void, req: StopServiceRequest, initReq?: fm.InitReq): Promise<StopServiceResponse> {
     return fm.fetchRequest<StopServiceResponse>(`/api/service/stop`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});

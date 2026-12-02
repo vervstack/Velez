@@ -48,6 +48,9 @@ const (
 
 	dockerContainerStatusRunning = "running"
 
+	nanoCpusPerCore = 1_000_000_000
+	bytesPerMiB     = 1024 * 1024
+
 	// dockerSocketPath is bind-mounted into a container only when
 	// dockerSocketAccessor.GetAllowDockerSocket() is true - see
 	// createContainerJob.Do.
@@ -745,10 +748,15 @@ func (j *createContainerJob) Do(ctx context.Context) error {
 		restartPolicy = container.RestartPolicy{Name: container.RestartPolicyAlways}
 	}
 
+	hardware := req.GetHardware()
 	hostCfg := &container.HostConfig{
 		PortBindings:  portBindings,
 		Mounts:        mounts,
 		RestartPolicy: restartPolicy,
+		Resources: container.Resources{
+			NanoCPUs: int64(float64(hardware.GetCpu()) * nanoCpusPerCore),
+			Memory:   int64(hardware.GetRamMb()) * bytesPerMiB,
+		},
 	}
 	parser.ApplyElevatedAccess(hostCfg, req.GetSettings().GetElevatedAccess())
 

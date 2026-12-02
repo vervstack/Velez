@@ -20,14 +20,17 @@ vi.mock("@/processes/queries/s3.ts", () => ({useListS3InstancesQuery: vi.fn()}))
 vi.mock(
     "@/dialogs/CreateServiceDialog/screens/RegistryScreen/components/RegistryDeployProgressScreen/RegistryDeployProgressScreen.tsx",
     () => ({
-        default: vi.fn(({onBack}: { onBack(): void }) => (
+        default: vi.fn(({start, onBack}: { start(): Promise<unknown>, onBack(): void }) => (
             <>
                 <span>progress screen</span>
+                <Button onClick={() => void start()}>start task</Button>
                 <Button onClick={onBack}>back to form</Button>
             </>
         )),
     }),
 )
+
+type RegistryMutation = ReturnType<typeof CreateRegistryInstanceMutation>
 
 function renderScreen() {
     const CloseDialog = vi.fn()
@@ -46,10 +49,12 @@ function renderScreen() {
         {data: {instances: [{name: "s3-main"}]}} as Partial<ReturnType<typeof useListS3InstancesQuery>> as
             ReturnType<typeof useListS3InstancesQuery>
     )
-    const mutateAsync = vi.fn()
+    const mutateAsync = vi.fn<RegistryMutation["mutateAsync"]>().mockResolvedValue({
+        entityId: "my-registry",
+        action: "create_registry_instance",
+    })
     vi.mocked(CreateRegistryInstanceMutation).mockReturnValue(
-        {mutateAsync, isPending: false} as Partial<ReturnType<typeof CreateRegistryInstanceMutation>> as
-            ReturnType<typeof CreateRegistryInstanceMutation>
+        {mutateAsync, isPending: false} as Partial<RegistryMutation> as RegistryMutation
     )
 
     const onBusyChange = vi.fn()
@@ -89,6 +94,28 @@ describe("RegistryScreen", () => {
 
         expect(screen.getByText("progress screen")).toBeInTheDocument()
         expect(screen.queryByRole("button", {name: "Create"})).not.toBeInTheDocument()
+    })
+
+    it("requests automatic assignment when the exposed port is whitespace", () => {
+        const {mutateAsync} = renderScreen()
+        fireEvent.change(screen.getByRole("textbox"), {target: {value: "my-registry"}})
+        fireEvent.click(screen.getByRole("checkbox", {name: "Expose port"}))
+
+        const port = screen.getByRole("textbox", {name: "Port"})
+        const create = screen.getByRole("button", {name: "Create"})
+        fireEvent.change(port, {target: {value: "65536"}})
+
+        expect(port).toBeInvalid()
+        expect(create).toBeDisabled()
+
+        fireEvent.change(port, {target: {value: "  "}})
+        expect(port).toHaveAccessibleDescription("Automatically assigned")
+        expect(create).toBeEnabled()
+        fireEvent.click(create)
+        fireEvent.click(screen.getByRole("button", {name: "start task"}))
+
+        expect(mutateAsync).toHaveBeenCalledOnce()
+        expect(mutateAsync.mock.calls[0][0].exposeToPort).toBeUndefined()
     })
 
     it("shows the name error and keeps Create disabled when the name is invalid", () => {

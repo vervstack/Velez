@@ -1,5 +1,6 @@
 import type {CreateRegistryInstanceRequest} from "@/app/api/velez"
 import {validateInstanceName} from "@/processes/mappings/instanceName.ts"
+import {parsePortExposure} from "@/widgets/PortExposure/processes/parsePortExposure.ts"
 import {
     buildRegistryS3Storage,
     RegistryStorageState,
@@ -22,11 +23,14 @@ export function buildCreateRegistryInstanceRequest(
     const trimmedName = form.name.trim()
     if (!trimmedName || validateInstanceName(trimmedName)) return null
 
+    const port = form.exposePort ? parsePortExposure(form.port) : undefined
+    if (port === null) return null
+
     return {
         name: trimmedName,
         environment: form.environment || undefined,
         box: form.box,
-        exposeToPort: form.exposePort && form.port.trim() ? Number(form.port.trim()) : undefined,
+        exposeToPort: port,
         ownerService: form.ownerService || undefined,
         enableUi: form.enableUi,
         s3Storage: buildRegistryS3Storage(form.storage),

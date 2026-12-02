@@ -1,0 +1,36 @@
+.PortExposureContainer {
+    & .CollapseWrapper {
+        display: grid;
+        grid-template-rows: 0fr;
+        visibility: hidden;
+        transition: grid-template-rows 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s linear 0.25s;
+
+        &.Open {
+            grid-template-rows: 1fr;
+            visibility: visible;
+            transition: grid-template-rows 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s;
+        }
+    }
+
+    & .ContentWrapper {
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    & .Field {
+        margin-top: 0.875rem;
+    }
+
+    & .Description {
+        margin: 0.25rem 0 0;
+        font-size: 0.75rem;
+        color: var(--fg-dim);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        & .CollapseWrapper,
+        & .CollapseWrapper.Open {
+            transition: none;
+        }
+    }
+}

@@ -36,11 +36,19 @@ describe("buildCreateS3InstanceRequest", () => {
         })
     })
 
-    it("sends the port only when exposing is on and a port is typed", () => {
-        expect(buildCreateS3InstanceRequest({...BASE, isPortExposed: true, port: "3900"})?.exposeToPort).toBe(3900)
-        expect(buildCreateS3InstanceRequest({...BASE, isPortExposed: true, port: ""})?.exposeToPort).toBeUndefined()
-        expect(buildCreateS3InstanceRequest({...BASE, isPortExposed: false, port: "3900"})?.exposeToPort)
-            .toBeUndefined()
+    it.each([
+        {isPortExposed: false, port: "65536", expected: undefined},
+        {isPortExposed: true, port: "", expected: undefined},
+        {isPortExposed: true, port: "  ", expected: undefined},
+        {isPortExposed: true, port: "1", expected: 1},
+        {isPortExposed: true, port: "65535", expected: 65535},
+    ])("maps port $port with exposure $isPortExposed to $expected", ({isPortExposed, port, expected}) => {
+        expect(buildCreateS3InstanceRequest({...BASE, isPortExposed, port}))
+            .toMatchObject({name: "main", exposeToPort: expected})
+    })
+
+    it.each(["0", "-1", "1.5", "1e2", "65536"])("rejects invalid exposed port %s", (port) => {
+        expect(buildCreateS3InstanceRequest({...BASE, isPortExposed: true, port})).toBeNull()
     })
 
     it("forwards the region and the web UI flag", () => {

@@ -336,6 +336,231 @@
         ]
       }
     },
+    "/api/vcn/peers/remove": {
+      "post": {
+        "operationId": "VcnApi_RemoveVcnPeer",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiRemoveVcnPeerResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiRemoveVcnPeerRequest"
+            }
+          }
+        ],
+        "tags": [
+          "VcnApi"
+        ]
+      }
+    },
+    "/api/vcn/preauth_keys/expire": {
+      "post": {
+        "operationId": "VcnApi_ExpireVcnPreauthKey",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiExpireVcnPreauthKeyResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiExpireVcnPreauthKeyRequest"
+            }
+          }
+        ],
+        "tags": [
+          "VcnApi"
+        ]
+      }
+    },
+    "/api/vcn/preauth_keys/list": {
+      "post": {
+        "operationId": "VcnApi_ListVcnPreauthKeys",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiListVcnPreauthKeysResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiListVcnPreauthKeysRequest"
+            }
+          }
+        ],
+        "tags": [
+          "VcnApi"
+        ]
+      }
+    },
+    "/api/vcn/preauth_keys/new": {
+      "post": {
+        "operationId": "VcnApi_CreateVcnPreauthKey",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiCreateVcnPreauthKeyResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiCreateVcnPreauthKeyRequest"
+            }
+          }
+        ],
+        "tags": [
+          "VcnApi"
+        ]
+      }
+    },
+    "/api/vcn/routes/delete": {
+      "post": {
+        "summary": "Revokes approval. A node may continue to advertise the route.",
+        "operationId": "VcnApi_DeleteVcnRoute",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiDeleteVcnRouteResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiDeleteVcnRouteRequest"
+            }
+          }
+        ],
+        "tags": [
+          "VcnApi"
+        ]
+      }
+    },
+    "/api/vcn/routes/list": {
+      "post": {
+        "operationId": "VcnApi_ListVcnRoutes",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiListVcnRoutesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiListVcnRoutesRequest"
+            }
+          }
+        ],
+        "tags": [
+          "VcnApi"
+        ]
+      }
+    },
+    "/api/vcn/routes/set_enabled": {
+      "post": {
+        "operationId": "VcnApi_SetVcnRouteEnabled",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiSetVcnRouteEnabledResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiSetVcnRouteEnabledRequest"
+            }
+          }
+        ],
+        "tags": [
+          "VcnApi"
+        ]
+      }
+    },
     "/api/vcn/services/connect": {
       "post": {
         "operationId": "VcnApi_ConnectService",
@@ -536,6 +761,36 @@
         }
       }
     },
+    "velez_apiCreateVcnPreauthKeyRequest": {
+      "type": "object",
+      "properties": {
+        "networkId": {
+          "type": "string"
+        },
+        "namespaceId": {
+          "type": "string"
+        },
+        "reusable": {
+          "type": "boolean"
+        },
+        "ephemeral": {
+          "type": "boolean"
+        },
+        "expirationSeconds": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Defaults to one hour when omitted."
+        }
+      }
+    },
+    "velez_apiCreateVcnPreauthKeyResponse": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/definitions/velez_apiVcnPreauthKey"
+        }
+      }
+    },
     "velez_apiDeleteVcnNamespaceRequest": {
       "type": "object",
       "properties": {
@@ -545,6 +800,20 @@
       }
     },
     "velez_apiDeleteVcnNamespaceResponse": {
+      "type": "object"
+    },
+    "velez_apiDeleteVcnRouteRequest": {
+      "type": "object",
+      "properties": {
+        "networkId": {
+          "type": "string"
+        },
+        "routeId": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiDeleteVcnRouteResponse": {
       "type": "object"
     },
     "velez_apiDropVcnNetworkRequest": {
@@ -570,6 +839,23 @@
       }
     },
     "velez_apiExpireNetworkApiKeyResponse": {
+      "type": "object"
+    },
+    "velez_apiExpireVcnPreauthKeyRequest": {
+      "type": "object",
+      "properties": {
+        "networkId": {
+          "type": "string"
+        },
+        "namespaceId": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiExpireVcnPreauthKeyResponse": {
       "type": "object"
     },
     "velez_apiGetVcnNetworkResponse": {
@@ -666,6 +952,49 @@
         }
       }
     },
+    "velez_apiListVcnPreauthKeysRequest": {
+      "type": "object",
+      "properties": {
+        "networkId": {
+          "type": "string"
+        },
+        "namespaceId": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiListVcnPreauthKeysResponse": {
+      "type": "object",
+      "properties": {
+        "keys": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiVcnPreauthKey"
+          }
+        }
+      }
+    },
+    "velez_apiListVcnRoutesRequest": {
+      "type": "object",
+      "properties": {
+        "networkId": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiListVcnRoutesResponse": {
+      "type": "object",
+      "properties": {
+        "routes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiVcnRoute"
+          }
+        }
+      }
+    },
     "velez_apiNamespace": {
       "type": "object",
       "properties": {
@@ -696,6 +1025,37 @@
           "format": "date-time"
         }
       }
+    },
+    "velez_apiRemoveVcnPeerRequest": {
+      "type": "object",
+      "properties": {
+        "networkId": {
+          "type": "string"
+        },
+        "peerId": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiRemoveVcnPeerResponse": {
+      "type": "object"
+    },
+    "velez_apiSetVcnRouteEnabledRequest": {
+      "type": "object",
+      "properties": {
+        "networkId": {
+          "type": "string"
+        },
+        "routeId": {
+          "type": "string"
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "velez_apiSetVcnRouteEnabledResponse": {
+      "type": "object"
     },
     "velez_apiVcnNetwork": {
       "type": "object",
@@ -757,6 +1117,65 @@
           "items": {
             "type": "string"
           }
+        }
+      }
+    },
+    "velez_apiVcnPreauthKey": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string",
+          "description": "The full secret is returned only when the key is created."
+        },
+        "namespaceId": {
+          "type": "string"
+        },
+        "namespaceName": {
+          "type": "string"
+        },
+        "reusable": {
+          "type": "boolean"
+        },
+        "ephemeral": {
+          "type": "boolean"
+        },
+        "used": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expiration": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "velez_apiVcnRoute": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "prefix": {
+          "type": "string"
+        },
+        "advertised": {
+          "type": "boolean"
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Whether Headscale has approved this route."
+        },
+        "nodeId": {
+          "type": "string"
+        },
+        "nodeName": {
+          "type": "string"
         }
       }
     }

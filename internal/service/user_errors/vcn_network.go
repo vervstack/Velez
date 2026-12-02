@@ -9,6 +9,16 @@ var (
 	ErrExternalNetworkRequiresCluster = rerrors.NewUserError(
 		"external networks require cluster mode", codes.FailedPrecondition,
 	)
+	ErrVcnExternalContainerRequired = rerrors.NewUserError(
+		"This operation is unavailable for an external Headscale network", codes.FailedPrecondition,
+	)
+	ErrVcnHeadscaleKeyRejected = rerrors.NewUserError("Headscale rejected this API key", codes.Unauthenticated)
+	ErrVcnHeadscaleUnreachable = rerrors.NewUserError(
+		"Cannot connect to Headscale at this URL", codes.FailedPrecondition,
+	)
+	ErrVcnInvalidRouteId        = rerrors.NewUserError("a valid route ID is required", codes.InvalidArgument)
+	ErrVcnRouteNotFound         = rerrors.NewUserError("VPN route not found", codes.NotFound)
+	ErrVcnInvalidPeerId         = rerrors.NewUserError("a valid peer ID is required", codes.InvalidArgument)
 	ErrVcnNetworkSourceRequired = rerrors.NewUserError("a network source is required", codes.InvalidArgument)
 	ErrVcnInvalidHeadscaleUrl   = rerrors.NewUserError(
 		"a valid HTTP or HTTPS Headscale URL is required", codes.InvalidArgument,

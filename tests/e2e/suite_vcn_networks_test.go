@@ -3,8 +3,10 @@
 package e2e
 
 import (
+	"bytes"
 	"context"
 	"database/sql"
+	"encoding/json"
 	"net/http"
 	"strings"
 	"testing"
@@ -12,6 +14,7 @@ import (
 
 	"github.com/containerd/errdefs"
 	"github.com/docker/docker/api/types/container"
+	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc/codes"
@@ -19,6 +22,7 @@ import (
 	"google.golang.org/grpc/status"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
+	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/patterns"
 	"go.vervstack.ru/Velez/internal/utils/common"
 )
@@ -54,15 +58,178 @@ func Test_VcnNetworks(t *testing.T) {
 
 		req := newExternalVcnNetworkRequest("cluster-external", hs.apiURL, "invalid.vcn-e2e-token")
 		_, err := vpn.CreateNetwork(ctx, req)
-		require.Equal(t, codes.Internal, status.Code(err), "%v", err)
-		require.Contains(t, status.Convert(err).Message(), "listing namespaces, got status: 401")
+		require.Equal(t, codes.Unauthenticated, status.Code(err), "%v", err)
+		require.Equal(t, "Headscale rejected this API key", status.Convert(err).Message())
 
 		require.Empty(t, listVcnNetworks(ctx, t, vpn))
+	})
+
+	t.Run("external rejects unreachable URL", func(t *testing.T) {
+		ctx, cancel := context.WithTimeout(t.Context(), vcnNetworkRequestTimeout)
+		defer cancel()
+
+		req := newExternalVcnNetworkRequest("cluster-external", "http://127.0.0.1:1", hs.apiKey)
+		_, err := vpn.CreateNetwork(ctx, req)
+		require.Equal(t, codes.FailedPrecondition, status.Code(err), "%v", err)
+		require.Equal(t, "Cannot connect to Headscale at this URL", status.Convert(err).Message())
+
+		require.Empty(t, listVcnNetworks(ctx, t, vpn))
+	})
+
+	t.Run("external attach and manage", func(t *testing.T) {
+		testExternalVcnNetwork(t, vpn, hs)
 	})
 
 	t.Run("lifecycle", func(t *testing.T) {
 		testVcnNetworkLifecycle(t, env)
 	})
+}
+
+func testExternalVcnNetwork(t *testing.T, vpn velez_api.VcnApiClient, hs *sharedHeadscaleInstance) {
+	t.Helper()
+
+	ctx, cancel := context.WithTimeout(t.Context(), vcnNetworkLifecycleTimeout)
+	defer cancel()
+
+	req := newExternalVcnNetworkRequest("cluster-external", hs.apiURL, hs.apiKey)
+	created, err := vpn.CreateNetwork(ctx, req)
+	require.NoError(t, err)
+	network := created.GetNetwork()
+	require.NotEmpty(t, network.GetId())
+
+	dropReq := &velez_api.DropVcnNetwork_Request{Id: network.GetId()}
+	t.Cleanup(func() {
+		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), vcnNetworkRequestTimeout)
+		defer cleanupCancel()
+
+		_, dropErr := vpn.DropNetwork(cleanupCtx, dropReq)
+		if status.Code(dropErr) != codes.NotFound {
+			require.NoError(t, dropErr)
+		}
+	})
+
+	getReq := &velez_api.GetVcnNetwork_Request{Id: network.GetId()}
+	t.Run("attach", func(t *testing.T) {
+		details, getErr := vpn.GetNetwork(ctx, getReq)
+		require.NoError(t, getErr)
+		require.Equal(t, "external", details.GetNetwork().GetSource())
+		requireVcnNetworkDetails(t, network, details.GetNetwork())
+	})
+
+	t.Run("preauth keys", func(t *testing.T) {
+		verifyExternalVcnPreauthKeys(ctx, t, vpn, hs, network.GetId())
+	})
+
+	t.Run("routes", func(t *testing.T) {
+		listReq := &velez_api.ListVcnRoutes_Request{NetworkId: network.GetId()}
+		_, listErr := vpn.ListVcnRoutes(ctx, listReq)
+		require.NoError(t, listErr)
+	})
+
+	t.Run("drop detaches", func(t *testing.T) {
+		_, dropErr := vpn.DropNetwork(ctx, dropReq)
+		require.NoError(t, dropErr)
+
+		_, getErr := vpn.GetNetwork(ctx, getReq)
+		require.Equal(t, codes.NotFound, status.Code(getErr), "%v", getErr)
+
+		info, inspectErr := hs.docker.Client().ContainerInspect(ctx, hs.containerID)
+		require.NoError(t, inspectErr)
+		require.NotNil(t, info.State)
+		require.True(t, info.State.Running)
+		require.Equal(t, http.StatusOK, vcnHeadscaleAuthStatus(ctx, t, hs.apiURL, hs.apiKey))
+	})
+}
+
+func verifyExternalVcnPreauthKeys(
+	ctx context.Context, t *testing.T, vpn velez_api.VcnApiClient, hs *sharedHeadscaleInstance, networkId string,
+) {
+	t.Helper()
+
+	namespaceId := createSharedHeadscaleNamespace(ctx, t, hs)
+	const lifetimeSeconds uint32 = 3600
+	expiration := lifetimeSeconds
+	createReq := &velez_api.CreateVcnPreauthKey_Request{
+		NetworkId: networkId, NamespaceId: namespaceId,
+		Reusable: true, Ephemeral: true, ExpirationSeconds: &expiration,
+	}
+
+	created, err := vpn.CreateVcnPreauthKey(ctx, createReq)
+	require.NoError(t, err)
+	key := created.GetKey()
+	require.NotEmpty(t, key.GetId())
+	require.NotEmpty(t, key.GetKey())
+	require.Equal(t, namespaceId, key.GetNamespaceId())
+	require.True(t, key.GetReusable())
+	require.True(t, key.GetEphemeral())
+	require.NotNil(t, key.GetExpiration())
+	require.True(t, key.GetExpiration().AsTime().After(time.Now()))
+
+	listReq := &velez_api.ListVcnPreauthKeys_Request{NetworkId: networkId, NamespaceId: namespaceId}
+	listed, err := vpn.ListVcnPreauthKeys(ctx, listReq)
+	require.NoError(t, err)
+	require.Len(t, listed.GetKeys(), 1)
+	require.Equal(t, key.GetId(), listed.GetKeys()[0].GetId())
+	require.Equal(t, "***", listed.GetKeys()[0].GetKey())
+
+	expireReq := &velez_api.ExpireVcnPreauthKey_Request{
+		NetworkId: networkId, NamespaceId: namespaceId, Key: key.GetKey(),
+	}
+
+	_, err = vpn.ExpireVcnPreauthKey(ctx, expireReq)
+	require.NoError(t, err)
+
+	listed, err = vpn.ListVcnPreauthKeys(ctx, listReq)
+	require.NoError(t, err)
+	require.Len(t, listed.GetKeys(), 1)
+	require.NotNil(t, listed.GetKeys()[0].GetExpiration())
+	require.False(t, listed.GetKeys()[0].GetExpiration().AsTime().After(time.Now()))
+}
+
+func createSharedHeadscaleNamespace(ctx context.Context, t *testing.T, hs *sharedHeadscaleInstance) string {
+	t.Helper()
+
+	user := struct {
+		Name string `json:"name"`
+	}{Name: "vcn-preauth-" + uuid.NewString()[:8]}
+	body, err := json.Marshal(user)
+	require.NoError(t, err)
+
+	url := hs.apiURL + "/api/v1/user"
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(body))
+	require.NoError(t, err)
+	req.Header.Set("Authorization", "Bearer "+hs.apiKey)
+	req.Header.Set("Content-Type", "application/json")
+
+	client := dindHttpClient()
+	resp, err := client.Do(req)
+	require.NoError(t, err)
+	defer common.CloseWithLog(resp.Body.Close, "shared Headscale create namespace response")
+	require.Equal(t, http.StatusOK, resp.StatusCode)
+
+	var created struct {
+		User domain.VcnNamespace `json:"user"`
+	}
+
+	err = json.NewDecoder(resp.Body).Decode(&created)
+	require.NoError(t, err)
+	require.NotEmpty(t, created.User.Id)
+
+	t.Cleanup(func() {
+		cleanupCtx, cancel := context.WithTimeout(context.Background(), vcnNetworkRequestTimeout)
+		defer cancel()
+
+		delReq, delErr := http.NewRequestWithContext(cleanupCtx, http.MethodDelete, url+"/"+created.User.Id, nil)
+		require.NoError(t, delErr)
+		delReq.Header.Set("Authorization", "Bearer "+hs.apiKey)
+
+		deleted, delErr := client.Do(delReq)
+		require.NoError(t, delErr)
+		defer common.CloseWithLog(deleted.Body.Close, "shared Headscale delete namespace response")
+		require.Equal(t, http.StatusOK, deleted.StatusCode)
+	})
+
+	return created.User.Id
 }
 
 func testVcnNetworkLifecycle(t *testing.T, env *TestEnvironment) {
@@ -316,6 +483,8 @@ func connectAndVerifyVcnNetworkPeer(
 
 	require.Equal(t, "--login-server="+network.GetUrl(), loginArg)
 
+	var peerId string
+
 	require.EventuallyWithT(t, func(c *assert.CollectT) {
 		pollCtx, cancel := context.WithTimeout(ctx, vcnNetworkRequestTimeout)
 		defer cancel()
@@ -328,7 +497,20 @@ func connectAndVerifyVcnNetworkPeer(
 		require.Equal(c, peerHost, peer.GetHost())
 		require.NotEmpty(c, peer.GetId())
 		require.NotEmpty(c, peer.GetIpAddresses())
+		peerId = peer.GetId()
 	}, vpnSidecarJoinTimeout, time.Second, "the sidecar must register in the selected named network")
+	stopOpts := container.StopOptions{}
+	err = dockerClient.ContainerStop(ctx, sidecarName, stopOpts)
+	require.NoError(t, err)
+
+	removeReq := &velez_api.RemoveVcnPeer_Request{NetworkId: networkId, PeerId: peerId}
+	_, err = vpn.RemoveVcnPeer(ctx, removeReq)
+	require.NoError(t, err)
+
+	details, err := vpn.GetNetwork(ctx, getReq)
+	require.NoError(t, err)
+	require.Empty(t, details.GetPeers())
+
 }
 
 func newVcnConnectServiceRequest(serviceName, networkId string) *velez_api.ConnectService_Request {

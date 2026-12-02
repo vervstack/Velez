@@ -2,6 +2,8 @@ package vcn
 
 import (
 	"context"
+	"errors"
+	"net/http"
 	"net/url"
 	"strings"
 	"time"
@@ -20,9 +22,10 @@ import (
 )
 
 const (
-	providerHeadscale = "headscale"
-	sourceExternal    = "external"
-	sourceDeployed    = "deployed"
+	providerHeadscale     = "headscale"
+	sourceExternal        = "external"
+	sourceDeployed        = "deployed"
+	headscaleProbeTimeout = 10 * time.Second
 )
 
 type Service struct {
@@ -176,9 +179,9 @@ func (s *Service) createExternal(
 	record.Url = strings.TrimRight(base.String(), "/")
 	record.Token = token
 
-	_, err = headscale.Connect(ctx, record.Url, record.Token)
+	err = probeHeadscale(ctx, record.Url, record.Token)
 	if err != nil {
-		return domain.Network{}, rerrors.Wrap(err, "error verifying Headscale URL and API token")
+		return domain.Network{}, rerrors.Wrap(err)
 	}
 
 	persisted, err := persist(ctx, repo, record)
@@ -202,4 +205,39 @@ func persist(ctx context.Context, repo storage.NetworksStorage, record domain.Ne
 	}
 
 	return record, nil
+}
+
+func probeHeadscale(ctx context.Context, endpoint, token string) error {
+	probeCtx, cancel := context.WithTimeout(ctx, headscaleProbeTimeout)
+	defer cancel()
+
+	_, err := headscale.Connect(probeCtx, endpoint, token)
+	if err == nil {
+		return nil
+	}
+
+	var statusErr *headscale.StatusError
+
+	if errors.As(err, &statusErr) &&
+		(statusErr.Code == http.StatusUnauthorized || statusErr.Code == http.StatusForbidden) {
+		return rerrors.Wrap(user_errors.ErrVcnHeadscaleKeyRejected)
+	}
+
+	var requestErr *headscale.RequestError
+
+	if !errors.Is(err, context.Canceled) &&
+		(errors.As(err, &requestErr) || errors.Is(err, context.DeadlineExceeded)) {
+		return rerrors.Wrap(user_errors.ErrVcnHeadscaleUnreachable)
+	}
+
+	return rerrors.Wrap(err, "error verifying Headscale URL and API token")
+}
+
+// requireHeadscaleContainer guards operations that directly manage the Headscale container.
+func requireHeadscaleContainer(record domain.Network) error {
+	if record.Source == sourceExternal {
+		return rerrors.Wrap(user_errors.ErrVcnExternalContainerRequired)
+	}
+
+	return nil
 }

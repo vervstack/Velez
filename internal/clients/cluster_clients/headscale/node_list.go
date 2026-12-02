@@ -13,17 +13,48 @@ import (
 	"go.vervstack.ru/Velez/internal/utils/common"
 )
 
+type nodeResponse struct {
+	Id              json.Number `json:"id"`
+	Name            string      `json:"name"`
+	GivenName       string      `json:"givenName"`
+	IpAddresses     []string    `json:"ipAddresses"`
+	IsOnline        bool        `json:"online"`
+	AvailableRoutes []string    `json:"availableRoutes"`
+	ApprovedRoutes  []string    `json:"approvedRoutes"`
+}
+
 type listNodesResponse struct {
-	Nodes []struct {
-		Id          json.Number `json:"id"`
-		Name        string      `json:"name"`
-		GivenName   string      `json:"givenName"`
-		IpAddresses []string    `json:"ipAddresses"`
-		IsOnline    bool        `json:"online"`
-	} `json:"nodes"`
+	Nodes []nodeResponse `json:"nodes"`
 }
 
 func (s *Client) ListNodes(ctx context.Context) ([]domain.VcnNode, error) {
+	nodesResp, err := s.listNodes(ctx)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	nodes := make([]domain.VcnNode, len(nodesResp))
+	for i, node := range nodesResp {
+		nodes[i] = domain.VcnNode{
+			Id:          node.Id.String(),
+			Name:        node.displayName(),
+			IpAddresses: node.IpAddresses,
+			IsOnline:    node.IsOnline,
+		}
+	}
+
+	return nodes, nil
+}
+
+func (n nodeResponse) displayName() string {
+	if n.GivenName != "" {
+		return n.GivenName
+	}
+
+	return n.Name
+}
+
+func (s *Client) listNodes(ctx context.Context) ([]nodeResponse, error) {
 	//nolint:bodyclose // closed via common.CloseWithLog below
 	resp, err := s.doAPIRequest(ctx, http.MethodGet, nodeURI, nil)
 	if err != nil {
@@ -40,22 +71,7 @@ func (s *Client) ListNodes(ctx context.Context) ([]domain.VcnNode, error) {
 			return nil, rerrors.Wrap(err, "error decoding response")
 		}
 
-		nodes := make([]domain.VcnNode, len(nodesResp.Nodes))
-		for i, node := range nodesResp.Nodes {
-			name := node.GivenName
-			if name == "" {
-				name = node.Name
-			}
-
-			nodes[i] = domain.VcnNode{
-				Id:          node.Id.String(),
-				Name:        name,
-				IpAddresses: node.IpAddresses,
-				IsOnline:    node.IsOnline,
-			}
-		}
-
-		return nodes, nil
+		return nodesResp.Nodes, nil
 	}
 
 	return nil, rerrors.Wrap(

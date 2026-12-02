@@ -18,6 +18,7 @@ const (
 // provider is scoped to one network. Its node, key and registration operations
 // have no dependency on where the provider is hosted.
 type provider interface {
+	networkManagementProvider
 	ListNodes(ctx context.Context) ([]domain.VcnNode, error)
 	ListApiKeys(ctx context.Context) ([]domain.VcnApiKey, error)
 	IssueApiKey(ctx context.Context) (string, error)
@@ -27,6 +28,16 @@ type provider interface {
 	CreateNamespace(ctx context.Context, name string) (domain.VcnNamespace, error)
 	GetClientAuthKey(ctx context.Context, req domain.GetVcnAuthKeyReq) (domain.VcnAuthKey, error)
 	IssueClientKey(ctx context.Context, req domain.IssueClientKey) (string, error)
+}
+
+type networkManagementProvider interface {
+	ListRoutes(ctx context.Context) ([]domain.VcnRoute, error)
+	SetRouteEnabled(ctx context.Context, routeId string, enabled bool) error
+	DeleteRoute(ctx context.Context, routeId string) error
+	ListPreauthKeys(ctx context.Context, namespaceId string) ([]domain.VcnPreauthKey, error)
+	CreatePreauthKey(ctx context.Context, req domain.CreatePreauthKeyReq) (domain.VcnPreauthKey, error)
+	ExpirePreauthKey(ctx context.Context, namespaceId, key string) error
+	RemoveNode(ctx context.Context, peerId string) error
 }
 
 func (s *Service) Peers(ctx context.Context, id string) ([]domain.VcnNode, error) {

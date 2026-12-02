@@ -20,13 +20,20 @@ type Impl struct {
 	vpnService cluster_clients.VervClosedNetworkClient
 	jobsEngine jobs.Engine
 	networks   service.VcnService
+	management service.VcnManagementService
 }
 
-func New(cluster cluster_clients.ClusterClients, jobsEngine jobs.Engine, networks service.VcnService) *Impl {
+func New(
+	cluster cluster_clients.ClusterClients,
+	jobsEngine jobs.Engine,
+	networks service.VcnService,
+	management service.VcnManagementService,
+) *Impl {
 	return &Impl{
 		vpnService: cluster.Vpn(),
 		jobsEngine: jobsEngine,
 		networks:   networks,
+		management: management,
 	}
 }
 

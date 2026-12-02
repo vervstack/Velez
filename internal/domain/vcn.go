@@ -52,3 +52,31 @@ type SetupHeadscaleRequest struct {
 type SetupHeadscaleResponse struct {
 	Token string `json:"token"`
 }
+
+type VcnRoute struct {
+	Id           string
+	Prefix       string
+	IsAdvertised bool
+	IsEnabled    bool
+	NodeId       string
+	NodeName     string
+}
+
+type VcnPreauthKey struct {
+	Id          string
+	Key         string
+	NamespaceId string
+	Namespace   string
+	IsReusable  bool
+	IsEphemeral bool
+	IsUsed      bool
+	CreatedAt   time.Time
+	Expiration  time.Time
+}
+
+type CreatePreauthKeyReq struct {
+	NamespaceId string
+	IsReusable  bool
+	IsEphemeral bool
+	Expiration  *time.Time
+}

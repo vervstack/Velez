@@ -35,7 +35,7 @@ func (s *Client) GetClientAuthKey(ctx context.Context, req domain.GetVcnAuthKeyR
 
 	// endregion
 
-	query := url.Values{"user": {req.NamespaceId}}
+	query := url.Values{userQueryParam: {req.NamespaceId}}
 
 	//nolint:bodyclose // closed via common.CloseWithLog below
 	resp, err := s.doAPIRequest(ctx, http.MethodGet, preAuthKeyURI+"?"+query.Encode(), nil)

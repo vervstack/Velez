@@ -419,7 +419,7 @@ func (c *Custom) InitApiServer(a *App) error {
 
 	c.ApiGrpcImpl = velez_api_impl.NewImpl(a.Cfg, c.Services, c.JobsEngine)
 	c.ControlPlaneApiImpl = control_plane_api_impl.New(c.Services, c.JobsEngine, c.VcnNetworks)
-	c.VpnApiImpl = vcn_api_impl.New(c.ClusterClients, c.JobsEngine, c.VcnNetworks)
+	c.VpnApiImpl = vcn_api_impl.New(c.ClusterClients, c.JobsEngine, c.VcnNetworks, c.VcnNetworks)
 	c.ServiceApiImpl = service_api_impl.New(c.Services, c.JobsEngine)
 
 	upgradeWatcher := jobs.NewServiceUpgradeWatcher(c.ClusterClients.StateManager(), c.JobsEngine)

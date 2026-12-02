@@ -31,6 +31,13 @@ const (
 	VcnApi_DropNetwork_FullMethodName         = "/velez_api.VcnApi/DropNetwork"
 	VcnApi_IssueNetworkApiKey_FullMethodName  = "/velez_api.VcnApi/IssueNetworkApiKey"
 	VcnApi_ExpireNetworkApiKey_FullMethodName = "/velez_api.VcnApi/ExpireNetworkApiKey"
+	VcnApi_ListVcnRoutes_FullMethodName       = "/velez_api.VcnApi/ListVcnRoutes"
+	VcnApi_SetVcnRouteEnabled_FullMethodName  = "/velez_api.VcnApi/SetVcnRouteEnabled"
+	VcnApi_DeleteVcnRoute_FullMethodName      = "/velez_api.VcnApi/DeleteVcnRoute"
+	VcnApi_ListVcnPreauthKeys_FullMethodName  = "/velez_api.VcnApi/ListVcnPreauthKeys"
+	VcnApi_CreateVcnPreauthKey_FullMethodName = "/velez_api.VcnApi/CreateVcnPreauthKey"
+	VcnApi_ExpireVcnPreauthKey_FullMethodName = "/velez_api.VcnApi/ExpireVcnPreauthKey"
+	VcnApi_RemoveVcnPeer_FullMethodName       = "/velez_api.VcnApi/RemoveVcnPeer"
 )
 
 // VcnApiClient is the client API for VcnApi service.
@@ -52,6 +59,14 @@ type VcnApiClient interface {
 	DropNetwork(ctx context.Context, in *DropVcnNetwork_Request, opts ...grpc.CallOption) (*DropVcnNetwork_Response, error)
 	IssueNetworkApiKey(ctx context.Context, in *IssueNetworkApiKey_Request, opts ...grpc.CallOption) (*IssueNetworkApiKey_Response, error)
 	ExpireNetworkApiKey(ctx context.Context, in *ExpireNetworkApiKey_Request, opts ...grpc.CallOption) (*ExpireNetworkApiKey_Response, error)
+	ListVcnRoutes(ctx context.Context, in *ListVcnRoutes_Request, opts ...grpc.CallOption) (*ListVcnRoutes_Response, error)
+	SetVcnRouteEnabled(ctx context.Context, in *SetVcnRouteEnabled_Request, opts ...grpc.CallOption) (*SetVcnRouteEnabled_Response, error)
+	// Revokes approval. A node may continue to advertise the route.
+	DeleteVcnRoute(ctx context.Context, in *DeleteVcnRoute_Request, opts ...grpc.CallOption) (*DeleteVcnRoute_Response, error)
+	ListVcnPreauthKeys(ctx context.Context, in *ListVcnPreauthKeys_Request, opts ...grpc.CallOption) (*ListVcnPreauthKeys_Response, error)
+	CreateVcnPreauthKey(ctx context.Context, in *CreateVcnPreauthKey_Request, opts ...grpc.CallOption) (*CreateVcnPreauthKey_Response, error)
+	ExpireVcnPreauthKey(ctx context.Context, in *ExpireVcnPreauthKey_Request, opts ...grpc.CallOption) (*ExpireVcnPreauthKey_Response, error)
+	RemoveVcnPeer(ctx context.Context, in *RemoveVcnPeer_Request, opts ...grpc.CallOption) (*RemoveVcnPeer_Response, error)
 }
 
 type vcnApiClient struct {
@@ -182,6 +197,76 @@ func (c *vcnApiClient) ExpireNetworkApiKey(ctx context.Context, in *ExpireNetwor
 	return out, nil
 }
 
+func (c *vcnApiClient) ListVcnRoutes(ctx context.Context, in *ListVcnRoutes_Request, opts ...grpc.CallOption) (*ListVcnRoutes_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListVcnRoutes_Response)
+	err := c.cc.Invoke(ctx, VcnApi_ListVcnRoutes_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *vcnApiClient) SetVcnRouteEnabled(ctx context.Context, in *SetVcnRouteEnabled_Request, opts ...grpc.CallOption) (*SetVcnRouteEnabled_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetVcnRouteEnabled_Response)
+	err := c.cc.Invoke(ctx, VcnApi_SetVcnRouteEnabled_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *vcnApiClient) DeleteVcnRoute(ctx context.Context, in *DeleteVcnRoute_Request, opts ...grpc.CallOption) (*DeleteVcnRoute_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteVcnRoute_Response)
+	err := c.cc.Invoke(ctx, VcnApi_DeleteVcnRoute_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *vcnApiClient) ListVcnPreauthKeys(ctx context.Context, in *ListVcnPreauthKeys_Request, opts ...grpc.CallOption) (*ListVcnPreauthKeys_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListVcnPreauthKeys_Response)
+	err := c.cc.Invoke(ctx, VcnApi_ListVcnPreauthKeys_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *vcnApiClient) CreateVcnPreauthKey(ctx context.Context, in *CreateVcnPreauthKey_Request, opts ...grpc.CallOption) (*CreateVcnPreauthKey_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CreateVcnPreauthKey_Response)
+	err := c.cc.Invoke(ctx, VcnApi_CreateVcnPreauthKey_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *vcnApiClient) ExpireVcnPreauthKey(ctx context.Context, in *ExpireVcnPreauthKey_Request, opts ...grpc.CallOption) (*ExpireVcnPreauthKey_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ExpireVcnPreauthKey_Response)
+	err := c.cc.Invoke(ctx, VcnApi_ExpireVcnPreauthKey_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *vcnApiClient) RemoveVcnPeer(ctx context.Context, in *RemoveVcnPeer_Request, opts ...grpc.CallOption) (*RemoveVcnPeer_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RemoveVcnPeer_Response)
+	err := c.cc.Invoke(ctx, VcnApi_RemoveVcnPeer_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // VcnApiServer is the server API for VcnApi service.
 // All implementations must embed UnimplementedVcnApiServer
 // for forward compatibility.
@@ -201,6 +286,14 @@ type VcnApiServer interface {
 	DropNetwork(context.Context, *DropVcnNetwork_Request) (*DropVcnNetwork_Response, error)
 	IssueNetworkApiKey(context.Context, *IssueNetworkApiKey_Request) (*IssueNetworkApiKey_Response, error)
 	ExpireNetworkApiKey(context.Context, *ExpireNetworkApiKey_Request) (*ExpireNetworkApiKey_Response, error)
+	ListVcnRoutes(context.Context, *ListVcnRoutes_Request) (*ListVcnRoutes_Response, error)
+	SetVcnRouteEnabled(context.Context, *SetVcnRouteEnabled_Request) (*SetVcnRouteEnabled_Response, error)
+	// Revokes approval. A node may continue to advertise the route.
+	DeleteVcnRoute(context.Context, *DeleteVcnRoute_Request) (*DeleteVcnRoute_Response, error)
+	ListVcnPreauthKeys(context.Context, *ListVcnPreauthKeys_Request) (*ListVcnPreauthKeys_Response, error)
+	CreateVcnPreauthKey(context.Context, *CreateVcnPreauthKey_Request) (*CreateVcnPreauthKey_Response, error)
+	ExpireVcnPreauthKey(context.Context, *ExpireVcnPreauthKey_Request) (*ExpireVcnPreauthKey_Response, error)
+	RemoveVcnPeer(context.Context, *RemoveVcnPeer_Request) (*RemoveVcnPeer_Response, error)
 	mustEmbedUnimplementedVcnApiServer()
 }
 
@@ -246,6 +339,27 @@ func (UnimplementedVcnApiServer) IssueNetworkApiKey(context.Context, *IssueNetwo
 }
 func (UnimplementedVcnApiServer) ExpireNetworkApiKey(context.Context, *ExpireNetworkApiKey_Request) (*ExpireNetworkApiKey_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ExpireNetworkApiKey not implemented")
+}
+func (UnimplementedVcnApiServer) ListVcnRoutes(context.Context, *ListVcnRoutes_Request) (*ListVcnRoutes_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListVcnRoutes not implemented")
+}
+func (UnimplementedVcnApiServer) SetVcnRouteEnabled(context.Context, *SetVcnRouteEnabled_Request) (*SetVcnRouteEnabled_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetVcnRouteEnabled not implemented")
+}
+func (UnimplementedVcnApiServer) DeleteVcnRoute(context.Context, *DeleteVcnRoute_Request) (*DeleteVcnRoute_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteVcnRoute not implemented")
+}
+func (UnimplementedVcnApiServer) ListVcnPreauthKeys(context.Context, *ListVcnPreauthKeys_Request) (*ListVcnPreauthKeys_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListVcnPreauthKeys not implemented")
+}
+func (UnimplementedVcnApiServer) CreateVcnPreauthKey(context.Context, *CreateVcnPreauthKey_Request) (*CreateVcnPreauthKey_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method CreateVcnPreauthKey not implemented")
+}
+func (UnimplementedVcnApiServer) ExpireVcnPreauthKey(context.Context, *ExpireVcnPreauthKey_Request) (*ExpireVcnPreauthKey_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ExpireVcnPreauthKey not implemented")
+}
+func (UnimplementedVcnApiServer) RemoveVcnPeer(context.Context, *RemoveVcnPeer_Request) (*RemoveVcnPeer_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method RemoveVcnPeer not implemented")
 }
 func (UnimplementedVcnApiServer) mustEmbedUnimplementedVcnApiServer() {}
 func (UnimplementedVcnApiServer) testEmbeddedByValue()                {}
@@ -484,6 +598,132 @@ func _VcnApi_ExpireNetworkApiKey_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _VcnApi_ListVcnRoutes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListVcnRoutes_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VcnApiServer).ListVcnRoutes(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VcnApi_ListVcnRoutes_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VcnApiServer).ListVcnRoutes(ctx, req.(*ListVcnRoutes_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _VcnApi_SetVcnRouteEnabled_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetVcnRouteEnabled_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VcnApiServer).SetVcnRouteEnabled(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VcnApi_SetVcnRouteEnabled_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VcnApiServer).SetVcnRouteEnabled(ctx, req.(*SetVcnRouteEnabled_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _VcnApi_DeleteVcnRoute_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteVcnRoute_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VcnApiServer).DeleteVcnRoute(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VcnApi_DeleteVcnRoute_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VcnApiServer).DeleteVcnRoute(ctx, req.(*DeleteVcnRoute_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _VcnApi_ListVcnPreauthKeys_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListVcnPreauthKeys_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VcnApiServer).ListVcnPreauthKeys(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VcnApi_ListVcnPreauthKeys_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VcnApiServer).ListVcnPreauthKeys(ctx, req.(*ListVcnPreauthKeys_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _VcnApi_CreateVcnPreauthKey_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CreateVcnPreauthKey_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VcnApiServer).CreateVcnPreauthKey(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VcnApi_CreateVcnPreauthKey_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VcnApiServer).CreateVcnPreauthKey(ctx, req.(*CreateVcnPreauthKey_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _VcnApi_ExpireVcnPreauthKey_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ExpireVcnPreauthKey_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VcnApiServer).ExpireVcnPreauthKey(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VcnApi_ExpireVcnPreauthKey_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VcnApiServer).ExpireVcnPreauthKey(ctx, req.(*ExpireVcnPreauthKey_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _VcnApi_RemoveVcnPeer_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RemoveVcnPeer_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VcnApiServer).RemoveVcnPeer(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VcnApi_RemoveVcnPeer_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VcnApiServer).RemoveVcnPeer(ctx, req.(*RemoveVcnPeer_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // VcnApi_ServiceDesc is the grpc.ServiceDesc for VcnApi service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -538,6 +778,34 @@ var VcnApi_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ExpireNetworkApiKey",
 			Handler:    _VcnApi_ExpireNetworkApiKey_Handler,
+		},
+		{
+			MethodName: "ListVcnRoutes",
+			Handler:    _VcnApi_ListVcnRoutes_Handler,
+		},
+		{
+			MethodName: "SetVcnRouteEnabled",
+			Handler:    _VcnApi_SetVcnRouteEnabled_Handler,
+		},
+		{
+			MethodName: "DeleteVcnRoute",
+			Handler:    _VcnApi_DeleteVcnRoute_Handler,
+		},
+		{
+			MethodName: "ListVcnPreauthKeys",
+			Handler:    _VcnApi_ListVcnPreauthKeys_Handler,
+		},
+		{
+			MethodName: "CreateVcnPreauthKey",
+			Handler:    _VcnApi_CreateVcnPreauthKey_Handler,
+		},
+		{
+			MethodName: "ExpireVcnPreauthKey",
+			Handler:    _VcnApi_ExpireVcnPreauthKey_Handler,
+		},
+		{
+			MethodName: "RemoveVcnPeer",
+			Handler:    _VcnApi_RemoveVcnPeer_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

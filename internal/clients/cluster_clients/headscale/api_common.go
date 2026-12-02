@@ -18,7 +18,8 @@ import (
 )
 
 const (
-	authHeader = "Authorization"
+	authHeader     = "Authorization"
+	userQueryParam = "user"
 
 	apiBase = "/api/v1"
 
@@ -64,7 +65,9 @@ func (s *Client) execAPIRequest(r *http.Request) (*http.Response, error) {
 
 	resp, err := apiHttpClient.Do(r)
 	if err != nil {
-		return nil, wrapRequestError(err, "error calling Headscale")
+		requestErr := &RequestError{err: wrapRequestError(err, "error calling Headscale")}
+
+		return nil, rerrors.Wrap(requestErr)
 	}
 
 	return resp, nil

@@ -12,7 +12,7 @@ import (
 )
 
 func (s *Client) RegisterNode(ctx context.Context, req domain.RegisterVcnNodeReq) error {
-	query := url.Values{"user": {req.Username}, "key": {req.Key}}
+	query := url.Values{userQueryParam: {req.Username}, "key": {req.Key}}
 
 	//nolint:bodyclose // closed via common.CloseWithLog below
 	resp, err := s.doAPIRequest(ctx, http.MethodPost, nodeURI+"/register?"+query.Encode(), nil)

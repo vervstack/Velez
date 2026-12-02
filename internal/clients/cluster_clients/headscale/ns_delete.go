@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
+	"strconv"
 
 	"go.redsock.ru/rerrors"
 
@@ -61,7 +62,7 @@ func (s *Client) deleteNamespaceNodes(ctx context.Context, namespaceId string) e
 			continue
 		}
 
-		err = s.deleteNode(ctx, node.Id.String())
+		err = s.RemoveNode(ctx, node.Id.String())
 		if err != nil {
 			return rerrors.Wrap(err, "error deleting node")
 		}
@@ -70,7 +71,14 @@ func (s *Client) deleteNamespaceNodes(ctx context.Context, namespaceId string) e
 	return nil
 }
 
-func (s *Client) deleteNode(ctx context.Context, id string) error {
+func (s *Client) RemoveNode(ctx context.Context, id string) error {
+	nodeId, err := strconv.ParseUint(id, 10, 64)
+	if err != nil || nodeId == 0 {
+		return rerrors.Wrap(user_errors.ErrVcnInvalidPeerId)
+	}
+
+	id = strconv.FormatUint(nodeId, 10)
+
 	//nolint:bodyclose // closed inline below
 	resp, err := s.doAPIRequest(ctx, http.MethodDelete, nodeURI+"/"+id, nil)
 	if err != nil {

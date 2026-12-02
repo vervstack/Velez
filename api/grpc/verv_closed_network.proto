@@ -95,6 +95,56 @@ service VcnApi {
       body: "*",
     };
   }
+
+  rpc ListVcnRoutes(ListVcnRoutes.Request) returns (ListVcnRoutes.Response) {
+    option (google.api.http) = {
+      post: "/api/vcn/routes/list",
+      body: "*",
+    };
+  }
+
+  rpc SetVcnRouteEnabled(SetVcnRouteEnabled.Request) returns (SetVcnRouteEnabled.Response) {
+    option (google.api.http) = {
+      post: "/api/vcn/routes/set_enabled",
+      body: "*",
+    };
+  }
+
+  // Revokes approval. A node may continue to advertise the route.
+  rpc DeleteVcnRoute(DeleteVcnRoute.Request) returns (DeleteVcnRoute.Response) {
+    option (google.api.http) = {
+      post: "/api/vcn/routes/delete",
+      body: "*",
+    };
+  }
+
+  rpc ListVcnPreauthKeys(ListVcnPreauthKeys.Request) returns (ListVcnPreauthKeys.Response) {
+    option (google.api.http) = {
+      post: "/api/vcn/preauth_keys/list",
+      body: "*",
+    };
+  }
+
+  rpc CreateVcnPreauthKey(CreateVcnPreauthKey.Request) returns (CreateVcnPreauthKey.Response) {
+    option (google.api.http) = {
+      post: "/api/vcn/preauth_keys/new",
+      body: "*",
+    };
+  }
+
+  rpc ExpireVcnPreauthKey(ExpireVcnPreauthKey.Request) returns (ExpireVcnPreauthKey.Response) {
+    option (google.api.http) = {
+      post: "/api/vcn/preauth_keys/expire",
+      body: "*",
+    };
+  }
+
+  rpc RemoveVcnPeer(RemoveVcnPeer.Request) returns (RemoveVcnPeer.Response) {
+    option (google.api.http) = {
+      post: "/api/vcn/peers/remove",
+      body: "*",
+    };
+  }
 }
 
 message CreateVcnNamespace {
@@ -256,6 +306,103 @@ message ExpireNetworkApiKey {
   message Request {
     string network_id = 1;
     string prefix = 2;
+  }
+
+  message Response {}
+}
+
+message VcnRoute {
+  string id = 1;
+  string prefix = 2;
+  bool advertised = 3;
+  // Whether Headscale has approved this route.
+  bool enabled = 4;
+  string node_id = 5;
+  string node_name = 6;
+}
+
+message VcnPreauthKey {
+  string id = 1;
+  // The full secret is returned only when the key is created.
+  string key = 2;
+  string namespace_id = 3;
+  string namespace_name = 4;
+  bool reusable = 5;
+  bool ephemeral = 6;
+  bool used = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp expiration = 9;
+}
+
+message ListVcnRoutes {
+  message Request {
+    string network_id = 1;
+  }
+
+  message Response {
+    repeated VcnRoute routes = 1;
+  }
+}
+
+message SetVcnRouteEnabled {
+  message Request {
+    string network_id = 1;
+    string route_id = 2;
+    bool enabled = 3;
+  }
+
+  message Response {}
+}
+
+message DeleteVcnRoute {
+  message Request {
+    string network_id = 1;
+    string route_id = 2;
+  }
+
+  message Response {}
+}
+
+message ListVcnPreauthKeys {
+  message Request {
+    string network_id = 1;
+    string namespace_id = 2;
+  }
+
+  message Response {
+    repeated VcnPreauthKey keys = 1;
+  }
+}
+
+message CreateVcnPreauthKey {
+  message Request {
+    string network_id = 1;
+    string namespace_id = 2;
+    bool reusable = 3;
+    bool ephemeral = 4;
+    // Defaults to one hour when omitted.
+    optional uint32 expiration_seconds = 5;
+  }
+
+  message Response {
+    VcnPreauthKey key = 1;
+  }
+}
+
+message ExpireVcnPreauthKey {
+  message Request {
+    string network_id = 1;
+    string namespace_id = 2;
+    string key = 3;
+  }
+
+  message Response {}
+}
+
+message RemoveVcnPeer {
+  message Request {
+    string network_id = 1;
+    string peer_id = 2;
   }
 
   message Response {}

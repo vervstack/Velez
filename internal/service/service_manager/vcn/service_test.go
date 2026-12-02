@@ -9,6 +9,8 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 
 	"go.vervstack.ru/Velez/internal/clients/node_clients"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
@@ -118,4 +120,19 @@ func networkIds(records []domain.Network) []string {
 	}
 
 	return ids
+}
+
+func TestRequireHeadscaleContainer(t *testing.T) {
+	t.Parallel()
+
+	external := domain.Network{Source: sourceExternal}
+	err := requireHeadscaleContainer(external)
+	require.ErrorIs(t, err, user_errors.ErrVcnExternalContainerRequired)
+	require.Equal(t, codes.FailedPrecondition, status.Code(err))
+	require.Equal(t, "This operation is unavailable for an external Headscale network", status.Convert(err).Message())
+
+	deployed := domain.Network{Source: sourceDeployed}
+
+	err = requireHeadscaleContainer(deployed)
+	require.NoError(t, err)
 }

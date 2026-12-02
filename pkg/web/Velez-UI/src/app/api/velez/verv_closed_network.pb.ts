@@ -185,6 +185,100 @@ export type ExpireNetworkApiKeyResponse = Record<string, never>;
 
 export type ExpireNetworkApiKey = Record<string, never>;
 
+export type VcnRoute = {
+  id?: string;
+  prefix?: string;
+  advertised?: boolean;
+  enabled?: boolean;
+  nodeId?: string;
+  nodeName?: string;
+};
+
+export type VcnPreauthKey = {
+  id?: string;
+  key?: string;
+  namespaceId?: string;
+  namespaceName?: string;
+  reusable?: boolean;
+  ephemeral?: boolean;
+  used?: boolean;
+  createdAt?: GoogleProtobufTimestamp.Timestamp;
+  expiration?: GoogleProtobufTimestamp.Timestamp;
+};
+
+export type ListVcnRoutesRequest = {
+  networkId?: string;
+};
+
+export type ListVcnRoutesResponse = {
+  routes?: VcnRoute[];
+};
+
+export type ListVcnRoutes = Record<string, never>;
+
+export type SetVcnRouteEnabledRequest = {
+  networkId?: string;
+  routeId?: string;
+  enabled?: boolean;
+};
+
+export type SetVcnRouteEnabledResponse = Record<string, never>;
+
+export type SetVcnRouteEnabled = Record<string, never>;
+
+export type DeleteVcnRouteRequest = {
+  networkId?: string;
+  routeId?: string;
+};
+
+export type DeleteVcnRouteResponse = Record<string, never>;
+
+export type DeleteVcnRoute = Record<string, never>;
+
+export type ListVcnPreauthKeysRequest = {
+  networkId?: string;
+  namespaceId?: string;
+};
+
+export type ListVcnPreauthKeysResponse = {
+  keys?: VcnPreauthKey[];
+};
+
+export type ListVcnPreauthKeys = Record<string, never>;
+
+export type CreateVcnPreauthKeyRequest = {
+  networkId?: string;
+  namespaceId?: string;
+  reusable?: boolean;
+  ephemeral?: boolean;
+  expirationSeconds?: number;
+};
+
+export type CreateVcnPreauthKeyResponse = {
+  key?: VcnPreauthKey;
+};
+
+export type CreateVcnPreauthKey = Record<string, never>;
+
+export type ExpireVcnPreauthKeyRequest = {
+  networkId?: string;
+  namespaceId?: string;
+  key?: string;
+};
+
+export type ExpireVcnPreauthKeyResponse = Record<string, never>;
+
+export type ExpireVcnPreauthKey = Record<string, never>;
+
+export type RemoveVcnPeerRequest = {
+  networkId?: string;
+  peerId?: string;
+};
+
+export type RemoveVcnPeerResponse = Record<string, never>;
+
+export type RemoveVcnPeer = Record<string, never>;
+
 export class VcnApi {
   static CreateNamespace(this:void, req: CreateVcnNamespaceRequest, initReq?: fm.InitReq): Promise<CreateVcnNamespaceResponse> {
     return fm.fetchRequest<CreateVcnNamespaceResponse>(`/api/vcn/namespaces/new`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
@@ -221,5 +315,26 @@ export class VcnApi {
   }
   static ExpireNetworkApiKey(this:void, req: ExpireNetworkApiKeyRequest, initReq?: fm.InitReq): Promise<ExpireNetworkApiKeyResponse> {
     return fm.fetchRequest<ExpireNetworkApiKeyResponse>(`/api/vcn/networks/api_keys/expire`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static ListVcnRoutes(this:void, req: ListVcnRoutesRequest, initReq?: fm.InitReq): Promise<ListVcnRoutesResponse> {
+    return fm.fetchRequest<ListVcnRoutesResponse>(`/api/vcn/routes/list`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static SetVcnRouteEnabled(this:void, req: SetVcnRouteEnabledRequest, initReq?: fm.InitReq): Promise<SetVcnRouteEnabledResponse> {
+    return fm.fetchRequest<SetVcnRouteEnabledResponse>(`/api/vcn/routes/set_enabled`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static DeleteVcnRoute(this:void, req: DeleteVcnRouteRequest, initReq?: fm.InitReq): Promise<DeleteVcnRouteResponse> {
+    return fm.fetchRequest<DeleteVcnRouteResponse>(`/api/vcn/routes/delete`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static ListVcnPreauthKeys(this:void, req: ListVcnPreauthKeysRequest, initReq?: fm.InitReq): Promise<ListVcnPreauthKeysResponse> {
+    return fm.fetchRequest<ListVcnPreauthKeysResponse>(`/api/vcn/preauth_keys/list`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static CreateVcnPreauthKey(this:void, req: CreateVcnPreauthKeyRequest, initReq?: fm.InitReq): Promise<CreateVcnPreauthKeyResponse> {
+    return fm.fetchRequest<CreateVcnPreauthKeyResponse>(`/api/vcn/preauth_keys/new`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static ExpireVcnPreauthKey(this:void, req: ExpireVcnPreauthKeyRequest, initReq?: fm.InitReq): Promise<ExpireVcnPreauthKeyResponse> {
+    return fm.fetchRequest<ExpireVcnPreauthKeyResponse>(`/api/vcn/preauth_keys/expire`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static RemoveVcnPeer(this:void, req: RemoveVcnPeerRequest, initReq?: fm.InitReq): Promise<RemoveVcnPeerResponse> {
+    return fm.fetchRequest<RemoveVcnPeerResponse>(`/api/vcn/peers/remove`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
   }
 }

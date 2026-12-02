@@ -50,6 +50,11 @@ func (s *S3ServiceImpl) CreateInstance(ctx context.Context, req *velez_api.Creat
 }
 
 func validateCreateRequest(req *velez_api.CreateS3Instance_Request) error {
+	err := user_errors.ValidatePublishedPort(req.IsPortPublished, req.ExposeToPort)
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
 	if req.GetName() == "" {
 		return rerrors.Wrap(user_errors.ErrS3InstanceNameRequired)
 	}

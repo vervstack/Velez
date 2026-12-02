@@ -2,21 +2,15 @@ import {useEffect, useState} from "react"
 
 import cls from "@/dialogs/CreateServiceDialog/screens/RegistryScreen/components/RegistryDeployProgressScreen/RegistryDeployProgressScreen.module.css"
 import {TaskStatus, TaskStatusStatus, WatchTaskRequest} from "@/app/api/velez"
-import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {queryClient} from "@/app/queryClient.ts"
 import Button from "@/components/base/Button.tsx"
 import {WatchTaskStream} from "@/processes/api/tasks.ts"
+import {formatPublishingError} from "@/widgets/PortExposure/processes/formatPublishingError.ts"
 import {REGISTRY_INSTANCES_QUERY_KEY} from "@/processes/queries/registry_instances.ts"
-
-interface WatchableTaskStart {
-    entityId?: string
-    action?: string
-}
 
 interface Props {
     name: string
-
-    start(): Promise<WatchableTaskStart>
+    task: WatchTaskRequest
 
     onSuccess?(): void
 
@@ -53,7 +47,7 @@ function statusText(phase: Phase, taskStatus: TaskStatus | undefined): string {
     return `${currentJobLabel(taskStatus)}…`
 }
 
-export default function RegistryDeployProgressScreen({name, start, onSuccess, onClose, onBack}: Props) {
+export default function RegistryDeployProgressScreen({name, task, onSuccess, onClose, onBack}: Props) {
     const [phase, setPhase] = useState<Phase>("starting")
     const [error, setError] = useState<string | undefined>(undefined)
     const [taskStatus, setTaskStatus] = useState<TaskStatus | undefined>(undefined)
@@ -77,22 +71,17 @@ export default function RegistryDeployProgressScreen({name, start, onSuccess, on
             }
             if (status.status === TaskStatusStatus.FAILED) {
                 setPhase("failed")
-                setError(status.error || "Task failed")
+                setError(formatPublishingError(status.error || "Task failed"))
             }
         }
 
-        start()
-            .then((res) => {
-                const watchReq: WatchTaskRequest = {entityId: res.entityId, action: res.action}
-                return WatchTaskStream(watchReq, onStatus)
-            })
+        WatchTaskStream(task, onStatus)
             .catch((err: Error) => {
                 if (cancelled) {
                     return
                 }
                 setPhase("failed")
-                setError(err.message)
-                useToaster.getState().catchGrpc(err)
+                setError(formatPublishingError(err.message))
             })
 
         return () => {

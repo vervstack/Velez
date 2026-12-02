@@ -6,6 +6,8 @@ import (
 	"go.redsock.ru/rerrors"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
+	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
+	"go.vervstack.ru/Velez/internal/cluster/env"
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/jobs"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
@@ -29,8 +31,31 @@ func (s *ContainerRegistryServiceImpl) CreateRegistryInstance(
 		return rerrors.Wrap(err)
 	}
 
+	if req.ExposeToPort != 0 {
+		err = user_errors.ValidatePublishedPort(req.IsPortPublished, &req.ExposeToPort)
+		if err != nil {
+			return rerrors.Wrap(err)
+		}
+	}
+
 	if req.S3Storage != nil && req.S3Storage.InstanceName == "" {
 		return rerrors.Wrap(user_errors.ErrRegistryS3InstanceNameRequired)
+	}
+
+	if req.IsPortPublished != nil && !*req.IsPortPublished {
+		runtime, resolveErr := s.runtimes.Runtime(ctx, req.Environment)
+		if resolveErr != nil {
+			return rerrors.Wrap(resolveErr, "error resolving container runtime")
+		}
+
+		isReachable, reachErr := container_runtime.CanReachUnpublishedContainer(ctx, runtime, env.VervNetwork)
+		if reachErr != nil {
+			return rerrors.Wrap(reachErr, "error checking Registry network reachability")
+		}
+
+		if !isReachable {
+			return rerrors.Wrap(user_errors.ErrRegistryPortRequired)
+		}
 	}
 
 	initialContext := &velez_api.CreateRegistryInstanceTaskPayload{
@@ -52,8 +77,9 @@ func (s *ContainerRegistryServiceImpl) CreateRegistryInstance(
 // proto message rather than a second, parallel domain-shaped copy.
 func registryInstanceRequestToPb(req domain.CreateRegistryInstanceReq) *velez_api.CreateRegistryInstance_Request {
 	pbReq := &velez_api.CreateRegistryInstance_Request{
-		Name:     req.Name,
-		EnableUi: req.EnableUi,
+		Name:            req.Name,
+		IsPortPublished: req.IsPortPublished,
+		EnableUi:        req.EnableUi,
 	}
 
 	if req.Environment != "" {

@@ -1247,3 +1247,57 @@ func TestLabelBasedRuntime_DisconnectFromNetworks_NotFoundUnderEitherForm_Return
 	err := runtime.DisconnectFromNetworks(context.Background(), name, []string{base})
 	require.Error(t, err)
 }
+
+func Test_CanReachUnpublishedContainerRechecksLiveNetworks(t *testing.T) {
+	t.Parallel()
+
+	api := test_helper.NewRealDockerAPI(t)
+	test_helper.EnsurePulled(t, api, test_helper.HelloWorldAppImage)
+
+	containerName := test_helper.UniqueName(t, "reachability")
+	suffix := test_helper.UniqueName(t, "network")
+	cfg := &container.Config{Image: test_helper.HelloWorldAppImage}
+	hostCfg := &container.HostConfig{}
+
+	created, err := api.ContainerCreate(t.Context(), cfg, hostCfg, nil, nil, containerName)
+	require.NoError(t, err)
+
+	err = api.NetworkDisconnect(t.Context(), defaultBridgeNetwork, created.ID, true)
+	require.NoError(t, err)
+
+	runtime := newLabelBasedRuntime(api, suffix, nil)
+
+	runtime.addressing = DetectAddressing(t.Context(), api, "", &created.ID)
+
+	networkName := runtime.resolver.NetworkName(vervNetworkName)
+
+	t.Cleanup(func() {
+		test_helper.RemoveContainer(t, api, created.ID)
+
+		_ = api.NetworkRemove(context.Background(), networkName)
+	})
+
+	isReachable, err := CanReachUnpublishedContainer(t.Context(), runtime, vervNetworkName)
+	require.NoError(t, err)
+	require.False(t, isReachable)
+
+	err = runtime.CreateNetwork(t.Context(), vervNetworkName)
+	require.NoError(t, err)
+
+	endpoint := &network.EndpointSettings{}
+
+	err = api.NetworkConnect(t.Context(), networkName, created.ID, endpoint)
+	require.NoError(t, err)
+
+	isReachable, err = CanReachUnpublishedContainer(t.Context(), runtime, vervNetworkName)
+	require.NoError(t, err)
+	require.True(t, isReachable)
+	require.Empty(t, runtime.addressing.ownNetworks)
+
+	err = api.NetworkDisconnect(t.Context(), networkName, created.ID, false)
+	require.NoError(t, err)
+
+	isReachable, err = CanReachUnpublishedContainer(t.Context(), runtime, vervNetworkName)
+	require.NoError(t, err)
+	require.False(t, isReachable)
+}

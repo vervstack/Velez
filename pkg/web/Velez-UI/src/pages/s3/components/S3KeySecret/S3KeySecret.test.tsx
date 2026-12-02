@@ -5,7 +5,7 @@ import {QueryClient, QueryClientProvider} from "@tanstack/react-query"
 import S3KeySecret from "@/pages/s3/components/S3KeySecret/S3KeySecret.tsx"
 
 const getS3KeyCredentials = vi.fn((_instanceName: string, _accessKeyId: string) =>
-    Promise.resolve({accessKeyId: "GK1", secretAccessKey: "s3cr3t"}))
+    Promise.resolve({accessKeyId: "GK1", secretAccessKey: "s3cr3t", internalS3Endpoint: "http://s3-main:3900"}))
 
 vi.mock("@/processes/api/s3aas", () => ({
     s3Service: {
@@ -44,6 +44,9 @@ describe("S3KeySecret", () => {
         await waitFor(() => expect(getS3KeyCredentials).toHaveBeenCalledWith("s3-main", "GK1"))
         await waitFor(() => expect(screen.getByText("s3cr3t")).toBeInTheDocument())
         expect(screen.getByText("Hide")).toBeInTheDocument()
+        expect(screen.getByText("Docker network")).toBeInTheDocument()
+        expect(screen.getByText("http://s3-main:3900")).toBeInTheDocument()
+        expect(screen.queryByText("S3 endpoint")).not.toBeInTheDocument()
     })
 
     it("masks the secret again when Hide is clicked", async () => {

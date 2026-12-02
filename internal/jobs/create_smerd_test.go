@@ -92,7 +92,7 @@ func TestPrepareSmerdVervConfigJob_LockPorts_HeldPortSkipsRelock(t *testing.T) {
 
 	environment := "default"
 
-	port, err := pm.GetPortForEnvironment(environment)
+	port, err := pm.GetPortForEnvironment(t.Context(), environment)
 	if err != nil {
 		t.Fatalf("unexpected error resolving port: %v", err)
 	}
@@ -110,7 +110,7 @@ func TestPrepareSmerdVervConfigJob_LockPorts_HeldPortSkipsRelock(t *testing.T) {
 
 	j := &prepareSmerdVervConfigJob{portManager: pm}
 
-	err = j.lockPorts(request)
+	err = j.lockPorts(t.Context(), request)
 	if err != nil {
 		t.Fatalf("expected the pre-held port to be accepted without re-locking, got: %v", err)
 	}

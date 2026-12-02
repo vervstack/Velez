@@ -157,6 +157,8 @@ message CreateS3Instance {
     optional string region = 6;
     // Deploys the garage-webui sidecar next to the instance.
     bool enable_web_ui = 7;
+    // Absent keeps the legacy behavior of publishing the primary port.
+    optional bool is_port_published = 8;
   }
   message Response {
     // The RPC enqueues the create_s3_instance task and returns before it

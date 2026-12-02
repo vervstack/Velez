@@ -497,6 +497,10 @@
         "enableWebUi": {
           "type": "boolean",
           "description": "Deploys the garage-webui sidecar next to the instance."
+        },
+        "isPortPublished": {
+          "type": "boolean",
+          "description": "Absent keeps the legacy behavior of publishing the primary port."
         }
       }
     },

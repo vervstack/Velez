@@ -107,6 +107,8 @@ message CreateRegistryInstance {
     bool enable_ui = 6;
     // When set, blobs go to an S3 instance bucket instead of a local volume.
     optional RegistryS3Storage s3_storage = 7;
+    // Absent keeps the legacy behavior of publishing the primary port.
+    optional bool is_port_published = 8;
   }
   message Response {
     // instance is never populated - the RPC enqueues the

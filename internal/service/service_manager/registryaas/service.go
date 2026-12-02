@@ -13,6 +13,7 @@
 package registryaas
 
 import (
+	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
 	"go.vervstack.ru/Velez/internal/jobs"
 	"go.vervstack.ru/Velez/internal/service"
 	"go.vervstack.ru/Velez/internal/service/secrets"
@@ -26,6 +27,7 @@ type ContainerRegistryServiceImpl struct {
 	vervServices service.VervServicesService
 	secrets      secrets.Store
 	jobsEngine   jobs.Engine
+	runtimes     container_runtime.RuntimeResolver
 
 	configResolver service.ServiceConfigResolver
 }
@@ -38,12 +40,14 @@ func New(
 	secretsStore secrets.Store,
 	jobsEngine jobs.Engine,
 	configResolver service.ServiceConfigResolver,
+	runtimes container_runtime.RuntimeResolver,
 ) *ContainerRegistryServiceImpl {
 	return &ContainerRegistryServiceImpl{
 		dataStorage:  dataStorage,
 		vervServices: vervServices,
 		secrets:      secretsStore,
 		jobsEngine:   jobsEngine,
+		runtimes:     runtimes,
 
 		configResolver: configResolver,
 	}

@@ -66,7 +66,7 @@ func (s *Service) createDeployed(
 		return domain.Network{}, rerrors.Wrap(err)
 	}
 
-	port, isReserved, err := s.reservePort(request.ExposeToPort)
+	port, isReserved, err := s.reservePort(ctx, request.ExposeToPort)
 	if err != nil {
 		return domain.Network{}, rerrors.Wrap(err)
 	}
@@ -222,7 +222,7 @@ func (s *Service) waitForHeadscale(ctx context.Context, runtime container_runtim
 	}
 }
 
-func (s *Service) reservePort(custom *string) (port uint32, isReserved bool, err error) {
+func (s *Service) reservePort(ctx context.Context, custom *string) (port uint32, isReserved bool, err error) {
 	if custom != nil {
 		parsed, parseErr := strconv.ParseUint(*custom, 10, 16)
 		if parseErr != nil || parsed == 0 || parsed > maxPort {
@@ -232,7 +232,7 @@ func (s *Service) reservePort(custom *string) (port uint32, isReserved bool, err
 		return uint32(parsed), false, nil
 	}
 
-	port, err = s.node.PortManager().GetPort()
+	port, err = s.node.PortManager().GetPort(ctx)
 	if err != nil {
 		return 0, false, rerrors.Wrap(err, "error selecting a published Headscale port")
 	}

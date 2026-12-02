@@ -12,11 +12,12 @@ type LaunchSmerd struct {
 	// into the pipeliner, so one Velez process can serve many environments.
 	//
 	// NOTE: this field is not round-tripped through a persisted deployment
-	// specification - internal/workers/deploy_watcher.go unmarshals the stored
-	// payload into the embedded *velez_api.CreateSmerd_Request only. The
-	// watcher therefore re-resolves the suffix from the request's environment
-	// name, which is the authoritative value on the wire.
+	// specification. The watcher re-resolves the suffix from the request's
+	// environment name, which is the authoritative value on the wire.
 	Suffix string `json:"-"`
+
+	// PortReservationId is written only by internal provisioning jobs.
+	PortReservationId string `json:"port_reservation_id,omitempty"`
 }
 
 type LaunchSmerdResult struct {

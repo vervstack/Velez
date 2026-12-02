@@ -79,6 +79,7 @@ export type CreateSmerdTaskPayload = {
   pathToFiles?: Record<string, Uint8Array>;
   allowDockerSocket?: boolean;
   isolation?: ContainerIsolation;
+  portReservationId?: string;
 };
 
 export type CreateServiceTaskPayload = {
@@ -206,6 +207,7 @@ export type CreateRegistryInstanceTaskPayload = {
   s3BucketId?: string;
   s3AccessKeyId?: string;
   deployBaselineTaskId?: string;
+  portReservationId?: string;
 };
 
 export type CreateDindTaskPayload = {
@@ -216,6 +218,7 @@ export type CreateDindTaskPayload = {
 
 export type CreatePgInstanceTaskPayload = {
   request?: VelezApiPgaasApi.CreatePgInstanceRequest;
+  deployBaselineTaskId?: string;
 };
 
 export type ReplicatePgDatabaseTaskPayload = {
@@ -238,6 +241,8 @@ export type CreateS3InstanceTaskPayload = {
   adminExposedPort?: number;
   webUiExposedPort?: number;
   nodeId?: string;
+  deployBaselineTaskId?: string;
+  portReservationId?: string;
 };
 
 export type CreateRunnerTaskPayload = {

@@ -26,10 +26,11 @@ const (
 // Addressing decides how Velez dials a container's port: over a Docker network
 // it shares with the container, or through the daemon host's published port.
 type Addressing struct {
-	ownNetworks   map[string]struct{}
-	gatewayIp     string
-	isInContainer bool
-	dialHost      string
+	ownContainerId *string
+	ownNetworks    map[string]struct{}
+	gatewayIp      string
+	isInContainer  bool
+	dialHost       string
 }
 
 // NewAddressing builds the addressing for a daemon reached at daemonHost
@@ -56,18 +57,20 @@ func DetectAddressing(
 		log.Warn().Err(err).Msg("error inspecting own container, container addresses use published ports only")
 
 		return Addressing{
-			isInContainer: true,
-			dialHost:      parseDialHost(daemonHost, true, ""),
+			ownContainerId: ownContainerId,
+			isInContainer:  true,
+			dialHost:       parseDialHost(daemonHost, true, ""),
 		}
 	}
 
 	ownNetworks, gatewayIp := ownNetworkSettings(info)
 
 	return Addressing{
-		ownNetworks:   ownNetworks,
-		gatewayIp:     gatewayIp,
-		isInContainer: true,
-		dialHost:      parseDialHost(daemonHost, true, gatewayIp),
+		ownContainerId: ownContainerId,
+		ownNetworks:    ownNetworks,
+		gatewayIp:      gatewayIp,
+		isInContainer:  true,
+		dialHost:       parseDialHost(daemonHost, true, gatewayIp),
 	}
 }
 
@@ -145,12 +148,17 @@ func (a Addressing) Address(info container.InspectResponse, containerPort int) (
 	return net.JoinHostPort(a.dialHost, hostPort), nil
 }
 
+func (a Addressing) sharesNetwork(name string) bool {
+	_, isShared := a.ownNetworks[name]
+
+	return isShared
+}
+
 func (a Addressing) sharedNetworkHost(info container.InspectResponse) (string, bool) {
 	shared := make([]string, 0, len(info.NetworkSettings.Networks))
 
 	for name, endpoint := range info.NetworkSettings.Networks {
-		_, isOwn := a.ownNetworks[name]
-		if isOwn && endpoint != nil {
+		if a.sharesNetwork(name) && endpoint != nil {
 			shared = append(shared, name)
 		}
 	}

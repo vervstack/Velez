@@ -48,6 +48,7 @@ export type CreatePgInstanceRequest = {
   box?: string;
   exposeToPort?: number;
   ownerService?: string;
+  isPortPublished?: boolean;
 };
 
 export type CreatePgInstanceResponse = {

@@ -127,7 +127,7 @@ func TestPortManager_AvailablePortsSorted(t *testing.T) {
 func TestGetPortForEnvironment_RecordsOwner(t *testing.T) {
 	pm := NewPortManager(availablePortsForTest(), nil)
 
-	port, err := pm.GetPortForEnvironment("prod")
+	port, err := pm.GetPortForEnvironment(t.Context(), "prod")
 	require.NoError(t, err)
 
 	owner, held := pm.PortOwner(port)

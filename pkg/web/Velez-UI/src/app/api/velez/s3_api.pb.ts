@@ -57,6 +57,7 @@ export type CreateS3InstanceRequest = {
   replicationFactor?: number;
   region?: string;
   enableWebUi?: boolean;
+  isPortPublished?: boolean;
 };
 
 export type CreateS3InstanceResponse = {

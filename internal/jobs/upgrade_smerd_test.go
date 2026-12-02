@@ -176,7 +176,7 @@ func TestCaptureOldContainerJob_Success(t *testing.T) {
 
 	pm := realPortManager(t)
 
-	hostPort, err := pm.GetPort()
+	hostPort, err := pm.GetPort(t.Context())
 	if err != nil {
 		t.Fatalf("unexpected error getting a host port: %v", err)
 	}

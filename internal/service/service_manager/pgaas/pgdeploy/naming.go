@@ -42,6 +42,15 @@ func SanitizeIdentifier(name string) string {
 	return result
 }
 
+// Username preserves existing generated role names while avoiding PostgreSQL's reserved pg_ prefix.
+func Username(dbName string) string {
+	if strings.HasPrefix(dbName, "pg_") {
+		return "velez_" + dbName + "_user"
+	}
+
+	return dbName + "_user"
+}
+
 // VolumeName derives a per-instance Docker volume name from the instance's
 // service name, so multiple PG instances launched from the same builtin
 // descriptor (whose volume name is fixed to "postgres-data") don't collide

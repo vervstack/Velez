@@ -698,9 +698,11 @@ type CreatePgInstance_Request struct {
 	// owner_service - when set, a velez.service_resources binding is
 	// recorded (owner_service, name, "postgres") once the instance is
 	// created.
-	OwnerService  *string `protobuf:"bytes,5,opt,name=owner_service,json=ownerService,proto3,oneof" json:"owner_service,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	OwnerService *string `protobuf:"bytes,5,opt,name=owner_service,json=ownerService,proto3,oneof" json:"owner_service,omitempty"`
+	// Absent keeps the legacy behavior of publishing the primary port.
+	IsPortPublished *bool `protobuf:"varint,6,opt,name=is_port_published,json=isPortPublished,proto3,oneof" json:"is_port_published,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *CreatePgInstance_Request) Reset() {
@@ -766,6 +768,13 @@ func (x *CreatePgInstance_Request) GetOwnerService() string {
 		return *x.OwnerService
 	}
 	return ""
+}
+
+func (x *CreatePgInstance_Request) GetIsPortPublished() bool {
+	if x != nil && x.IsPortPublished != nil {
+		return *x.IsPortPublished
+	}
+	return false
 }
 
 type CreatePgInstance_Response struct {
@@ -1799,18 +1808,20 @@ const file_pgaas_api_proto_rawDesc = "" +
 	"\bResponse\x123\n" +
 	"\tinstances\x18\x01 \x03(\v2\x15.velez_api.PgInstanceR\tinstances\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x04R\x05total\x12?\n" +
-	"\fprovisioning\x18\x03 \x03(\v2\x1b.velez_api.ProvisioningTaskR\fprovisioning\"\xf6\x02\n" +
-	"\x10CreatePgInstance\x1a\xed\x01\n" +
+	"\fprovisioning\x18\x03 \x03(\v2\x1b.velez_api.ProvisioningTaskR\fprovisioning\"\xbd\x03\n" +
+	"\x10CreatePgInstance\x1a\xb4\x02\n" +
 	"\aRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12%\n" +
 	"\venvironment\x18\x02 \x01(\tH\x00R\venvironment\x88\x01\x01\x12\x15\n" +
 	"\x03box\x18\x03 \x01(\tH\x01R\x03box\x88\x01\x01\x12)\n" +
 	"\x0eexpose_to_port\x18\x04 \x01(\rH\x02R\fexposeToPort\x88\x01\x01\x12(\n" +
-	"\rowner_service\x18\x05 \x01(\tH\x03R\fownerService\x88\x01\x01B\x0e\n" +
+	"\rowner_service\x18\x05 \x01(\tH\x03R\fownerService\x88\x01\x01\x12/\n" +
+	"\x11is_port_published\x18\x06 \x01(\bH\x04R\x0fisPortPublished\x88\x01\x01B\x0e\n" +
 	"\f_environmentB\x06\n" +
 	"\x04_boxB\x11\n" +
 	"\x0f_expose_to_portB\x10\n" +
-	"\x0e_owner_service\x1ar\n" +
+	"\x0e_owner_serviceB\x14\n" +
+	"\x12_is_port_published\x1ar\n" +
 	"\bResponse\x121\n" +
 	"\binstance\x18\x01 \x01(\v2\x15.velez_api.PgInstanceR\binstance\x12\x1b\n" +
 	"\tentity_id\x18\x02 \x01(\tR\bentityId\x12\x16\n" +

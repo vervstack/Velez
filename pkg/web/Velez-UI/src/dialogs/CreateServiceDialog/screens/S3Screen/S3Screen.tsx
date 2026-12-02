@@ -7,6 +7,7 @@ import {queryClient} from "@/app/queryClient.ts"
 import {CreateS3InstanceMutation, S3_INSTANCES_QUERY_KEY} from "@/processes/queries/s3.ts"
 import CreateS3InstanceForm
     from "@/dialogs/CreateServiceDialog/screens/S3Screen/components/CreateS3InstanceForm/CreateS3InstanceForm.tsx"
+import {formatPublishingError} from "@/widgets/PortExposure/processes/formatPublishingError.ts"
 import TaskProgressScreen from "@/widgets/TaskProgressScreen/TaskProgressScreen.tsx"
 
 interface Props {
@@ -50,6 +51,7 @@ export default function S3Screen({onBusyChange}: Props) {
                 onSuccess={handleSuccess}
                 onClose={CloseDialog}
                 onBack={handleBack}
+                formatError={formatPublishingError}
             />
         )
     }

@@ -29,6 +29,7 @@ describe("buildCreateS3InstanceRequest", () => {
             name: "main",
             environment: undefined,
             box: "small",
+            isPortPublished: false,
             exposeToPort: undefined,
             replicationFactor: 1,
             region: undefined,
@@ -44,7 +45,7 @@ describe("buildCreateS3InstanceRequest", () => {
         {isPortExposed: true, port: "65535", expected: 65535},
     ])("maps port $port with exposure $isPortExposed to $expected", ({isPortExposed, port, expected}) => {
         expect(buildCreateS3InstanceRequest({...BASE, isPortExposed, port}))
-            .toMatchObject({name: "main", exposeToPort: expected})
+            .toMatchObject({name: "main", isPortPublished: isPortExposed, exposeToPort: expected})
     })
 
     it.each(["0", "-1", "1.5", "1e2", "65536"])("rejects invalid exposed port %s", (port) => {

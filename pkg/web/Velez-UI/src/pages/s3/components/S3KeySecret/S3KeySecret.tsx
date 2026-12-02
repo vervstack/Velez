@@ -3,6 +3,7 @@ import {useState} from "react"
 import cls from "@/pages/s3/components/S3KeySecret/S3KeySecret.module.css"
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {GetS3KeyCredentialsQuery} from "@/processes/queries/s3.ts"
+import S3CredentialRow from "@/components/S3CredentialRow/S3CredentialRow.tsx"
 import Button from "@/components/base/Button.tsx"
 
 const MASKED_SECRET = "••••••••••••"
@@ -60,6 +61,12 @@ export default function S3KeySecret({instanceName, accessKeyId}: Props) {
                 <Button sm onClick={handleToggleReveal}>{isRevealed ? "Hide" : "Reveal"}</Button>
                 <Button sm onClick={handleCopy}>Copy</Button>
             </div>
+            {isRevealed && credentialsQuery.data && (
+                <>
+                    <S3CredentialRow label="S3 endpoint" value={credentialsQuery.data.s3Endpoint}/>
+                    <S3CredentialRow label="Docker network" value={credentialsQuery.data.internalS3Endpoint}/>
+                </>
+            )}
         </div>
     )
 }

@@ -23,6 +23,7 @@ import (
 	"github.com/stretchr/testify/suite"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/proto"
 
 	"go.vervstack.ru/Velez/internal/api/clients/matreshka/pkg/matreshka_api"
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
@@ -32,6 +33,8 @@ import (
 )
 
 const (
+	s3WebUiBinding = "3909/tcp"
+
 	s3LifecycleInstanceName  = "e2e-s3-lifecycle"
 	s3ValidationInstanceName = "e2e-s3-validation"
 	s3RegistryInstanceName   = "e2e-s3-registry-host"
@@ -828,4 +831,89 @@ func removeS3Instance(dockerClient client.APIClient, name string) {
 	_ = dockerClient.VolumeRemove(ctx, domain.S3MetaVolumeName(name), true)
 	_ = dockerClient.VolumeRemove(ctx, domain.S3DataVolumeName(name), true)
 	_ = dockerClient.NetworkRemove(ctx, domain.S3NetworkName(name))
+}
+
+//nolint:tparallel // Mode subtests share one backend and its configured port pool.
+func (s *S3InstanceSuite) Test_S3Instance_Publishing() {
+	t := s.T()
+	t.Parallel()
+
+	env := s.plane.NewEnvironment(t)
+	explicit := uint32(env.Cfg.Environment.AvailablePorts[0]) //nolint:gosec
+
+	for _, tc := range publishingCases(explicit) {
+		t.Run(tc.name, func(t *testing.T) {
+			name := publishingInstanceName("s3-pub", s.plane.Mode, tc.name)
+			serviceName := domain.S3ServiceName(name)
+
+			t.Cleanup(func() { removeS3Instance(env.DockerClient(), name) })
+
+			req := &velez_api.CreateS3Instance_Request{
+				Name: name, IsPortPublished: proto.Bool(tc.isPublished), ExposeToPort: tc.requested,
+				EnableWebUi: !tc.isPublished,
+			}
+			resp, err := env.S3Client().CreateS3Instance(t.Context(), req)
+			require.NoError(t, err)
+			waitForS3Task(t, env, resp.GetEntityId(), resp.GetAction())
+
+			requirePublishingBinding(t, env, serviceName, "3900/tcp", tc)
+			requirePublishingBinding(t, env, serviceName, "3903/tcp", publishingCase{isPublished: true})
+			requirePublishingBinding(t, env, serviceName, s3WebUiBinding, publishingCase{isPublished: req.GetEnableWebUi()})
+
+			creds := getS3InstanceCredentials(t, env, name)
+			internal := "http://" + serviceName + ":3900"
+			require.Equal(t, internal, creds.GetInternalS3Endpoint())
+			require.Equal(t, tc.isPublished, creds.GetS3Endpoint() != "")
+			require.Equal(t, req.GetEnableWebUi(), creds.GetWebUiUrl() != "")
+
+			bucket := newCreateS3BucketRequest(name, s3BucketName, s.planeName(s3OwnerService))
+			bucketResp, err := env.S3Client().CreateS3Bucket(t.Context(), bucket)
+			require.NoError(t, err)
+
+			access := bucketResp.GetBucket().GetAccess()
+			require.Len(t, access, 1)
+
+			key := getS3KeyCredentials(t, env, name, access[0].GetAccessKeyId())
+			require.Equal(t, internal, key.GetInternalS3Endpoint())
+			require.Equal(t, tc.isPublished, key.GetS3Endpoint() != "")
+
+			client := newS3Client(t, env, internal, key.GetAccessKeyId(), key.GetSecretAccessKey())
+			putS3Object(t, client, s3BucketName)
+			require.Equal(t, s3ObjectBody, getS3Object(t, client, s3BucketName))
+		})
+	}
+}
+
+func (s *S3InstanceSuite) Test_S3Instance_RetriesAfterDockerBindConflict() {
+	t := s.T()
+	t.Parallel()
+
+	env := s.plane.NewEnvironment(t)
+	port := env.Cfg.Environment.AvailablePorts[0]
+	name := publishingInstanceName("s3-retry", s.plane.Mode, "off")
+
+	t.Cleanup(func() { removeS3Instance(env.DockerClient(), name) })
+
+	rawFixture := bindPublishingFixture(t, env, name+"-bind", port)
+	req := &velez_api.CreateS3Instance_Request{
+		Name: name, IsPortPublished: proto.Bool(true), ExposeToPort: proto.Uint32(uint32(port)), //nolint:gosec
+	}
+	resp, err := env.S3Client().CreateS3Instance(t.Context(), req)
+	require.NoError(t, err)
+
+	task := env.AwaitTask(t, resp.GetEntityId(), resp.GetAction())
+	require.Equal(t, velez_api.TaskStatus_FAILED, task.GetStatus(), task.GetError())
+	require.Contains(t, task.GetError(), "Port "+strconv.Itoa(port)+" is already in use")
+
+	remove := container.RemoveOptions{Force: true}
+
+	err = env.DockerClient().ContainerRemove(t.Context(), rawFixture, remove)
+	require.NoError(t, err)
+
+	req.IsPortPublished = proto.Bool(false)
+	req.ExposeToPort = nil
+	resp, err = env.S3Client().CreateS3Instance(t.Context(), req)
+	require.NoError(t, err)
+	waitForS3Task(t, env, resp.GetEntityId(), resp.GetAction())
+	requirePublishingBinding(t, env, domain.S3ServiceName(name), "3900/tcp", publishingCase{})
 }

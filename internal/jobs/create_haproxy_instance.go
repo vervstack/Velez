@@ -300,13 +300,10 @@ func (j *deployHaproxyJob) Do(ctx context.Context) error {
 	smerdRequest.Labels[labels.DisplayNameLabel] = name
 	smerdRequest.Labels[labels.HaproxyInstanceLabel] = name
 
-	// CreateSmerd joins the environment network implicitly only for published ports.
 	if sidecarId != "" {
 		smerdRequest.Labels[labels.HaproxyNetworkOwnerLabel] = sidecarId
 	} else if len(smerdRequest.GetSettings().GetPorts()) == 0 {
-		bind := &velez_api.NetworkBind{NetworkName: env.VervNetwork, Aliases: []string{serviceName}}
-
-		smerdRequest.Settings.Network = append(smerdRequest.Settings.Network, bind)
+		vervonomicon.BindEnvironmentNetwork(smerdRequest)
 	}
 
 	if len(networkIds) > 0 {

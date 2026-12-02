@@ -37,7 +37,7 @@ export default function S3Credentials({instanceName}: Props) {
             <div className={cls.Rows}>
                 <S3CredentialRow label="Admin token" value={credentials.adminToken} isSecret/>
                 <S3CredentialRow label="S3 endpoint" value={credentials.s3Endpoint}/>
-                <S3CredentialRow label="Internal S3 endpoint" value={credentials.internalS3Endpoint}/>
+                <S3CredentialRow label="Docker network" value={credentials.internalS3Endpoint}/>
                 <S3CredentialRow label="Region" value={credentials.region}/>
                 <S3CredentialRow label="Web UI url" value={credentials.webUiUrl}/>
                 <S3CredentialRow label="Web UI user" value={credentials.webUiUsername}/>

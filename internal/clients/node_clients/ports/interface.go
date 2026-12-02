@@ -1,14 +1,31 @@
 package ports
 
+import (
+	"context"
+)
+
+type Reservation struct {
+	Environment  string
+	ServiceName  string
+	DeploymentId string
+}
+
+//nolint:interfacebloat // Port reservation and ownership are one atomic allocation contract.
 type PortManager interface {
 	AvailablePorts() []int
 
 	// GetPort is GetPortForEnvironment(UnscopedEnvironment).
-	GetPort() (uint32, error)
+	GetPort(ctx context.Context) (uint32, error)
 	// GetPortForEnvironment hands out a free port from the single shared pool
 	// and records environment as its owner, so the same port can never be
 	// handed to two environments at once.
-	GetPortForEnvironment(environment string) (uint32, error)
+	GetPortForEnvironment(ctx context.Context, environment string) (uint32, error)
+
+	// ReservePort locks a configured port for a specific child deployment.
+	ReservePort(ctx context.Context, reservation Reservation, port uint32) (uint32, error)
+	TakeReservedPort(reservation Reservation, port uint32) bool
+	FinishReservedPort(reservation Reservation, port uint32, keepLocked bool) bool
+	ReleaseReservedPort(reservation Reservation, port uint32)
 
 	// LockPort is LockPortForEnvironment(UnscopedEnvironment, ports...).
 	LockPort(ports ...uint32) error

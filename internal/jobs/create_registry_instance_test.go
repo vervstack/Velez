@@ -268,11 +268,12 @@ type fakeTaskWatcher struct {
 	block bool
 
 	latest      sql.Null[tasks_queries.VelezTask]
+	latestErr   error
 	latestCalls int
 }
 
 func (f *fakeTaskWatcher) WatchAfter(
-	ctx context.Context, entityID, action string, afterTaskId int64,
+	ctx context.Context, entityId, action string, afterTaskId int64,
 ) <-chan tasks_queries.VelezTask {
 	return f.watch(ctx, afterTaskId)
 }
@@ -280,7 +281,7 @@ func (f *fakeTaskWatcher) WatchAfter(
 func (f *fakeTaskWatcher) Latest(_ context.Context, _, _ string) (sql.Null[tasks_queries.VelezTask], error) {
 	f.latestCalls++
 
-	return f.latest, nil
+	return f.latest, f.latestErr
 }
 
 func (f *fakeTaskWatcher) Watch(ctx context.Context, _, _ string) <-chan tasks_queries.VelezTask {

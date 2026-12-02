@@ -4,13 +4,19 @@ package e2e
 
 import (
 	"context"
+	"net/http"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/client"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/proto"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/domain/labels"
@@ -276,4 +282,79 @@ func removeContainerRegistryInstance(dockerClient client.APIClient, name string)
 	_ = dockerClient.VolumeRemove(ctx, serviceName+"-data", true)
 	_ = dockerClient.VolumeRemove(ctx, serviceName+"-auth", true)
 	_ = dockerClient.NetworkRemove(ctx, serviceName+"-net")
+}
+
+//nolint:tparallel // Mode subtests share one backend and its configured port pool.
+func (s *ContainerRegistryLifecycleSuite) Test_ContainerRegistryLifecycle_Publishing() {
+	t := s.T()
+	t.Parallel()
+
+	env := s.plane.NewEnvironment(t)
+	explicit := uint32(env.Cfg.Environment.AvailablePorts[0]) //nolint:gosec
+
+	for _, tc := range publishingCases(explicit) {
+		t.Run(tc.name, func(t *testing.T) {
+			name := publishingInstanceName("reg-pub", s.plane.Mode, tc.name)
+			serviceName := registryServiceName(name)
+
+			t.Cleanup(func() { removeContainerRegistryInstance(env.DockerClient(), name) })
+
+			req := &velez_api.CreateRegistryInstance_Request{
+				Name: name, IsPortPublished: proto.Bool(tc.isPublished), ExposeToPort: tc.requested,
+			}
+			_, err := env.ContainerRegistryClient().CreateRegistryInstance(t.Context(), req)
+			require.NoError(t, err)
+
+			waitForRegistryInstanceDeploy(t, env, name, false)
+			requirePublishingBinding(t, env, serviceName, "5000/tcp", tc)
+
+			instance := findRegistryInstance(t, env, serviceName)
+			require.NotNil(t, instance)
+			require.Equal(t, tc.isPublished, instance.GetPort() != 0)
+
+			credsReq := &velez_api.GetRegistryInstanceCredentials_Request{Name: serviceName}
+			creds, err := env.ContainerRegistryClient().GetRegistryInstanceCredentials(t.Context(), credsReq)
+			require.NoError(t, err)
+			require.Equal(t, "http://"+serviceName+":5000", creds.GetRegistryUrl())
+
+			httpReq, err := http.NewRequestWithContext(t.Context(), http.MethodGet, creds.GetRegistryUrl()+"/v2/", nil)
+			require.NoError(t, err)
+			httpReq.SetBasicAuth(creds.GetUsername(), creds.GetPassword())
+
+			client := env.DindHttpClient()
+
+			require.EventuallyWithT(t, func(collect *assert.CollectT) {
+				res, requestErr := client.Do(httpReq)
+				require.NoError(collect, requestErr)
+
+				defer func() { _ = res.Body.Close() }()
+
+				require.Equal(collect, http.StatusOK, res.StatusCode)
+			}, 15*time.Second, time.Second)
+		})
+	}
+}
+
+func (s *ContainerRegistryLifecycleSuite) Test_ContainerRegistryLifecycle_RejectsOffWithoutSharedNetwork() {
+	t := s.T()
+	t.Parallel()
+
+	const isolatedEnvironment = "ISOLATEDREGISTRY"
+
+	env := s.plane.NewEnvironment(t, WithEnvironments([]string{isolatedEnvironment}))
+	name := publishingInstanceName("reg-iso", s.plane.Mode, "off")
+	req := &velez_api.CreateRegistryInstance_Request{
+		Name: name, IsPortPublished: proto.Bool(false), Environment: proto.String(isolatedEnvironment),
+	}
+	_, err := env.ContainerRegistryClient().CreateRegistryInstance(t.Context(), req)
+	require.Equal(t, codes.InvalidArgument, status.Code(err))
+	require.ErrorContains(t, err, "This runtime requires a published Registry port")
+
+	listReq := &velez_api.ListRegistryInstances_Request{}
+	list, err := env.ContainerRegistryClient().ListRegistryInstances(t.Context(), listReq)
+	require.NoError(t, err)
+
+	for _, task := range list.GetProvisioning() {
+		require.NotEqual(t, name, task.GetEntityId())
+	}
 }

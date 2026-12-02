@@ -231,6 +231,10 @@ func hostPort(summary container.Summary, privatePort uint16) uint32 {
 // An instance on a remote daemon is reachable by neither, only through the
 // remote host's published port.
 func s3Endpoint(serviceName, remoteHost string, publishedPort uint32) string {
+	if publishedPort == 0 {
+		return ""
+	}
+
 	if remoteHost != "" {
 		return publishedEndpoint(remoteHost, publishedPort)
 	}

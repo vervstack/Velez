@@ -132,6 +132,8 @@ message CreatePgInstance {
     // recorded (owner_service, name, "postgres") once the instance is
     // created.
     optional string owner_service = 5;
+    // Absent keeps the legacy behavior of publishing the primary port.
+    optional bool is_port_published = 6;
   }
   message Response {
     // instance is never populated - the RPC enqueues the

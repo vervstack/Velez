@@ -138,6 +138,8 @@ message CreateSmerdTaskPayload {
   // Velez-internal only, same trust model as allow_docker_socket: set from a
   // Velez-internal secret grant, never from a client request.
   ContainerIsolation isolation = 9;
+  // Internal handoff from the persisted deployment specification.
+  string port_reservation_id = 10;
 }
 
 // CreateServiceTaskPayload is the task context for the "create_service" action.
@@ -451,6 +453,7 @@ message CreateRegistryInstanceTaskPayload {
   // Latest create_smerd task id for the entity before the deploy was
   // scheduled; wait_for_registry_deploy ignores tasks with id <= this.
   optional int64 deploy_baseline_task_id = 9;
+  string port_reservation_id = 10;
 }
 
 enum ContainerIsolation {
@@ -469,6 +472,7 @@ message CreateDindTaskPayload {
 // CreatePgInstanceTaskPayload is the task context for the "create_pg_instance" action.
 message CreatePgInstanceTaskPayload {
   CreatePgInstance.Request request = 1;
+  optional int64 deploy_baseline_task_id = 2;
 }
 
 // ReplicatePgDatabaseTaskPayload is deliberately flat: jobs persist it via
@@ -493,12 +497,13 @@ message ReplicatePgDatabaseTaskPayload {
 message CreateS3InstanceTaskPayload {
   CreateS3Instance.Request request = 1;
   optional uint32 exposed_port = 2;
-  // Admin API host port. Set only when Velez runs outside a container and
-  // needs a host port to reach the admin API.
+  // Admin API host port, allocated independently of S3 API exposure.
   optional uint32 admin_exposed_port = 3;
   optional uint32 web_ui_exposed_port = 4;
   // Garage node id, read from GetClusterStatus before the layout is applied.
   optional string node_id = 5;
+  optional int64 deploy_baseline_task_id = 6;
+  string port_reservation_id = 7;
 }
 
 // CreateRunnerTaskPayload is the task context for the "create_runner"

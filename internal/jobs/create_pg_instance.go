@@ -15,7 +15,6 @@ import (
 	"go.vervstack.ru/Velez/internal/service/service_manager/pgaas/pgdeploy"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
-	"go.vervstack.ru/Velez/internal/storage/postgres/generated/tasks_queries"
 )
 
 const (
@@ -84,6 +83,8 @@ func (h *createPgInstanceHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 				secrets:      h.secretsStore,
 				secretRef:    secretRef,
 				req:          request,
+				jobsEngine:   h.jobsEngine,
+				baseline:     payload,
 				instanceName: instanceName,
 			},
 		},
@@ -92,6 +93,7 @@ func (h *createPgInstanceHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 			Job: &waitForPgDeployJob{
 				jobsEngine:   h.jobsEngine,
 				environment:  request.GetEnvironment(),
+				baseline:     payload,
 				instanceName: instanceName,
 			},
 		},
@@ -155,6 +157,8 @@ type deployPgInstanceJob struct {
 	secrets      secrets.Store
 	secretRef    domain.SecretRef
 	req          *velez_api.CreatePgInstance_Request
+	jobsEngine   taskWatcher
+	baseline     deployBaselineAccessor
 	instanceName string
 }
 
@@ -168,16 +172,17 @@ func (j *deployPgInstanceJob) Do(ctx context.Context) error {
 
 	creds := pgdeploy.Credentials{
 		DbName:   dbName,
-		Username: dbName + "_user",
+		Username: pgdeploy.Username(dbName),
 		Password: password,
 	}
 
 	deployInput := domain.CreatePgInstanceReq{
-		Name:         j.req.GetName(),
-		Environment:  j.req.GetEnvironment(),
-		Box:          j.req.GetBox(),
-		ExposeToPort: j.req.GetExposeToPort(),
-		OwnerService: j.req.GetOwnerService(),
+		Name:            j.req.GetName(),
+		Environment:     j.req.GetEnvironment(),
+		Box:             j.req.GetBox(),
+		ExposeToPort:    j.req.GetExposeToPort(),
+		IsPortPublished: j.req.IsPortPublished,
+		OwnerService:    j.req.GetOwnerService(),
 	}
 
 	descriptor, smerdRequest, err := pgdeploy.BuildDeployRequest(ctx, j.boxes, deployInput, creds)
@@ -194,6 +199,13 @@ func (j *deployPgInstanceJob) Do(ctx context.Context) error {
 		LaunchSmerd:    domain.LaunchSmerd{CreateSmerd_Request: smerdRequest},
 	}
 
+	entityId := SmerdEntityID(j.req.GetEnvironment(), j.instanceName)
+
+	err = recordDeployBaseline(ctx, j.jobsEngine, j.baseline, entityId)
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
 	err = j.vervServices.CreateNewDeploy(ctx, deployReq)
 	if err != nil {
 		return rerrors.Wrap(err, "error creating pg instance deploy")
@@ -203,36 +215,21 @@ func (j *deployPgInstanceJob) Do(ctx context.Context) error {
 }
 
 type waitForPgDeployJob struct {
+	baseline     deployBaselineAccessor
 	jobsEngine   taskWatcher
 	environment  string
 	instanceName string
 }
 
 func (j *waitForPgDeployJob) Do(ctx context.Context) error {
-	entityID := SmerdEntityID(j.environment, j.instanceName)
+	entityId := SmerdEntityID(j.environment, j.instanceName)
 
 	watchCtx, cancel := context.WithTimeout(ctx, pgDeployWaitTimeout)
 	defer cancel()
 
-	var finalTask tasks_queries.VelezTask
-
-	for task := range j.jobsEngine.Watch(watchCtx, entityID, CreateSmerdAction) {
-		finalTask = task
-	}
-
-	isDone := finalTask.Status == tasks_queries.VelezTaskStatusDONE
-	isFailed := finalTask.Status == tasks_queries.VelezTaskStatusFAILED
-
-	if !isDone && !isFailed && watchCtx.Err() != nil {
-		return rerrors.Wrapf(
-			watchCtx.Err(),
-			"timed out waiting for pg instance container to deploy, last status: %q",
-			finalTask.Status,
-		)
-	}
-
-	if isFailed {
-		return rerrors.Wrap(user_errors.ErrTaskFailed, finalTask.Error.String)
+	err := waitForCreateSmerd(watchCtx, j.jobsEngine, entityId, j.baseline.GetDeployBaselineTaskId())
+	if err != nil {
+		return rerrors.Wrap(err, "error waiting for pg instance deploy")
 	}
 
 	return nil
@@ -255,7 +252,7 @@ func (j *registerPgInstanceRowJob) Do(ctx context.Context) error {
 	upsertReq := domain.UpsertPgInstanceReq{
 		ServiceId: svc.ID,
 		DbName:    j.dbName,
-		Username:  j.dbName + "_user",
+		Username:  pgdeploy.Username(j.dbName),
 		SecretRef: j.secretRef.String(),
 		Port:      pgdeploy.DefaultPort,
 	}

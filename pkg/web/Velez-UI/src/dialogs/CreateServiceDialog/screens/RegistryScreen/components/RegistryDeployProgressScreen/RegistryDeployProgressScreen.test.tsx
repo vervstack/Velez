@@ -17,21 +17,16 @@ interface RenderOptions {
 }
 
 function renderScreen({onSuccess, onClose, onBack}: RenderOptions = {}) {
-    const start = vi.fn(() => (
-        Promise.resolve({entityId: "entity-1", action: "create_registry_instance"})
-    ))
-
     render(
         <RegistryDeployProgressScreen
             name="my-registry"
-            start={start}
+            task={{entityId: "entity-1", action: "create_registry_instance"}}
             onSuccess={onSuccess}
             onClose={onClose ?? vi.fn()}
             onBack={onBack}
         />
     )
 
-    return {start}
 }
 
 afterEach(() => {
@@ -84,13 +79,13 @@ describe("RegistryDeployProgressScreen", () => {
         const onSuccess = vi.fn()
 
         vi.mocked(WatchTaskStream).mockImplementation(async (_req, onStatus) => {
-            onStatus({status: TaskStatusStatus.FAILED, error: "disk full", jobs: []} as TaskStatus)
+            onStatus({status: TaskStatusStatus.FAILED, error: "task failed: Port 5100 is already in use: port is already obtained", jobs: []} as TaskStatus)
         })
 
         renderScreen({onSuccess})
 
         await waitFor(() => {
-            expect(screen.getByText("disk full")).toBeInTheDocument()
+            expect(screen.getByText("Port 5100 is already in use")).toBeInTheDocument()
         })
         expect(onSuccess).not.toHaveBeenCalled()
     })

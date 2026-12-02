@@ -85,3 +85,11 @@ func Test_BuildDeployRequest_ResolvesShapeAndOverlaysCredentialsOnlyOntoRequest(
 	require.Empty(t, descriptor.Deployment.App.Env)
 	require.NotContains(t, descriptor.Deployment.App.Env, "POSTGRES_PASSWORD")
 }
+
+func Test_UsernameAvoidsReservedPostgresPrefix(t *testing.T) {
+	t.Parallel()
+
+	require.Equal(t, "velez_pg_pub_single_node_user", Username("pg_pub_single_node"))
+	require.Equal(t, "my_pg_user", Username("my_pg"))
+	require.Equal(t, "pgx_user", Username("pgx"))
+}

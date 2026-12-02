@@ -2,6 +2,7 @@ package pgdeploy
 
 import (
 	"context"
+	"slices"
 
 	"go.redsock.ru/rerrors"
 
@@ -57,7 +58,10 @@ func BuildDeployRequest(
 		descriptor.Deployment.App.Volumes[0].Name = VolumeName(instanceName)
 	}
 
-	if req.ExposeToPort != 0 && len(descriptor.Deployment.App.Ports) > 0 {
+	isUnpublished := req.IsPortPublished != nil && !*req.IsPortPublished
+	if isUnpublished {
+		descriptor.Deployment.App.Ports = slices.DeleteFunc(descriptor.Deployment.App.Ports, isPrimaryPort)
+	} else if req.ExposeToPort != 0 && len(descriptor.Deployment.App.Ports) > 0 {
 		descriptor.Deployment.App.Ports[0].ExposeTo = int(req.ExposeToPort)
 	}
 
@@ -69,6 +73,10 @@ func BuildDeployRequest(
 	}
 
 	request.Name = instanceName
+	if isUnpublished {
+		vervonomicon.BindEnvironmentNetwork(request)
+	}
+
 	request.Env = map[string]string{
 		"POSTGRES_DB":       creds.DbName,
 		"POSTGRES_USER":     creds.Username,
@@ -88,4 +96,8 @@ func BuildDeployRequest(
 	request.Labels[labels.PgaasInstanceLabel] = "true"
 
 	return descriptor, request, nil
+}
+
+func isPrimaryPort(port verv.Port) bool {
+	return port.Port == DefaultPort
 }

@@ -1,6 +1,7 @@
 package ports
 
 import (
+	"context"
 	"sync/atomic"
 
 	"go.redsock.ru/rerrors"
@@ -25,8 +26,8 @@ func (c *Container) AvailablePorts() []int {
 	return (*c.impl.Load()).AvailablePorts()
 }
 
-func (c *Container) GetPort() (uint32, error) {
-	port, err := (*c.impl.Load()).GetPort()
+func (c *Container) GetPort(ctx context.Context) (uint32, error) {
+	port, err := (*c.impl.Load()).GetPort(ctx)
 	if err != nil {
 		return 0, rerrors.Wrap(err, "error getting port")
 	}
@@ -34,13 +35,34 @@ func (c *Container) GetPort() (uint32, error) {
 	return port, nil
 }
 
-func (c *Container) GetPortForEnvironment(environment string) (uint32, error) {
-	port, err := (*c.impl.Load()).GetPortForEnvironment(environment)
+func (c *Container) GetPortForEnvironment(ctx context.Context, environment string) (uint32, error) {
+	port, err := (*c.impl.Load()).GetPortForEnvironment(ctx, environment)
 	if err != nil {
 		return 0, rerrors.Wrap(err, "error getting port for environment")
 	}
 
 	return port, nil
+}
+
+func (c *Container) ReservePort(ctx context.Context, reservation Reservation, port uint32) (uint32, error) {
+	reserved, err := (*c.impl.Load()).ReservePort(ctx, reservation, port)
+	if err != nil {
+		return 0, rerrors.Wrap(err)
+	}
+
+	return reserved, nil
+}
+
+func (c *Container) TakeReservedPort(reservation Reservation, port uint32) bool {
+	return (*c.impl.Load()).TakeReservedPort(reservation, port)
+}
+
+func (c *Container) FinishReservedPort(reservation Reservation, port uint32, keepLocked bool) bool {
+	return (*c.impl.Load()).FinishReservedPort(reservation, port, keepLocked)
+}
+
+func (c *Container) ReleaseReservedPort(reservation Reservation, port uint32) {
+	(*c.impl.Load()).ReleaseReservedPort(reservation, port)
 }
 
 func (c *Container) LockPortForEnvironment(environment string, p ...uint32) error {

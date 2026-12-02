@@ -29,6 +29,7 @@ import (
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/labels"
 	"go.vervstack.ru/Velez/internal/service"
+	"go.vervstack.ru/Velez/internal/service/service_manager/vervonomicon"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/utils/configutils"
 )
@@ -187,6 +188,7 @@ func (h *createSmerdHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 				req:               payload,
 				imageMeta:         payload,
 				imageExposedPorts: payload,
+				portReservationId: payload.GetPortReservationId(),
 			},
 		},
 		{
@@ -209,8 +211,11 @@ func (h *createSmerdHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 		{
 			Name: stepStartSidecar,
 			Job: &startContainerJob{
-				dockerAPI: dockerAPI,
-				ctx:       payload,
+				dockerAPI:         dockerAPI,
+				ctx:               payload,
+				portManager:       h.nodeClients.PortManager(),
+				req:               payload,
+				portReservationId: payload.GetPortReservationId(),
 			},
 		},
 		{
@@ -468,7 +473,8 @@ type prepareSmerdVervConfigJob struct {
 	imageMeta         imageMetaAccessor
 	imageExposedPorts imageExposedPortsAccessor
 
-	lockedPorts []uint32
+	lockedPorts       []uint32
+	portReservationId string
 }
 
 func (j *prepareSmerdVervConfigJob) Do(ctx context.Context) error {
@@ -481,7 +487,7 @@ func (j *prepareSmerdVervConfigJob) Do(ctx context.Context) error {
 		}
 	}
 
-	err := j.lockPorts(request)
+	err := j.lockPorts(ctx, request)
 	if err != nil {
 		return rerrors.Wrap(err, "error locking ports")
 	}
@@ -501,9 +507,22 @@ func (j *prepareSmerdVervConfigJob) Do(ctx context.Context) error {
 }
 
 func (j *prepareSmerdVervConfigJob) Rollback(_ context.Context) error {
+	if len(j.lockedPorts) == 0 {
+		return nil
+	}
+
+	if j.portReservationId == "" {
+		j.portManager.UnlockPorts(j.lockedPorts)
+
+		return nil
+	}
+
+	request := j.req.GetRequest()
+	reservation := newPortReservation(request.GetEnvironment(), request.GetName(), j.portReservationId)
+
 	for _, port := range j.lockedPorts {
-		if !j.portManager.UnHoldPort(port) {
-			j.portManager.UnlockPorts(j.lockedPorts)
+		if !j.portManager.FinishReservedPort(reservation, port, false) {
+			j.portManager.UnlockPorts([]uint32{port})
 		}
 	}
 
@@ -583,7 +602,7 @@ func (j *prepareSmerdVervConfigJob) getPortsFromImage(request *velez_api.CreateS
 	return nil
 }
 
-func (j *prepareSmerdVervConfigJob) lockPorts(request *velez_api.CreateSmerd_Request) (err error) {
+func (j *prepareSmerdVervConfigJob) lockPorts(ctx context.Context, request *velez_api.CreateSmerd_Request) (err error) {
 	j.lockedPorts = make([]uint32, 0, len(request.GetSettings().GetPorts()))
 
 	// Ports come from one pool shared by every environment - there are no
@@ -591,22 +610,23 @@ func (j *prepareSmerdVervConfigJob) lockPorts(request *velez_api.CreateSmerd_Req
 	// what makes a cross-environment collision detectable (and its error
 	// message name the culprit).
 	environment := request.GetEnvironment()
+	reservation := newPortReservation(environment, request.GetName(), j.portReservationId)
 
 	for _, imagePort := range request.GetSettings().GetPorts() {
 		if imagePort.ExposedTo == nil {
 			var port uint32
 
-			port, err = j.portManager.GetPortForEnvironment(environment)
+			port, err = j.portManager.GetPortForEnvironment(ctx, environment)
 			imagePort.ExposedTo = &port
 		} else {
-			ok := j.portManager.UnHoldPort(imagePort.GetExposedTo())
-			if !ok {
+			hasReservation := j.portReservationId != "" && j.portManager.TakeReservedPort(reservation, imagePort.GetExposedTo())
+			if !hasReservation && !j.portManager.UnHoldPort(imagePort.GetExposedTo()) {
 				err = lockSmerdExplicitPort(j.portManager, request, imagePort.GetExposedTo())
 			}
 		}
 
 		if err != nil {
-			return rerrors.Wrap(err, "error locking host port")
+			return portSelectionError(err, imagePort.GetExposedTo())
 		}
 
 		j.lockedPorts = append(j.lockedPorts, imagePort.GetExposedTo())
@@ -772,7 +792,7 @@ func (j *createContainerJob) Do(ctx context.Context) error {
 	}
 
 	netCfg := &network.NetworkingConfig{}
-	if req.GetSettings() != nil && len(req.GetSettings().GetPorts()) != 0 {
+	if len(req.GetSettings().GetPorts()) != 0 {
 		netCfg.EndpointsConfig = make(map[string]*network.EndpointSettings)
 		// required in order to expose ports on some platforms (e.g. orbs)
 		netCfg.EndpointsConfig["bridge"] = &network.EndpointSettings{}
@@ -823,7 +843,7 @@ func (j *createContainerJob) Do(ctx context.Context) error {
 
 	created, err := containerRuntime.ContainerCreate(ctx, createReq)
 	if err != nil {
-		return rerrors.Wrap(err, "error creating container")
+		return rerrors.Wrap(dockerPublishError(err), "error creating container")
 	}
 
 	containerInfo, err := dockerClient.Client().ContainerInspect(ctx, created.ID)
@@ -895,24 +915,14 @@ func mountsWithDockerSocket(mounts []mount.Mount, isGranted bool) []mount.Mount 
 	return append(mounts, dockerSocketMount())
 }
 
-// connectNetworks joins the newly-created container to the environment's own
-// default network (env.VervNetwork, created if missing and suffixed to this
-// runtime's environment - see ContainerRuntime.CreateNetwork/ConnectToNetwork)
-// plus any extra networks the request asked for (Settings.Network) -
-// preserving the exact historical gating of the "verv" join (only containers
-// with at least one port binding got it - see the netCfg construction above),
-// just as an explicit post-create connect instead of baked directly into
-// NetworkingConfig at create time. The latter assumed a single unsuffixed
-// "verv" network already existed on the daemon (created once at node boot by
-// env.StartNetwork); that assumption no longer holds once each environment
-// gets its own suffixed network, so the network must be ensured here instead.
 func (j *createContainerJob) connectNetworks(
 	ctx context.Context,
 	containerRuntime container_runtime.ContainerRuntime,
 	req *velez_api.CreateSmerd_Request,
 	containerID string,
 ) error {
-	if req.GetSettings() != nil && len(req.GetSettings().GetPorts()) != 0 {
+	bind := vervonomicon.EnvironmentNetworkBind(req)
+	if bind != nil {
 		err := containerRuntime.CreateNetwork(ctx, env.VervNetwork)
 		if err != nil {
 			return rerrors.Wrap(err, "error creating environment network")
@@ -920,8 +930,8 @@ func (j *createContainerJob) connectNetworks(
 
 		vervConnectReq := container_runtime.ConnectToNetworkRequest{
 			ContainerID: containerID,
-			NetworkName: env.VervNetwork,
-			Aliases:     []string{req.GetName()},
+			NetworkName: bind.GetNetworkName(),
+			Aliases:     bind.GetAliases(),
 		}
 
 		err = containerRuntime.ConnectToNetwork(ctx, vervConnectReq)
@@ -930,11 +940,11 @@ func (j *createContainerJob) connectNetworks(
 		}
 	}
 
-	if req.GetSettings() == nil {
-		return nil
-	}
-
 	for _, n := range req.GetSettings().GetNetwork() {
+		if n.GetNetworkName() == env.VervNetwork {
+			continue
+		}
+
 		connectReq := container_runtime.ConnectToNetworkRequest{
 			ContainerID: containerID,
 			NetworkName: n.GetNetworkName(),
@@ -953,7 +963,10 @@ func (j *createContainerJob) connectNetworks(
 type startContainerJob struct {
 	dockerAPI client.APIClient
 
-	ctx containerIDAccessor
+	ctx               containerIDAccessor
+	req               smerdRequestAccessor
+	portManager       node_clients.PortManager
+	portReservationId string
 }
 
 func (j *startContainerJob) Do(ctx context.Context) error {
@@ -964,7 +977,16 @@ func (j *startContainerJob) Do(ctx context.Context) error {
 
 	err := j.dockerAPI.ContainerStart(ctx, containerID, container.StartOptions{})
 	if err != nil {
-		return rerrors.Wrap(err, "error starting container")
+		return rerrors.Wrap(dockerPublishError(err), "error starting container")
+	}
+
+	if j.portReservationId != "" {
+		request := j.req.GetRequest()
+		reservation := newPortReservation(request.GetEnvironment(), request.GetName(), j.portReservationId)
+
+		for _, port := range request.GetSettings().GetPorts() {
+			j.portManager.FinishReservedPort(reservation, port.GetExposedTo(), true)
+		}
 	}
 
 	return nil

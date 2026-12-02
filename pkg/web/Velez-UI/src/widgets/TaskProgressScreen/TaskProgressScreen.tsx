@@ -31,6 +31,8 @@ interface Props {
     onClose(): void
 
     onBack?(): void
+
+    formatError?(message: string): string
 }
 
 type ProgressPhase = "pending" | "running" | "done" | "failed"
@@ -68,6 +70,7 @@ export default function TaskProgressScreen({
     onSuccess,
     onClose,
     onBack,
+    formatError,
 }: Props) {
     const [phase, setPhase] = useState<ProgressPhase>("pending")
     const [error, setError] = useState<string | undefined>(undefined)
@@ -117,8 +120,9 @@ export default function TaskProgressScreen({
                     return
                 }
                 setPhase("failed")
-                setError(err.message)
-                useToaster.getState().catchGrpc(err)
+                const message = formatError ? formatError(err.message) : err.message
+                setError(message)
+                useToaster.getState().catchGrpc(new Error(message))
             })
 
         return () => {

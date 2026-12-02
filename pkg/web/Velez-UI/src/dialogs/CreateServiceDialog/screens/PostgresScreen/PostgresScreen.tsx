@@ -16,6 +16,7 @@ import Choice from "@/components/base/Choice.tsx"
 import BoxSelector from "@/widgets/BoxSelector/BoxSelector.tsx"
 import {DEFAULT_BOX, type Box} from "@/widgets/BoxSelector/processes/boxes.ts"
 import PortExposure from "@/widgets/PortExposure/PortExposure.tsx"
+import {formatPublishingError} from "@/widgets/PortExposure/processes/formatPublishingError.ts"
 import TaskProgressScreen from "@/widgets/TaskProgressScreen/TaskProgressScreen.tsx"
 import {
     buildCreatePgInstanceRequest,
@@ -120,6 +121,7 @@ export default function PostgresScreen({onBusyChange}: Props) {
                 onSuccess={handleSuccess}
                 onClose={CloseDialog}
                 onBack={handleBack}
+                formatError={formatPublishingError}
             />
         )
     }

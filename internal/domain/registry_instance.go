@@ -52,10 +52,9 @@ type CreateRegistryInstanceReq struct {
 	// descriptor's own box.
 	Box string
 
-	// ExposeToPort - optional host port the instance's registry port (5000)
-	// is published on. Zero means the port stays internal to the Docker
-	// network.
-	ExposeToPort uint32
+	// IsPortPublished defaults to true when omitted. ExposeToPort zero requests automatic allocation.
+	IsPortPublished *bool
+	ExposeToPort    uint32
 
 	// OwnerService - when set, a velez.service_resources binding is recorded
 	// (OwnerService, Name, "container_registry") once the instance is

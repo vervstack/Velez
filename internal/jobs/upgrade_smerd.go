@@ -1050,7 +1050,7 @@ type prepareUpgradeVervConfigJob struct {
 func (j *prepareUpgradeVervConfigJob) Do(ctx context.Context) error {
 	request := j.req.GetRequest()
 
-	err := j.lockPorts(request)
+	err := j.lockPorts(ctx, request)
 	if err != nil {
 		return rerrors.Wrap(err, "error locking ports")
 	}
@@ -1090,7 +1090,9 @@ func (j *prepareUpgradeVervConfigJob) Rollback(_ context.Context) error {
 	return nil
 }
 
-func (j *prepareUpgradeVervConfigJob) lockPorts(request *velez_api.CreateSmerd_Request) (err error) {
+func (j *prepareUpgradeVervConfigJob) lockPorts(
+	ctx context.Context, request *velez_api.CreateSmerd_Request,
+) (err error) {
 	j.lockedPorts = make([]uint32, 0, len(request.GetSettings().GetPorts()))
 
 	// See prepareSmerdVervConfigJob.lockPorts - same shared pool, same
@@ -1101,7 +1103,7 @@ func (j *prepareUpgradeVervConfigJob) lockPorts(request *velez_api.CreateSmerd_R
 		if p.ExposedTo == nil {
 			var port uint32
 
-			port, err = j.portManager.GetPortForEnvironment(environment)
+			port, err = j.portManager.GetPortForEnvironment(ctx, environment)
 			p.ExposedTo = &port
 		} else {
 			ok := j.portManager.UnHoldPort(p.GetExposedTo())

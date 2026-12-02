@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/proto"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
@@ -31,4 +32,18 @@ func Test_CreateInstance_RejectsInvalidInstanceName(t *testing.T) {
 			require.ErrorIs(t, err, user_errors.ErrInvalidInstanceName)
 		})
 	}
+}
+
+func Test_CreateInstance_RejectsExplicitPortWhenPublishingIsOff(t *testing.T) {
+	t.Parallel()
+
+	svc := New(nil, nil, nil, nil, nil, nil, nil)
+	req := &velez_api.CreateS3Instance_Request{
+		Name:            "private-s3",
+		IsPortPublished: proto.Bool(false),
+		ExposeToPort:    proto.Uint32(0),
+	}
+
+	err := svc.CreateInstance(t.Context(), req)
+	require.ErrorIs(t, err, user_errors.ErrPublishPortDisabled)
 }

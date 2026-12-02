@@ -27,7 +27,7 @@ describe("buildCreateRegistryInstanceRequest", () => {
         {exposePort: true, port: "65535", expected: 65535},
     ])("maps port $port with exposure $exposePort to $expected", ({exposePort, port, expected}) => {
         expect(buildCreateRegistryInstanceRequest({...BASE, exposePort, port}))
-            .toMatchObject({name: "my-registry", exposeToPort: expected})
+            .toMatchObject({name: "my-registry", isPortPublished: exposePort, exposeToPort: expected})
     })
 
     it.each(["0", "-1", "1.5", "1e2", "65536"])("rejects invalid exposed port %s", (port) => {

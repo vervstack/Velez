@@ -8,6 +8,7 @@ import (
 	pb "go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/jobs"
+	"go.vervstack.ru/Velez/internal/service/user_errors"
 )
 
 // CreateRegistryInstance enqueues the create_registry_instance task and
@@ -19,17 +20,23 @@ func (impl *Impl) CreateRegistryInstance(
 	ctx context.Context,
 	req *pb.CreateRegistryInstance_Request,
 ) (*pb.CreateRegistryInstance_Response, error) {
-	serviceReq := domain.CreateRegistryInstanceReq{
-		Name:         req.GetName(),
-		Environment:  req.GetEnvironment(),
-		Box:          req.GetBox(),
-		ExposeToPort: req.GetExposeToPort(),
-		OwnerService: req.GetOwnerService(),
-		EnableUi:     req.GetEnableUi(),
-		S3Storage:    registryS3StorageFromPb(req.GetS3Storage()),
+	err := user_errors.ValidatePublishedPort(req.IsPortPublished, req.ExposeToPort)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
 	}
 
-	err := impl.containerRegistryService.CreateRegistryInstance(ctx, serviceReq)
+	serviceReq := domain.CreateRegistryInstanceReq{
+		Name:            req.GetName(),
+		Environment:     req.GetEnvironment(),
+		Box:             req.GetBox(),
+		ExposeToPort:    req.GetExposeToPort(),
+		IsPortPublished: req.IsPortPublished,
+		OwnerService:    req.GetOwnerService(),
+		EnableUi:        req.GetEnableUi(),
+		S3Storage:       registryS3StorageFromPb(req.GetS3Storage()),
+	}
+
+	err = impl.containerRegistryService.CreateRegistryInstance(ctx, serviceReq)
 	if err != nil {
 		return nil, rerrors.Wrap(err, "error creating registry instance")
 	}

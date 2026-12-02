@@ -8,9 +8,11 @@ import (
 	"fmt"
 	"maps"
 	"net"
+	"slices"
 	"strconv"
 	"time"
 
+	"github.com/google/uuid"
 	"go.redsock.ru/rerrors"
 	"go.redsock.ru/toolbox"
 
@@ -18,7 +20,7 @@ import (
 	"go.vervstack.ru/Velez/internal/clients/garage"
 	"go.vervstack.ru/Velez/internal/clients/node_clients"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
-	"go.vervstack.ru/Velez/internal/cluster/env"
+	"go.vervstack.ru/Velez/internal/clients/node_clients/ports"
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/labels"
 	verv "go.vervstack.ru/Velez/internal/domain/vervonomicon"
@@ -28,7 +30,6 @@ import (
 	"go.vervstack.ru/Velez/internal/service/service_manager/vervonomicon/builtin"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
-	"go.vervstack.ru/Velez/internal/storage/postgres/generated/tasks_queries"
 )
 
 const (
@@ -139,7 +140,7 @@ func (h *createS3InstanceHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 		},
 		{
 			Name: stepResolvePorts,
-			Job:  &resolveS3PortsJob{portManager: h.nodeClients.PortManager(), payload: payload},
+			Job:  &resolveS3PortsJob{ports: deployPortHolds{manager: h.nodeClients.PortManager()}, payload: payload},
 		},
 		{
 			Name: stepDeployGarage,
@@ -147,6 +148,7 @@ func (h *createS3InstanceHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 				boxes:          h.dataStorage.ResourceBoxes(),
 				vervServices:   h.vervServices,
 				configResolver: h.configResolver,
+				jobsEngine:     h.jobsEngine,
 				secrets:        h.secretsStore,
 				payload:        payload,
 			},
@@ -154,8 +156,9 @@ func (h *createS3InstanceHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 		{
 			Name: stepWaitGarage,
 			Job: &waitGarageJob{
-				jobsEngine: h.jobsEngine,
-				payload:    payload,
+				jobsEngine:   h.jobsEngine,
+				payload:      payload,
+				vervServices: h.vervServices,
 			},
 		},
 		{
@@ -293,19 +296,21 @@ func generateS3WebUiPassword() (string, error) {
 	return s3RandomHex(s3WebUiPasswordByteCount)
 }
 
-// resolveS3PortsJob holds every auto-assigned port for the same reason
-// resolveRegistryPortsJob does - see its doc comment.
 type resolveS3PortsJob struct {
-	portManager registryPortManager
-	payload     *velez_api.CreateS3InstanceTaskPayload
+	ports   deployPortHolds
+	payload *velez_api.CreateS3InstanceTaskPayload
 }
 
-func (j *resolveS3PortsJob) Do(_ context.Context) error {
+func (j *resolveS3PortsJob) Do(ctx context.Context) error {
 	request := j.payload.GetRequest()
-	environment := request.GetEnvironment()
+	if j.payload.GetPortReservationId() == "" {
+		j.payload.PortReservationId = uuid.NewString()
+	}
 
-	if j.payload.ExposedPort == nil {
-		port, err := j.s3Port(environment, request.GetExposeToPort())
+	reservation := j.reservation()
+
+	if (request.IsPortPublished == nil || request.GetIsPortPublished()) && j.payload.ExposedPort == nil {
+		port, err := j.ports.hold(ctx, reservation, request.GetExposeToPort())
 		if err != nil {
 			return rerrors.Wrap(err)
 		}
@@ -314,7 +319,7 @@ func (j *resolveS3PortsJob) Do(_ context.Context) error {
 	}
 
 	if request.GetEnableWebUi() && j.payload.WebUiExposedPort == nil {
-		port, err := j.heldPort(environment)
+		port, err := j.ports.hold(ctx, reservation, 0)
 		if err != nil {
 			return rerrors.Wrap(err)
 		}
@@ -322,8 +327,8 @@ func (j *resolveS3PortsJob) Do(_ context.Context) error {
 		j.payload.WebUiExposedPort = &port
 	}
 
-	if !env.IsInContainer() && j.payload.AdminExposedPort == nil {
-		port, err := j.heldPort(environment)
+	if j.payload.AdminExposedPort == nil {
+		port, err := j.ports.hold(ctx, reservation, 0)
 		if err != nil {
 			return rerrors.Wrap(err)
 		}
@@ -334,23 +339,20 @@ func (j *resolveS3PortsJob) Do(_ context.Context) error {
 	return nil
 }
 
-func (j *resolveS3PortsJob) s3Port(environment string, requested uint32) (uint32, error) {
-	if requested != 0 {
-		return requested, nil
-	}
+func (j *resolveS3PortsJob) Rollback(_ context.Context) error {
+	j.ports.release(
+		j.reservation(), j.payload.GetExposedPort(), j.payload.GetAdminExposedPort(), j.payload.GetWebUiExposedPort(),
+	)
 
-	return j.heldPort(environment)
+	return nil
 }
 
-func (j *resolveS3PortsJob) heldPort(environment string) (uint32, error) {
-	port, err := j.portManager.GetPortForEnvironment(environment)
-	if err != nil {
-		return 0, rerrors.Wrap(err, "error resolving free port for s3 instance")
-	}
+func (j *resolveS3PortsJob) reservation() ports.Reservation {
+	request := j.payload.GetRequest()
 
-	j.portManager.HoldPort(port)
-
-	return port, nil
+	return newPortReservation(
+		request.GetEnvironment(), domain.S3ServiceName(request.GetName()), j.payload.GetPortReservationId(),
+	)
 }
 
 func exposeDescriptorPorts(descriptor *verv.Descriptor, hostPorts map[int]uint32) {
@@ -362,6 +364,10 @@ func exposeDescriptorPorts(descriptor *verv.Descriptor, hostPorts map[int]uint32
 			ports[i].ExposeTo = int(hostPort)
 		}
 	}
+}
+
+func isS3PrimaryPort(port verv.Port) bool {
+	return port.Port == domain.S3ApiContainerPort
 }
 
 func appendDescriptorPorts(descriptor *verv.Descriptor, ports []int) {
@@ -425,6 +431,11 @@ func resolveS3Descriptor(
 		descriptor.Deployment.App.Box = box
 	}
 
+	apiPort, hasApiPort := hostPorts[domain.S3ApiContainerPort]
+	if hasApiPort && apiPort == 0 {
+		descriptor.Deployment.App.Ports = slices.DeleteFunc(descriptor.Deployment.App.Ports, isS3PrimaryPort)
+	}
+
 	appendDescriptorPorts(&descriptor, extraPorts)
 	exposeDescriptorPorts(&descriptor, hostPorts)
 	renameDescriptorVolumes(&descriptor, volumeNames)
@@ -454,6 +465,7 @@ func renderGarageConfig(instanceName, region string) string {
 }
 
 type deployGarageJob struct {
+	jobsEngine     taskWatcher
 	boxes          vervonomicon.BoxLookup
 	vervServices   service.VervServicesService
 	configResolver service.ServiceConfigResolver
@@ -504,6 +516,10 @@ func (j *deployGarageJob) Do(ctx context.Context) error {
 	smerdRequest.Labels[labels.DisplayNameLabel] = name
 	smerdRequest.Labels[labels.S3InstanceLabel] = name
 
+	if request.IsPortPublished != nil && !request.GetIsPortPublished() {
+		vervonomicon.BindEnvironmentNetwork(smerdRequest)
+	}
+
 	attachS3Network(smerdRequest, name)
 
 	config := renderGarageConfig(serviceName, s3Region(request))
@@ -534,7 +550,17 @@ func (j *deployGarageJob) Do(ctx context.Context) error {
 		ServiceName:    serviceName,
 		DisplayName:    name,
 		VervDescriptor: &descriptor,
-		LaunchSmerd:    domain.LaunchSmerd{CreateSmerd_Request: smerdRequest},
+		LaunchSmerd: domain.LaunchSmerd{
+			CreateSmerd_Request: smerdRequest,
+			PortReservationId:   j.payload.GetPortReservationId(),
+		},
+	}
+
+	entityId := SmerdEntityID(request.GetEnvironment(), serviceName)
+
+	err = recordDeployBaseline(ctx, j.jobsEngine, j.payload, entityId)
+	if err != nil {
+		return rerrors.Wrap(err)
 	}
 
 	err = j.vervServices.CreateNewDeploy(ctx, deployReq)
@@ -545,52 +571,20 @@ func (j *deployGarageJob) Do(ctx context.Context) error {
 	return nil
 }
 
-func waitForSmerdDeploy(
-	ctx context.Context,
-	jobsEngine taskWatcher,
-	environment, serviceName string,
-) error {
-	return waitForSmerdDeployAfter(ctx, jobsEngine, environment, serviceName, 0)
-}
-
 func waitForSmerdDeployAfter(
 	ctx context.Context,
 	jobsEngine taskWatcher,
 	environment, serviceName string,
 	afterTaskId int64,
 ) error {
-	entityID := SmerdEntityID(environment, serviceName)
+	entityId := SmerdEntityID(environment, serviceName)
 
 	watchCtx, cancel := context.WithTimeout(ctx, s3DeployWaitTimeout)
 	defer cancel()
 
-	var finalTask tasks_queries.VelezTask
-
-	watch := jobsEngine.Watch
-	if afterTaskId != 0 {
-		watch = func(ctx context.Context, entityId, action string) <-chan tasks_queries.VelezTask {
-			return jobsEngine.WatchAfter(ctx, entityId, action, afterTaskId)
-		}
-	}
-
-	for task := range watch(watchCtx, entityID, CreateSmerdAction) {
-		finalTask = task
-	}
-
-	isDone := finalTask.Status == tasks_queries.VelezTaskStatusDONE
-	isFailed := finalTask.Status == tasks_queries.VelezTaskStatusFAILED
-
-	if !isDone && !isFailed && watchCtx.Err() != nil {
-		return rerrors.Wrapf(
-			watchCtx.Err(),
-			"timed out waiting for %s to deploy, last status: %q",
-			serviceName,
-			finalTask.Status,
-		)
-	}
-
-	if isFailed {
-		return rerrors.Wrap(user_errors.ErrTaskFailed, finalTask.Error.String)
+	err := waitForCreateSmerd(watchCtx, jobsEngine, entityId, afterTaskId)
+	if err != nil {
+		return rerrors.Wrapf(err, "error waiting for %s to deploy", serviceName)
 	}
 
 	return nil
@@ -648,21 +642,33 @@ func pollGarage(ctx context.Context, probe func(context.Context) error, timeoutM
 }
 
 type waitGarageJob struct {
-	jobsEngine taskWatcher
-	payload    *velez_api.CreateS3InstanceTaskPayload
+	jobsEngine   taskWatcher
+	payload      *velez_api.CreateS3InstanceTaskPayload
+	vervServices service.VervServicesService
 }
 
 func (j *waitGarageJob) Do(ctx context.Context) error {
 	request := j.payload.GetRequest()
+	name := domain.S3ServiceName(request.GetName())
+	environment := request.GetEnvironment()
 
-	err := waitForSmerdDeploy(
-		ctx, j.jobsEngine, request.GetEnvironment(), domain.S3ServiceName(request.GetName()),
-	)
-	if err != nil {
-		return rerrors.Wrap(err, "error waiting for garage deploy")
+	err := waitForSmerdDeployAfter(ctx, j.jobsEngine, environment, name, j.payload.GetDeployBaselineTaskId())
+	if err == nil {
+		return nil
 	}
 
-	return nil
+	if portInUseMessage.MatchString(err.Error()) {
+		// The failed deploy leaves a service record, which would reject the
+		// corrected create request. Remove refuses if an instance exists.
+		remove := domain.RemoveServiceReq{Name: name, Environment: environment}
+
+		removeErr := j.vervServices.Remove(ctx, remove)
+		if removeErr != nil {
+			return rerrors.Join(err, removeErr)
+		}
+	}
+
+	return rerrors.Wrap(err, "error waiting for garage deploy")
 }
 
 type applyGarageLayoutJob struct {

@@ -45,6 +45,7 @@ describe("buildCreatePgInstanceRequest", () => {
             name: "my-db",
             environment: undefined,
             box: "small",
+            isPortPublished: false,
             exposeToPort: undefined,
             ownerService: undefined,
         })
@@ -64,6 +65,7 @@ describe("buildCreatePgInstanceRequest", () => {
             name: "my-db",
             environment: "prod",
             box: "large",
+            isPortPublished: true,
             exposeToPort: 5432,
             ownerService: "my-service",
         })
@@ -98,7 +100,7 @@ describe("buildCreatePgInstanceRequest", () => {
             ownerService: "",
         })
 
-        expect(req).toMatchObject({name: "my-db", exposeToPort: expected})
+        expect(req).toMatchObject({name: "my-db", isPortPublished: exposePort, exposeToPort: expected})
     })
 
     it.each(["0", "-1", "1.5", "1e2", "65536"])("rejects invalid exposed port %s", (port) => {

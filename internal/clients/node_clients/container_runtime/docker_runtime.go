@@ -54,6 +54,28 @@ type dockerRuntime struct {
 	settings SettingsProvider
 }
 
+// CanReachUnpublishedContainer inspects Velez's current networks instead of
+// relying on the memberships captured during startup.
+func CanReachUnpublishedContainer(
+	ctx context.Context, runtime ContainerRuntime, networkName string,
+) (bool, error) {
+	docker, isDocker := runtime.(*dockerRuntime)
+	if !isDocker || docker.addressing.ownContainerId == nil {
+		return false, nil
+	}
+
+	info, err := docker.cli.ContainerInspect(ctx, *docker.addressing.ownContainerId)
+	if err != nil {
+		return false, rerrors.Wrap(err, "error inspecting current Velez container networks")
+	}
+
+	ownNetworks, _ := ownNetworkSettings(info)
+	addressing := Addressing{ownNetworks: ownNetworks}
+
+	return addressing.sharesNetwork(docker.resolver.NetworkName(networkName)) ||
+		addressing.sharesNetwork(defaultBridgeNetwork), nil
+}
+
 // newLabelBasedRuntime builds a dockerRuntime backed by labelSuffixResolver -
 // tier 1, the default: one shared Docker daemon, environments kept apart by
 // suffix labels/names.

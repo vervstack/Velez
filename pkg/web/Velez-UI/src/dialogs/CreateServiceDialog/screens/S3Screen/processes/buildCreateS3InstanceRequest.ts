@@ -25,6 +25,7 @@ export function buildCreateS3InstanceRequest(form: CreateS3InstanceFormState): C
         name: trimmedName,
         environment: form.environment || undefined,
         box: form.box,
+        isPortPublished: form.isPortExposed,
         exposeToPort: port,
         replicationFactor: LOCKED_REPLICATION_FACTOR,
         region: form.region.trim() || undefined,

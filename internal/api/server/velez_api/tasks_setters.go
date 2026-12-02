@@ -259,3 +259,19 @@ func (x *CreateWebServerTaskPayload) SetDeployBaselineTaskId(v int64) {
 func (x *CreateWebServerTaskPayload) HasDeployBaselineTaskId() bool {
 	return x.DeployBaselineTaskId != nil
 }
+
+func (x *CreatePgInstanceTaskPayload) SetDeployBaselineTaskId(v int64) {
+	x.DeployBaselineTaskId = &v
+}
+
+func (x *CreatePgInstanceTaskPayload) HasDeployBaselineTaskId() bool {
+	return x.DeployBaselineTaskId != nil
+}
+
+func (x *CreateS3InstanceTaskPayload) SetDeployBaselineTaskId(v int64) {
+	x.DeployBaselineTaskId = &v
+}
+
+func (x *CreateS3InstanceTaskPayload) HasDeployBaselineTaskId() bool {
+	return x.DeployBaselineTaskId != nil
+}

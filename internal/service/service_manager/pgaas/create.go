@@ -17,15 +17,23 @@ func (s *PostgresServiceImpl) CreatePgInstance(ctx context.Context, req domain.C
 		return rerrors.Wrap(err, "error validating pg instance name")
 	}
 
+	if req.ExposeToPort != 0 {
+		err = user_errors.ValidatePublishedPort(req.IsPortPublished, &req.ExposeToPort)
+		if err != nil {
+			return rerrors.Wrap(err)
+		}
+	}
+
 	if req.Isolation == velez_api.PgInstanceIsolation_PG_INSTANCE_ISOLATION_SHARED_POOL {
 		return rerrors.Wrap(user_errors.ErrPgSharedPoolIsolationNotSupported)
 	}
 
 	request := &velez_api.CreatePgInstance_Request{
-		Name:         req.Name,
-		Environment:  optionalString(req.Environment),
-		Box:          optionalString(req.Box),
-		OwnerService: optionalString(req.OwnerService),
+		Name:            req.Name,
+		IsPortPublished: req.IsPortPublished,
+		Environment:     optionalString(req.Environment),
+		Box:             optionalString(req.Box),
+		OwnerService:    optionalString(req.OwnerService),
 	}
 
 	if req.ExposeToPort != 0 {

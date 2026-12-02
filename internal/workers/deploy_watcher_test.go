@@ -41,7 +41,7 @@ var errSpecBroken = rerrors.New("spec storage is broken")
 
 // enqueuedTask records one taskRunner.Enqueue call.
 type enqueuedTask struct {
-	entityID string
+	entityId string
 	action   string
 	// contextJSON is the initial context marshaled exactly the way
 	// jobs.Engine.Enqueue persists it, so assertions see what a real worker
@@ -76,7 +76,7 @@ func newFakeTaskRunner() *fakeTaskRunner {
 }
 
 func (f *fakeTaskRunner) Enqueue(
-	_ context.Context, entityID, action string, initialContext any,
+	_ context.Context, entityId, action string, initialContext any,
 ) (tasks_queries.VelezTask, error) {
 	if f.enqueueErr != nil {
 		return tasks_queries.VelezTask{}, f.enqueueErr
@@ -91,17 +91,19 @@ func (f *fakeTaskRunner) Enqueue(
 	defer f.mu.Unlock()
 
 	task := enqueuedTask{
-		entityID:    entityID,
+		entityId:    entityId,
 		action:      action,
 		contextJSON: contextJSON,
 	}
 
 	f.seen = append(f.seen, task)
 
-	return tasks_queries.VelezTask{EntityID: entityID, Action: action}, nil
+	return tasks_queries.VelezTask{EntityID: entityId, Action: action}, nil
 }
 
-func (f *fakeTaskRunner) Watch(ctx context.Context, entityID, action string) <-chan tasks_queries.VelezTask {
+func (f *fakeTaskRunner) WatchAfter(
+	ctx context.Context, entityId, action string, _ int64,
+) <-chan tasks_queries.VelezTask {
 	ch := make(chan tasks_queries.VelezTask, 1)
 
 	if f.blockWatch {
@@ -114,7 +116,7 @@ func (f *fakeTaskRunner) Watch(ctx context.Context, entityID, action string) <-c
 	}
 
 	task := tasks_queries.VelezTask{
-		EntityID: entityID,
+		EntityID: entityId,
 		Action:   action,
 		Status:   f.finalStatus,
 		Error:    f.finalError,
@@ -349,7 +351,7 @@ func TestDeployWatcher_ScheduledDeploymentEnqueuesCreateSmerd(t *testing.T) {
 	calls := runner.calls()
 	require.Len(t, calls, 1)
 	require.Equal(t, jobs.CreateSmerdAction, calls[0].action)
-	require.Equal(t, testEnvironment+"/"+testSmerdName, calls[0].entityID)
+	require.Equal(t, testEnvironment+"/"+testSmerdName, calls[0].entityId)
 
 	payload := &velez_api.CreateSmerdTaskPayload{}
 
@@ -364,6 +366,38 @@ func TestDeployWatcher_ScheduledDeploymentEnqueuesCreateSmerd(t *testing.T) {
 	require.Len(t, statuses, 1)
 	require.Equal(t, deployments_queries.VelezDeploymentStatusRUNNING, statuses[0].Status)
 	require.Equal(t, testDeploymentID, statuses[0].ID)
+}
+
+func TestDeployWatcher_DeployCarriesPortReservation(t *testing.T) {
+	t.Parallel()
+
+	runner := newFakeTaskRunner()
+	deployments := newStubDeploymentsStorage(t, testCreateRequest())
+	launch := domain.LaunchSmerd{
+		CreateSmerd_Request: testCreateRequest(),
+		PortReservationId:   "deployment-a",
+	}
+	payload, err := json.Marshal(launch)
+	require.NoError(t, err)
+
+	deployments.spec.VervPayload.RawMessage = payload
+
+	watcher := newTestWatcher(runner, deployments, nil)
+	batch := []domain.Deployment{
+		scheduledDeployment(deployments_queries.VelezDeploymentStatusSCHEDULEDDEPLOYMENT),
+	}
+
+	err = watcher.processScheduledBatch(t.Context(), batch)
+	require.NoError(t, err)
+
+	calls := runner.calls()
+	require.Len(t, calls, 1)
+
+	taskPayload := &velez_api.CreateSmerdTaskPayload{}
+
+	err = json.Unmarshal(calls[0].contextJSON, taskPayload)
+	require.NoError(t, err)
+	require.Equal(t, launch.PortReservationId, taskPayload.GetPortReservationId())
 }
 
 // A scheduled upgrade must become an upgrade_smerd task that carries the
@@ -387,7 +421,7 @@ func TestDeployWatcher_ScheduledUpgradeEnqueuesUpgradeSmerdWithEnvironment(t *te
 	calls := runner.calls()
 	require.Len(t, calls, 1)
 	require.Equal(t, jobs.UpgradeSmerdAction, calls[0].action)
-	require.Equal(t, testEnvironment+"/"+testSmerdName, calls[0].entityID)
+	require.Equal(t, testEnvironment+"/"+testSmerdName, calls[0].entityId)
 
 	payload := &velez_api.UpgradeSmerdTaskPayload{}
 
@@ -421,6 +455,31 @@ func TestDeployWatcher_FailedTaskMarksDeploymentFailed(t *testing.T) {
 	}
 
 	err := watcher.processScheduledBatch(t.Context(), batch)
+	require.NoError(t, err)
+
+	statuses := deployments.recordedStatuses()
+	require.Len(t, statuses, 1)
+	require.Equal(t, deployments_queries.VelezDeploymentStatusFAILED, statuses[0].Status)
+}
+
+func TestDeployWatcher_PrematureWatchCloseMarksDeploymentFailed(t *testing.T) {
+	t.Parallel()
+
+	runner := newFakeTaskRunner()
+
+	runner.finalStatus = ""
+
+	deployments := newStubDeploymentsStorage(t, testCreateRequest())
+	watcher := newTestWatcher(runner, deployments, nil)
+
+	err := watcher.runTask(t.Context(), testSmerdName, jobs.CreateSmerdAction, testCreateRequest())
+	require.ErrorIs(t, err, user_errors.ErrDeployWatchClosed)
+
+	batch := []domain.Deployment{
+		scheduledDeployment(deployments_queries.VelezDeploymentStatusSCHEDULEDDEPLOYMENT),
+	}
+
+	err = watcher.processScheduledBatch(t.Context(), batch)
 	require.NoError(t, err)
 
 	statuses := deployments.recordedStatuses()

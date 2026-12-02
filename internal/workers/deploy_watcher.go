@@ -36,8 +36,8 @@ const (
 // taskRunner is the slice of jobs.Engine this worker needs: enqueue a task
 // and follow it to a terminal status.
 type taskRunner interface {
-	Enqueue(ctx context.Context, entityID, action string, initialContext any) (tasks_queries.VelezTask, error)
-	Watch(ctx context.Context, entityID, action string) <-chan tasks_queries.VelezTask
+	Enqueue(ctx context.Context, entityId, action string, initialContext any) (tasks_queries.VelezTask, error)
+	WatchAfter(ctx context.Context, entityId, action string, afterTaskId int64) <-chan tasks_queries.VelezTask
 }
 
 // deploymentsStorageResolver yields the deployments storage of whatever
@@ -243,17 +243,19 @@ func (d *deployWatcher) processScheduledBatch(ctx context.Context, scheduled []d
 // create_smerd's container-creation job resolves it against the live
 // environments storage when it runs.
 func (d *deployWatcher) deploy(ctx context.Context, dep domain.Deployment) error {
-	smerdReq, err := d.specRequest(ctx, dep)
+	launch, err := d.specLaunch(ctx, dep)
 	if err != nil {
 		return rerrors.Wrap(err)
 	}
+
+	smerdReq := launch.CreateSmerd_Request
 
 	updateStatusParams := deployments_queries.UpdateDeploymentStatusParams{
 		Status: deployments_queries.VelezDeploymentStatusRUNNING,
 		ID:     dep.Id,
 	}
 
-	initialContext := &velez_api.CreateSmerdTaskPayload{}
+	initialContext := &velez_api.CreateSmerdTaskPayload{PortReservationId: launch.PortReservationId}
 	initialContext.SetRequest(smerdReq)
 
 	initialContext.AllowDockerSocket = d.allowDockerSocket(ctx, smerdReq.GetName())
@@ -267,9 +269,9 @@ func (d *deployWatcher) deploy(ctx context.Context, dep domain.Deployment) error
 	// stable per environment and empty for the default one, which keeps the
 	// historical bare-name id. TODO(#127): fold in the resolved suffix if this
 	// worker ever gains access to environments storage.
-	entityID := jobs.SmerdEntityID(smerdReq.GetEnvironment(), smerdReq.GetName())
+	entityId := jobs.SmerdEntityID(smerdReq.GetEnvironment(), smerdReq.GetName())
 
-	err = d.runTask(ctx, entityID, jobs.CreateSmerdAction, initialContext)
+	err = d.runTask(ctx, entityId, jobs.CreateSmerdAction, initialContext)
 	if err != nil {
 		log.Error().Err(err).Msg("error deploying smerd")
 
@@ -369,9 +371,9 @@ func (d *deployWatcher) upgrade(ctx context.Context, dep domain.Deployment) erro
 		appliedReq.GetLabels(), smerdReq.GetLabels())
 
 	// Scope the entity id by environment - see the note in deploy(). TODO(#127).
-	entityID := jobs.SmerdEntityID(upgradeReq.GetEnvironment(), upgradeReq.GetName())
+	entityId := jobs.SmerdEntityID(upgradeReq.GetEnvironment(), upgradeReq.GetName())
 
-	err = d.runTask(ctx, entityID, jobs.UpgradeSmerdAction, initialContext)
+	err = d.runTask(ctx, entityId, jobs.UpgradeSmerdAction, initialContext)
 	if err != nil {
 		log.Error().Err(err).Msg("error upgrading smerd")
 
@@ -553,28 +555,37 @@ func (d *deployWatcher) deleteBatch(ctx context.Context, deletion []domain.Deplo
 func (d *deployWatcher) specRequest(
 	ctx context.Context, dep domain.Deployment,
 ) (*velez_api.CreateSmerd_Request, error) {
-	spec, err := d.deployments().GetSpecificationById(ctx, dep.SpecId)
+	launch, err := d.specLaunch(ctx, dep)
 	if err != nil {
-		return nil, rerrors.Wrap(err, "GetSpecificationById")
+		return nil, rerrors.Wrap(err)
 	}
 
-	smerdReq := &velez_api.CreateSmerd_Request{}
-
-	err = json.Unmarshal(spec.VervPayload.RawMessage, smerdReq)
-	if err != nil {
-		return nil, rerrors.Wrap(err, "error unmarshaling spec")
-	}
-
-	return smerdReq, nil
+	return launch.CreateSmerd_Request, nil
 }
 
-// runTask enqueues action for entityID and blocks until the task reaches a
+func (d *deployWatcher) specLaunch(ctx context.Context, dep domain.Deployment) (domain.LaunchSmerd, error) {
+	spec, err := d.deployments().GetSpecificationById(ctx, dep.SpecId)
+	if err != nil {
+		return domain.LaunchSmerd{}, rerrors.Wrap(err, "GetSpecificationById")
+	}
+
+	launch := domain.LaunchSmerd{CreateSmerd_Request: &velez_api.CreateSmerd_Request{}}
+
+	err = json.Unmarshal(spec.VervPayload.RawMessage, &launch)
+	if err != nil {
+		return domain.LaunchSmerd{}, rerrors.Wrap(err, "error unmarshaling spec")
+	}
+
+	return launch, nil
+}
+
+// runTask enqueues action for entityId and blocks until the task reaches a
 // terminal status - the synchronous facade over the jobs engine that
 // velez_api_impl's CreateSmerd/UpgradeSmerd RPCs also put in front of it,
 // keeping this worker's "run it and report success or failure" contract
 // unchanged from the pipeliner it replaced.
-func (d *deployWatcher) runTask(ctx context.Context, entityID, action string, initialContext any) error {
-	_, err := d.jobsEngine.Enqueue(jobs.WithInternalEnqueue(ctx), entityID, action, initialContext)
+func (d *deployWatcher) runTask(ctx context.Context, entityId, action string, initialContext any) error {
+	task, err := d.jobsEngine.Enqueue(jobs.WithInternalEnqueue(ctx), entityId, action, initialContext)
 	if err != nil {
 		return rerrors.Wrapf(err, "error enqueuing %s task", action)
 	}
@@ -584,7 +595,7 @@ func (d *deployWatcher) runTask(ctx context.Context, entityID, action string, in
 
 	var finalTask tasks_queries.VelezTask
 
-	for task := range d.jobsEngine.Watch(watchCtx, entityID, action) {
+	for task := range d.jobsEngine.WatchAfter(watchCtx, entityId, action, task.ID-1) {
 		finalTask = task
 	}
 
@@ -602,6 +613,10 @@ func (d *deployWatcher) runTask(ctx context.Context, entityID, action string, in
 
 	if isFailed {
 		return rerrors.Wrap(user_errors.ErrTaskFailed, finalTask.Error.String)
+	}
+
+	if !isDone {
+		return rerrors.Wrap(user_errors.ErrDeployWatchClosed)
 	}
 
 	return nil

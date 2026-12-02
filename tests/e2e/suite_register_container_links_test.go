@@ -245,7 +245,7 @@ func reservePoolHostPort(t *testing.T, _ *TestEnvironment) uint32 {
 
 	portManager := poolPortManager(t)
 
-	port, err := portManager.GetPort()
+	port, err := portManager.GetPort(t.Context())
 	require.NoError(t, err)
 
 	t.Cleanup(func() {

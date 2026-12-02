@@ -150,3 +150,23 @@ func Test_Addressing_Address_Cases(t *testing.T) {
 		})
 	}
 }
+
+func Test_CanReachUnpublishedContainerRequiresLiveContainerIdentity(t *testing.T) {
+	t.Parallel()
+
+	runtime := newLabelBasedRuntime(nil, "stage", nil)
+
+	runtime.addressing = Addressing{ownNetworks: map[string]struct{}{vervNetworkName: {}}}
+
+	isReachable, err := CanReachUnpublishedContainer(t.Context(), runtime, vervNetworkName)
+	require.NoError(t, err)
+	require.False(t, isReachable)
+
+	dedicated := newDirectRuntime(nil, nil)
+
+	dedicated.addressing = runtime.addressing.forDaemonHost("tcp://docker:2375")
+
+	isReachable, err = CanReachUnpublishedContainer(t.Context(), dedicated, vervNetworkName)
+	require.NoError(t, err)
+	require.False(t, isReachable)
+}

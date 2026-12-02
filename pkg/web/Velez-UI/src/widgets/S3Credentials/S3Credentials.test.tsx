@@ -57,4 +57,11 @@ describe("S3Credentials", () => {
         expect(screen.queryByText("webui-pass-value")).not.toBeInTheDocument()
         expect(screen.queryByText("admin-token-value")).not.toBeInTheDocument()
     })
+    it("shows only the Docker network endpoint when publication is off", () => {
+        renderCredentials({...credentials, s3Endpoint: ""})
+
+        expect(screen.getByText("Docker network")).toBeInTheDocument()
+        expect(screen.getByText("http://s3:3900")).toBeInTheDocument()
+        expect(screen.queryByText("S3 endpoint")).not.toBeInTheDocument()
+    })
 })

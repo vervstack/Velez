@@ -49,9 +49,9 @@ type CreatePgInstanceReq struct {
 	// descriptor's own box ("small").
 	Box string
 
-	// ExposeToPort - optional host port the instance's 5432 is published on.
-	// Zero means the port stays internal to the Docker network.
-	ExposeToPort uint32
+	// IsPortPublished defaults to true when omitted. ExposeToPort zero requests automatic allocation.
+	IsPortPublished *bool
+	ExposeToPort    uint32
 
 	// OwnerService - when set, a velez.service_resources binding is recorded
 	// (OwnerService, Name, "postgres") once the instance is created.

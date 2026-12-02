@@ -50,6 +50,7 @@ export type CreateRegistryInstanceRequest = {
   ownerService?: string;
   enableUi?: boolean;
   s3Storage?: RegistryS3Storage;
+  isPortPublished?: boolean;
 };
 
 export type CreateRegistryInstanceResponse = {

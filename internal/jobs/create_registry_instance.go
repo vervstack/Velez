@@ -6,9 +6,11 @@ import (
 	"fmt"
 	"net"
 	"path"
+	"slices"
 	"strconv"
 	"time"
 
+	"github.com/google/uuid"
 	"go.redsock.ru/rerrors"
 	"go.redsock.ru/toolbox"
 	"golang.org/x/crypto/bcrypt"
@@ -146,16 +148,6 @@ type registryUiExposedPortAccessor interface {
 	SetUiExposedPort(port uint32)
 }
 
-// registryPortManager is the narrow node_clients.PortManager slice
-// resolveRegistryPortsJob needs - see that job's doc comment for why an
-// auto-assigned port is put on hold. Declared narrow, following
-// copy_to_volume.go's startAPI/copyAPI precedent, so this job stays
-// hand-fakeable without depending on the full PortManager interface.
-type registryPortManager interface {
-	GetPortForEnvironment(environment string) (uint32, error)
-	HoldPort(port uint32) bool
-}
-
 type createRegistryInstanceHandler struct {
 	nodeClients node_clients.NodeClients
 	runtimes    container_runtime.RuntimeResolver
@@ -248,9 +240,8 @@ func (h *createRegistryInstanceHandler) BuildJobs(taskCtx TaskContext) []NamedJo
 		{
 			Name: stepResolvePorts,
 			Job: &resolveRegistryPortsJob{
-				portManager: h.nodeClients.PortManager(),
-				req:         payload,
-				ctx:         payload,
+				ports:   deployPortHolds{manager: h.nodeClients.PortManager()},
+				payload: payload,
 			},
 		},
 		{
@@ -486,75 +477,59 @@ func registryInstanceSecretRef(instanceName string) domain.SecretRef {
 	}
 }
 
-// resolveRegistryPortsJob resolves both the registry's and the UI sidecar's
-// host ports before either container is deployed - see BuildJobs's doc
-// comment on why the ordering matters. The registry's port is the caller's
-// requested expose_to_port verbatim when given (create_smerd's own
-// lockPorts job locks it for real once the deploy watcher runs create_smerd),
-// or auto-assigned from the node's shared port pool. The UI sidecar's port
-// has no request-level override at all - it is always auto-assigned. Every
-// auto-assigned port is put on hold (HoldPort) rather than left bare:
-// create_smerd's lockPorts job runs against the same port later (it carries
-// a non-nil ExposedTo via the descriptor-level ExposeTo overlay in
-// buildRegistryDeployRequest/buildRegistryUiDeployRequest) and, seeing an
-// already-locked port with no hold recorded, would call
-// LockPortForEnvironment against a port it doesn't own yet and fail with
-// ErrPortAlreadyLocked - LockPortForEnvironment has no "already locked by
-// this same environment" no-op path, it always rejects a locked port. Holding
-// it here makes lockPorts's UnHoldPort check consume the hold and skip
-// re-locking instead. Mirrors the retired enable_registry.go's
-// deployRegistryJob.resolvePort, extended to two ports.
 type resolveRegistryPortsJob struct {
-	portManager registryPortManager
-
-	req createRegistryInstanceRequestAccessor
-	ctx interface {
-		registryExposedPortAccessor
-		registryUiExposedPortAccessor
-	}
+	ports   deployPortHolds
+	payload *velez_api.CreateRegistryInstanceTaskPayload
 }
 
-func (j *resolveRegistryPortsJob) Do(_ context.Context) error {
-	if j.ctx.GetExposedPort() == 0 {
-		port, err := j.resolveRegistryPort()
+func (j *resolveRegistryPortsJob) Do(ctx context.Context) error {
+	request := j.payload.GetRequest()
+	environment := request.GetEnvironment()
+	instanceName := labels.RegistryaasNamePrefix + request.GetName()
+
+	if j.payload.GetPortReservationId() == "" {
+		j.payload.PortReservationId = uuid.NewString()
+	}
+
+	reservationId := j.payload.GetPortReservationId()
+	if (request.IsPortPublished == nil || request.GetIsPortPublished()) && j.payload.GetExposedPort() == 0 {
+		reservation := newPortReservation(environment, instanceName, reservationId)
+
+		port, err := j.ports.hold(ctx, reservation, request.GetExposeToPort())
 		if err != nil {
 			return rerrors.Wrap(err)
 		}
 
-		j.ctx.SetExposedPort(port)
+		j.payload.SetExposedPort(port)
 	}
 
-	if j.req.GetRequest().GetEnableUi() && j.ctx.GetUiExposedPort() == 0 {
-		environment := j.req.GetRequest().GetEnvironment()
+	if request.GetEnableUi() && j.payload.GetUiExposedPort() == 0 {
+		reservation := newPortReservation(environment, registryaasUiServiceName(instanceName), reservationId)
 
-		port, err := j.portManager.GetPortForEnvironment(environment)
+		port, err := j.ports.hold(ctx, reservation, 0)
 		if err != nil {
-			return rerrors.Wrap(err, "error resolving free port for registry ui sidecar")
+			return rerrors.Wrap(err)
 		}
 
-		j.portManager.HoldPort(port)
-		j.ctx.SetUiExposedPort(port)
+		j.payload.SetUiExposedPort(port)
 	}
 
 	return nil
 }
 
-func (j *resolveRegistryPortsJob) resolveRegistryPort() (uint32, error) {
-	requested := j.req.GetRequest().GetExposeToPort()
-	if requested != 0 {
-		return requested, nil
-	}
+func (j *resolveRegistryPortsJob) Rollback(_ context.Context) error {
+	request := j.payload.GetRequest()
+	environment := request.GetEnvironment()
+	instanceName := labels.RegistryaasNamePrefix + request.GetName()
+	reservationId := j.payload.GetPortReservationId()
 
-	environment := j.req.GetRequest().GetEnvironment()
+	registry := newPortReservation(environment, instanceName, reservationId)
+	ui := newPortReservation(environment, registryaasUiServiceName(instanceName), reservationId)
 
-	port, err := j.portManager.GetPortForEnvironment(environment)
-	if err != nil {
-		return 0, rerrors.Wrap(err, "error resolving free port for registry")
-	}
+	j.ports.release(registry, j.payload.GetExposedPort())
+	j.ports.release(ui, j.payload.GetUiExposedPort())
 
-	j.portManager.HoldPort(port)
-
-	return port, nil
+	return nil
 }
 
 // writeHtpasswdJob writes the bcrypt htpasswd entry into the loader
@@ -638,6 +613,7 @@ type deployRegistryInstanceJob struct {
 		registryPasswordAccessor
 		registryExposedPortAccessor
 		registryUiExposedPortAccessor
+		GetPortReservationId() string
 		deployBaselineAccessor
 	}
 	instanceName string
@@ -690,7 +666,10 @@ func (j *deployRegistryInstanceJob) Do(ctx context.Context) error {
 		ServiceName:    instanceName,
 		DisplayName:    request.GetName(),
 		VervDescriptor: &descriptor,
-		LaunchSmerd:    domain.LaunchSmerd{CreateSmerd_Request: smerdRequest},
+		LaunchSmerd: domain.LaunchSmerd{
+			CreateSmerd_Request: smerdRequest,
+			PortReservationId:   j.ctx.GetPortReservationId(),
+		},
 	}
 
 	err = j.vervServices.CreateNewDeploy(ctx, deployReq)
@@ -703,9 +682,9 @@ func (j *deployRegistryInstanceJob) Do(ctx context.Context) error {
 
 // taskWatcher is the narrow jobs.Engine slice waitForRegistryDeployJob needs.
 type taskWatcher interface {
-	Watch(ctx context.Context, entityID, action string) <-chan tasks_queries.VelezTask
-	WatchAfter(ctx context.Context, entityID, action string, afterTaskId int64) <-chan tasks_queries.VelezTask
-	Latest(ctx context.Context, entityID, action string) (sql.Null[tasks_queries.VelezTask], error)
+	Watch(ctx context.Context, entityId, action string) <-chan tasks_queries.VelezTask
+	WatchAfter(ctx context.Context, entityId, action string, afterTaskId int64) <-chan tasks_queries.VelezTask
+	Latest(ctx context.Context, entityId, action string) (sql.Null[tasks_queries.VelezTask], error)
 }
 
 // deployBaselineAccessor carries the latest create_smerd task id that existed
@@ -720,13 +699,13 @@ type deployBaselineAccessor interface {
 // recordDeployBaseline records the baseline once; a resumed task keeps the
 // value recorded before the deploy was first scheduled.
 func recordDeployBaseline(
-	ctx context.Context, watcher taskWatcher, baseline deployBaselineAccessor, entityID string,
+	ctx context.Context, watcher taskWatcher, baseline deployBaselineAccessor, entityId string,
 ) error {
 	if baseline.HasDeployBaselineTaskId() {
 		return nil
 	}
 
-	latest, err := watcher.Latest(ctx, entityID, CreateSmerdAction)
+	latest, err := watcher.Latest(ctx, entityId, CreateSmerdAction)
 	if err != nil {
 		return rerrors.Wrap(err, "error resolving latest create smerd task")
 	}
@@ -758,32 +737,14 @@ type waitForRegistryDeployJob struct {
 }
 
 func (j *waitForRegistryDeployJob) Do(ctx context.Context) error {
-	entityID := SmerdEntityID(j.req.GetRequest().GetEnvironment(), j.instanceName)
+	entityId := SmerdEntityID(j.req.GetRequest().GetEnvironment(), j.instanceName)
 
 	watchCtx, cancel := context.WithTimeout(ctx, registryDeployWaitTimeout)
 	defer cancel()
 
-	var finalTask tasks_queries.VelezTask
-
-	baseline := j.ctx.GetDeployBaselineTaskId()
-
-	for task := range j.jobsEngine.WatchAfter(watchCtx, entityID, CreateSmerdAction, baseline) {
-		finalTask = task
-	}
-
-	isDone := finalTask.Status == tasks_queries.VelezTaskStatusDONE
-	isFailed := finalTask.Status == tasks_queries.VelezTaskStatusFAILED
-
-	if !isDone && !isFailed && watchCtx.Err() != nil {
-		return rerrors.Wrapf(
-			watchCtx.Err(),
-			"timed out waiting for registry container to deploy, last status: %q",
-			finalTask.Status,
-		)
-	}
-
-	if isFailed {
-		return rerrors.Wrap(user_errors.ErrTaskFailed, finalTask.Error.String)
+	err := waitForCreateSmerd(watchCtx, j.jobsEngine, entityId, j.ctx.GetDeployBaselineTaskId())
+	if err != nil {
+		return rerrors.Wrap(err, "error waiting for registry deploy")
 	}
 
 	return nil
@@ -835,7 +796,10 @@ func buildRegistryDeployRequest(
 
 	descriptor.Deployment.App.Volumes = volumes
 
-	if len(descriptor.Deployment.App.Ports) > 0 {
+	isUnpublished := request.IsPortPublished != nil && !request.GetIsPortPublished()
+	if isUnpublished {
+		descriptor.Deployment.App.Ports = slices.DeleteFunc(descriptor.Deployment.App.Ports, isRegistryPrimaryPort)
+	} else if len(descriptor.Deployment.App.Ports) > 0 {
 		descriptor.Deployment.App.Ports[0].ExposeTo = int(exposedPort)
 	}
 
@@ -847,8 +811,15 @@ func buildRegistryDeployRequest(
 	}
 
 	smerdRequest.Name = instanceName
+	if isUnpublished {
+		vervonomicon.BindEnvironmentNetwork(smerdRequest)
+	}
 
 	return descriptor, smerdRequest, nil
+}
+
+func isRegistryPrimaryPort(port verv.Port) bool {
+	return port.Port == registryaasContainerPort
 }
 
 // overlayRegistryAuthEnv sets the registry:2 image's htpasswd basic-auth env
@@ -873,8 +844,11 @@ type deployRegistryUiJob struct {
 	boxes        vervonomicon.BoxLookup
 	vervServices service.VervServicesService
 
-	req          createRegistryInstanceRequestAccessor
-	ctx          registryUiExposedPortAccessor
+	req createRegistryInstanceRequestAccessor
+	ctx interface {
+		registryUiExposedPortAccessor
+		GetPortReservationId() string
+	}
 	instanceName string
 }
 
@@ -930,7 +904,10 @@ func (j *deployRegistryUiJob) Do(ctx context.Context) error {
 		ServiceName:    uiServiceName,
 		DisplayName:    uiDisplayName,
 		VervDescriptor: &descriptor,
-		LaunchSmerd:    domain.LaunchSmerd{CreateSmerd_Request: smerdRequest},
+		LaunchSmerd: domain.LaunchSmerd{
+			CreateSmerd_Request: smerdRequest,
+			PortReservationId:   j.ctx.GetPortReservationId(),
+		},
 	}
 
 	err = j.vervServices.CreateNewDeploy(ctx, deployReq)

@@ -487,29 +487,42 @@ func bindRegistryAddressing(addressing container_runtime.Addressing, stores ...r
 	}
 }
 
-// seedOccupiedPorts resolves the default/unscoped environment's ContainerRuntime
-// and reseeds nodeClients' port manager with its ListOccupiedPorts view -
-// ListOccupiedPorts is daemon-wide and unfiltered by design (see
-// docs/container_runtimes/interface_design.md), so any environment's resolved
-// runtime reports the same occupancy. See docs/ports_management for why this
-// can't happen inside node_clients.NewNodeClients itself.
+type occupiedPortsLister struct {
+	runtimes container_runtime.RuntimeResolver
+}
+
+func (l occupiedPortsLister) List(ctx context.Context, environment string) ([]uint32, error) {
+	runtime, err := l.runtimes.Runtime(ctx, environment)
+	if err != nil {
+		return nil, rerrors.Wrap(err, "error resolving environment for port allocation")
+	}
+
+	occupied, err := runtime.ListOccupiedPorts(ctx)
+	if err != nil {
+		return nil, rerrors.Wrap(err, "error listing occupied ports")
+	}
+
+	return occupied, nil
+}
+
+// seedOccupiedPorts seeds the default daemon and keeps live per-environment
+// lookup for later allocations, including dedicated environment daemons.
 func seedOccupiedPorts(
 	ctx context.Context,
 	nodeClients node_clients.NodeClients,
 	runtimes container_runtime.RuntimeResolver,
 	availablePorts []int,
 ) error {
-	runtime, err := runtimes.Runtime(ctx, "")
+	lister := occupiedPortsLister{runtimes: runtimes}
+
+	usedPorts, err := lister.List(ctx, "")
 	if err != nil {
-		return rerrors.Wrap(err, "error resolving container runtime")
+		return rerrors.Wrap(err)
 	}
 
-	usedPorts, err := runtime.ListOccupiedPorts(ctx)
-	if err != nil {
-		return rerrors.Wrap(err, "error listing occupied ports")
-	}
-
-	nodeClients.PortManagerContainer().Set(ports.NewPortManager(availablePorts, usedPorts))
+	option := ports.WithOccupiedPorts(lister.List)
+	portManager := ports.NewPortManager(availablePorts, usedPorts, option)
+	nodeClients.PortManagerContainer().Set(portManager)
 
 	return nil
 }

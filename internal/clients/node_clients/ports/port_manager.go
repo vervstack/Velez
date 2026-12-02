@@ -26,24 +26,40 @@ const (
 		"add it to ENVIRONMENT_AVAILABLE_PORTS on the node and restart Velez"
 )
 
+type PortManagerOption func(*portManagerImpl)
+
+func WithOccupiedPorts(list func(context.Context, string) ([]uint32, error)) PortManagerOption {
+	return func(manager *portManagerImpl) {
+		manager.listOccupiedPorts = list
+	}
+}
+
 type portManagerImpl struct {
-	m         sync.Mutex
-	freePorts map[uint32]bool
+	listOccupiedPorts func(context.Context, string) ([]uint32, error)
+	m                 sync.Mutex
+	freePorts         map[uint32]bool
 	// portOwners records which environment currently holds each locked port.
 	// A port is in this map only while it's locked; unlocking removes the
 	// entry. Ports allocated by internal, node-wide callers are owned by
 	// UnscopedEnvironment.
-	portOwners map[uint32]string
+	portOwners   map[uint32]string
+	reservations map[uint32]reservationState
 
 	holdM       sync.Mutex
 	pausedPorts map[uint32]bool
 }
 
-func NewPortManager(availablePorts []int, usedPorts []uint32) PortManager {
+type reservationState struct {
+	reservation Reservation
+	isTaken     bool
+}
+
+func NewPortManager(availablePorts []int, usedPorts []uint32, options ...PortManagerOption) PortManager {
 	pm := &portManagerImpl{
-		freePorts:   make(map[uint32]bool, len(availablePorts)),
-		portOwners:  make(map[uint32]string, len(availablePorts)),
-		pausedPorts: make(map[uint32]bool, len(availablePorts)),
+		freePorts:    make(map[uint32]bool, len(availablePorts)),
+		portOwners:   make(map[uint32]string, len(availablePorts)),
+		reservations: make(map[uint32]reservationState),
+		pausedPorts:  make(map[uint32]bool, len(availablePorts)),
 	}
 
 	for _, p := range availablePorts {
@@ -58,6 +74,10 @@ func NewPortManager(availablePorts []int, usedPorts []uint32) PortManager {
 		pm.portOwners[p] = UnscopedEnvironment
 	}
 
+	for _, option := range options {
+		option(pm)
+	}
+
 	return pm
 }
 
@@ -68,70 +88,64 @@ func (p *portManagerImpl) AvailablePorts() []int {
 	return p.availablePortsLocked()
 }
 
-func (p *portManagerImpl) GetPort() (uint32, error) {
-	return p.GetPortForEnvironment(UnscopedEnvironment)
+func (p *portManagerImpl) GetPort(ctx context.Context) (uint32, error) {
+	return p.GetPortForEnvironment(ctx, UnscopedEnvironment)
 }
 
 // GetPortForEnvironment hands out a free port and records environment as its
 // owner. The pool is shared across every environment, so a port already held
 // by another environment is never handed out here.
-func (p *portManagerImpl) GetPortForEnvironment(environment string) (uint32, error) {
+func (p *portManagerImpl) GetPortForEnvironment(ctx context.Context, environment string) (uint32, error) {
+	reservation := Reservation{Environment: environment}
+
+	return p.allocate(ctx, reservation, 0)
+}
+
+func (p *portManagerImpl) ReservePort(ctx context.Context, reservation Reservation, port uint32) (uint32, error) {
+	return p.allocate(ctx, reservation, port)
+}
+
+func (p *portManagerImpl) TakeReservedPort(reservation Reservation, port uint32) bool {
 	p.m.Lock()
 	defer p.m.Unlock()
 
-	lc := net.ListenConfig{}
-	ctx := context.Background()
-
-	// First pass: only consider ports not already marked as in-use in memory.
-	// This avoids the TOCTOU race between allocation and Docker binding.
-	for port, ok := range p.freePorts {
-		if ok {
-			continue
-		}
-
-		ln, err := lc.Listen(ctx, "tcp", fmt.Sprintf("0.0.0.0:%d", port))
-		if err != nil {
-			p.freePorts[port] = true
-
-			continue
-		}
-
-		_ = ln.Close()
-		p.freePorts[port] = true
-		p.portOwners[port] = environment
-
-		return port, nil
+	actual, exists := p.reservations[port]
+	if !exists || actual.reservation != reservation || actual.isTaken {
+		return false
 	}
 
-	// Second pass: reclaim ports that were allocated before but whose containers
-	// have since been removed (e.g. between repeated test runs in -count mode).
-	// A port still owned by a *different* environment is skipped: its owner may
-	// simply not have bound it yet, and handing it to another environment would
-	// reintroduce exactly the cross-environment collision this tracking exists
-	// to prevent.
-	for port, ok := range p.freePorts {
-		if !ok {
-			continue
-		}
+	actual.isTaken = true
+	p.reservations[port] = actual
 
-		owner, owned := p.portOwners[port]
-		if owned && owner != environment {
-			continue
-		}
+	return true
+}
 
-		ln, err := lc.Listen(ctx, "tcp", fmt.Sprintf("0.0.0.0:%d", port))
-		if err != nil {
-			continue
-		}
+func (p *portManagerImpl) FinishReservedPort(reservation Reservation, port uint32, keepLocked bool) bool {
+	p.m.Lock()
+	defer p.m.Unlock()
 
-		_ = ln.Close()
-		p.freePorts[port] = true
-		p.portOwners[port] = environment
-
-		return port, nil
+	actual, exists := p.reservations[port]
+	if !exists || actual.reservation != reservation || !actual.isTaken {
+		return false
 	}
 
-	return 0, errors.Wrap(ErrNoPortsAvailable)
+	delete(p.reservations, port)
+
+	if !keepLocked {
+		p.unlockPort(port)
+	}
+
+	return true
+}
+
+func (p *portManagerImpl) ReleaseReservedPort(reservation Reservation, port uint32) {
+	p.m.Lock()
+	defer p.m.Unlock()
+
+	if actual, exists := p.reservations[port]; exists && actual.reservation == reservation && !actual.isTaken {
+		delete(p.reservations, port)
+		p.unlockPort(port)
+	}
 }
 
 func (p *portManagerImpl) LockPort(ports ...uint32) error {
@@ -159,27 +173,11 @@ func (p *portManagerImpl) LockPortForEnvironment(environment string, ports ...ui
 	defer p.m.Unlock()
 
 	for _, port := range ports {
-		isLocked, ok := p.freePorts[port]
-		if !ok {
-			availablePorts := p.availablePortsLocked()
-
-			return errors.Wrapf(
-				ErrUnavailablePort,
-				unavailablePortMessage,
-				port,
-				availablePorts,
-			)
+		err = p.lockConfiguredPort(environment, port)
+		if err != nil {
+			return errors.Wrap(err)
 		}
 
-		if isLocked {
-			owner := p.portOwners[port]
-
-			return errors.Wrapf(ErrPortAlreadyLocked,
-				"port %d is held by environment '%s'", port, owner)
-		}
-
-		p.freePorts[port] = true
-		p.portOwners[port] = environment
 		pL = append(pL, port)
 	}
 
@@ -208,11 +206,9 @@ func (p *portManagerImpl) UnlockPorts(ports []uint32) {
 	p.m.Lock()
 
 	for _, item := range ports {
-		if _, isInPool := p.freePorts[item]; isInPool {
-			p.freePorts[item] = false
+		if _, isReserved := p.reservations[item]; !isReserved {
+			p.unlockPort(item)
 		}
-
-		delete(p.portOwners, item)
 	}
 
 	p.m.Unlock()
@@ -249,6 +245,131 @@ func (p *portManagerImpl) UnHoldPort(port uint32) bool {
 	p.holdM.Unlock()
 
 	return wasOnHold
+}
+
+func (p *portManagerImpl) allocate(ctx context.Context, reservation Reservation, requested uint32) (uint32, error) {
+	if ctx.Err() != nil {
+		return 0, errors.Wrap(ctx.Err())
+	}
+
+	var occupied map[uint32]struct{}
+
+	if requested == 0 && p.listOccupiedPorts != nil {
+		published, err := p.listOccupiedPorts(ctx, reservation.Environment)
+		if err != nil {
+			return 0, errors.Wrap(err, "error checking published Docker ports")
+		}
+
+		occupied = make(map[uint32]struct{}, len(published))
+		for _, port := range published {
+			occupied[port] = struct{}{}
+		}
+	}
+
+	p.m.Lock()
+	defer p.m.Unlock()
+
+	if ctx.Err() != nil {
+		return 0, errors.Wrap(ctx.Err())
+	}
+
+	port := requested
+
+	var err error
+
+	if requested == 0 {
+		port, err = p.findFreePort(ctx, reservation.Environment, occupied)
+	} else {
+		err = p.lockConfiguredPort(reservation.Environment, requested)
+	}
+
+	if err != nil {
+		return 0, errors.Wrap(err)
+	}
+
+	if reservation.DeploymentId != "" {
+		p.reservations[port] = reservationState{reservation: reservation}
+	}
+
+	return port, nil
+}
+
+func (p *portManagerImpl) findFreePort(
+	ctx context.Context, environment string, occupied map[uint32]struct{},
+) (uint32, error) {
+	listener := net.ListenConfig{}
+
+	// Prefer never-used ports. Only reclaim a port after confirming it is no
+	// longer published and that no pending deployment or other environment owns it.
+	for _, isReclaiming := range []bool{false, true} {
+		for port, isLocked := range p.freePorts {
+			if ctx.Err() != nil {
+				return 0, errors.Wrap(ctx.Err())
+			}
+
+			_, isOccupied := occupied[port]
+			_, isReserved := p.reservations[port]
+			owner, isOwned := p.portOwners[port]
+
+			if isLocked != isReclaiming || isOccupied || isReserved || p.isOnHold(port) ||
+				(isOwned && owner != environment) {
+				continue
+			}
+
+			ln, err := listener.Listen(ctx, "tcp", fmt.Sprintf("0.0.0.0:%d", port))
+			if err != nil {
+				p.freePorts[port] = true
+
+				continue
+			}
+
+			_ = ln.Close()
+
+			p.freePorts[port] = true
+			p.portOwners[port] = environment
+
+			return port, nil
+		}
+	}
+
+	if ctx.Err() != nil {
+		return 0, errors.Wrap(ctx.Err())
+	}
+
+	return 0, errors.Wrap(ErrNoPortsAvailable)
+}
+
+func (p *portManagerImpl) lockConfiguredPort(environment string, port uint32) error {
+	isLocked, isInPool := p.freePorts[port]
+	if !isInPool {
+		return errors.Wrapf(ErrUnavailablePort, unavailablePortMessage, port, p.availablePortsLocked())
+	}
+
+	if isLocked {
+		owner := p.portOwners[port]
+
+		return errors.Wrapf(ErrPortAlreadyLocked, "port %d is held by environment '%s'", port, owner)
+	}
+
+	p.freePorts[port] = true
+	p.portOwners[port] = environment
+
+	return nil
+}
+
+func (p *portManagerImpl) unlockPort(port uint32) {
+	if _, isInPool := p.freePorts[port]; isInPool {
+		p.freePorts[port] = false
+	}
+
+	delete(p.portOwners, port)
+}
+
+func (p *portManagerImpl) isOnHold(port uint32) bool {
+	p.holdM.Lock()
+	defer p.holdM.Unlock()
+
+	return p.pausedPorts[port]
 }
 
 func (p *portManagerImpl) availablePortsLocked() []int {

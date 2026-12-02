@@ -30,6 +30,7 @@ export function buildCreateRegistryInstanceRequest(
         name: trimmedName,
         environment: form.environment || undefined,
         box: form.box,
+        isPortPublished: form.exposePort,
         exposeToPort: port,
         ownerService: form.ownerService || undefined,
         enableUi: form.enableUi,

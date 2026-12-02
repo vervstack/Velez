@@ -72,6 +72,8 @@ type endpointCase struct {
 
 func Test_S3Endpoint_ResolvesHost(t *testing.T) {
 	cases := []endpointCase{
+		{name: "local unpublished"},
+		{name: "remote unpublished", remoteHost: remoteTestHost},
 		{name: "remote host", remoteHost: remoteTestHost, port: 3900, want: "http://10.0.0.7:3900"},
 		{name: "remote hostname", remoteHost: "node-2.lan", port: 3901, want: "http://node-2.lan:3901"},
 	}

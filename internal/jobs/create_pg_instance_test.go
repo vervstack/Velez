@@ -1,20 +1,26 @@
 package jobs
 
 import (
+	"database/sql"
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"go.redsock.ru/rerrors"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/service/secrets"
 	"go.vervstack.ru/Velez/internal/service/service_manager/pgaas/pgdeploy"
+	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
+	"go.vervstack.ru/Velez/internal/storage/postgres/generated/tasks_queries"
 	secretsstorage "go.vervstack.ru/Velez/internal/storage/secrets"
 )
 
 const (
 	testPgInstanceName = "my-pg"
 )
+
+var errPgTaskStorage = rerrors.New("task storage unavailable")
 
 type staticSecretsStorage struct {
 	storage.Storage
@@ -119,4 +125,40 @@ func Test_PgSecretRef_UsesPgdeployScopeAndKey(t *testing.T) {
 	require.Equal(t, pgdeploy.SecretScope, ref.Scope)
 	require.Equal(t, testPgInstanceName, ref.Owner)
 	require.Equal(t, pgdeploy.SecretKey, ref.Key)
+}
+
+func Test_WaitForPgDeployJob_ClosedWatchIsNotSuccessful(t *testing.T) {
+	t.Parallel()
+
+	payload := newCreatePgInstancePayload("")
+	watcher := &fakeTaskWatcher{
+		latest: sql.Null[tasks_queries.VelezTask]{
+			V:     tasks_queries.VelezTask{Status: tasks_queries.VelezTaskStatusDONE},
+			Valid: true,
+		},
+	}
+	job := &waitForPgDeployJob{
+		baseline:     payload,
+		jobsEngine:   watcher,
+		instanceName: testPgInstanceName,
+	}
+
+	err := job.Do(t.Context())
+	require.ErrorIs(t, err, user_errors.ErrDeployWatchClosed)
+}
+
+func Test_WaitForPgDeployJob_ReportsStorageErrorAfterWatchCloses(t *testing.T) {
+	t.Parallel()
+
+	payload := newCreatePgInstancePayload("")
+	watcher := &fakeTaskWatcher{latestErr: errPgTaskStorage}
+	job := &waitForPgDeployJob{
+		baseline:     payload,
+		jobsEngine:   watcher,
+		instanceName: testPgInstanceName,
+	}
+
+	err := job.Do(t.Context())
+	require.ErrorIs(t, err, errPgTaskStorage)
+	require.NotErrorIs(t, err, user_errors.ErrDeployWatchClosed)
 }

@@ -146,7 +146,7 @@ func New(
 		// registryaas.New takes clusterClients.StateManager(), for the same
 		// reason pgaas.New does just above - see that comment.
 		containerRegistryService: registryaas.New(
-			clusterClients.StateManager(), vervServices, secretsStore, jobsEngine, configResolver,
+			clusterClients.StateManager(), vervServices, secretsStore, jobsEngine, configResolver, runtimeResolver,
 		),
 		imageVersions:   image_versions.New(runtimeResolver, nodeClients.Docker().Client()),
 		settingsService: settingsService,

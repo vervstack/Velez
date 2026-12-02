@@ -2,7 +2,7 @@ import {useEffect, useState} from "react"
 import {Checkbox, Dropdown, DropdownOption, parseGrpcError} from "@vervstack/chures"
 
 import cls from "@/dialogs/CreateServiceDialog/screens/RegistryScreen/RegistryScreen.module.css"
-import {CreateRegistryInstanceRequest, CreateRegistryInstanceResponse} from "@/app/api/velez"
+import {CreateRegistryInstanceResponse} from "@/app/api/velez"
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
 import {queryClient} from "@/app/queryClient.ts"
@@ -16,6 +16,7 @@ import {
 import Button from "@/components/base/Button.tsx"
 import Input from "@/components/base/Input.tsx"
 import Choice from "@/components/base/Choice.tsx"
+import {formatPublishingError} from "@/widgets/PortExposure/processes/formatPublishingError.ts"
 import PortExposure from "@/widgets/PortExposure/PortExposure.tsx"
 import {
     buildCreateRegistryInstanceRequest,
@@ -46,7 +47,8 @@ export default function RegistryScreen({onBusyChange}: Props) {
     const [ownerService, setOwnerService] = useState("")
     const [enableUi, setEnableUi] = useState(false)
     const [storage, setStorage] = useState<RegistryStorageState>(DEFAULT_REGISTRY_STORAGE)
-    const [submittedReq, setSubmittedReq] = useState<CreateRegistryInstanceRequest | null>(null)
+    const [task, setTask] = useState<CreateRegistryInstanceResponse | null>(null)
+    const [createError, setCreateError] = useState("")
 
     const toaster = useToaster()
     const {CloseDialog} = useDialog()
@@ -56,8 +58,8 @@ export default function RegistryScreen({onBusyChange}: Props) {
     const createRegistryInstance = CreateRegistryInstanceMutation()
 
     useEffect(() => {
-        onBusyChange(submittedReq !== null || createRegistryInstance.isPending)
-    }, [submittedReq, createRegistryInstance.isPending])
+        onBusyChange(task !== null || createRegistryInstance.isPending)
+    }, [task, createRegistryInstance.isPending])
 
     const nameError = validateInstanceName(name)
     const req = buildCreateRegistryInstanceRequest({
@@ -79,6 +81,7 @@ export default function RegistryScreen({onBusyChange}: Props) {
 
     function handleEnvironmentChange(ids: string[]) {
         setEnvironment(ids[0] ?? "")
+        setCreateError("")
     }
 
     function handleOwnerServiceChange(ids: string[]) {
@@ -93,19 +96,24 @@ export default function RegistryScreen({onBusyChange}: Props) {
         return <Choice key={option} title={option} active={box === option} onClick={handleClick}/>
     }
 
+    function handleExposureChange(isExposed: boolean) {
+        setExposePort(isExposed)
+        setCreateError("")
+    }
+
     function handleToggleEnableUi() {
         setEnableUi(!enableUi)
     }
 
     function handleCreate() {
-        if (req) setSubmittedReq(req)
-    }
+        if (!req) return
 
-    function handleStart(): Promise<CreateRegistryInstanceResponse> {
-        if (!submittedReq) {
-            return Promise.reject(new Error("no pending create request"))
-        }
-        return createRegistryInstance.mutateAsync(submittedReq)
+        setCreateError("")
+        createRegistryInstance.mutateAsync(req)
+            .then(setTask)
+            .catch(function onCreateError(err: Error) {
+                setCreateError(formatPublishingError(err.message))
+            })
     }
 
     function handleSuccess() {
@@ -114,14 +122,14 @@ export default function RegistryScreen({onBusyChange}: Props) {
     }
 
     function handleBack() {
-        setSubmittedReq(null)
+        setTask(null)
     }
 
-    function renderProgress(req: CreateRegistryInstanceRequest) {
+    function renderProgress(task: CreateRegistryInstanceResponse) {
         return (
             <RegistryDeployProgressScreen
-                name={req.name ?? ""}
-                start={handleStart}
+                name={task.entityId ?? ""}
+                task={task}
                 onSuccess={handleSuccess}
                 onClose={CloseDialog}
                 onBack={handleBack}
@@ -131,7 +139,7 @@ export default function RegistryScreen({onBusyChange}: Props) {
 
     function renderForm() {
         return (
-            <div className={cls.RegistryScreenContainer} hidden={submittedReq !== null}>
+            <div className={cls.RegistryScreenContainer} hidden={task !== null}>
                 <div className={cls.FieldsWrapper}>
                     <Input
                         label="Name"
@@ -160,9 +168,14 @@ export default function RegistryScreen({onBusyChange}: Props) {
                     <PortExposure
                         isExposed={exposePort}
                         value={port}
-                        onExposureChange={setExposePort}
+                        onExposureChange={handleExposureChange}
                         onValueChange={setPort}
                     />
+
+                    {!exposePort && (
+                        <p>Docker network access requires Velez and the Registry to share a network.</p>
+                    )}
+                    {createError && <p role="alert">{createError}</p>}
 
                     <Checkbox label="Enable UI" checked={enableUi} onChange={handleToggleEnableUi}/>
 
@@ -203,7 +216,7 @@ export default function RegistryScreen({onBusyChange}: Props) {
     return (
         <>
             {renderForm()}
-            {submittedReq && renderProgress(submittedReq)}
+            {task && renderProgress(task)}
         </>
     )
 }

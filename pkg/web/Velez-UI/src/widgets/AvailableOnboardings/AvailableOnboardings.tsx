@@ -2,22 +2,31 @@ import {useId, useMemo} from "react"
 import {useMutation} from "@tanstack/react-query"
 import {parseGrpcError} from "@vervstack/chures"
 
-import cls from "@/pages/services/parts/AvailableOnboardings/AvailableOnboardings.module.css"
+import cls from "@/widgets/AvailableOnboardings/AvailableOnboardings.module.css"
 import type {OnboardingCandidate} from "@/app/api/velez"
 import Button from "@/components/base/Button.tsx"
 import SkeletonLoader from "@/components/base/SkeletonLoader.tsx"
 import QueryErrorState from "@/components/complex/QueryErrorState/QueryErrorState.tsx"
 import {openOnboardDialog} from "@/dialogs/CreateServiceDialog/openOnboardDialog.tsx"
 import {openWebServerOnboardDialog} from "@/dialogs/CreateServiceDialog/openWebServerOnboardDialog.tsx"
+import {openOnboardVcnNetworkDialog} from "@/dialogs/OnboardVcnNetworkDialog/OnboardVcnNetworkDialog.tsx"
 import {FetchContainer} from "@/processes/api/velez.ts"
 import {handleOnboardingError, useListOnboardingCandidatesQuery} from "@/processes/queries/services.ts"
 
-const EMPTY_CANDIDATES: OnboardingCandidate[] = []
+interface Props {
+    serviceType?: "headscale"
+}
 
-export default function AvailableOnboardings() {
+export default function AvailableOnboardings({serviceType}: Props) {
     const headingId = useId()
     const query = useListOnboardingCandidatesQuery()
-    const candidates = query.data ?? EMPTY_CANDIDATES
+    const candidates = useMemo(function filterCandidates() {
+        return (query.data ?? []).filter(function matchesServiceType(candidate) {
+            return serviceType === "headscale"
+                ? candidate.serviceType === serviceType
+                : candidate.serviceType !== "headscale"
+        })
+    }, [query.data, serviceType])
     const nameCounts = useMemo(function countNames() {
         const counts = new Map<string, number>()
         for (const {containerName} of candidates) {
@@ -38,6 +47,11 @@ export default function AvailableOnboardings() {
     }
 
     function handleOnboard(candidate: OnboardingCandidate) {
+        if (candidate.serviceType === "headscale") {
+            openOnboardVcnNetworkDialog(candidate)
+            return
+        }
+
         if (candidate.serviceType === "webserver") {
             containerLookup.reset()
             openWebServerOnboardDialog({

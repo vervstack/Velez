@@ -33,7 +33,7 @@ import {
 } from '@/pages/services/processes/serviceProvisioning.ts';
 import cls from '@/pages/services/ServicesPage.module.css';
 import PendingWebServerAdoptions from '@/pages/services/parts/PendingWebServerAdoptions/PendingWebServerAdoptions.tsx';
-import AvailableOnboardings from "@/pages/services/parts/AvailableOnboardings/AvailableOnboardings.tsx"
+import AvailableOnboardings from "@/widgets/AvailableOnboardings/AvailableOnboardings.tsx"
 
 const INCLUDE_INTERNAL_KEY = 'services.includeInternal';
 const SHOW_ALL_CONTAINERS_KEY = 'services.showAllContainers';

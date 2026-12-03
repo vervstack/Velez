@@ -4,6 +4,7 @@ import {Button} from "@vervstack/chures"
 import {openCreateVcnNetworkDialog} from "@/dialogs/CreateVcnNetworkDialog/CreateVcnNetworkDialog.tsx"
 import VcnNetworkDetails from "@/pages/vcn/components/VcnNetworkDetails/VcnNetworkDetails.tsx"
 import VcnNetworkList from "@/pages/vcn/components/VcnNetworkList/VcnNetworkList.tsx"
+import AvailableOnboardings from "@/widgets/AvailableOnboardings/AvailableOnboardings.tsx"
 import cls from "@/pages/vcn/VervClosedNetwork.module.css"
 
 export default function VervClosedNetworkPage() {
@@ -40,6 +41,7 @@ export default function VervClosedNetworkPage() {
                 <Button variant="primary" onClick={openCreateVcnNetworkDialog}>Create network</Button>
             </header>
             <VcnNetworkList onOpen={handleOpen}/>
+            <AvailableOnboardings serviceType="headscale"/>
         </div>
     )
 }

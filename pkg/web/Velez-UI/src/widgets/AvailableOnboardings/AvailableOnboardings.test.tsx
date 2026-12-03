@@ -9,7 +9,7 @@ import Dialog, {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {queryClient} from "@/app/queryClient.ts"
 import {openOnboardDialog} from "@/dialogs/CreateServiceDialog/openOnboardDialog.tsx"
-import AvailableOnboardings from "@/pages/services/parts/AvailableOnboardings/AvailableOnboardings.tsx"
+import AvailableOnboardings from "@/widgets/AvailableOnboardings/AvailableOnboardings.tsx"
 import {serviceService} from "@/processes/api/service.ts"
 import {WatchTaskStream} from "@/processes/api/tasks.ts"
 import {FetchContainer} from "@/processes/api/velez.ts"
@@ -55,6 +55,15 @@ describe("AvailableOnboardings", () => {
             expect(screen.queryByRole("region", {name: "Available onboardings"})).not.toBeInTheDocument()
         })
         expect(serviceService.listOnboardingCandidates).toHaveBeenCalledTimes(1)
+    })
+
+    it("excludes Headscale candidates from Services", async () => {
+        const headscale = {...postgres, containerId: "headscale-id", containerName: "vpn", serviceType: "headscale"}
+        renderOnboardings([postgres, headscale])
+
+        expect(await screen.findByText("database")).toBeInTheDocument()
+        expect(screen.queryByText("vpn")).not.toBeInTheDocument()
+        expect(screen.getAllByRole("article")).toHaveLength(1)
     })
 
     it("shows image, node, environment and short IDs for duplicate names", async () => {

@@ -26,10 +26,14 @@ type Client struct {
 }
 
 func New(baseUrl, adminToken string) *Client {
+	return NewWithTransport(baseUrl, adminToken, nil)
+}
+
+func NewWithTransport(baseUrl, adminToken string, transport http.RoundTripper) *Client {
 	return &Client{
 		baseUrl:    baseUrl,
 		adminToken: adminToken,
-		httpClient: &http.Client{Timeout: requestTimeout},
+		httpClient: &http.Client{Timeout: requestTimeout, Transport: transport},
 	}
 }
 
@@ -92,16 +96,22 @@ func (c *Client) send(ctx context.Context, method, target string, isAuthorized b
 }
 
 func statusToError(code int) error {
-	switch {
-	case code >= http.StatusOK && code < http.StatusMultipleChoices:
+	if code >= http.StatusOK && code < http.StatusMultipleChoices {
 		return nil
-	case code == http.StatusNotFound:
-		return rerrors.Wrap(ErrNotFound)
-	case code == http.StatusBadRequest:
-		return rerrors.Wrap(ErrBadRequest)
-	case code == http.StatusConflict:
-		return rerrors.Wrap(ErrConflict)
-	default:
-		return rerrors.Wrap(errUnexpectedStatus, fmt.Sprintf("unexpected status: %d", code))
 	}
+
+	var cause error
+
+	switch code {
+	case http.StatusNotFound:
+		cause = ErrNotFound
+	case http.StatusBadRequest:
+		cause = ErrBadRequest
+	case http.StatusConflict:
+		cause = ErrConflict
+	default:
+		cause = rerrors.Wrap(errUnexpectedStatus, fmt.Sprintf("unexpected status: %d", code))
+	}
+
+	return &StatusError{Code: code, cause: cause}
 }

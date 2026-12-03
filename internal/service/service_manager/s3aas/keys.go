@@ -67,7 +67,7 @@ func (s *S3ServiceImpl) CreateKey(
 
 	instance := s.describe(ctx, ref)
 
-	return s.keyCredentials(instance, key.AccessKeyId, secretOf(key)), nil
+	return s.keyCredentials(ctx, ref, instance, key.AccessKeyId, secretOf(key)), nil
 }
 
 func (s *S3ServiceImpl) resolveBucketIds(
@@ -186,7 +186,7 @@ func (s *S3ServiceImpl) GetKeyCredentials(
 
 	instance := s.describe(ctx, ref)
 
-	return s.keyCredentials(instance, accessKeyId, secret), nil
+	return s.keyCredentials(ctx, ref, instance, accessKeyId, secret), nil
 }
 
 func (s *S3ServiceImpl) keySecretFromGarage(ctx context.Context, instanceName, accessKeyId string) (string, error) {
@@ -212,12 +212,16 @@ func (s *S3ServiceImpl) keySecretFromGarage(ctx context.Context, instanceName, a
 	return secret, nil
 }
 
-func (s *S3ServiceImpl) keyCredentials(instance domain.S3Instance, accessKeyId, secret string) domain.S3KeyCredentials {
+func (s *S3ServiceImpl) keyCredentials(
+	ctx context.Context, ref instanceRef, instance domain.S3Instance, accessKeyId, secret string,
+) domain.S3KeyCredentials {
+	endpoint, internal := ref.endpoints(ctx)
+
 	return domain.S3KeyCredentials{
 		AccessKeyId:        accessKeyId,
 		SecretAccessKey:    secret,
-		S3Endpoint:         s3Endpoint(domain.S3ServiceName(instance.Name), instance.RemoteHost, instance.S3Port),
-		InternalS3Endpoint: internalEndpoint(domain.S3ServiceName(instance.Name), domain.S3ApiContainerPort),
+		S3Endpoint:         endpoint,
+		InternalS3Endpoint: internal,
 		Region:             instance.Region,
 	}
 }

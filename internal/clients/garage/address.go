@@ -3,6 +3,8 @@ package garage
 import (
 	"context"
 
+	"github.com/docker/docker/api/types/container"
+
 	"go.redsock.ru/rerrors"
 
 	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
@@ -29,6 +31,10 @@ func AdminUrl(
 		return "", rerrors.Wrap(errContainerNotFound)
 	}
 
+	return AdminUrlFromInspect(runtime, info)
+}
+
+func AdminUrlFromInspect(runtime container_runtime.ContainerRuntime, info container.InspectResponse) (string, error) {
 	address, err := runtime.ContainerAddress(info, domain.S3AdminContainerPort)
 	if err != nil {
 		return "", rerrors.Wrap(err, "error resolving garage admin address")

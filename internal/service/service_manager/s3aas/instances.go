@@ -95,11 +95,12 @@ func (s *S3ServiceImpl) GetInstanceCredentials(ctx context.Context, name string)
 	}
 
 	instance := s.describe(ctx, ref)
+	endpoint, internal := ref.endpoints(ctx)
 
 	credentials := domain.S3InstanceCredentials{
 		AdminToken:         adminToken,
-		S3Endpoint:         s3Endpoint(domain.S3ServiceName(name), instance.RemoteHost, instance.S3Port),
-		InternalS3Endpoint: internalEndpoint(domain.S3ServiceName(name), domain.S3ApiContainerPort),
+		S3Endpoint:         endpoint,
+		InternalS3Endpoint: internal,
 		Region:             instance.Region,
 	}
 
@@ -122,7 +123,7 @@ func (s *S3ServiceImpl) GetInstanceCredentials(ctx context.Context, name string)
 }
 
 func (s *S3ServiceImpl) DropInstance(ctx context.Context, name string) error {
-	_, err := s.findInstance(ctx, name)
+	ref, err := s.findInstance(ctx, name)
 	if err != nil {
 		return rerrors.Wrap(err)
 	}
@@ -136,7 +137,13 @@ func (s *S3ServiceImpl) DropInstance(ctx context.Context, name string) error {
 		return rerrors.Wrap(user_errors.ErrS3InstanceInUse)
 	}
 
-	payload := &velez_api.DropS3InstanceTaskPayload{Name: name}
+	payload := &velez_api.DropS3InstanceTaskPayload{
+		Name:              name,
+		IsDetach:          ref.isOnboarded(),
+		Environment:       ref.environment,
+		GarageContainerId: ref.instance.ID,
+		BoundServiceId:    ref.boundServiceId,
+	}
 
 	_, err = s.jobsEngine.EnqueueReplacing(ctx, name, jobs.DropS3InstanceAction, payload)
 	if err != nil {

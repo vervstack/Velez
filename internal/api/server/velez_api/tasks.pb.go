@@ -1269,6 +1269,8 @@ type RegisterContainerTaskPayload struct {
 	// Filled by switch_root: the id of the recreated service container, which bind_existing_container binds.
 	SwitchedServiceContainerId string `protobuf:"bytes,31,opt,name=switched_service_container_id,json=switchedServiceContainerId,proto3" json:"switched_service_container_id,omitempty"`
 	IsElevatedAccessAllowed    bool   `protobuf:"varint,32,opt,name=is_elevated_access_allowed,json=isElevatedAccessAllowed,proto3" json:"is_elevated_access_allowed,omitempty"`
+	S3InstanceName             string `protobuf:"bytes,33,opt,name=s3_instance_name,json=s3InstanceName,proto3" json:"s3_instance_name,omitempty"`
+	GaragePendingSecretOwner   string `protobuf:"bytes,34,opt,name=garage_pending_secret_owner,json=garagePendingSecretOwner,proto3" json:"garage_pending_secret_owner,omitempty"`
 	unknownFields              protoimpl.UnknownFields
 	sizeCache                  protoimpl.SizeCache
 }
@@ -1518,6 +1520,20 @@ func (x *RegisterContainerTaskPayload) GetIsElevatedAccessAllowed() bool {
 		return x.IsElevatedAccessAllowed
 	}
 	return false
+}
+
+func (x *RegisterContainerTaskPayload) GetS3InstanceName() string {
+	if x != nil {
+		return x.S3InstanceName
+	}
+	return ""
+}
+
+func (x *RegisterContainerTaskPayload) GetGaragePendingSecretOwner() string {
+	if x != nil {
+		return x.GaragePendingSecretOwner
+	}
+	return ""
 }
 
 // CreateRegistryInstanceTaskPayload is the task context for the
@@ -2448,10 +2464,14 @@ func (x *ChangePgMasterTaskPayload) GetOperationId() string {
 
 // DropS3InstanceTaskPayload is the task context for the "drop_s3_instance" action; name is the instance's list name, i.e. the service name.
 type DropS3InstanceTaskPayload struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state             protoimpl.MessageState `protogen:"open.v1"`
+	Name              string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	IsDetach          bool                   `protobuf:"varint,2,opt,name=is_detach,json=isDetach,proto3" json:"is_detach,omitempty"`
+	Environment       string                 `protobuf:"bytes,3,opt,name=environment,proto3" json:"environment,omitempty"`
+	GarageContainerId string                 `protobuf:"bytes,4,opt,name=garage_container_id,json=garageContainerId,proto3" json:"garage_container_id,omitempty"`
+	BoundServiceId    int64                  `protobuf:"varint,5,opt,name=bound_service_id,json=boundServiceId,proto3" json:"bound_service_id,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *DropS3InstanceTaskPayload) Reset() {
@@ -2489,6 +2509,34 @@ func (x *DropS3InstanceTaskPayload) GetName() string {
 		return x.Name
 	}
 	return ""
+}
+
+func (x *DropS3InstanceTaskPayload) GetIsDetach() bool {
+	if x != nil {
+		return x.IsDetach
+	}
+	return false
+}
+
+func (x *DropS3InstanceTaskPayload) GetEnvironment() string {
+	if x != nil {
+		return x.Environment
+	}
+	return ""
+}
+
+func (x *DropS3InstanceTaskPayload) GetGarageContainerId() string {
+	if x != nil {
+		return x.GarageContainerId
+	}
+	return ""
+}
+
+func (x *DropS3InstanceTaskPayload) GetBoundServiceId() int64 {
+	if x != nil {
+		return x.BoundServiceId
+	}
+	return 0
 }
 
 // DropRegistryInstanceTaskPayload is the task context for the "drop_registry_instance" action; name is the instance's list name, i.e. the service name.
@@ -3660,7 +3708,7 @@ const file_tasks_proto_rawDesc = "" +
 	"\x11_old_container_idB\x0f\n" +
 	"\r_container_idB\x11\n" +
 	"\x0f_ports_overrideB\x13\n" +
-	"\x11_volumes_override\"\xab\f\n" +
+	"\x11_volumes_override\"\x94\r\n" +
 	"\x1cRegisterContainerTaskPayload\x12!\n" +
 	"\fcontainer_id\x18\x01 \x01(\tR\vcontainerId\x12 \n" +
 	"\venvironment\x18\x02 \x01(\tR\venvironment\x12!\n" +
@@ -3695,7 +3743,9 @@ const file_tasks_proto_rawDesc = "" +
 	"\x1aprevious_root_container_id\x18\x1d \x01(\tR\x17previousRootContainerId\x12?\n" +
 	"\x1cprevious_root_container_name\x18\x1e \x01(\tR\x19previousRootContainerName\x12A\n" +
 	"\x1dswitched_service_container_id\x18\x1f \x01(\tR\x1aswitchedServiceContainerId\x12;\n" +
-	"\x1ais_elevated_access_allowed\x18  \x01(\bR\x17isElevatedAccessAllowedB\f\n" +
+	"\x1ais_elevated_access_allowed\x18  \x01(\bR\x17isElevatedAccessAllowed\x12(\n" +
+	"\x10s3_instance_name\x18! \x01(\tR\x0es3InstanceName\x12=\n" +
+	"\x1bgarage_pending_secret_owner\x18\" \x01(\tR\x18garagePendingSecretOwnerB\f\n" +
 	"\n" +
 	"_image_tagJ\x04\b\f\x10\rR\vpg_password\"\xfa\x04\n" +
 	"!CreateRegistryInstanceTaskPayload\x12C\n" +
@@ -3796,9 +3846,13 @@ const file_tasks_proto_rawDesc = "" +
 	"\x17new_master_container_id\x18\b \x01(\tR\x14newMasterContainerId\x125\n" +
 	"\x17old_master_container_id\x18\t \x01(\tR\x14oldMasterContainerId\x12!\n" +
 	"\foperation_id\x18\n" +
-	" \x01(\tR\voperationId\"/\n" +
+	" \x01(\tR\voperationId\"\xc8\x01\n" +
 	"\x19DropS3InstanceTaskPayload\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\"5\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1b\n" +
+	"\tis_detach\x18\x02 \x01(\bR\bisDetach\x12 \n" +
+	"\venvironment\x18\x03 \x01(\tR\venvironment\x12.\n" +
+	"\x13garage_container_id\x18\x04 \x01(\tR\x11garageContainerId\x12(\n" +
+	"\x10bound_service_id\x18\x05 \x01(\x03R\x0eboundServiceId\"5\n" +
 	"\x1fDropRegistryInstanceTaskPayload\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\"+\n" +
 	"\x15DropRunnerTaskPayload\x12\x12\n" +

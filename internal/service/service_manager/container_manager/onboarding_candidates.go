@@ -332,8 +332,11 @@ func onboardingServiceType(info container.Summary, isBound bool) string {
 		return ""
 	}
 
-	if imageRepositoryName(info.Image) == headscale.ServiceName {
+	switch imageRepositoryName(info.Image) {
+	case headscale.ServiceName:
 		return headscale.ServiceName
+	case domain.GarageRepository:
+		return "s3"
 	}
 
 	serviceType := registerPatternDescriptors[suggestedPattern(info.Image)]

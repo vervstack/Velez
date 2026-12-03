@@ -504,35 +504,25 @@ func (r *dockerRuntime) CopyFromContainer(ctx context.Context, containerID, file
 		return nil, rerrors.Wrap(user_errors.ErrNoSuchContainer)
 	}
 
-	archive, _, err := r.cli.CopyFromContainer(ctx, resolvedID, filePath)
-	if err != nil {
-		return nil, rerrors.Wrap(err, "error copying file from container via docker api")
-	}
-	defer common.CloseWithLog(archive.Close, "container file archive")
+	return r.copyFromInspectedContainer(ctx, resolvedID, filePath)
+}
 
-	reader := tar.NewReader(archive)
-
-	for {
-		header, nextErr := reader.Next()
-		if errors.Is(nextErr, io.EOF) {
-			return nil, rerrors.Wrap(user_errors.ErrContainerFileNotFound)
-		}
-
-		if nextErr != nil {
-			return nil, rerrors.Wrap(nextErr, "error reading tar stream from container")
-		}
-
-		if header.Typeflag != tar.TypeReg {
-			continue
-		}
-
-		content, readErr := io.ReadAll(reader)
-		if readErr != nil {
-			return nil, rerrors.Wrap(readErr, "error reading file content from container tar stream")
+// ReadInspectedContainerFile is for callers that already established ownership
+// by inspecting the container or resolving its binding.
+func ReadInspectedContainerFile(ctx context.Context, runtime ContainerRuntime, id, filePath string) ([]byte, error) {
+	reader, ok := runtime.(interface {
+		copyFromInspectedContainer(ctx context.Context, id, filePath string) ([]byte, error)
+	})
+	if !ok {
+		content, err := runtime.CopyFromContainer(ctx, id, filePath)
+		if err != nil {
+			return nil, rerrors.Wrap(err)
 		}
 
 		return content, nil
 	}
+
+	return reader.copyFromInspectedContainer(ctx, id, filePath)
 }
 
 // CopyToContainer wraps content into a one-entry tar and extracts it into
@@ -963,4 +953,36 @@ func (r *dockerRuntime) resolveOwnedContainerInfo(
 	}
 
 	return container.InspectResponse{}, false, nil
+}
+
+func (r *dockerRuntime) copyFromInspectedContainer(ctx context.Context, id, filePath string) ([]byte, error) {
+	archive, _, err := r.cli.CopyFromContainer(ctx, id, filePath)
+	if err != nil {
+		return nil, rerrors.Wrap(err, "error copying file from container via docker api")
+	}
+	defer common.CloseWithLog(archive.Close, "container file archive")
+
+	reader := tar.NewReader(archive)
+
+	for {
+		header, nextErr := reader.Next()
+		if errors.Is(nextErr, io.EOF) {
+			return nil, rerrors.Wrap(user_errors.ErrContainerFileNotFound)
+		}
+
+		if nextErr != nil {
+			return nil, rerrors.Wrap(nextErr, "error reading tar stream from container")
+		}
+
+		if header.Typeflag != tar.TypeReg {
+			continue
+		}
+
+		content, readErr := io.ReadAll(reader)
+		if readErr != nil {
+			return nil, rerrors.Wrap(readErr, "error reading file content from container tar stream")
+		}
+
+		return content, nil
+	}
 }

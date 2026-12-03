@@ -37,6 +37,25 @@ type OnboardingContainerReplacer interface {
 	) error
 }
 
+// ReversibleContainerReplacer changes ownership labels through the same
+// rollback-capable replacement used by other onboarding flows.
+type ReversibleContainerReplacer interface {
+	AdoptContainer(
+		ctx context.Context, source container.InspectResponse, targetLabels map[string]string,
+		extraEnv []string, initialize func(containerId string) error,
+	) error
+	DetachAdoptedContainer(
+		ctx context.Context, source container.InspectResponse, initialize func(containerId string) error,
+	) error
+}
+
+type replacementOptions struct {
+	originalId string
+	extraEnv   []string
+	initialize func(containerId string) error
+	detached   *detachedImageConfig
+}
+
 const (
 	OnboardingSnapshotLabel = "velez.onboarding.snapshot"
 )
@@ -48,26 +67,72 @@ type containerSwap struct {
 	isRenamed   bool
 	original    *container.InspectResponse
 	snapshot    string
+	extraEnv    []string
+	detached    *detachedImageConfig
 }
 
 func (r *dockerRuntime) ReplaceContainerLabels(
 	ctx context.Context, source container.InspectResponse, targetLabels map[string]string, originalId string,
 ) error {
-	return r.replaceContainerLabels(ctx, source, targetLabels, originalId, nil)
+	opts := replacementOptions{originalId: originalId}
+
+	return r.replaceContainerLabels(ctx, source, targetLabels, opts)
 }
 
 func (r *dockerRuntime) ReplaceForOnboarding(
 	ctx context.Context, source container.InspectResponse, targetLabels map[string]string,
 	initialize func(containerId string) error,
 ) error {
-	return r.replaceContainerLabels(ctx, source, targetLabels, "", initialize)
+	opts := replacementOptions{initialize: initialize}
+
+	return r.replaceContainerLabels(ctx, source, targetLabels, opts)
+}
+
+func (r *dockerRuntime) AdoptContainer(
+	ctx context.Context, source container.InspectResponse, targetLabels map[string]string,
+	extraEnv []string, initialize func(containerId string) error,
+) error {
+	opts := replacementOptions{extraEnv: extraEnv, initialize: initialize}
+
+	return r.replaceContainerLabels(ctx, source, targetLabels, opts)
+}
+
+func (r *dockerRuntime) DetachAdoptedContainer(
+	ctx context.Context, source container.InspectResponse, initialize func(containerId string) error,
+) error {
+	baseImage, err := r.cli.ImageInspect(ctx, source.Config.Labels[OnboardingSnapshotLabel])
+	if err != nil || baseImage.Config == nil {
+		return rerrors.Wrap(user_errors.ErrGaragePreservation)
+	}
+
+	detached := detachedImageConfig{
+		reference: detachedImageReference(source.Name),
+		platform:  detachedImagePlatform(baseImage),
+		env:       baseImage.Config.Env,
+	}
+
+	opts := replacementOptions{initialize: initialize, detached: &detached}
+
+	err = r.replaceContainerLabels(ctx, source, baseImage.Config.Labels, opts)
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
+	_, err = r.cli.ImageRemove(ctx, baseImage.ID, image.RemoveOptions{})
+	if err != nil {
+		log.Warn().Err(err).Msg("could not remove Garage onboarding snapshot")
+	}
+
+	return nil
 }
 
 func (r *dockerRuntime) replaceContainerLabels(
-	ctx context.Context, source container.InspectResponse, targetLabels map[string]string, originalId string,
-	initialize func(containerId string) error,
+	ctx context.Context, source container.InspectResponse, targetLabels map[string]string, opts replacementOptions,
 ) error {
-	if originalId == "" {
+	originalId := opts.originalId
+	initialize := opts.initialize
+
+	if originalId == "" && opts.detached == nil {
 		targetLabels[labels.CreatedWithVelezLabel] = labelValueTrue
 		r.resolver.StampLabels(targetLabels)
 
@@ -85,6 +150,9 @@ func (r *dockerRuntime) replaceContainerLabels(
 	}
 
 	root := newContainerSwap(source)
+
+	root.extraEnv = opts.extraEnv
+	root.detached = opts.detached
 
 	if originalId != "" {
 		original, found, inspectErr := r.InspectAny(ctx, originalId)
@@ -281,6 +349,9 @@ func (r *dockerRuntime) swapContainer(
 	config := *source.Config
 
 	config.Labels = targetLabels
+	if len(swap.extraEnv) != 0 {
+		config.Env = append(slices.Clone(config.Env), swap.extraEnv...)
+	}
 
 	hostConfig := *source.HostConfig
 
@@ -328,21 +399,9 @@ func (r *dockerRuntime) swapContainer(
 		return r.startOriginal(ctx, swap)
 	}
 
-	if keepWritableLayer {
-		// Commit after stopping the process so unmounted databases and config are
-		// copied consistently. The resolved mounts still point to the original data.
-		snapshot, commitErr := r.cli.ContainerCommit(ctx, source.ID, container.CommitOptions{})
-		if commitErr != nil {
-			return fmt.Errorf("snapshot %s for replacement: %w", swap.name, commitErr)
-		}
-
-		swap.snapshot = snapshot.ID
-		config.Image = snapshot.ID
-		config.Labels = make(map[string]string, len(targetLabels)+1)
-
-		maps.Copy(config.Labels, targetLabels)
-
-		config.Labels[OnboardingSnapshotLabel] = snapshot.ID
+	err = r.prepareSwapImage(ctx, swap, &config, keepWritableLayer)
+	if err != nil {
+		return rerrors.Wrap(err)
 	}
 
 	created, err := r.cli.ContainerCreate(ctx, &config, &hostConfig, endpoints, nil, swap.name)
@@ -357,6 +416,47 @@ func (r *dockerRuntime) swapContainer(
 			return fmt.Errorf("start replacement for %s: %w", swap.name, err)
 		}
 	}
+
+	return nil
+}
+
+func (r *dockerRuntime) prepareSwapImage(
+	ctx context.Context, swap *containerSwap, config *container.Config, keepWritableLayer bool,
+) error {
+	if swap.detached != nil {
+		swap.snapshot = swap.detached.reference
+
+		err := r.importDetachedContainer(ctx, swap.source.ID, *swap.detached)
+		if err != nil {
+			return rerrors.Wrap(err)
+		}
+
+		config.Image = swap.detached.reference
+		config.Env = swap.detached.env
+
+		return nil
+	}
+
+	if !keepWritableLayer {
+		return nil
+	}
+
+	// Commit after stopping the process so unmounted config is copied
+	// consistently. Resolved mounts still point to the original data.
+	snapshot, err := r.cli.ContainerCommit(ctx, swap.source.ID, container.CommitOptions{})
+	if err != nil {
+		return fmt.Errorf("snapshot %s for replacement: %w", swap.name, err)
+	}
+
+	swap.snapshot = snapshot.ID
+	config.Image = snapshot.ID
+	config.Labels = maps.Clone(config.Labels)
+
+	if config.Labels == nil {
+		config.Labels = make(map[string]string, 1)
+	}
+
+	config.Labels[OnboardingSnapshotLabel] = snapshot.ID
 
 	return nil
 }

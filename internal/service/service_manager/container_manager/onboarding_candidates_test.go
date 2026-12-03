@@ -16,7 +16,10 @@ import (
 func Test_OnboardingServiceType(t *testing.T) {
 	t.Parallel()
 
-	const pgImage = "postgres:18"
+	const (
+		pgImage     = "postgres:18"
+		garageImage = "dxflrs/garage:v2.4.0"
+	)
 
 	configVolume := container.MountPoint{Type: mount.TypeVolume, Destination: domain.WebServerConfigDir}
 	configBind := container.MountPoint{Type: mount.TypeBind, Destination: domain.WebServerConfigDir}
@@ -43,6 +46,21 @@ func Test_OnboardingServiceType(t *testing.T) {
 		{name: "headscale digest", container: container.Summary{
 			Image: "mirror:5000/team/headscale@sha256:abc", State: container.StateRunning,
 		}, want: "headscale"},
+		{name: "garage image", container: container.Summary{
+			Image: garageImage, State: container.StateRunning,
+		}, want: "s3"},
+		{name: "garage digest from mirror", container: container.Summary{
+			Image: "mirror:5000/team/garage@sha256:abc", State: container.StateRunning,
+		}, want: "s3"},
+		{name: "garage web ui", container: container.Summary{
+			Image: "team/garage-webui:latest", State: container.StateRunning,
+		}},
+		{name: "bound garage", container: container.Summary{
+			Image: garageImage, State: container.StateRunning,
+		}, isBound: true},
+		{name: "stopped garage", container: container.Summary{
+			Image: garageImage, State: container.StateExited,
+		}},
 		{name: "similar headscale name", container: container.Summary{
 			Image: "team/headscale-tools:latest", State: container.StateRunning,
 		}},

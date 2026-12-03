@@ -10,6 +10,7 @@ import (
 
 type Querier interface {
 	CreateAdoptedService(ctx context.Context, arg CreateAdoptedServiceParams) (int64, error)
+	DeleteAdoptedService(ctx context.Context, arg DeleteAdoptedServiceParams) (int64, error)
 	DeleteByName(ctx context.Context, name string) error
 	GetByName(ctx context.Context, name string) (VelezService, error)
 	UpsertService(ctx context.Context, arg UpsertServiceParams) error

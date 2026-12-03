@@ -31,6 +31,8 @@ service S3API {
     };
   }
 
+  // Detaches an onboarded instance, preserving its Garage container and data.
+  // Deletes a Velez-created instance.
   rpc DropS3Instance(DropS3Instance.Request) returns (DropS3Instance.Response) {
     option (google.api.http) = {
       post: "/api/s3/drop"

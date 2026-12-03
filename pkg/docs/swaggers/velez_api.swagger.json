@@ -750,6 +750,18 @@
         }
       }
     },
+    "RequestS3Pattern": {
+      "type": "object",
+      "properties": {
+        "instanceName": {
+          "type": "string"
+        },
+        "adminToken": {
+          "type": "string",
+          "description": "Required only if the container has no GARAGE_ADMIN_TOKEN environment variable."
+        }
+      }
+    },
     "ResponseError": {
       "type": "object",
       "properties": {
@@ -1567,6 +1579,9 @@
         },
         "runner": {
           "$ref": "#/definitions/RequestRunnerPattern"
+        },
+        "s3": {
+          "$ref": "#/definitions/RequestS3Pattern"
         },
         "bindMountLinks": {
           "type": "array",

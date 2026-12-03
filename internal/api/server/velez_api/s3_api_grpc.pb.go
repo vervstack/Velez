@@ -45,6 +45,8 @@ const (
 type S3APIClient interface {
 	CreateS3Instance(ctx context.Context, in *CreateS3Instance_Request, opts ...grpc.CallOption) (*CreateS3Instance_Response, error)
 	ListS3Instances(ctx context.Context, in *ListS3Instances_Request, opts ...grpc.CallOption) (*ListS3Instances_Response, error)
+	// Detaches an onboarded instance, preserving its Garage container and data.
+	// Deletes a Velez-created instance.
 	DropS3Instance(ctx context.Context, in *DropS3Instance_Request, opts ...grpc.CallOption) (*DropS3Instance_Response, error)
 	// GetS3InstanceCredentials is the only RPC that resolves the instance's
 	// admin token and web UI password.
@@ -200,6 +202,8 @@ func (c *s3APIClient) GetS3KeyCredentials(ctx context.Context, in *GetS3KeyCrede
 type S3APIServer interface {
 	CreateS3Instance(context.Context, *CreateS3Instance_Request) (*CreateS3Instance_Response, error)
 	ListS3Instances(context.Context, *ListS3Instances_Request) (*ListS3Instances_Response, error)
+	// Detaches an onboarded instance, preserving its Garage container and data.
+	// Deletes a Velez-created instance.
 	DropS3Instance(context.Context, *DropS3Instance_Request) (*DropS3Instance_Response, error)
 	// GetS3InstanceCredentials is the only RPC that resolves the instance's
 	// admin token and web UI password.

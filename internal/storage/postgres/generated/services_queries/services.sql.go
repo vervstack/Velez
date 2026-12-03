@@ -27,6 +27,24 @@ func (q *Queries) CreateAdoptedService(ctx context.Context, arg CreateAdoptedSer
 	return id, err
 }
 
+const deleteAdoptedService = `-- name: DeleteAdoptedService :execrows
+DELETE FROM velez.services
+WHERE id = $1 AND name = $2
+`
+
+type DeleteAdoptedServiceParams struct {
+	ID   int64
+	Name string
+}
+
+func (q *Queries) DeleteAdoptedService(ctx context.Context, arg DeleteAdoptedServiceParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, deleteAdoptedService, arg.ID, arg.Name)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const deleteByName = `-- name: DeleteByName :exec
 DELETE FROM velez.services
 WHERE name = $1

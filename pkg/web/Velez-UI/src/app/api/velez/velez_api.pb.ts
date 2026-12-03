@@ -117,6 +117,11 @@ export type RegisterContainerRequestBindMountLink = {
   isKeptAsBind?: boolean;
 };
 
+export type RegisterContainerRequestS3Pattern = {
+  instanceName?: string;
+  adminToken?: string;
+};
+
 export type RegisterContainerRequestGenericPattern = Record<string, never>;
 
 export type RegisterContainerRequestPgPattern = {
@@ -159,6 +164,7 @@ export type RegisterContainerRequest = BaseRegisterContainerRequest &
     pg: RegisterContainerRequestPgPattern;
     registry: RegisterContainerRequestRegistryPattern;
     runner: RegisterContainerRequestRunnerPattern;
+    s3: RegisterContainerRequestS3Pattern;
   }>;
 
 export type RegisterContainerResponse = {

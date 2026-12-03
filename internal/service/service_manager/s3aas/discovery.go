@@ -4,6 +4,7 @@ import (
 	"context"
 	"net"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/docker/docker/api/types/container"
@@ -13,6 +14,7 @@ import (
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/clients/garage"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
+	"go.vervstack.ru/Velez/internal/clients/node_clients/docker/dockerutils/parser"
 	"go.vervstack.ru/Velez/internal/cluster/env"
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/labels"
@@ -28,13 +30,18 @@ const (
 )
 
 type instanceRef struct {
-	name          string
-	environment   string
-	remoteHost    string
-	publishedHost string
-	runtime       container_runtime.ContainerRuntime
-	instance      container.Summary
-	webUi         *container.Summary
+	name           string
+	environment    string
+	remoteHost     string
+	publishedHost  string
+	runtime        container_runtime.ContainerRuntime
+	instance       container.Summary
+	webUi          *container.Summary
+	boundServiceId int64
+}
+
+func (r instanceRef) isOnboarded() bool {
+	return r.boundServiceId != 0 || r.instance.Labels[labels.OnboardedFromLabel] != ""
 }
 
 // isWebUiSidecar tells the sidecar layout (web ui shares the garage
@@ -138,6 +145,83 @@ func (s *S3ServiceImpl) discoverInEnvironment(
 		refs = append(refs, ref)
 	}
 
+	bound, err := s.discoverBoundInstances(ctx, runtime, environment)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	return append(refs, bound...), nil
+}
+
+func (s *S3ServiceImpl) discoverBoundInstances(
+	ctx context.Context, runtime container_runtime.ContainerRuntime, environment domain.Environment,
+) ([]instanceRef, error) {
+	bindings := s.dataStorage.ContainerBindings()
+	if bindings == nil {
+		return nil, nil
+	}
+
+	rows, err := bindings.ListByNode(ctx, domain.SelfNodeId, environment.Name)
+	if err != nil {
+		return nil, rerrors.Wrap(err, "error listing Garage bindings")
+	}
+
+	byContainer := make(map[string]domain.ContainerBinding)
+
+	for _, binding := range rows {
+		name, hasPrefix := strings.CutPrefix(binding.ServiceName, labels.S3NamePrefix)
+		if !hasPrefix || name == "" || binding.IsSidecar {
+			continue
+		}
+
+		// The admin credential is written atomically with Garage's binding.
+		// A generic registration can also use an s3_ service name.
+		_, err = s.secretsStore.Get(ctx, domain.S3AdminTokenSecretRef(name))
+		if rerrors.Is(err, user_errors.ErrSecretNotFound) {
+			continue
+		}
+
+		if err != nil {
+			return nil, rerrors.Wrap(err)
+		}
+
+		byContainer[binding.ContainerName] = binding
+	}
+
+	if len(byContainer) == 0 {
+		return nil, nil
+	}
+
+	containers, err := runtime.ListAllContainers(ctx, 0)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	refs := make([]instanceRef, 0, len(byContainer))
+
+	for _, summary := range containers {
+		if len(summary.Names) == 0 || !domain.IsGarageImage(summary.Image) || summary.Labels[labels.S3InstanceLabel] != "" {
+			continue
+		}
+
+		binding, found := byContainer[strings.TrimPrefix(summary.Names[0], "/")]
+		if !found {
+			continue
+		}
+
+		ref := instanceRef{
+			name:           strings.TrimPrefix(binding.ServiceName, labels.S3NamePrefix),
+			environment:    environment.Name,
+			remoteHost:     environment.RemoteHost(s.docker.Host()),
+			publishedHost:  environment.PublishedHost(s.docker.Host()),
+			runtime:        runtime,
+			instance:       summary,
+			boundServiceId: binding.ServiceId,
+		}
+
+		refs = append(refs, ref)
+	}
+
 	return refs, nil
 }
 
@@ -167,12 +251,101 @@ func (s *S3ServiceImpl) connect(ctx context.Context, name string) (instanceRef, 
 		return instanceRef{}, nil, rerrors.Wrap(err, "error getting garage admin token")
 	}
 
-	adminUrl, err := garage.AdminUrl(ctx, ref.runtime, domain.S3ServiceName(name))
+	adminUrl, err := ref.adminUrl(ctx)
 	if err != nil {
 		return instanceRef{}, nil, rerrors.Wrap(err, "error resolving garage admin url")
 	}
 
 	return ref, garage.New(adminUrl, adminToken), nil
+}
+
+func (r instanceRef) adminUrl(ctx context.Context) (string, error) {
+	if !r.isOnboarded() {
+		url, err := garage.AdminUrl(ctx, r.runtime, domain.S3ServiceName(r.name))
+		if err != nil {
+			return "", rerrors.Wrap(err)
+		}
+
+		return url, nil
+	}
+
+	info, found, err := r.runtime.InspectAny(ctx, r.instance.ID)
+	if err != nil {
+		return "", rerrors.Wrap(err)
+	}
+
+	if !found {
+		return "", rerrors.Wrap(user_errors.ErrS3InstanceNotFound)
+	}
+
+	url, err := garage.AdminUrlFromInspect(r.runtime, info)
+	if err != nil {
+		return "", rerrors.Wrap(err)
+	}
+
+	return url, nil
+}
+
+func (s *S3ServiceImpl) instanceConfig(ctx context.Context, ref instanceRef) ([]byte, error) {
+	if !ref.isOnboarded() {
+		content, err := s.configResolver.ReadFile(ctx, domain.S3ServiceName(ref.name), ref.environment, domain.S3ConfigPath)
+		if err != nil {
+			return nil, rerrors.Wrap(err)
+		}
+
+		return content, nil
+	}
+
+	info, found, err := ref.runtime.InspectAny(ctx, ref.instance.ID)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	if !found || info.Config == nil {
+		return nil, rerrors.Wrap(user_errors.ErrS3InstanceNotFound)
+	}
+
+	file := domain.GarageConfigPath(info.Args, parser.ToDockerEnv(info.Config.Env))
+
+	content, err := container_runtime.ReadInspectedContainerFile(ctx, ref.runtime, info.ID, file)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	return content, nil
+}
+
+func (r instanceRef) endpoints(ctx context.Context) (external, internal string) {
+	serviceName := domain.S3ServiceName(r.name)
+	port := hostPort(r.instance, domain.S3ApiContainerPort)
+
+	if !r.isOnboarded() {
+		return s3Endpoint(serviceName, r.remoteHost, port), internalEndpoint(serviceName, domain.S3ApiContainerPort)
+	}
+
+	info, found, err := r.runtime.InspectAny(ctx, r.instance.ID)
+	if err != nil || !found {
+		return "", ""
+	}
+
+	if port != 0 {
+		host := r.remoteHost
+		if host == "" {
+			host = hostName
+		}
+
+		external = publishedEndpoint(host, port)
+	}
+
+	address, err := r.runtime.ContainerAddress(info, domain.S3ApiContainerPort)
+	if err == nil {
+		internal = httpScheme + address
+		if env.IsInContainer() || external == "" {
+			external = internal
+		}
+	}
+
+	return external, internal
 }
 
 func (s *S3ServiceImpl) describe(ctx context.Context, ref instanceRef) domain.S3Instance {
@@ -192,7 +365,7 @@ func (s *S3ServiceImpl) describe(ctx context.Context, ref instanceRef) domain.S3
 		instance.WebUiPort = hostPort(ref.webUiPortSource(), domain.S3WebUiContainerPort)
 	}
 
-	content, err := s.configResolver.ReadFile(ctx, domain.S3ServiceName(ref.name), ref.environment, domain.S3ConfigPath)
+	content, err := s.instanceConfig(ctx, ref)
 	if err != nil {
 		log.Ctx(ctx).Warn().
 			Str("instance", ref.name).

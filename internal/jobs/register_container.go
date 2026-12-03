@@ -7,6 +7,7 @@ import (
 	"maps"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/docker/docker/api/types/container"
@@ -83,11 +84,12 @@ type registeredServiceAccessor interface {
 }
 
 type registerContainerHandler struct {
-	dataStorage storage.Storage
-	jobsEngine  Engine
-	runtimes    container_runtime.RuntimeResolver
-	secrets     secrets.Store
-	addressBook service.AddressBook
+	garageAdoptionMu sync.Mutex
+	dataStorage      storage.Storage
+	jobsEngine       Engine
+	runtimes         container_runtime.RuntimeResolver
+	secrets          secrets.Store
+	addressBook      service.AddressBook
 }
 
 func NewRegisterContainerHandler(
@@ -120,6 +122,16 @@ func (h *registerContainerHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 		panic("register_container: BuildJobs called with mismatched TaskContext type")
 	}
 
+	if payload.GetS3InstanceName() != "" {
+		return h.buildGarageJobs(payload)
+	}
+
+	return h.buildStandardRegistrationJobs(payload)
+}
+
+func (h *registerContainerHandler) buildStandardRegistrationJobs(
+	payload *velez_api.RegisterContainerTaskPayload,
+) []NamedJob {
 	isPg := payload.GetPattern() == velez_api.ServicePattern_SERVICE_PATTERN_POSTGRES
 	isRunner := payload.GetRunnerTarget() != ""
 	isRegistry := payload.GetPattern() == velez_api.ServicePattern_SERVICE_PATTERN_REGISTRY

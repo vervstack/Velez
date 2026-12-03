@@ -72,6 +72,20 @@ func (h *dropS3InstanceHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 		panic("drop_s3_instance: BuildJobs called with mismatched TaskContext type")
 	}
 
+	if payload.GetIsDetach() {
+		detach := &detachGarageJob{storage: h.dataStorage, runtimes: h.runtimes, payload: payload}
+
+		steps := []NamedJob{{Name: "detach_garage", Job: detach}}
+
+		if payload.GetBoundServiceId() == 0 {
+			cleanup := &deleteS3SecretsJob{secrets: h.secretsStore, name: payload.GetName()}
+
+			steps = append(steps, NamedJob{Name: stepDeleteS3Secrets, Job: cleanup})
+		}
+
+		return steps
+	}
+
 	locator := &s3InstanceLocator{
 		runtimes:    h.runtimes,
 		dataStorage: h.dataStorage,

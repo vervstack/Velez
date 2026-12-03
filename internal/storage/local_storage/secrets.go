@@ -250,14 +250,23 @@ func (d *dockerSecrets) s3SecretFromContainer(ctx context.Context, ref domain.Se
 
 	switch ref {
 	case domain.S3AdminTokenSecretRef(ref.Owner):
-		return d.envFromLabelledContainer(ctx, labels.S3InstanceLabel, ref.Owner, container_derived.S3GarageEnvAdminToken)
+		return d.garageEnv(ctx, ref.Owner, container_derived.S3GarageEnvAdminToken, domain.S3OnboardedAdminTokenEnv)
 	case domain.S3RpcSecretRef(ref.Owner):
-		return d.envFromLabelledContainer(ctx, labels.S3InstanceLabel, ref.Owner, container_derived.S3GarageEnvRpcSecret)
+		return d.garageEnv(ctx, ref.Owner, container_derived.S3GarageEnvRpcSecret, domain.S3OnboardedRpcSecretEnv)
 	case domain.S3WebUiPasswordSecretRef(ref.Owner):
 		return d.envFromLabelledContainer(ctx, labels.S3WebUiLabel, ref.Owner, domain.S3WebUiPasswordEnv)
 	}
 
 	return ""
+}
+
+func (d *dockerSecrets) garageEnv(ctx context.Context, name, key, fallbackKey string) string {
+	value := d.envFromLabelledContainer(ctx, labels.S3InstanceLabel, name, key)
+	if value != "" {
+		return value
+	}
+
+	return d.envFromLabelledContainer(ctx, labels.S3InstanceLabel, name, fallbackKey)
 }
 
 // envFromLabelledContainer returns envKey of the container labelled label=value,

@@ -19,3 +19,6 @@ WHERE name = $1
 DELETE FROM velez.services
 WHERE name = $1;
 
+-- name: DeleteAdoptedService :execrows
+DELETE FROM velez.services
+WHERE id = $1 AND name = $2;

@@ -179,6 +179,7 @@
     },
     "/api/s3/drop": {
       "post": {
+        "summary": "Detaches an onboarded instance, preserving its Garage container and data.\nDeletes a Velez-created instance.",
         "operationId": "S3API_DropS3Instance",
         "responses": {
           "200": {

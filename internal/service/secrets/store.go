@@ -7,6 +7,7 @@ package secrets
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 
 	"go.redsock.ru/rerrors"
@@ -14,6 +15,7 @@ import (
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
+	storagesecrets "go.vervstack.ru/Velez/internal/storage/secrets"
 )
 
 // Store is the seam that lets a future svarogStore implementation replace
@@ -31,16 +33,23 @@ type Store interface {
 // internal/storage/secrets). A future svarogStore will implement Store the
 // same way; internal/app/custom.go picks between them.
 type dbStore struct {
-	storage storage.Storage
+	backend func() storage.SecretsStorage
 }
 
 // New builds a Store backed by velez.secrets.
 func New(stg storage.Storage) Store {
-	return &dbStore{storage: stg}
+	return &dbStore{backend: stg.Secrets}
+}
+
+// NewForTransaction shares the service registration transaction in cluster mode.
+func NewForTransaction(tx *sql.Tx) Store {
+	backend := storagesecrets.NewPg(tx)
+
+	return &dbStore{backend: func() storage.SecretsStorage { return backend }}
 }
 
 func (d *dbStore) Put(ctx context.Context, ref domain.SecretRef, value string) error {
-	err := d.storage.Secrets().PutSecret(ctx, ref, value)
+	err := d.backend().PutSecret(ctx, ref, value)
 	if err != nil {
 		return rerrors.Wrap(err, "error putting secret")
 	}
@@ -49,7 +58,7 @@ func (d *dbStore) Put(ctx context.Context, ref domain.SecretRef, value string) e
 }
 
 func (d *dbStore) Get(ctx context.Context, ref domain.SecretRef) (string, error) {
-	value, err := d.storage.Secrets().GetSecret(ctx, ref)
+	value, err := d.backend().GetSecret(ctx, ref)
 	if err != nil {
 		if errors.Is(err, user_errors.ErrStorageNotFound) {
 			return "", rerrors.Wrap(user_errors.ErrSecretNotFound)
@@ -62,7 +71,7 @@ func (d *dbStore) Get(ctx context.Context, ref domain.SecretRef) (string, error)
 }
 
 func (d *dbStore) Delete(ctx context.Context, ref domain.SecretRef) error {
-	err := d.storage.Secrets().DeleteSecret(ctx, ref)
+	err := d.backend().DeleteSecret(ctx, ref)
 	if err != nil {
 		if errors.Is(err, user_errors.ErrStorageNotFound) {
 			return rerrors.Wrap(user_errors.ErrSecretNotFound)
@@ -75,7 +84,7 @@ func (d *dbStore) Delete(ctx context.Context, ref domain.SecretRef) error {
 }
 
 func (d *dbStore) ListRefs(ctx context.Context, scope, owner string) ([]domain.SecretRef, error) {
-	refs, err := d.storage.Secrets().ListSecretRefs(ctx, scope, owner)
+	refs, err := d.backend().ListSecretRefs(ctx, scope, owner)
 	if err != nil {
 		return nil, rerrors.Wrap(err, "error listing secret refs")
 	}

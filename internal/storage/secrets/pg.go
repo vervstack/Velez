@@ -22,7 +22,7 @@ type pgStorage struct {
 
 // NewPg builds a postgres-backed storage.SecretsStorage on top of the
 // sqlc-generated secrets_queries package.
-func NewPg(db *sql.DB) storage.SecretsStorage {
+func NewPg(db secrets_queries.DBTX) storage.SecretsStorage {
 	return &pgStorage{
 		querier: secrets_queries.New(db),
 	}

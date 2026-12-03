@@ -22,12 +22,12 @@ func ToDockerEnv(env []string) map[string]string {
 	out := make(map[string]string, len(env))
 
 	for _, e := range env {
-		nameVal := strings.Split(e, "=")
+		nameVal := strings.SplitN(e, "=", minEnvParts)
 		if len(nameVal) < minEnvParts {
 			continue
 		}
 
-		out[nameVal[0]] = strings.Join(nameVal[1:], "")
+		out[nameVal[0]] = nameVal[1]
 	}
 
 	return out

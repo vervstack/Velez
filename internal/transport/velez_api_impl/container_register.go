@@ -22,6 +22,10 @@ func (impl *Impl) RegisterContainer(
 		return nil, rerrors.Wrap(user_errors.ErrRegisterContainerIdRequired)
 	}
 
+	if req.GetS3() != nil {
+		return impl.registerGarage(ctx, req)
+	}
+
 	if req.GetServiceName() == "" {
 		return nil, rerrors.Wrap(user_errors.ErrRegisterServiceNameRequired)
 	}

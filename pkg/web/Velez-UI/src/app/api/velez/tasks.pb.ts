@@ -196,6 +196,8 @@ export type RegisterContainerTaskPayload = {
   previousRootContainerName?: string;
   switchedServiceContainerId?: string;
   isElevatedAccessAllowed?: boolean;
+  s3InstanceName?: string;
+  garagePendingSecretOwner?: string;
 };
 
 export type CreateRegistryInstanceTaskPayload = {
@@ -293,6 +295,10 @@ export type ChangePgMasterTaskPayload = {
 
 export type DropS3InstanceTaskPayload = {
   name?: string;
+  isDetach?: boolean;
+  environment?: string;
+  garageContainerId?: string;
+  boundServiceId?: string;
 };
 
 export type DropRegistryInstanceTaskPayload = {

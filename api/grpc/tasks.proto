@@ -414,6 +414,8 @@ message RegisterContainerTaskPayload {
   string switched_service_container_id = 31;
 
   bool is_elevated_access_allowed = 32;
+  string s3_instance_name = 33;
+  string garage_pending_secret_owner = 34;
 }
 
 // CreateRegistryInstanceTaskPayload is the task context for the
@@ -576,6 +578,10 @@ message ChangePgMasterTaskPayload {
 // DropS3InstanceTaskPayload is the task context for the "drop_s3_instance" action; name is the instance's list name, i.e. the service name.
 message DropS3InstanceTaskPayload {
   string name = 1;
+  bool is_detach = 2;
+  string environment = 3;
+  string garage_container_id = 4;
+  int64 bound_service_id = 5;
 }
 
 // DropRegistryInstanceTaskPayload is the task context for the "drop_registry_instance" action; name is the instance's list name, i.e. the service name.

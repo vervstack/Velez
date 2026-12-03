@@ -38,6 +38,19 @@ func (c *Client) GetClusterStatus(ctx context.Context) (ClusterStatus, error) {
 	return out, nil
 }
 
+func (c *Client) GetCurrentAdminTokenScopes(ctx context.Context) ([]string, error) {
+	out := struct {
+		Scope []string `json:"scope"`
+	}{}
+
+	err := c.call(ctx, http.MethodGet, "GetCurrentAdminTokenInfo", nil, nil, &out)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	return out.Scope, nil
+}
+
 func (c *Client) GetClusterHealth(ctx context.Context) (ClusterHealth, error) {
 	var out ClusterHealth
 

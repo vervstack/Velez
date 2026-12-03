@@ -16,3 +16,14 @@ var (
 	errEncodeRequest     = rerrors.New("error encoding garage request")
 	errContainerNotFound = rerrors.New("garage container not found")
 )
+
+// StatusError retains the HTTP status code while preserving the original error.
+type StatusError struct {
+	Code  int
+	cause error
+}
+
+func (e *StatusError) Error() string { return e.cause.Error() }
+
+//nolint:gocritic // Unwrap exposes the original cause.
+func (e *StatusError) Unwrap() error { return e.cause }

@@ -57,12 +57,14 @@ describe("AvailableOnboardings", () => {
         expect(serviceService.listOnboardingCandidates).toHaveBeenCalledTimes(1)
     })
 
-    it("excludes Headscale candidates from Services", async () => {
+    it("excludes Headscale and S3 candidates from Services", async () => {
         const headscale = {...postgres, containerId: "headscale-id", containerName: "vpn", serviceType: "headscale"}
-        renderOnboardings([postgres, headscale])
+        const s3 = {...postgres, containerId: "s3-id", containerName: "garage", serviceType: "s3"}
+        renderOnboardings([postgres, headscale, s3])
 
         expect(await screen.findByText("database")).toBeInTheDocument()
         expect(screen.queryByText("vpn")).not.toBeInTheDocument()
+        expect(screen.queryByText("garage")).not.toBeInTheDocument()
         expect(screen.getAllByRole("article")).toHaveLength(1)
     })
 

@@ -1,0 +1,28 @@
+.OnboardS3InstanceDialogContainer {
+    width: 28rem;
+    max-width: var(--dialog-max-width);
+
+    & .Form {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    & .ActionsWrapper {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
+    }
+
+    & .Error {
+        color: var(--red);
+        overflow-wrap: anywhere;
+    }
+
+    & .Status {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+}

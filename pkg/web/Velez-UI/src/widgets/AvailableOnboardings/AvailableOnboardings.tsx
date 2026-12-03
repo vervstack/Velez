@@ -9,12 +9,13 @@ import SkeletonLoader from "@/components/base/SkeletonLoader.tsx"
 import QueryErrorState from "@/components/complex/QueryErrorState/QueryErrorState.tsx"
 import {openOnboardDialog} from "@/dialogs/CreateServiceDialog/openOnboardDialog.tsx"
 import {openWebServerOnboardDialog} from "@/dialogs/CreateServiceDialog/openWebServerOnboardDialog.tsx"
+import {openOnboardS3InstanceDialog} from "@/dialogs/OnboardS3InstanceDialog/OnboardS3InstanceDialog.tsx"
 import {openOnboardVcnNetworkDialog} from "@/dialogs/OnboardVcnNetworkDialog/OnboardVcnNetworkDialog.tsx"
 import {FetchContainer} from "@/processes/api/velez.ts"
 import {handleOnboardingError, useListOnboardingCandidatesQuery} from "@/processes/queries/services.ts"
 
 interface Props {
-    serviceType?: "headscale"
+    serviceType?: "headscale" | "s3"
 }
 
 export default function AvailableOnboardings({serviceType}: Props) {
@@ -22,9 +23,9 @@ export default function AvailableOnboardings({serviceType}: Props) {
     const query = useListOnboardingCandidatesQuery()
     const candidates = useMemo(function filterCandidates() {
         return (query.data ?? []).filter(function matchesServiceType(candidate) {
-            return serviceType === "headscale"
+            return serviceType
                 ? candidate.serviceType === serviceType
-                : candidate.serviceType !== "headscale"
+                : candidate.serviceType !== "headscale" && candidate.serviceType !== "s3"
         })
     }, [query.data, serviceType])
     const nameCounts = useMemo(function countNames() {
@@ -49,6 +50,11 @@ export default function AvailableOnboardings({serviceType}: Props) {
     function handleOnboard(candidate: OnboardingCandidate) {
         if (candidate.serviceType === "headscale") {
             openOnboardVcnNetworkDialog(candidate)
+            return
+        }
+
+        if (candidate.serviceType === "s3") {
+            openOnboardS3InstanceDialog(candidate)
             return
         }
 

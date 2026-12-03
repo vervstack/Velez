@@ -746,6 +746,17 @@
         }
       }
     },
+    "CreateVcnNetworkOnboard": {
+      "type": "object",
+      "properties": {
+        "containerId": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        }
+      }
+    },
     "googleRpcStatus": {
       "type": "object",
       "properties": {
@@ -846,6 +857,9 @@
         },
         "external": {
           "$ref": "#/definitions/CreateVcnNetworkExternal"
+        },
+        "onboard": {
+          "$ref": "#/definitions/CreateVcnNetworkOnboard"
         }
       }
     },

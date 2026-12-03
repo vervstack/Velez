@@ -9,6 +9,24 @@ import (
 	"context"
 )
 
+const createAdoptedService = `-- name: CreateAdoptedService :one
+INSERT INTO velez.services (name, display_name)
+VALUES ($1, $2)
+RETURNING id
+`
+
+type CreateAdoptedServiceParams struct {
+	Name        string
+	DisplayName string
+}
+
+func (q *Queries) CreateAdoptedService(ctx context.Context, arg CreateAdoptedServiceParams) (int64, error) {
+	row := q.db.QueryRowContext(ctx, createAdoptedService, arg.Name, arg.DisplayName)
+	var id int64
+	err := row.Scan(&id)
+	return id, err
+}
+
 const deleteByName = `-- name: DeleteByName :exec
 DELETE FROM velez.services
 WHERE name = $1

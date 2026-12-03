@@ -36,6 +36,12 @@ type CreateVcnNetworkRequest struct {
 
 	Deploy   *domain.SetupHeadscaleRequest
 	External *VcnExternalSource
+	Onboard  *VcnOnboardSource
+}
+
+type VcnOnboardSource struct {
+	ContainerId string
+	Url         string
 }
 
 type VcnExternalSource struct {

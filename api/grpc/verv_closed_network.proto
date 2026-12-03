@@ -271,11 +271,17 @@ message CreateVcnNetwork {
     string token = 2;
   }
 
+  message Onboard {
+    string container_id = 1;
+    string url = 2;
+  }
+
   message Request {
     string name = 1;
     oneof source {
       Deploy deploy = 2;
       External external = 3;
+      Onboard onboard = 4;
     }
   }
 

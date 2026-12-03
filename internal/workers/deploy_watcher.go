@@ -63,6 +63,9 @@ type deployWatcher struct {
 	// request at run time.
 	jobsEngine  taskRunner
 	dataStorage deploymentsStorageResolver
+	bindings    interface {
+		ContainerBindings() storage.ContainerBindingsStorage
+	}
 	// runtimes resolves a deployment's environment name into the
 	// ContainerRuntime serving it, so the liveness check and the deletion
 	// below stay scoped to the right environment instead of hitting the
@@ -93,6 +96,7 @@ func NewDeployWatcher(
 	return &deployWatcher{
 		jobsEngine:   jobsEngine,
 		dataStorage:  clusterClients.StateManager(),
+		bindings:     services.StorageContainer(),
 		runtimes:     runtimes,
 		secretsStore: services.Secrets(),
 		reconciler:   jobs.NewDeploymentReconciler(services.StorageContainer(), runtimes),
@@ -490,7 +494,7 @@ func (d *deployWatcher) syncRunningBatch(ctx context.Context, active []domain.De
 			continue
 		}
 
-		running, _, err := runtime.IsContainerRunning(ctx, smerdReq.GetName())
+		running, err := d.isDeploymentRunning(ctx, runtime, dep, smerdReq)
 		if err != nil {
 			log.Error().Err(err).Str("container", smerdReq.GetName()).Msg("error inspecting container")
 
@@ -513,6 +517,45 @@ func (d *deployWatcher) syncRunningBatch(ctx context.Context, active []domain.De
 	}
 
 	return nil
+}
+
+func (d *deployWatcher) isDeploymentRunning(
+	ctx context.Context, runtime container_runtime.ContainerRuntime,
+	dep domain.Deployment, req *velez_api.CreateSmerd_Request,
+) (bool, error) {
+	running, found, err := runtime.IsContainerRunning(ctx, req.GetName())
+	if err != nil {
+		return false, rerrors.Wrap(err)
+	}
+
+	if found || d.bindings == nil {
+		return running, nil
+	}
+
+	bindings := d.bindings.ContainerBindings()
+	if bindings == nil {
+		return false, nil
+	}
+
+	list, err := bindings.ListByNode(ctx, domain.SelfNodeId, req.GetEnvironment())
+	if err != nil {
+		return false, rerrors.Wrap(err)
+	}
+
+	for _, binding := range list {
+		if binding.ServiceId == dep.ServiceId && binding.ContainerName == req.GetName() {
+			// A bound container can be running without the environment label
+			// required by the runtime's usual lookup.
+			info, exists, inspectErr := runtime.InspectAny(ctx, binding.ContainerName)
+			if inspectErr != nil {
+				return false, rerrors.Wrap(inspectErr)
+			}
+
+			return exists && info.State != nil && info.State.Running, nil
+		}
+	}
+
+	return false, nil
 }
 
 func (d *deployWatcher) deleteBatch(ctx context.Context, deletion []domain.Deployment) error {

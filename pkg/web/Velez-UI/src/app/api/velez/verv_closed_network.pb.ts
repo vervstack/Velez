@@ -121,6 +121,11 @@ export type CreateVcnNetworkExternal = {
   token?: string;
 };
 
+export type CreateVcnNetworkOnboard = {
+  containerId?: string;
+  url?: string;
+};
+
 type BaseCreateVcnNetworkRequest = {
   name?: string;
 };
@@ -129,6 +134,7 @@ export type CreateVcnNetworkRequest = BaseCreateVcnNetworkRequest &
   OneOf<{
     deploy: CreateVcnNetworkDeploy;
     external: CreateVcnNetworkExternal;
+    onboard: CreateVcnNetworkOnboard;
   }>;
 
 export type CreateVcnNetworkResponse = {

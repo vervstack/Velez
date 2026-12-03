@@ -5,6 +5,10 @@ ON CONFLICT (node_id, environment, container_name)
     DO UPDATE SET service_id = EXCLUDED.service_id,
                   is_sidecar = EXCLUDED.is_sidecar;
 
+-- name: CreateContainerBinding :exec
+INSERT INTO velez.container_bindings (service_id, node_id, environment, container_name)
+VALUES ($1, $2, $3, $4);
+
 -- name: ListContainerBindingsByNode :many
 SELECT b.id,
        b.service_id,

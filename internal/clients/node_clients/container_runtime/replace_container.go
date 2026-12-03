@@ -10,9 +10,11 @@ import (
 	"time"
 
 	"github.com/docker/docker/api/types/container"
+	"github.com/docker/docker/api/types/image"
 	"github.com/docker/docker/api/types/mount"
 	"github.com/docker/docker/api/types/network"
 	"github.com/docker/go-connections/nat"
+	"github.com/rs/zerolog/log"
 	"go.redsock.ru/rerrors"
 
 	"go.vervstack.ru/Velez/internal/clients/node_clients/runtime_policy"
@@ -27,16 +29,43 @@ type ContainerLabelReplacer interface {
 	) error
 }
 
+// OnboardingContainerReplacer keeps the original available until initialization succeeds.
+type OnboardingContainerReplacer interface {
+	ReplaceForOnboarding(
+		ctx context.Context, source container.InspectResponse, targetLabels map[string]string,
+		initialize func(containerId string) error,
+	) error
+}
+
+const (
+	OnboardingSnapshotLabel = "velez.onboarding.snapshot"
+)
+
 type containerSwap struct {
 	source      container.InspectResponse
 	name        string
 	replacement string
 	isRenamed   bool
 	original    *container.InspectResponse
+	snapshot    string
 }
 
 func (r *dockerRuntime) ReplaceContainerLabels(
 	ctx context.Context, source container.InspectResponse, targetLabels map[string]string, originalId string,
+) error {
+	return r.replaceContainerLabels(ctx, source, targetLabels, originalId, nil)
+}
+
+func (r *dockerRuntime) ReplaceForOnboarding(
+	ctx context.Context, source container.InspectResponse, targetLabels map[string]string,
+	initialize func(containerId string) error,
+) error {
+	return r.replaceContainerLabels(ctx, source, targetLabels, "", initialize)
+}
+
+func (r *dockerRuntime) replaceContainerLabels(
+	ctx context.Context, source container.InspectResponse, targetLabels map[string]string, originalId string,
+	initialize func(containerId string) error,
 ) error {
 	if originalId == "" {
 		targetLabels[labels.CreatedWithVelezLabel] = labelValueTrue
@@ -83,24 +112,67 @@ func (r *dockerRuntime) ReplaceContainerLabels(
 		}
 	}
 
-	err = r.replaceNetworkGroup(ctx, swaps, sharers, targetLabels)
-	if err != nil {
-		recoveryCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), time.Minute)
-		defer cancel()
+	err = r.replaceNetworkGroup(ctx, swaps, sharers, targetLabels, initialize != nil)
+	if err == nil && initialize != nil {
+		err = initialize(root.replacement)
+	}
 
-		return errors.Join(err, r.restoreNetworkGroup(recoveryCtx, swaps, sharers))
+	if err != nil {
+		restoreErr := r.rollbackContainerSwaps(ctx, swaps, sharers)
+		if restoreErr != nil && initialize != nil {
+			log.Error().Err(restoreErr).Str("container", source.ID).Msg("could not restore onboarding backup")
+		}
+
+		return errors.Join(err, restoreErr)
 	}
 
 	cleanup := swaps
-	if originalId == "" {
+	if originalId == "" && initialize == nil {
 		cleanup = swaps[1:]
 	}
 
-	for _, swap := range slices.Backward(cleanup) {
+	return r.removeSwapBackups(ctx, cleanup, initialize != nil)
+}
+
+func (r *dockerRuntime) removeSwapBackups(ctx context.Context, swaps []*containerSwap, isOnboarding bool) error {
+	var err error
+
+	for _, swap := range slices.Backward(swaps) {
 		removeErr := r.cli.ContainerRemove(ctx, swap.source.ID, container.RemoveOptions{})
+		if isOnboarding && removeErr != nil {
+			log.Warn().Err(removeErr).Str("container", swap.source.ID).Msg("could not remove onboarding backup")
+
+			continue
+		}
+
 		if removeErr != nil {
 			err = errors.Join(err, fmt.Errorf("remove backup for %s: %w", swap.name, removeErr))
 		}
+	}
+
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
+	return nil
+}
+
+func (r *dockerRuntime) rollbackContainerSwaps(
+	ctx context.Context, swaps []*containerSwap, sharers []container.InspectResponse,
+) error {
+	recoveryCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), time.Minute)
+	defer cancel()
+
+	err := r.restoreNetworkGroup(recoveryCtx, swaps, sharers)
+
+	for _, swap := range swaps {
+		if swap.snapshot == "" {
+			continue
+		}
+
+		_, removeErr := r.cli.ImageRemove(recoveryCtx, swap.snapshot, image.RemoveOptions{})
+
+		err = errors.Join(err, removeErr)
 	}
 
 	if err != nil {
@@ -153,10 +225,11 @@ func (r *dockerRuntime) networkSharers(
 
 func (r *dockerRuntime) replaceNetworkGroup(
 	ctx context.Context, swaps []*containerSwap, sharers []container.InspectResponse, targetLabels map[string]string,
+	keepWritableLayer bool,
 ) error {
 	root := swaps[0]
 
-	err := r.swapContainer(ctx, root, targetLabels, root.source.HostConfig.NetworkMode)
+	err := r.swapContainer(ctx, root, targetLabels, root.source.HostConfig.NetworkMode, keepWritableLayer)
 	if err != nil {
 		return rerrors.Wrap(err)
 	}
@@ -164,7 +237,7 @@ func (r *dockerRuntime) replaceNetworkGroup(
 	for _, swap := range swaps[1:] {
 		mode := container.NetworkMode("container:" + root.replacement)
 
-		err = r.swapContainer(ctx, swap, swap.source.Config.Labels, mode)
+		err = r.swapContainer(ctx, swap, swap.source.Config.Labels, mode, keepWritableLayer)
 		if err != nil {
 			return rerrors.Wrap(err)
 		}
@@ -198,6 +271,7 @@ func (r *dockerRuntime) restartNameSharers(
 
 func (r *dockerRuntime) swapContainer(
 	ctx context.Context, swap *containerSwap, targetLabels map[string]string, mode container.NetworkMode,
+	keepWritableLayer bool,
 ) error {
 	source := swap.source
 	if source.State.Restarting || source.State.Paused {
@@ -236,7 +310,7 @@ func (r *dockerRuntime) swapContainer(
 		}
 	}
 
-	err := r.cli.ContainerRename(ctx, swap.name, backupContainerName(source.ID))
+	err := r.cli.ContainerRename(ctx, source.ID, backupContainerName(source.ID))
 	if err != nil {
 		return fmt.Errorf("rename %s for replacement: %w", swap.name, err)
 	}
@@ -252,6 +326,23 @@ func (r *dockerRuntime) swapContainer(
 
 	if swap.original != nil {
 		return r.startOriginal(ctx, swap)
+	}
+
+	if keepWritableLayer {
+		// Commit after stopping the process so unmounted databases and config are
+		// copied consistently. The resolved mounts still point to the original data.
+		snapshot, commitErr := r.cli.ContainerCommit(ctx, source.ID, container.CommitOptions{})
+		if commitErr != nil {
+			return fmt.Errorf("snapshot %s for replacement: %w", swap.name, commitErr)
+		}
+
+		swap.snapshot = snapshot.ID
+		config.Image = snapshot.ID
+		config.Labels = make(map[string]string, len(targetLabels)+1)
+
+		maps.Copy(config.Labels, targetLabels)
+
+		config.Labels[OnboardingSnapshotLabel] = snapshot.ID
 	}
 
 	created, err := r.cli.ContainerCreate(ctx, &config, &hostConfig, endpoints, nil, swap.name)

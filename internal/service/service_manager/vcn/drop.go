@@ -6,8 +6,12 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/containerd/errdefs"
+	"github.com/docker/docker/api/types/container"
+	"github.com/docker/docker/api/types/image"
 	"go.redsock.ru/rerrors"
 
+	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/jobs"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
@@ -110,27 +114,34 @@ func (s *Service) removeDeployed(ctx context.Context, record domain.Network) err
 		return rerrors.Wrap(err)
 	}
 
-	info, found, err := runtime.Inspect(ctx, record.ContainerId)
+	info, found, err := runtime.InspectAny(ctx, record.ContainerId)
 	if err != nil {
 		return rerrors.Wrap(err)
 	}
 
-	if found && (info.Config == nil || info.Config.Labels[networkIdLabel] != record.Id) {
-		return rerrors.Wrap(user_errors.ErrVcnNetworkOwnerMismatch)
-	}
-
-	err = runtime.Remove(ctx, record.ContainerId)
-	if err != nil {
-		return rerrors.Wrap(err, "error removing Headscale container")
-	}
-
-	err = runtime.RemoveVolume(ctx, deployedVolume(record))
-	if err != nil {
-		return rerrors.Wrap(err, "error removing Headscale data volume")
-	}
+	var isAdopted bool
 
 	if found {
-		s.releasePort(record.Url)
+		isAdopted, err = s.headscaleOwnership(ctx, record, info)
+		if err != nil {
+			return rerrors.Wrap(err)
+		}
+
+		err = s.removeHeadscaleContainer(ctx, runtime, record, info, isAdopted)
+		if err != nil {
+			return rerrors.Wrap(err)
+		}
+	}
+
+	if !isAdopted {
+		err = runtime.RemoveVolume(ctx, deployedVolume(record))
+		if err != nil {
+			return rerrors.Wrap(err, "error removing Headscale data volume")
+		}
+
+		if found {
+			s.releasePort(record.Url)
+		}
 	}
 
 	if s.storage.Networks() == nil {
@@ -143,6 +154,47 @@ func (s *Service) removeDeployed(ctx context.Context, record domain.Network) err
 	}
 
 	return nil
+}
+
+func (s *Service) removeHeadscaleContainer(
+	ctx context.Context, runtime container_runtime.ContainerRuntime, record domain.Network,
+	info container.InspectResponse, isAdopted bool,
+) error {
+	if info.Config.Labels[networkIdLabel] == record.Id {
+		err := runtime.Remove(ctx, record.ContainerId)
+		if err != nil {
+			return rerrors.Wrap(err, "error removing Headscale container")
+		}
+
+		if isAdopted {
+			s.removeOnboardingSnapshot(ctx, info.Config.Labels[container_runtime.OnboardingSnapshotLabel], record.Id)
+		}
+
+		return nil
+	}
+
+	// A Docker binding can own a raw container without environment labels.
+	removeOptions := container.RemoveOptions{Force: true}
+
+	err := s.node.Docker().Client().ContainerRemove(ctx, record.ContainerId, removeOptions)
+	if err != nil && !errdefs.IsNotFound(err) {
+		return rerrors.Wrap(err, "error removing Headscale container")
+	}
+
+	return nil
+}
+
+func (s *Service) removeOnboardingSnapshot(ctx context.Context, snapshot, networkId string) {
+	if snapshot == "" {
+		return
+	}
+
+	options := image.RemoveOptions{}
+
+	_, err := s.node.Docker().Client().ImageRemove(ctx, snapshot, options)
+	if !errdefs.IsNotFound(err) {
+		logCleanupError(err, networkId)
+	}
 }
 
 func (s *Service) releasePort(endpoint string) {

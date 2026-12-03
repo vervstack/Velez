@@ -40,6 +40,15 @@ func Test_OnboardingServiceType(t *testing.T) {
 		{name: "github runner", container: container.Summary{
 			Image: "ghcr.io/actions/actions-runner:latest", State: container.StateRunning,
 		}, want: githubRunnerServiceType},
+		{name: "headscale digest", container: container.Summary{
+			Image: "mirror:5000/team/headscale@sha256:abc", State: container.StateRunning,
+		}, want: "headscale"},
+		{name: "similar headscale name", container: container.Summary{
+			Image: "team/headscale-tools:latest", State: container.StateRunning,
+		}},
+		{name: "bound headscale", container: container.Summary{
+			Image: "headscale/headscale:latest", State: container.StateRunning,
+		}, isBound: true},
 		{name: "stopped", container: container.Summary{Image: pgImage, State: container.StateExited}},
 		{name: "bound", container: container.Summary{Image: pgImage, State: container.StateRunning}, isBound: true},
 		{name: "registered", container: container.Summary{

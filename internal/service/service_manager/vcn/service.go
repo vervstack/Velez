@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/google/uuid"
@@ -33,6 +34,7 @@ type Service struct {
 	runtimes container_runtime.RuntimeResolver
 	node     node_clients.NodeClients
 	engine   jobs.Engine
+	createMu sync.Mutex
 }
 
 func New(
@@ -52,6 +54,13 @@ func (s *Service) Create(ctx context.Context, req service.CreateVcnNetworkReques
 		return domain.Network{}, rerrors.Wrap(err)
 	}
 
+	// Serialize local replacements with network creation. Cluster storage also
+	// enforces uniqueness across nodes.
+	if !s.storage.IsStatefull() {
+		s.createMu.Lock()
+		defer s.createMu.Unlock()
+	}
+
 	record := domain.Network{
 		Id:        uuid.NewString(),
 		Name:      req.Name,
@@ -64,6 +73,8 @@ func (s *Service) Create(ctx context.Context, req service.CreateVcnNetworkReques
 		return s.createExternal(ctx, record, *req.External)
 	case req.Deploy != nil:
 		return s.createDeployed(ctx, record, req.Host, *req.Deploy)
+	case req.Onboard != nil:
+		return s.createOnboarded(ctx, record, *req.Onboard)
 	default:
 		return domain.Network{}, rerrors.Wrap(user_errors.ErrVcnNetworkSourceRequired)
 	}
@@ -125,6 +136,21 @@ func (s *Service) CurrentNode(ctx context.Context) (string, error) {
 	return name, nil
 }
 
+func (s *Service) ensureNetworkNameAvailable(ctx context.Context, name string) error {
+	networks, err := s.List(ctx)
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
+	for _, existing := range networks {
+		if existing.Name == name {
+			return rerrors.Wrap(user_errors.ErrVcnNetworkExists)
+		}
+	}
+
+	return nil
+}
+
 func (s *Service) find(ctx context.Context, id string) (domain.Network, error) {
 	if id == "" {
 		return domain.Network{}, rerrors.Wrap(user_errors.ErrVcnNetworkNotFound)
@@ -164,10 +190,9 @@ func (s *Service) createExternal(
 		return domain.Network{}, rerrors.Wrap(user_errors.ErrExternalNetworkRequiresCluster)
 	}
 
-	base, err := url.Parse(strings.TrimSpace(external.Url))
-	if err != nil || base.Hostname() == "" || base.User != nil || base.RawQuery != "" || base.ForceQuery ||
-		base.Fragment != "" || (base.Scheme != "http" && base.Scheme != "https") {
-		return domain.Network{}, rerrors.Wrap(user_errors.ErrVcnInvalidHeadscaleUrl)
+	endpoint, err := normalizeHeadscaleUrl(external.Url)
+	if err != nil {
+		return domain.Network{}, rerrors.Wrap(err)
 	}
 
 	token := strings.TrimSpace(external.Token)
@@ -176,7 +201,7 @@ func (s *Service) createExternal(
 	}
 
 	record.Source = sourceExternal
-	record.Url = strings.TrimRight(base.String(), "/")
+	record.Url = endpoint
 	record.Token = token
 
 	err = probeHeadscale(ctx, record.Url, record.Token)
@@ -192,6 +217,16 @@ func (s *Service) createExternal(
 	persisted.Token = ""
 
 	return persisted, nil
+}
+
+func normalizeHeadscaleUrl(rawUrl string) (string, error) {
+	base, err := url.Parse(strings.TrimSpace(rawUrl))
+	if err != nil || base.Hostname() == "" || base.User != nil || base.RawQuery != "" || base.ForceQuery ||
+		base.Fragment != "" || (base.Scheme != "http" && base.Scheme != "https") {
+		return "", rerrors.Wrap(user_errors.ErrVcnInvalidHeadscaleUrl)
+	}
+
+	return strings.TrimRight(base.String(), "/"), nil
 }
 
 func persist(ctx context.Context, repo storage.NetworksStorage, record domain.Network) (domain.Network, error) {

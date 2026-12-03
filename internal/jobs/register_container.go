@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/docker/docker/api/types/container"
+	"github.com/docker/docker/api/types/mount"
 	"github.com/sqlc-dev/pqtype"
 	"go.redsock.ru/rerrors"
 
@@ -749,21 +750,8 @@ func (j *bindExistingContainerJob) Do(ctx context.Context) error {
 		maps.Copy(spec.GetLabels(), registryLabels)
 	}
 
-	specPayload, err := json.Marshal(spec)
-	if err != nil {
-		return rerrors.Wrap(err, "error marshaling deployment spec payload")
-	}
-
-	serviceId := j.service.GetServiceId()
-
-	specParams := deployments_queries.CreateSpecificationParams{
-		Name:        containerName,
-		ServiceID:   sql.NullInt64{Int64: serviceId, Valid: true},
-		VervPayload: pqtype.NullRawMessage{RawMessage: specPayload, Valid: true},
-	}
-
 	binding := domain.ContainerBinding{
-		ServiceId:     serviceId,
+		ServiceId:     j.service.GetServiceId(),
 		ServiceName:   j.req.GetServiceName(),
 		NodeId:        domain.SelfNodeId,
 		Environment:   j.req.GetEnvironment(),
@@ -773,20 +761,9 @@ func (j *bindExistingContainerJob) Do(ctx context.Context) error {
 	err = j.dataStorage.TxManager().Execute(func(tx *sql.Tx) error {
 		deployments := j.dataStorage.Deployments().WithTx(tx)
 
-		specId, txErr := deployments.CreateSpecification(ctx, specParams)
+		txErr := CreateBoundDeployment(ctx, deployments, spec, binding)
 		if txErr != nil {
-			return rerrors.Wrap(txErr, "error creating deployment specification")
-		}
-
-		deploymentParams := deployments_queries.CreateDeploymentParams{
-			NodeID: domain.SelfNodeId,
-			Status: deployments_queries.VelezDeploymentStatusRUNNING,
-			SpecID: specId,
-		}
-
-		_, txErr = deployments.CreateDeployment(ctx, deploymentParams)
-		if txErr != nil {
-			return rerrors.Wrap(txErr, "error creating deployment")
+			return rerrors.Wrap(txErr)
 		}
 
 		txErr = bindings.WithTx(tx).Upsert(ctx, binding)
@@ -798,6 +775,68 @@ func (j *bindExistingContainerJob) Do(ctx context.Context) error {
 	})
 	if err != nil {
 		return rerrors.Wrap(err, "error binding container")
+	}
+
+	return nil
+}
+
+// OnboardingContainerSpec describes an existing container without converting its bind mounts.
+func OnboardingContainerSpec(
+	info container.InspectResponse, environment, serviceName string, extraLabels map[string]string,
+) (*velez_api.CreateSmerd_Request, error) {
+	name := strings.TrimPrefix(info.Name, "/")
+	spec := registeredContainerSpec(name, environment, serviceName, info)
+
+	var links []*bindMountLink
+
+	for _, point := range info.Mounts {
+		if point.Type == mount.TypeBind {
+			links = append(links, &bindMountLink{Source: point.Source, IsKeptAsBind: true})
+		}
+	}
+
+	plan, err := resolveBindMountLinks(serviceName, info.Mounts, links)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	spec.Settings.Volumes = registerVolumes(info, plan.linked)
+	spec.Settings.BindMounts = plan.kept
+	maps.Copy(spec.GetLabels(), extraLabels)
+
+	return spec, nil
+}
+
+// CreateBoundDeployment stores the spec and running deployment in the caller's binding transaction.
+func CreateBoundDeployment(
+	ctx context.Context, deployments deployments_queries.Querier,
+	spec *velez_api.CreateSmerd_Request, binding domain.ContainerBinding,
+) error {
+	specPayload, err := json.Marshal(spec)
+	if err != nil {
+		return rerrors.Wrap(err, "error marshaling deployment spec payload")
+	}
+
+	specParams := deployments_queries.CreateSpecificationParams{
+		Name:        binding.ContainerName,
+		ServiceID:   sql.NullInt64{Int64: binding.ServiceId, Valid: true},
+		VervPayload: pqtype.NullRawMessage{RawMessage: specPayload, Valid: true},
+	}
+
+	specId, err := deployments.CreateSpecification(ctx, specParams)
+	if err != nil {
+		return rerrors.Wrap(err, "error creating deployment specification")
+	}
+
+	deploymentParams := deployments_queries.CreateDeploymentParams{
+		NodeID: binding.NodeId,
+		Status: deployments_queries.VelezDeploymentStatusRUNNING,
+		SpecID: specId,
+	}
+
+	_, err = deployments.CreateDeployment(ctx, deploymentParams)
+	if err != nil {
+		return rerrors.Wrap(err, "error creating deployment")
 	}
 
 	return nil

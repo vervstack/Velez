@@ -16,6 +16,9 @@ var (
 	ErrVcnHeadscaleUnreachable = rerrors.NewUserError(
 		"Cannot connect to Headscale at this URL", codes.FailedPrecondition,
 	)
+	ErrVcnHeadscaleManagementInit = rerrors.NewUserError(
+		"Cannot initialize Headscale management API", codes.FailedPrecondition,
+	)
 	ErrVcnInvalidRouteId        = rerrors.NewUserError("a valid route ID is required", codes.InvalidArgument)
 	ErrVcnRouteNotFound         = rerrors.NewUserError("VPN route not found", codes.NotFound)
 	ErrVcnInvalidPeerId         = rerrors.NewUserError("a valid peer ID is required", codes.InvalidArgument)

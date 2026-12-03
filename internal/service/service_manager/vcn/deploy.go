@@ -59,6 +59,11 @@ func (s *Service) createDeployed(
 		if err != nil {
 			return domain.Network{}, rerrors.Wrap(err, "error resolving deployment node")
 		}
+	} else {
+		err = s.ensureNetworkNameAvailable(ctx, record.Name)
+		if err != nil {
+			return domain.Network{}, rerrors.Wrap(err)
+		}
 	}
 
 	host, err := s.loginHost(ctx, requestHost, repo != nil)
@@ -324,22 +329,31 @@ func (s *Service) withCredentials(ctx context.Context, record domain.Network) (d
 		return domain.Network{}, rerrors.Wrap(err)
 	}
 
-	info, found, err := runtime.Inspect(ctx, record.ContainerId)
+	info, found, err := runtime.InspectAny(ctx, record.ContainerId)
 	if err != nil {
 		return domain.Network{}, rerrors.Wrap(err)
 	}
 
-	if !found || info.Config == nil || info.Config.Labels[networkIdLabel] != record.Id {
+	if !found {
 		return domain.Network{}, rerrors.Wrap(user_errors.ErrVcnHeadscaleNotRunning)
 	}
 
+	isAdopted, err := s.headscaleOwnership(ctx, record, info)
+	if err != nil {
+		return domain.Network{}, rerrors.Wrap(err)
+	}
+
 	if record.Token == "" {
-		key, readErr := runtime.CopyFromContainer(ctx, record.ContainerId, apiKeyFile)
+		key, readErr := readManagementKey(ctx, runtime, record.ContainerId, isAdopted)
 		if readErr != nil {
 			return domain.Network{}, rerrors.Wrap(readErr, "error reading Headscale management API key")
 		}
 
 		record.Token = strings.TrimSpace(string(key))
+	}
+
+	if isAdopted {
+		return record, nil
 	}
 
 	address, err := runtime.ContainerAddress(info, headscalePort)
@@ -360,14 +374,10 @@ func deployedSpec(
 	spec := headscalePattern.Headscale(request)
 
 	spec.Hostname = record.ServiceName
-	spec.Labels[labels.VervServiceLabel] = record.ServiceName
-	spec.Labels[labels.DisplayNameLabel] = record.Name
-	spec.Labels[networkSourceLabel] = sourceDeployed
-	spec.Labels[networkIdLabel] = record.Id
-	spec.Labels[networkNameLabel] = record.Name
-	spec.Labels[networkUrlLabel] = record.Url
 	spec.HostConfig.RestartPolicy.Name = container.RestartPolicyUnlessStopped
 	spec.Healthcheck.Interval = retryInterval
+
+	stampNetworkLabels(spec.Labels, record)
 
 	// Each named network has its own SQLite database and private keys.
 	for index := range spec.HostConfig.Mounts {
@@ -389,6 +399,15 @@ func deployedSpec(
 		HostConfig:    hostConfig,
 		ContainerName: record.ServiceName,
 	}
+}
+
+func stampNetworkLabels(values map[string]string, record domain.Network) {
+	values[labels.VervServiceLabel] = record.ServiceName
+	values[labels.DisplayNameLabel] = record.Name
+	values[networkSourceLabel] = record.Source
+	values[networkIdLabel] = record.Id
+	values[networkNameLabel] = record.Name
+	values[networkUrlLabel] = record.Url
 }
 
 func deployedVolume(record domain.Network) string {

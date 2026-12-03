@@ -4,6 +4,11 @@ VALUES ($1, $2)
 ON CONFLICT (name) DO UPDATE
     SET display_name = EXCLUDED.display_name;
 
+-- name: CreateAdoptedService :one
+INSERT INTO velez.services (name, display_name)
+VALUES ($1, $2)
+RETURNING id;
+
 -- name: GetByName :one
 SELECT *
 FROM velez.services

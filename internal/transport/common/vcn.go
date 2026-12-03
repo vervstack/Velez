@@ -35,6 +35,13 @@ func CreateVcnNetworkRequest(ctx context.Context, req *pb.CreateVcnNetwork_Reque
 		}
 	}
 
+	if onboard := req.GetOnboard(); onboard != nil {
+		input.Onboard = &service.VcnOnboardSource{
+			ContainerId: onboard.GetContainerId(),
+			Url:         onboard.GetUrl(),
+		}
+	}
+
 	return input
 }
 

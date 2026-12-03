@@ -9,6 +9,28 @@ import (
 	"context"
 )
 
+const createContainerBinding = `-- name: CreateContainerBinding :exec
+INSERT INTO velez.container_bindings (service_id, node_id, environment, container_name)
+VALUES ($1, $2, $3, $4)
+`
+
+type CreateContainerBindingParams struct {
+	ServiceID     int64
+	NodeID        int32
+	Environment   string
+	ContainerName string
+}
+
+func (q *Queries) CreateContainerBinding(ctx context.Context, arg CreateContainerBindingParams) error {
+	_, err := q.db.ExecContext(ctx, createContainerBinding,
+		arg.ServiceID,
+		arg.NodeID,
+		arg.Environment,
+		arg.ContainerName,
+	)
+	return err
+}
+
 const listContainerBindingsByNode = `-- name: ListContainerBindingsByNode :many
 SELECT b.id,
        b.service_id,

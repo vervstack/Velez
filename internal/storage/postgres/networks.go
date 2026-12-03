@@ -9,11 +9,16 @@ import (
 
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
+	"go.vervstack.ru/Velez/internal/storage"
 	"go.vervstack.ru/Velez/internal/storage/postgres/generated/vcn_networks_queries"
 )
 
 type networksStorage struct {
 	querier *vcn_networks_queries.Queries
+}
+
+func (n *networksStorage) WithTx(tx *sql.Tx) storage.NetworksStorage {
+	return &networksStorage{querier: n.querier.WithTx(tx)}
 }
 
 func newNetworksStorage(db *sql.DB) *networksStorage {

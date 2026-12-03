@@ -5,6 +5,8 @@ package e2e
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
+	"io"
 	"net/http"
 	"strings"
 	"testing"
@@ -20,6 +22,7 @@ import (
 	"google.golang.org/grpc/status"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
+	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/patterns"
 	"go.vervstack.ru/Velez/internal/utils/common"
 )
@@ -29,6 +32,8 @@ const (
 	vcnNetworkLifecycleTimeout = 3 * time.Minute
 	vcnNetworkRequestTimeout   = 10 * time.Second
 	vcnLegacyHeadscalePort     = dindClusterPgPoolStart + dindClusterPgPoolSize
+	vcnRawSingleHeadscalePort  = vcnLegacyHeadscalePort + 1
+	vcnRawClusterHeadscalePort = vcnRawSingleHeadscalePort + 1
 )
 
 func Test_VcnNetworks(t *testing.T) {
@@ -53,7 +58,15 @@ func Test_VcnNetworks(t *testing.T) {
 		require.Equal(t, "external networks require cluster mode", status.Convert(err).Message())
 	})
 
+	t.Run("onboard single-node", func(t *testing.T) {
+		testRawVcnOnboarding(t, env, false)
+	})
+
 	enableStatefullPg(t, env)
+
+	t.Run("onboard cluster", func(t *testing.T) {
+		testRawVcnOnboarding(t, env, true)
+	})
 
 	t.Run("external rejects bad token", func(t *testing.T) {
 		ctx, cancel := context.WithTimeout(t.Context(), vcnNetworkRequestTimeout)
@@ -86,6 +99,221 @@ func Test_VcnNetworks(t *testing.T) {
 	t.Run("lifecycle", func(t *testing.T) {
 		testVcnNetworkLifecycle(t, env)
 	})
+}
+
+func testRawVcnOnboarding(t *testing.T, env *TestEnvironment, isCluster bool) {
+	t.Helper()
+
+	ctx, cancel := context.WithTimeout(t.Context(), vcnNetworkLifecycleTimeout)
+	defer cancel()
+
+	name := "raw-vcn-single"
+	port := vcnRawSingleHeadscalePort
+	if isCluster {
+		name = "raw-vcn-cluster"
+		port = vcnRawClusterHeadscalePort
+	}
+
+	name += "-" + uuid.NewString()[:8]
+
+	vpn := env.VpnClient()
+
+	stale := newOnboardVcnRequest(name, "bogus-container-id", "http://127.0.0.1:1")
+	_, err := vpn.CreateNetwork(ctx, stale)
+	require.Equal(t, codes.FailedPrecondition, status.Code(err))
+	require.Equal(t, "This container is no longer eligible for onboarding", status.Convert(err).Message())
+
+	fixture, err := startHeadscaleFixture(ctx, name, port)
+	require.NoError(t, err)
+
+	api := env.DockerClient()
+
+	t.Cleanup(func() {
+		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), vcnNetworkRequestTimeout)
+		defer cleanupCancel()
+
+		options := container.RemoveOptions{Force: true, RemoveVolumes: true}
+
+		removeErr := api.ContainerRemove(cleanupCtx, name, options)
+		if !errdefs.IsNotFound(removeErr) {
+			require.NoError(t, removeErr)
+		}
+	})
+
+	user, keyId := seedRawVcnHeadscale(ctx, t, fixture)
+
+	require.Contains(t, rawHeadscaleCandidateIds(t, env), fixture.containerID)
+
+	if !isCluster {
+		request := newOnboardVcnRequest(name, fixture.containerID, "http://127.0.0.1:1")
+
+		_, err = vpn.CreateNetwork(ctx, request)
+		require.Equal(t, codes.FailedPrecondition, status.Code(err))
+		require.Equal(t, "Cannot connect to Headscale at this URL", status.Convert(err).Message())
+		require.Contains(t, rawHeadscaleCandidateIds(t, env), fixture.containerID)
+		require.Empty(t, listVcnNetworks(ctx, t, vpn))
+	}
+
+	request := newOnboardVcnRequest(name, fixture.containerID, fixture.apiURL)
+	response, err := vpn.CreateNetwork(ctx, request)
+	require.NoError(t, err)
+
+	record := response.GetNetwork()
+	require.NotEmpty(t, record.GetId())
+	require.Equal(t, "deployed", record.GetSource())
+	require.NotContains(t, rawHeadscaleCandidateIds(t, env), fixture.containerID)
+
+	dropRequest := &velez_api.DropVcnNetwork_Request{Id: record.GetId()}
+
+	t.Cleanup(func() {
+		cleanupCtx, cleanupCancel := context.WithTimeout(context.Background(), vcnNetworkRequestTimeout)
+		defer cleanupCancel()
+
+		_, dropErr := vpn.DropNetwork(cleanupCtx, dropRequest)
+		if status.Code(dropErr) != codes.NotFound {
+			require.NoError(t, dropErr)
+		}
+	})
+
+	current, err := api.ContainerInspect(ctx, name)
+	require.NoError(t, err)
+
+	if isCluster {
+		require.Equal(t, fixture.containerID, current.ID)
+	} else {
+		require.NotEqual(t, fixture.containerID, current.ID)
+
+		_, inspectErr := api.ContainerInspect(ctx, fixture.containerID)
+		require.True(t, errdefs.IsNotFound(inspectErr), "the onboarding backup must be removed, got %v", inspectErr)
+	}
+
+	require.NotContains(t, rawHeadscaleCandidateIds(t, env), current.ID)
+
+	_, err = vpn.CreateNetwork(ctx, request)
+	require.Equal(t, codes.AlreadyExists, status.Code(err))
+
+	networks := listVcnNetworks(ctx, t, vpn)
+	require.Len(t, networks, 1)
+	requireVcnNetworkDetails(t, record, networks[0])
+
+	verifyRawVcnData(ctx, t, vpn, record.GetId(), user, keyId)
+
+	var users struct {
+		Users []domain.VcnNamespace `json:"users"`
+	}
+	// The original Headscale API key must still work after onboarding.
+	requestRawVcnHeadscale(ctx, t, fixture, http.MethodGet, "/api/v1/user", nil, &users)
+
+	_, err = vpn.DropNetwork(ctx, dropRequest)
+	require.NoError(t, err)
+
+	_, err = api.ContainerInspect(ctx, current.ID)
+	require.True(t, errdefs.IsNotFound(err), "the adopted container must be removed, got %v", err)
+	require.Empty(t, listVcnNetworks(ctx, t, vpn))
+}
+
+func seedRawVcnHeadscale(ctx context.Context, t *testing.T, fixture *sharedHeadscaleInstance) (domain.VcnNamespace, string) {
+	t.Helper()
+
+	var createdUser struct {
+		User domain.VcnNamespace `json:"user"`
+	}
+	userBody := strings.NewReader(`{"name":"before-onboarding"}`)
+	requestRawVcnHeadscale(ctx, t, fixture, http.MethodPost, "/api/v1/user", userBody, &createdUser)
+
+	keyRequest := struct {
+		User       string    `json:"user"`
+		Reusable   bool      `json:"reusable"`
+		Expiration time.Time `json:"expiration"`
+	}{
+		User:       createdUser.User.Id,
+		Reusable:   true,
+		Expiration: time.Now().UTC().Add(time.Hour),
+	}
+	encodedKeyRequest, err := json.Marshal(keyRequest)
+	require.NoError(t, err)
+
+	var createdKey struct {
+		PreauthKey struct {
+			Id  json.Number `json:"id"`
+			Key string      `json:"key"`
+		} `json:"preAuthKey"`
+	}
+	keyBody := strings.NewReader(string(encodedKeyRequest))
+	requestRawVcnHeadscale(ctx, t, fixture, http.MethodPost, "/api/v1/preauthkey", keyBody, &createdKey)
+	require.NotEmpty(t, createdKey.PreauthKey.Key)
+	require.NotEmpty(t, createdKey.PreauthKey.Id)
+
+	return createdUser.User, createdKey.PreauthKey.Id.String()
+}
+
+func requestRawVcnHeadscale[Response any](
+	ctx context.Context, t *testing.T, fixture *sharedHeadscaleInstance, method, path string, body io.Reader, result *Response,
+) {
+	t.Helper()
+
+	req, err := http.NewRequestWithContext(ctx, method, fixture.apiURL+path, body)
+	require.NoError(t, err)
+	req.Header.Set("Authorization", "Bearer "+fixture.apiKey)
+	if body != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
+
+	resp, err := dindHttpClient().Do(req)
+	require.NoError(t, err)
+	defer common.CloseWithLog(resp.Body.Close, "raw Headscale setup response")
+	require.Equal(t, http.StatusOK, resp.StatusCode, "Headscale %s %s", method, path)
+
+	err = json.NewDecoder(resp.Body).Decode(result)
+	require.NoError(t, err)
+}
+
+func rawHeadscaleCandidateIds(t *testing.T, env *TestEnvironment) []string {
+	t.Helper()
+
+	var ids []string
+
+	for _, candidate := range listOnboardingCandidates(t, env) {
+		if candidate.GetServiceType() == vcnStorageProvider {
+			ids = append(ids, candidate.GetContainerId())
+		}
+	}
+
+	return ids
+}
+
+func verifyRawVcnData(
+	ctx context.Context, t *testing.T, vpn velez_api.VcnApiClient, networkId string,
+	user domain.VcnNamespace, keyId string,
+) {
+	t.Helper()
+
+	usersRequest := &velez_api.ListVcnNetworkUsers_Request{NetworkId: networkId}
+	users, err := vpn.ListVcnNetworkUsers(ctx, usersRequest)
+	require.NoError(t, err)
+	require.Len(t, users.GetUsers(), 1)
+	require.Equal(t, user.Id, users.GetUsers()[0].GetId())
+	require.Equal(t, user.Name, users.GetUsers()[0].GetName())
+
+	keysRequest := &velez_api.ListVcnPreauthKeys_Request{NetworkId: networkId, NamespaceId: user.Id}
+	keys, err := vpn.ListVcnPreauthKeys(ctx, keysRequest)
+	require.NoError(t, err)
+	require.Len(t, keys.GetKeys(), 1)
+	require.Equal(t, keyId, keys.GetKeys()[0].GetId())
+
+	routesRequest := &velez_api.ListVcnRoutes_Request{NetworkId: networkId}
+
+	_, err = vpn.ListVcnRoutes(ctx, routesRequest)
+	require.NoError(t, err)
+}
+
+func newOnboardVcnRequest(name, containerId, url string) *velez_api.CreateVcnNetwork_Request {
+	return &velez_api.CreateVcnNetwork_Request{
+		Name: name,
+		Source: &velez_api.CreateVcnNetwork_Request_Onboard{
+			Onboard: &velez_api.CreateVcnNetwork_Onboard{ContainerId: containerId, Url: url},
+		},
+	}
 }
 
 func testExternalVcnNetwork(t *testing.T, vpn velez_api.VcnApiClient, hs *sharedHeadscaleInstance) {

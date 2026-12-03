@@ -17,6 +17,8 @@ import (
 	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/labels"
+	"go.vervstack.ru/Velez/internal/patterns/headscale"
+	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
 	"go.vervstack.ru/Velez/internal/storage/environments"
 )
@@ -63,6 +65,47 @@ func (s *OnboardingScanner) Scan(ctx context.Context, nodeName string) ([]Onboar
 	}
 
 	return collectOnboardingCandidates(results)
+}
+
+// InspectLocalHeadscale checks the same eligibility rules as discovery on the node's daemon.
+func (s *OnboardingScanner) InspectLocalHeadscale(
+	ctx context.Context, runtime container_runtime.ContainerRuntime, id string,
+) (container.InspectResponse, error) {
+	info, found, err := runtime.InspectAny(ctx, id)
+	if err != nil {
+		return container.InspectResponse{}, rerrors.Wrap(err)
+	}
+
+	if !found || info.ID != id || info.Config == nil || info.HostConfig == nil || info.State == nil {
+		return container.InspectResponse{}, rerrors.Wrap(user_errors.ErrOnboardingCandidateStale)
+	}
+
+	var isBound bool
+
+	if bindings := s.storage.ContainerBindings(); bindings != nil {
+		envs, listErr := s.storage.Environments().ListEnvironments(ctx)
+		if listErr != nil {
+			return container.InspectResponse{}, rerrors.Wrap(listErr)
+		}
+
+		localEnvs := slices.DeleteFunc(slices.Clone(envs), func(env domain.Environment) bool {
+			return env.DockerHost != "" && env.DockerHost != s.nodeDockerHost
+		})
+
+		boundNames, bindingsErr := onboardingBindings(ctx, bindings, localEnvs)
+		if bindingsErr != nil {
+			return container.InspectResponse{}, rerrors.Wrap(bindingsErr)
+		}
+
+		isBound = boundNames[strings.TrimPrefix(info.Name, "/")]
+	}
+
+	summary := container.Summary{Image: info.Config.Image, State: info.State.Status, Labels: info.Config.Labels}
+	if onboardingServiceType(summary, isBound) != headscale.ServiceName {
+		return container.InspectResponse{}, rerrors.Wrap(user_errors.ErrOnboardingCandidateStale)
+	}
+
+	return info, nil
 }
 
 type onboardingDaemonResult struct {
@@ -287,6 +330,10 @@ func onboardingServiceType(info container.Summary, isBound bool) string {
 	if info.State != container.StateRunning || info.Labels[labels.CreatedWithVelezLabel] == labelTrue ||
 		isLinked || isBound {
 		return ""
+	}
+
+	if imageRepositoryName(info.Image) == headscale.ServiceName {
+		return headscale.ServiceName
 	}
 
 	serviceType := registerPatternDescriptors[suggestedPattern(info.Image)]

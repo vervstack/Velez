@@ -9,6 +9,7 @@ import (
 )
 
 type Querier interface {
+	CreateContainerBinding(ctx context.Context, arg CreateContainerBindingParams) error
 	ListContainerBindingsByNode(ctx context.Context, arg ListContainerBindingsByNodeParams) ([]ListContainerBindingsByNodeRow, error)
 	UpsertContainerBinding(ctx context.Context, arg UpsertContainerBindingParams) error
 }

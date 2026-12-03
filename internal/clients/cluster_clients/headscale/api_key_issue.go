@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"strings"
 	"time"
 
 	"github.com/docker/docker/api/types/container"
@@ -24,12 +25,55 @@ const (
 type keyIssuer struct {
 	docker        node_clients.Docker
 	containerName string
+	configPath    string
 }
 
 func IssueContainerApiKey(ctx context.Context, docker node_clients.Docker, containerName string) (string, error) {
-	issuer := keyIssuer{docker: docker, containerName: containerName}
+	issuer, err := managementKeyIssuer(ctx, docker, containerName)
+	if err != nil {
+		return "", rerrors.Wrap(err)
+	}
 
 	return issuer.issueNewKey(ctx, "--expiration", managedApiKeyLifetime)
+}
+
+// DeleteContainerApiKey removes a key issued during an incomplete adoption.
+func DeleteContainerApiKey(ctx context.Context, docker node_clients.Docker, containerId, prefix string) error {
+	issuer, err := managementKeyIssuer(ctx, docker, containerId)
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
+	_, err = issuer.run(ctx, "delete", "--prefix", prefix)
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
+	return nil
+}
+
+func managementKeyIssuer(ctx context.Context, docker node_clients.Docker, containerId string) (keyIssuer, error) {
+	info, err := docker.Client().ContainerInspect(ctx, containerId)
+	if err != nil {
+		return keyIssuer{}, rerrors.Wrap(err, "error inspecting Headscale command")
+	}
+
+	issuer := keyIssuer{docker: docker, containerName: containerId}
+
+	for index, arg := range info.Args {
+		flag, value, hasValue := strings.Cut(arg, "=")
+		if flag != "--config" && flag != "-c" {
+			continue
+		}
+
+		if !hasValue && index+1 < len(info.Args) {
+			value = info.Args[index+1]
+		}
+
+		issuer.configPath = value
+	}
+
+	return issuer, nil
 }
 
 func issueNewAPIKey(ctx context.Context, docker node_clients.Docker, containerName string) (string, error) {
@@ -96,8 +140,16 @@ func (s *keyIssuer) issueNewKey(ctx context.Context, flags ...string) (string, e
 
 func (s *keyIssuer) run(ctx context.Context, args ...string) ([]byte, error) {
 	docker := s.docker.Client()
+
+	command := []string{"headscale"}
+	if s.configPath != "" {
+		command = append(command, "--config", s.configPath)
+	}
+
+	command = append(command, "apikey")
+
 	execOpts := container.ExecOptions{
-		Cmd:          append([]string{"headscale", "apikey"}, args...),
+		Cmd:          append(command, args...),
 		Env:          []string{"HEADSCALE_LOG_FORMAT=text", "NO_COLOR=1"},
 		AttachStdout: true,
 		AttachStderr: true,

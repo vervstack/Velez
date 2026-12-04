@@ -1,3 +1,4 @@
+import CollapsibleListSection from "@/components/CollapsibleListSection/CollapsibleListSection.tsx";
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -34,41 +35,19 @@ export default function EnvSwitcher({ serviceName = '', sidecars }: EnvSwitcherP
 
     return (
         <div className={cls.EnvSwitcherContainer}>
-            <div className={cls.CardsWrapper}>
-                {envs.map(function renderCard(env: ServiceEnvironment) {
+            <CollapsibleListSection title="Instances" items={[...envs, ...sidecarEnvs]}
+                searchableText={env => `${env.label} ${env.containerName} ${env.containerId} ${env.version} ${env.status} ${env.health}`}
+                renderList={items => <div className={cls.CardsWrapper}>{items}</div>}
+                renderItem={env => {
+                    const isSidecar = sidecarEnvs.includes(env);
                     function handleClick() {
-                        setActiveEnv(env.id);
-                        if (env.containerId) {
-                            navigate(Routes.Container + '/' + env.containerId);
-                        }
+                        if (!isSidecar) setActiveEnv(env.id);
+                        if (env.containerId) navigate(Routes.Container + '/' + env.containerId);
                     }
+                    return <EnvCard key={isSidecar ? 'sidecar-' + env.containerId : env.id} env={env}
+                        isActive={!isSidecar && env.id === activeEnv} isLinked={isSidecar || !!env.containerId} onClick={handleClick}/>;
+                }}/>
 
-                    return (
-                        <EnvCard
-                            key={env.id}
-                            env={env}
-                            isActive={env.id === activeEnv}
-                            isLinked={!!env.containerId}
-                            onClick={handleClick}
-                        />
-                    );
-                })}
-                {sidecarEnvs.map(function renderSidecarCard(sidecarEnv: ServiceEnvironment) {
-                    function handleSidecarClick() {
-                        navigate(Routes.Container + '/' + sidecarEnv.containerId);
-                    }
-
-                    return (
-                        <EnvCard
-                            key={'sidecar-' + sidecarEnv.containerId}
-                            env={sidecarEnv}
-                            isActive={false}
-                            isLinked
-                            onClick={handleSidecarClick}
-                        />
-                    );
-                })}
-            </div>
         </div>
     );
 }

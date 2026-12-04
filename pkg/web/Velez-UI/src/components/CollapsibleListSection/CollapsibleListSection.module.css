@@ -1,0 +1,8 @@
+.Section { min-width: 0; width: 100%; }
+.Header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; padding: 0; color: var(--fg); background: transparent; border: 0; cursor: pointer; text-align: left; font-size: 1rem; font-weight: 700; }
+.Content { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 0.75rem; }
+.Search { box-sizing: border-box; width: 100%; padding: 0.5rem; color: var(--fg); background: var(--bg2); border: 1px solid var(--border); border-radius: 0.375rem; }
+.Empty { margin: 0; color: var(--fg-dim); font-size: 0.8125rem; }
+.More { padding: 0.5rem; color: var(--info-color); background: transparent; border: 0; border-top: 1px solid var(--border); cursor: pointer; }
+
+.Subtitle { margin: 0.25rem 0 0; color: var(--fg-dim); font-size: 0.75rem; }

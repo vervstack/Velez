@@ -1,3 +1,4 @@
+import CollapsibleListSection from "@/components/CollapsibleListSection/CollapsibleListSection.tsx"
 import cls from "@/widgets/service/PgConnectionSection/components/PgReplicationStatus/PgReplicationStatus.module.css"
 
 import type {GetPgReplicationStatusReplicaStatus} from "@/app/api/velez"
@@ -67,7 +68,9 @@ export default function PgReplicationStatus({instance}: Props) {
         if (!status?.replicas?.length) {
             return <span className={cls.Detail}>No replicas connected</span>
         }
-        return <ul className={cls.Replicas}>{status.replicas.map(renderReplica)}</ul>
+        return <CollapsibleListSection title="Replicas" items={status.replicas}
+            searchableText={replica => `${replica.applicationName ?? ""} ${replica.state ?? ""} ${replica.lagBytes ?? "0"} ${replica.replayLagSeconds ?? 0} ${replica.inSync ? "in sync" : ""}`}
+            renderList={items => <ul className={cls.Replicas}>{items}</ul>} renderItem={renderReplica}/>
     }
 
     return <section className={cls.PgReplicationStatusContainer} aria-label="Replication status">

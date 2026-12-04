@@ -1,3 +1,4 @@
+import CollapsibleListSection from "@/components/CollapsibleListSection/CollapsibleListSection.tsx"
 import cls from '@/widgets/service/ObservabilityTools/ObservabilityTools.module.css'
 import Button from "@/components/base/Button.tsx";
 
@@ -24,7 +25,10 @@ export default function ObservabilityTools({serviceName}: ObservabilityToolsProp
 
     return (
         <div className={cls.ObservabilityToolsContainer}>
-            {tools.map(function renderTool(tool: Tool) {
+            <CollapsibleListSection title="Observability & Tools" items={tools}
+                searchableText={tool => `${tool.label} ${tool.sub}`}
+                renderList={items => <div className={cls.ObservabilityToolsContainer}>{items}</div>}
+                renderItem={function renderTool(tool: Tool) {
                 function handleClick() {
                     // TODO: navigate to tool
                 }
@@ -54,7 +58,7 @@ export default function ObservabilityTools({serviceName}: ObservabilityToolsProp
                         </Button>
                     </span>
                 )
-            })}
+            }}/>
         </div>
     )
 }

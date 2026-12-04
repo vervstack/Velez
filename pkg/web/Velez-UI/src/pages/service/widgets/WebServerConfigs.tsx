@@ -1,3 +1,4 @@
+import CollapsibleListSection from "@/components/CollapsibleListSection/CollapsibleListSection.tsx"
 import {ChangeEvent, useEffect, useState} from "react"
 
 import cls from "@/pages/service/widgets/WebServerConfigs.module.css"
@@ -213,8 +214,10 @@ export default function WebServerConfigs({serviceName}: Props) {
                 </div>
             )}
 
-            <div className={cls.FileList}>
-                {files.map((file) => (
+            <CollapsibleListSection title="Config files" items={files} emptyMessage="No config files found."
+                searchableText={file => `${file.fileName ?? ""} ${file.isBase ? "base read-only" : file.isEnabled ? "enabled" : "disabled"}`}
+                renderList={items => <div className={cls.FileList}>{items}</div>}
+                renderItem={file => (
                     <div key={file.fileName} className={cls.FileRow}>
                         <button
                             className={file.fileName === selectedFile ? cls.FileNameActive : cls.FileName}
@@ -234,9 +237,7 @@ export default function WebServerConfigs({serviceName}: Props) {
                             </Button>
                         )}
                     </div>
-                ))}
-                {files.length === 0 && <span className={cls.EmptyNote}>No config files found.</span>}
-            </div>
+                )}/>
 
             {selectedFile !== "" && (
                 <div className={cls.EditorSection}>

@@ -1,3 +1,4 @@
+import CollapsibleListSection from "@/components/CollapsibleListSection/CollapsibleListSection.tsx";
 import cls from "@/pages/service/widgets/ServiceTagsStrip.module.css";
 import {ListSmerdsByServiceIdQuery} from "@/processes/queries/smerds.ts";
 import {getSmerdTags} from "@/processes/mappings/smerds.ts";
@@ -16,9 +17,10 @@ export default function ServiceTagsStrip({serviceName}: Props) {
 
     return (
         <div className={cls.ServiceTagsStripContainer}>
-            {tags.map(function renderTag(tag) {
-                return <TagChip key={tag.key} tagKey={tag.key} value={tag.value}/>;
-            })}
+            <CollapsibleListSection title="Tags" items={tags}
+                searchableText={tag => `${tag.key} ${tag.value}`}
+                renderList={items => <div className={cls.ServiceTagsStripContainer}>{items}</div>}
+                renderItem={tag => <TagChip key={tag.key} tagKey={tag.key} value={tag.value}/>}/>
         </div>
     );
 }

@@ -37,7 +37,6 @@ export default function ServiceOverviewTab({serviceName}: Props) {
             <PgConnectionSection serviceName={serviceName}/>
 
             <div className={cls.ObservabilityWrapper}>
-                <span className={cls.SectionTitle}>Observability &amp; Tools</span>
                 <ObservabilityTools serviceName={serviceName}/>
             </div>
 

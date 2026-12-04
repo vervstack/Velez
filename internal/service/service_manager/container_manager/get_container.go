@@ -115,9 +115,7 @@ func (c *ContainerServiceImpl) GetContainer(
 		return nil, errors.Wrap(err, "error getting image info")
 	}
 
-	for _, imageName := range imageInfo.RepoTags[:1] {
-		dc.ImageName = imageName
-	}
+	dc.ImageName = imageNameOrId(imageInfo.RepoTags, contInfo.Image)
 
 	imageSettings, err := c.nodeSettings(ctx)
 	if err != nil {

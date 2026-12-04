@@ -57,9 +57,7 @@ func (c *ContainerServiceImpl) InspectSmerd(ctx context.Context, environment, co
 		return nil, errors.Wrap(err, "error getting image info")
 	}
 
-	for _, imageName := range imageInfo.RepoTags[:1] {
-		smerd.ImageName = imageName
-	}
+	smerd.ImageName = imageNameOrId(imageInfo.RepoTags, contInfo.Image)
 
 	if contInfo.State != nil {
 		smerd.Status = velez_api.Smerd_Status(
@@ -96,4 +94,12 @@ func (c *ContainerServiceImpl) InspectSmerd(ctx context.Context, environment, co
 	})
 
 	return smerd, nil
+}
+
+func imageNameOrId(repoTags []string, imageId string) string {
+	if len(repoTags) == 0 {
+		return imageId
+	}
+
+	return repoTags[0]
 }

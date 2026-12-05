@@ -10,6 +10,15 @@ export interface LogLine {
     isStderr: boolean
 }
 
+export function getLogLineKey(line: LogLine): string {
+    let hash = 2166136261
+    for (let index = 0; index < line.text.length; index += 1) {
+        hash ^= line.text.charCodeAt(index)
+        hash = Math.imul(hash, 16777619)
+    }
+    return `${line.timestamp}:${line.isStderr ? "stderr" : "stdout"}:${(hash >>> 0).toString(16)}`
+}
+
 const ANSI_ESCAPE = new RegExp(String.fromCharCode(27) + "\\[[0-9;?]*[ -/]*[@-~]", "g")
 
 export function stripAnsi(text: string): string {

@@ -4,6 +4,7 @@ import cls from "@/pages/container-registry/components/RegistryInstanceCredentia
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import Button from "@/components/base/Button.tsx"
 import {GetRegistryInstanceCredentialsQuery} from "@/processes/queries/registry_instances.ts"
+import {copyText} from "@/processes/clipboard.ts"
 
 interface Props {
     name: string
@@ -19,11 +20,11 @@ export default function RegistryInstanceCredentials({name, username}: Props) {
     const credentialsQuery = GetRegistryInstanceCredentialsQuery(name)
 
     function copyToClipboard(text: string) {
-        navigator.clipboard.writeText(text)
-            .then(function onCopied() {
-                toaster.bake({title: "Docker login command copied", description: name, level: "Info"})
-            })
-            .catch(toaster.catchGrpc)
+        void copyText(text).then(function onCopied(isCopied) {
+            toaster.bake(isCopied
+                ? {title: "Docker login command copied", description: name, level: "Info"}
+                : {title: "Copy failed", description: "Clipboard unavailable.", level: "Error"})
+        })
     }
 
     function buildDockerLoginCommand(registryUrl: string, password: string): string {

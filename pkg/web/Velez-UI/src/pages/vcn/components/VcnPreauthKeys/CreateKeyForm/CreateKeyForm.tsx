@@ -4,6 +4,7 @@ import {Button, Checkbox, Input} from "@vervstack/chures"
 import cls from "@/pages/vcn/components/VcnManagement.module.css"
 import QueryErrorState from "@/components/complex/QueryErrorState/QueryErrorState.tsx"
 import {useCreateVcnPreauthKeyMutation, useReloadVcnPreauthKeys} from "@/processes/queries/vcn.ts"
+import {copyText} from "@/processes/clipboard.ts"
 
 const MaxExpirationSeconds = 4294967295
 
@@ -50,16 +51,11 @@ export default function CreateKeyForm({networkId, namespaceId}: Props) {
     function handleCopy() {
         if (!secret) return
 
-        Promise.resolve()
-            .then(function copySecret() {
-                return navigator.clipboard.writeText(secret)
-            })
-            .then(function handleCopied() {
-                setCopyStatus("Preauth key copied.")
-            })
-            .catch(function handleCopyError() {
-                setCopyStatus("Clipboard unavailable. Select the key to copy it.")
-            })
+        void copyText(secret).then(function handleCopied(isCopied) {
+            setCopyStatus(isCopied
+                ? "Preauth key copied."
+                : "Clipboard unavailable. Select the key to copy it.")
+        })
     }
 
     function handleClose() {

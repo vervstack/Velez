@@ -6,6 +6,7 @@ import ContainerLogHighlightedText from
 import cls from "@/pages/container/components/ContainerLogDetailPanel/ContainerLogDetailPanel.module.css"
 import ContainerMetaRow from "@/pages/container/components/ContainerMetaRow/ContainerMetaRow.tsx"
 import {LogLine} from "@/processes/mappings/containerLogs.ts"
+import {copyText} from "@/processes/clipboard.ts"
 
 interface Props {
     line: LogLine | null
@@ -20,11 +21,11 @@ export default function ContainerLogDetailPanel({line, query, onClose}: Props) {
 
     function handleCopy() {
         if (!line) return
-        navigator.clipboard.writeText(line.text)
-            .then(function notifyCopied() {
-                toaster.bake({title: "Copied", description: "Log line copied to clipboard", level: "Info"})
-            })
-            .catch(toaster.catchGrpc)
+        void copyText(line.text).then(function notifyCopied(isCopied) {
+            toaster.bake(isCopied
+                ? {title: "Copied", description: "Log line copied to clipboard", level: "Info"}
+                : {title: "Copy failed", description: "Clipboard unavailable.", level: "Error"})
+        })
     }
 
     return (

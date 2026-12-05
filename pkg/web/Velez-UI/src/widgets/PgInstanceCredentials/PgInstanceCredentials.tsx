@@ -5,6 +5,7 @@ import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import Button from "@/components/base/Button.tsx"
 import PgConnectionRow from "@/widgets/PgInstanceCredentials/components/PgConnectionRow/PgConnectionRow.tsx"
 import {GetPgInstanceCredentialsQuery} from "@/processes/queries/pg_instances.ts"
+import {copyText} from "@/processes/clipboard.ts"
 
 interface Props {
     name: string
@@ -26,11 +27,11 @@ export default function PgInstanceCredentials({name, dbName, username}: Props) {
     function copyToClipboard(dsn?: string) {
         if (!dsn) return
 
-        navigator.clipboard.writeText(dsn)
-            .then(function onCopied() {
-                toaster.bake({title: "DSN copied", description: name, level: "Info"})
-            })
-            .catch(toaster.catchGrpc)
+        void copyText(dsn).then(function onCopied(isCopied) {
+            toaster.bake(isCopied
+                ? {title: "DSN copied", description: name, level: "Info"}
+                : {title: "Copy failed", description: "Clipboard unavailable.", level: "Error"})
+        })
     }
 
     function handleToggleReveal() {

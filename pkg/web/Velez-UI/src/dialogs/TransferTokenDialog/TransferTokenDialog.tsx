@@ -4,6 +4,7 @@ import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {formatTransferTime} from "@/processes/mappings/transfer.ts"
 import Button from "@/components/base/Button.tsx"
 import DialogShell from "@/components/DialogShell/DialogShell.tsx"
+import {copyText} from "@/processes/clipboard.ts"
 
 interface Props {
     token: string
@@ -15,11 +16,11 @@ export default function TransferTokenDialog({token, expiresAt}: Props) {
     const toaster = useToaster()
 
     function handleCopy() {
-        navigator.clipboard.writeText(token)
-            .then(function onCopied() {
-                toaster.bake({title: "Token copied", description: "Transfer token", level: "Info"})
-            })
-            .catch(toaster.catchGrpc)
+        void copyText(token).then(function onCopied(isCopied) {
+            toaster.bake(isCopied
+                ? {title: "Token copied", description: "Transfer token", level: "Info"}
+                : {title: "Copy failed", description: "Clipboard unavailable.", level: "Error"})
+        })
     }
 
     return (

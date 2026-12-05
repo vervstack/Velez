@@ -21,6 +21,7 @@ import PullPolicyField from "@/pages/service/widgets/PullPolicyField.tsx"
 import {RunnerLogLevel, RunnerPullPolicy, UpdateRunnerConfigRequest} from "@/app/api/velez"
 import {parseConcurrent} from "@/processes/parseConcurrent.ts"
 import {arePolicyListsEqual, parseNonNegativeInt} from "@/processes/runnerSettings.ts"
+import {copyText} from "@/processes/clipboard.ts"
 
 interface Props {
     serviceName: string
@@ -291,11 +292,11 @@ export default function GitlabRunnerSettings({serviceName}: Props) {
     }
 
     function copyToClipboard(text: string) {
-        navigator.clipboard.writeText(text)
-            .then(function onCopied() {
-                toaster.bake({title: "Token copied", description: serviceName, level: "Info"})
-            })
-            .catch(toaster.catchGrpc)
+        void copyText(text).then(function onCopied(isCopied) {
+            toaster.bake(isCopied
+                ? {title: "Token copied", description: serviceName, level: "Info"}
+                : {title: "Copy failed", description: "Clipboard unavailable.", level: "Error"})
+        })
     }
 
     function handleCopyToken() {

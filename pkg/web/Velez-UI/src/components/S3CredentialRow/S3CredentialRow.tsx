@@ -3,6 +3,7 @@ import {useState} from "react"
 import cls from "@/components/S3CredentialRow/S3CredentialRow.module.css"
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import Button from "@/components/base/Button.tsx"
+import {copyText} from "@/processes/clipboard.ts"
 
 const MASKED_VALUE = "••••••••••••"
 
@@ -23,11 +24,11 @@ export default function S3CredentialRow({label, value, isSecret = false}: Props)
     function handleCopy() {
         if (!value) return
 
-        navigator.clipboard.writeText(value)
-            .then(function onCopied() {
-                toaster.bake({title: `${label} copied`, description: "", level: "Info"})
-            })
-            .catch(toaster.catchGrpc)
+        void copyText(value).then(function onCopied(isCopied) {
+            toaster.bake(isCopied
+                ? {title: `${label} copied`, description: "", level: "Info"}
+                : {title: "Copy failed", description: "Clipboard unavailable.", level: "Error"})
+        })
     }
 
     if (!value) return null

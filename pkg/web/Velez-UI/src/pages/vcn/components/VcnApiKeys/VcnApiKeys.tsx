@@ -9,6 +9,7 @@ import {
     useIssueNetworkApiKeyMutation,
 } from "@/processes/queries/vcn.ts"
 import cls from "@/pages/vcn/components/VcnApiKeys/VcnApiKeys.module.css"
+import {copyText} from "@/processes/clipboard.ts"
 
 interface Props {
     networkId: string
@@ -41,15 +42,11 @@ export default function VcnApiKeys({networkId, apiKeys = [], loadError, onReload
     }
 
     function handleCopy() {
-        Promise.resolve()
-            .then(function copySecret() {
-                if (!navigator.clipboard) throw new Error("Clipboard is unavailable. Select the key to copy it.")
-                return navigator.clipboard.writeText(secret)
-            })
-            .then(function handleCopied() {
-                toaster.bake({title: "API key copied", description: "", level: "Info"})
-            })
-            .catch(toaster.catchGrpc)
+        void copyText(secret).then(function handleCopied(isCopied) {
+            toaster.bake(isCopied
+                ? {title: "API key copied", description: "", level: "Info"}
+                : {title: "Copy failed", description: "Clipboard unavailable.", level: "Error"})
+        })
     }
 
     function handleClose() {

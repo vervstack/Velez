@@ -5,6 +5,7 @@ import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {GetS3KeyCredentialsQuery} from "@/processes/queries/s3.ts"
 import S3CredentialRow from "@/components/S3CredentialRow/S3CredentialRow.tsx"
 import Button from "@/components/base/Button.tsx"
+import {copyText} from "@/processes/clipboard.ts"
 
 const MASKED_SECRET = "••••••••••••"
 
@@ -21,11 +22,11 @@ export default function S3KeySecret({instanceName, accessKeyId}: Props) {
     const secret = credentialsQuery.data?.secretAccessKey
 
     function copyToClipboard(value: string) {
-        navigator.clipboard.writeText(value)
-            .then(function onCopied() {
-                toaster.bake({title: "Secret copied", description: accessKeyId, level: "Info"})
-            })
-            .catch(toaster.catchGrpc)
+        void copyText(value).then(function onCopied(isCopied) {
+            toaster.bake(isCopied
+                ? {title: "Secret copied", description: accessKeyId, level: "Info"}
+                : {title: "Copy failed", description: "Clipboard unavailable.", level: "Error"})
+        })
     }
 
     function handleToggleReveal() {

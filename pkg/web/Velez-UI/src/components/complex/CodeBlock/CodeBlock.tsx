@@ -1,5 +1,8 @@
 import { useState } from 'react';
+
 import cls from '@/components/complex/CodeBlock/CodeBlock.module.css';
+import { copyText } from '@/processes/clipboard.ts';
+import { useToaster } from '@/app/hooks/toaster/Toaster.ts';
 
 interface CodeBlockProps {
     title?: string;
@@ -26,9 +29,14 @@ function tokenizeLine(line: string): React.ReactNode {
 
 export default function CodeBlock({ title, code }: CodeBlockProps) {
     const [copied, setCopied] = useState(false);
+    const toaster = useToaster();
 
     function handleCopy() {
-        navigator.clipboard.writeText(code).then(function onCopied() {
+        void copyText(code).then(function onCopied(isCopied) {
+            if (!isCopied) {
+                toaster.bake({title: 'Copy failed', description: 'Clipboard unavailable.', level: 'Error'});
+                return;
+            }
             setCopied(true);
             setTimeout(function resetCopied() { setCopied(false); }, 1500);
         });

@@ -10,7 +10,6 @@ package velez_api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
@@ -29,7 +28,6 @@ import (
 var (
 	_ codes.Code
 	_ io.Reader
-	_ json.Token
 	_ status.Status
 	_ = errors.New
 	_ = runtime.String
@@ -42,14 +40,8 @@ func request_PostgresAPI_ListPgInstances_0(ctx context.Context, marshaler runtim
 		protoReq ListPgInstances_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -63,14 +55,8 @@ func local_request_PostgresAPI_ListPgInstances_0(ctx context.Context, marshaler 
 		protoReq ListPgInstances_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	msg, err := server.ListPgInstances(ctx, &protoReq)
 	return msg, metadata, err
@@ -81,14 +67,8 @@ func request_PostgresAPI_CreatePgInstance_0(ctx context.Context, marshaler runti
 		protoReq CreatePgInstance_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -102,14 +82,8 @@ func local_request_PostgresAPI_CreatePgInstance_0(ctx context.Context, marshaler
 		protoReq CreatePgInstance_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	msg, err := server.CreatePgInstance(ctx, &protoReq)
 	return msg, metadata, err
@@ -120,14 +94,8 @@ func request_PostgresAPI_DropPgInstance_0(ctx context.Context, marshaler runtime
 		protoReq DropPgInstance_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -141,14 +109,8 @@ func local_request_PostgresAPI_DropPgInstance_0(ctx context.Context, marshaler r
 		protoReq DropPgInstance_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	msg, err := server.DropPgInstance(ctx, &protoReq)
 	return msg, metadata, err
@@ -159,14 +121,8 @@ func request_PostgresAPI_ReplicatePgDatabase_0(ctx context.Context, marshaler ru
 		protoReq ReplicatePgDatabase_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -180,14 +136,8 @@ func local_request_PostgresAPI_ReplicatePgDatabase_0(ctx context.Context, marsha
 		protoReq ReplicatePgDatabase_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	msg, err := server.ReplicatePgDatabase(ctx, &protoReq)
 	return msg, metadata, err
@@ -198,14 +148,8 @@ func request_PostgresAPI_EnablePgReplication_0(ctx context.Context, marshaler ru
 		protoReq EnablePgReplication_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -219,14 +163,8 @@ func local_request_PostgresAPI_EnablePgReplication_0(ctx context.Context, marsha
 		protoReq EnablePgReplication_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	msg, err := server.EnablePgReplication(ctx, &protoReq)
 	return msg, metadata, err
@@ -237,14 +175,8 @@ func request_PostgresAPI_SetupPgReplication_0(ctx context.Context, marshaler run
 		protoReq SetupPgReplication_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -258,14 +190,8 @@ func local_request_PostgresAPI_SetupPgReplication_0(ctx context.Context, marshal
 		protoReq SetupPgReplication_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	msg, err := server.SetupPgReplication(ctx, &protoReq)
 	return msg, metadata, err
@@ -276,14 +202,8 @@ func request_PostgresAPI_GetPgReplicationStatus_0(ctx context.Context, marshaler
 		protoReq GetPgReplicationStatus_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -297,14 +217,8 @@ func local_request_PostgresAPI_GetPgReplicationStatus_0(ctx context.Context, mar
 		protoReq GetPgReplicationStatus_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	msg, err := server.GetPgReplicationStatus(ctx, &protoReq)
 	return msg, metadata, err
@@ -315,14 +229,8 @@ func request_PostgresAPI_ChangePgMaster_0(ctx context.Context, marshaler runtime
 		protoReq ChangePgMaster_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -336,14 +244,8 @@ func local_request_PostgresAPI_ChangePgMaster_0(ctx context.Context, marshaler r
 		protoReq ChangePgMaster_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	msg, err := server.ChangePgMaster(ctx, &protoReq)
 	return msg, metadata, err

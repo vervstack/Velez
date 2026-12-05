@@ -10,7 +10,6 @@ package velez_api
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"io"
 	"net/http"
@@ -29,7 +28,6 @@ import (
 var (
 	_ codes.Code
 	_ io.Reader
-	_ json.Token
 	_ status.Status
 	_ = errors.New
 	_ = runtime.String
@@ -42,14 +40,8 @@ func request_HaproxyAPI_CreateHaproxyInstance_0(ctx context.Context, marshaler r
 		protoReq CreateHaproxyInstance_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -63,14 +55,8 @@ func local_request_HaproxyAPI_CreateHaproxyInstance_0(ctx context.Context, marsh
 		protoReq CreateHaproxyInstance_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	msg, err := server.CreateHaproxyInstance(ctx, &protoReq)
 	return msg, metadata, err
@@ -81,14 +67,8 @@ func request_HaproxyAPI_BootstrapVcnSidecar_0(ctx context.Context, marshaler run
 		protoReq BootstrapVcnSidecar_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -102,14 +82,8 @@ func local_request_HaproxyAPI_BootstrapVcnSidecar_0(ctx context.Context, marshal
 		protoReq BootstrapVcnSidecar_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	msg, err := server.BootstrapVcnSidecar(ctx, &protoReq)
 	return msg, metadata, err
@@ -120,14 +94,8 @@ func request_HaproxyAPI_ValidatePgBackend_0(ctx context.Context, marshaler runti
 		protoReq ValidatePgBackend_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -141,14 +109,8 @@ func local_request_HaproxyAPI_ValidatePgBackend_0(ctx context.Context, marshaler
 		protoReq ValidatePgBackend_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	msg, err := server.ValidatePgBackend(ctx, &protoReq)
 	return msg, metadata, err
@@ -159,14 +121,8 @@ func request_HaproxyAPI_ValidateHaproxyTarget_0(ctx context.Context, marshaler r
 		protoReq ValidateHaproxyTarget_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -180,14 +136,8 @@ func local_request_HaproxyAPI_ValidateHaproxyTarget_0(ctx context.Context, marsh
 		protoReq ValidateHaproxyTarget_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	msg, err := server.ValidateHaproxyTarget(ctx, &protoReq)
 	return msg, metadata, err
@@ -198,14 +148,8 @@ func request_HaproxyAPI_ListHaproxyInstances_0(ctx context.Context, marshaler ru
 		protoReq ListHaproxyInstances_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -219,14 +163,8 @@ func local_request_HaproxyAPI_ListHaproxyInstances_0(ctx context.Context, marsha
 		protoReq ListHaproxyInstances_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	msg, err := server.ListHaproxyInstances(ctx, &protoReq)
 	return msg, metadata, err
@@ -237,14 +175,8 @@ func request_HaproxyAPI_DropHaproxyInstance_0(ctx context.Context, marshaler run
 		protoReq DropHaproxyInstance_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -258,14 +190,8 @@ func local_request_HaproxyAPI_DropHaproxyInstance_0(ctx context.Context, marshal
 		protoReq DropHaproxyInstance_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	msg, err := server.DropHaproxyInstance(ctx, &protoReq)
 	return msg, metadata, err
@@ -276,14 +202,8 @@ func request_HaproxyAPI_SelectHaproxyMaster_0(ctx context.Context, marshaler run
 		protoReq SelectHaproxyMaster_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	if req.Body != nil {
 		_, _ = io.Copy(io.Discard, req.Body)
@@ -297,14 +217,8 @@ func local_request_HaproxyAPI_SelectHaproxyMaster_0(ctx context.Context, marshal
 		protoReq SelectHaproxyMaster_Request
 		metadata runtime.ServerMetadata
 	)
-	dec := marshaler.NewDecoder(req.Body)
-	if err := dec.Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
 		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
-	}
-	if td, ok := dec.(interface{ Token() (json.Token, error) }); ok {
-		if _, err := td.Token(); !errors.Is(err, io.EOF) {
-			return nil, metadata, status.Error(codes.InvalidArgument, "unexpected data after request body")
-		}
 	}
 	msg, err := server.SelectHaproxyMaster(ctx, &protoReq)
 	return msg, metadata, err

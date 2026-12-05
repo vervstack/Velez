@@ -53,6 +53,11 @@ cd pkg/web/Velez-UI && bun install && bun run build
 Migrations live in `migrations/` and use `pressly/goose`. SQL queries are compiled via `sqlc` into
 `internal/storage/postgres/generated/`.
 
+## Codegen toolchain
+
+Install the exact versions in `tools/codegen-versions.txt` before running `make codegen`.
+Generated output must always come from those versions.
+
 ## Releases and E2E
 
 Every master push produces an rc release; the minor release workflow gates on the full e2e suite.

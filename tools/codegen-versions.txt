@@ -1,0 +1,9 @@
+moti@v0.0.6-alpha: go install go.redsock.ru/moti@v0.0.6-alpha
+protoc@28.3: curl -fsSL https://github.com/protocolbuffers/protobuf/releases/download/v28.3/protoc-28.3-osx-aarch_64.zip -o /tmp/protoc-28.3.zip && unzip -o /tmp/protoc-28.3.zip -d "$HOME/.local"
+protoc-gen-go@v1.36.12: go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.12
+protoc-gen-go-grpc@v1.6.2: go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
+protoc-gen-grpc-gateway@v2.30.0: go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-grpc-gateway@v2.30.0
+protoc-gen-openapiv2@v2.30.0: go install github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-openapiv2@v2.30.0
+protoc-gen-docs@v0.0.10: go install github.com/Red-Sock/protoc-gen-docs@v0.0.10
+protoc-gen-grpc-gateway-ts@v1.2.1: go install github.com/dpup/protoc-gen-grpc-gateway-ts@v1.2.1
+sqlc@v1.30.0: go install github.com/sqlc-dev/sqlc/cmd/sqlc@v1.30.0

@@ -24,6 +24,8 @@ func ToBasicNodeInfo(info domain.NodeBaseInfo) *pb.NodeBaseInfo {
 		Status:        NodeStatusFromLastOnline(info),
 		CpuPercent:    info.CpuPercent,
 		MemPercent:    info.MemPercent,
+		MemUsedBytes:  info.MemUsedBytes,
+		MemTotalBytes: info.MemTotalBytes,
 		ServicesCount: info.ServicesCount,
 		Region:        info.Region,
 	}

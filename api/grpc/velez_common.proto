@@ -294,6 +294,8 @@ message NodeBaseInfo {
   double mem_percent = 6;
   uint64 services_count = 7;
   string region = 8;
+  uint64 mem_used_bytes = 9;
+  uint64 mem_total_bytes = 10;
 }
 
 enum NodeStatus {

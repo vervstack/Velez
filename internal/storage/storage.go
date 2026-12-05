@@ -77,7 +77,7 @@ type DeploymentsStorage interface {
 type NodesStorage interface {
 	GetOwnNodeId(ctx context.Context) (int32, error)
 	InitNode(ctx context.Context, region string) error
-	UpdateOnline(ctx context.Context, cpuPercent, memPercent float64) error
+	UpdateOnline(ctx context.Context, cpuPercent, memPercent float64, memUsedBytes, memTotalBytes uint64) error
 	List(ctx context.Context, req domain.ListNodesReq) (domain.NodesList, error)
 }
 

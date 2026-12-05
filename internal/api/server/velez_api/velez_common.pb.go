@@ -1985,6 +1985,8 @@ type NodeBaseInfo struct {
 	MemPercent    float64                `protobuf:"fixed64,6,opt,name=mem_percent,json=memPercent,proto3" json:"mem_percent,omitempty"`
 	ServicesCount uint64                 `protobuf:"varint,7,opt,name=services_count,json=servicesCount,proto3" json:"services_count,omitempty"`
 	Region        string                 `protobuf:"bytes,8,opt,name=region,proto3" json:"region,omitempty"`
+	MemUsedBytes  uint64                 `protobuf:"varint,9,opt,name=mem_used_bytes,json=memUsedBytes,proto3" json:"mem_used_bytes,omitempty"`
+	MemTotalBytes uint64                 `protobuf:"varint,10,opt,name=mem_total_bytes,json=memTotalBytes,proto3" json:"mem_total_bytes,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2073,6 +2075,20 @@ func (x *NodeBaseInfo) GetRegion() string {
 		return x.Region
 	}
 	return ""
+}
+
+func (x *NodeBaseInfo) GetMemUsedBytes() uint64 {
+	if x != nil {
+		return x.MemUsedBytes
+	}
+	return 0
+}
+
+func (x *NodeBaseInfo) GetMemTotalBytes() uint64 {
+	if x != nil {
+		return x.MemTotalBytes
+	}
+	return 0
 }
 
 // ProvisioningTask is an in-flight or recently failed create task of an AsAService
@@ -2651,7 +2667,7 @@ const file_velez_common_proto_rawDesc = "" +
 	"\venvironment\x18\x04 \x01(\tR\venvironment\"6\n" +
 	"\x06Paging\x12\x14\n" +
 	"\x05limit\x18\x01 \x01(\x04R\x05limit\x12\x16\n" +
-	"\x06offset\x18\x02 \x01(\x04R\x06offset\"\xf6\x01\n" +
+	"\x06offset\x18\x02 \x01(\x04R\x06offset\"\xc4\x02\n" +
 	"\fNodeBaseInfo\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -2662,7 +2678,10 @@ const file_velez_common_proto_rawDesc = "" +
 	"\vmem_percent\x18\x06 \x01(\x01R\n" +
 	"memPercent\x12%\n" +
 	"\x0eservices_count\x18\a \x01(\x04R\rservicesCount\x12\x16\n" +
-	"\x06region\x18\b \x01(\tR\x06region\"\xda\x03\n" +
+	"\x06region\x18\b \x01(\tR\x06region\x12$\n" +
+	"\x0emem_used_bytes\x18\t \x01(\x04R\fmemUsedBytes\x12&\n" +
+	"\x0fmem_total_bytes\x18\n" +
+	" \x01(\x04R\rmemTotalBytes\"\xda\x03\n" +
 	"\x10ProvisioningTask\x12\x17\n" +
 	"\atask_id\x18\x01 \x01(\x03R\x06taskId\x12\x1b\n" +
 	"\tentity_id\x18\x02 \x01(\tR\bentityId\x12\x16\n" +

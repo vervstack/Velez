@@ -276,6 +276,8 @@ type VelezNode struct {
 	MemPercent    sql.NullFloat64
 	Region        string
 	EnvironmentID int64
+	MemUsedBytes  int64
+	MemTotalBytes int64
 }
 
 type VelezPgInstance struct {

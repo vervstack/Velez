@@ -60,10 +60,14 @@ func (n *nodeStorage) InitNode(ctx context.Context, region string) error {
 	return nil
 }
 
-func (n *nodeStorage) UpdateOnline(ctx context.Context, cpuPercent, memPercent float64) error {
+func (n *nodeStorage) UpdateOnline(
+	ctx context.Context, cpuPercent, memPercent float64, memUsedBytes, memTotalBytes uint64,
+) error {
 	params := pg_queries.UpdateOnlineParams{
-		CpuPercent: sql.NullFloat64{Float64: cpuPercent, Valid: true},
-		MemPercent: sql.NullFloat64{Float64: memPercent, Valid: true},
+		CpuPercent:    sql.NullFloat64{Float64: cpuPercent, Valid: true},
+		MemPercent:    sql.NullFloat64{Float64: memPercent, Valid: true},
+		MemUsedBytes:  int64(memUsedBytes),
+		MemTotalBytes: int64(memTotalBytes),
 	}
 
 	err := n.querier.UpdateOnline(ctx, params)
@@ -92,6 +96,8 @@ func (n *nodeStorage) List(ctx context.Context, req domain.ListNodesReq) (domain
 		"addr",
 		"cpu_percent",
 		"mem_percent",
+		"mem_used_bytes",
+		"mem_total_bytes",
 		"region",
 	)
 
@@ -170,6 +176,10 @@ func scanNode(scannable sqldb.Scannable) (domain.NodeBaseInfo, error) {
 
 	var memPercent sql.NullFloat64
 
+	var memUsedBytes int64
+
+	var memTotalBytes int64
+
 	err := scannable.Scan(
 		&node.Id,
 		&node.Name,
@@ -178,6 +188,8 @@ func scanNode(scannable sqldb.Scannable) (domain.NodeBaseInfo, error) {
 		&node.Addr,
 		&cpuPercent,
 		&memPercent,
+		&memUsedBytes,
+		&memTotalBytes,
 		&node.Region,
 		&node.ServicesCount,
 	)
@@ -187,6 +199,8 @@ func scanNode(scannable sqldb.Scannable) (domain.NodeBaseInfo, error) {
 
 	node.CpuPercent = cpuPercent.Float64
 	node.MemPercent = memPercent.Float64
+	node.MemUsedBytes = uint64(memUsedBytes)
+	node.MemTotalBytes = uint64(memTotalBytes)
 
 	return node, nil
 }

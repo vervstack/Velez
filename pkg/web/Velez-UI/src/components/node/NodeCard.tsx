@@ -8,6 +8,11 @@ import IconButton from '@/components/base/IconButton';
 import {NodeBaseInfo, NodeStatus} from "@/app/api/velez";
 import {VervPlugin} from "@/model/services/VervPlugins";
 
+function formatMemoryGiB(bytes: string | number | undefined): string {
+    const gibibytes = Number(bytes ?? 0) / (1024 ** 3);
+    return `${gibibytes.toFixed(1)} GiB`;
+}
+
 interface NodeCardProps {
     node: NodeBaseInfo;
     plugins: VervPlugin[];
@@ -81,6 +86,7 @@ export default function NodeCard({node, plugins, onShell, onDrain}: NodeCardProp
                         })}>
                         {Math.round(memPercent)}%
                     </span>
+                    <span>{formatMemoryGiB(node.memUsedBytes)} / {formatMemoryGiB(node.memTotalBytes)}</span>
                 </div>
                 <MiniBar val={memPercent}/>
             </div>

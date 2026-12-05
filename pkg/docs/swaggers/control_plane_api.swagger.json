@@ -736,6 +736,14 @@
         },
         "region": {
           "type": "string"
+        },
+        "memUsedBytes": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "memTotalBytes": {
+          "type": "string",
+          "format": "uint64"
         }
       }
     },

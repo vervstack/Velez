@@ -80,10 +80,12 @@ func (h *Manager) GetHardware() (*velez_api.GetHardware_Response, error) {
 
 // GetUsage returns the current host-level CPU and memory utilization
 // percentages of the machine this process runs on.
-func (h *Manager) GetUsage(ctx context.Context) (cpuPercent, memPercent float64, err error) {
+func (h *Manager) GetUsage(
+	ctx context.Context,
+) (cpuPercent, memPercent float64, memUsedBytes, memTotalBytes uint64, err error) {
 	cpuPercents, err := cpu.PercentWithContext(ctx, usageSampleInterval, false)
 	if err != nil {
-		return 0, 0, rerrors.Wrap(err, "error getting cpu usage")
+		return 0, 0, 0, 0, rerrors.Wrap(err, "error getting cpu usage")
 	}
 
 	if len(cpuPercents) > 0 {
@@ -92,10 +94,12 @@ func (h *Manager) GetUsage(ctx context.Context) (cpuPercent, memPercent float64,
 
 	virtualMemory, err := mem.VirtualMemoryWithContext(ctx)
 	if err != nil {
-		return 0, 0, rerrors.Wrap(err, "error getting memory usage")
+		return 0, 0, 0, 0, rerrors.Wrap(err, "error getting memory usage")
 	}
 
 	memPercent = virtualMemory.UsedPercent
+	memUsedBytes = virtualMemory.Used
+	memTotalBytes = virtualMemory.Total
 
-	return cpuPercent, memPercent, nil
+	return cpuPercent, memPercent, memUsedBytes, memTotalBytes, nil
 }

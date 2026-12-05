@@ -53,7 +53,7 @@ func (s *pgState) doHeartbeat(ctx context.Context) {
 	for {
 		select {
 		case <-ticker.C:
-			cpuPercent, memPercent, err := hardware.New("").GetUsage(ctx)
+			cpuPercent, memPercent, memUsedBytes, memTotalBytes, err := hardware.New("").GetUsage(ctx)
 			if err != nil {
 				log.Error().
 					Err(err).
@@ -62,7 +62,7 @@ func (s *pgState) doHeartbeat(ctx context.Context) {
 				continue
 			}
 
-			err = s.Nodes().UpdateOnline(ctx, cpuPercent, memPercent)
+			err = s.Nodes().UpdateOnline(ctx, cpuPercent, memPercent, memUsedBytes, memTotalBytes)
 			if err != nil {
 				log.Error().
 					Err(err).

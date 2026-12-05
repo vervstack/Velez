@@ -44,16 +44,24 @@ func (q *Queries) InitNode(ctx context.Context, region string) error {
 
 const updateOnline = `-- name: UpdateOnline :exec
 UPDATE velez.nodes
-SET last_online = now(), cpu_percent = $1, mem_percent = $2
+SET last_online = now(), cpu_percent = $1, mem_percent = $2,
+    mem_used_bytes = $3, mem_total_bytes = $4
 WHERE name = CURRENT_USER
 `
 
 type UpdateOnlineParams struct {
-	CpuPercent sql.NullFloat64
-	MemPercent sql.NullFloat64
+	CpuPercent    sql.NullFloat64
+	MemPercent    sql.NullFloat64
+	MemUsedBytes  int64
+	MemTotalBytes int64
 }
 
 func (q *Queries) UpdateOnline(ctx context.Context, arg UpdateOnlineParams) error {
-	_, err := q.db.ExecContext(ctx, updateOnline, arg.CpuPercent, arg.MemPercent)
+	_, err := q.db.ExecContext(ctx, updateOnline,
+		arg.CpuPercent,
+		arg.MemPercent,
+		arg.MemUsedBytes,
+		arg.MemTotalBytes,
+	)
 	return err
 }

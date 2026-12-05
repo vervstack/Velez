@@ -21,6 +21,8 @@ type NodeBaseInfo struct {
 
 	CpuPercent    float64
 	MemPercent    float64
+	MemUsedBytes  uint64
+	MemTotalBytes uint64
 	ServicesCount uint64
 
 	Region string

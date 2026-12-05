@@ -254,6 +254,8 @@ export type NodeBaseInfo = {
   memPercent?: number;
   servicesCount?: string;
   region?: string;
+  memUsedBytes?: string;
+  memTotalBytes?: string;
 };
 
 export type ProvisioningTaskJob = {

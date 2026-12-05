@@ -10,6 +10,17 @@ import (
 	"database/sql"
 )
 
+const getOwnNodeId = `-- name: GetOwnNodeId :one
+SELECT id FROM velez.nodes WHERE name = CURRENT_USER
+`
+
+func (q *Queries) GetOwnNodeId(ctx context.Context) (int32, error) {
+	row := q.db.QueryRowContext(ctx, getOwnNodeId)
+	var id int32
+	err := row.Scan(&id)
+	return id, err
+}
+
 const getOwnRegion = `-- name: GetOwnRegion :one
 SELECT region FROM velez.nodes WHERE name = CURRENT_USER
 `

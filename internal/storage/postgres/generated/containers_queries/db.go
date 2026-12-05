@@ -2,7 +2,7 @@
 // versions:
 //   sqlc v1.30.0
 
-package container_bindings_queries
+package containers_queries
 
 import (
 	"context"

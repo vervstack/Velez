@@ -155,7 +155,7 @@ func (j *adoptWebServerJob) Do(ctx context.Context) error {
 func (j *adoptWebServerJob) bind(ctx context.Context, info container.InspectResponse, overlay map[string]string) error {
 	p := j.payload
 
-	bindings, err := boundServiceNames(ctx, j.dataStorage.ContainerBindings(), p.GetEnvironment())
+	bindings, err := boundServiceNames(ctx, j.dataStorage.Containers(), p.GetEnvironment())
 	if err != nil {
 		return rerrors.Wrap(err)
 	}

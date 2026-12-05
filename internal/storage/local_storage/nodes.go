@@ -20,6 +20,10 @@ func newNodesStorage(containerAPI node_clients.Docker, region string) *nodes {
 	return &nodes{containerAPI: containerAPI, region: region}
 }
 
+func (n *nodes) GetOwnNodeId(_ context.Context) (int32, error) {
+	return domain.SelfNodeId, nil
+}
+
 func (n *nodes) InitNode(_ context.Context, _ string) error {
 	return nil
 }

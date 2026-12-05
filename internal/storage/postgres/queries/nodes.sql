@@ -9,3 +9,6 @@ SELECT region FROM velez.nodes WHERE name = CURRENT_USER;
 UPDATE velez.nodes
 SET last_online = now(), cpu_percent = $1, mem_percent = $2
 WHERE name = CURRENT_USER;
+
+-- name: GetOwnNodeId :one
+SELECT id FROM velez.nodes WHERE name = CURRENT_USER;

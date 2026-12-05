@@ -72,9 +72,9 @@ var (
 	// previous attempt left a "<name>_old" container next to a live sidecar.
 	ErrSidecarLeftoverExists = rerrors.New("sidecar backup container already exists", codes.FailedPrecondition)
 
-	// ErrContainerBindingsUnavailable is returned by register_container when
-	// the live storage backend exposes no container bindings.
-	ErrContainerBindingsUnavailable = rerrors.New("container bindings storage is unavailable", codes.FailedPrecondition)
+	// ErrObservedContainersUnavailable is returned by register_container when
+	// the live storage backend exposes no observed container storage.
+	ErrObservedContainersUnavailable = rerrors.New("observed containers storage is unavailable", codes.FailedPrecondition)
 
 	// ErrRegisterContainerIdRequired is returned by RegisterContainer for an
 	// empty container id.

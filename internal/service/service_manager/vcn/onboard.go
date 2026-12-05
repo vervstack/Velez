@@ -21,7 +21,7 @@ import (
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
 	"go.vervstack.ru/Velez/internal/storage/environments"
-	"go.vervstack.ru/Velez/internal/storage/postgres/generated/container_bindings_queries"
+	"go.vervstack.ru/Velez/internal/storage/postgres/generated/containers_queries"
 	"go.vervstack.ru/Velez/internal/storage/postgres/generated/services_queries"
 )
 
@@ -176,16 +176,16 @@ func (s *Service) headscaleOwnership(
 		return info.Config.Labels[networkOnboardedLabel] == "true", nil
 	}
 
-	if bindings := s.storage.ContainerBindings(); bindings != nil {
-		list, listErr := bindings.ListByNode(ctx, domain.SelfNodeId, environments.DefaultEnvironmentName)
+	if containersStorage := s.storage.Containers(); containersStorage != nil {
+		list, listErr := containersStorage.ListByNode(ctx, domain.SelfNodeId, environments.DefaultEnvironmentName)
 		if listErr != nil {
 			return false, rerrors.Wrap(listErr)
 		}
 
 		name := strings.TrimPrefix(info.Name, "/")
 
-		for _, binding := range list {
-			if binding.ContainerName == name && binding.ServiceName == record.ServiceName {
+		for _, row := range list {
+			if row.Name == name && row.ServiceName.Valid && row.ServiceName.String == record.ServiceName {
 				return true, nil
 			}
 		}
@@ -221,23 +221,34 @@ func (s *Service) bindHeadscale(
 			return onboardingConflict(txErr, user_errors.ErrVcnNetworkExists)
 		}
 
-		bindingParams := container_bindings_queries.CreateContainerBindingParams{
-			ServiceID: serviceId, NodeID: domain.SelfNodeId,
-			Environment: environments.DefaultEnvironmentName, ContainerName: spec.GetName(),
-		}
-
-		bindings := container_bindings_queries.New(tx)
-
-		txErr = bindings.CreateContainerBinding(ctx, bindingParams)
+		deploymentId, txErr := jobs.CreateBoundDeployment(
+			ctx, s.storage.Deployments().WithTx(tx), spec, serviceId, domain.SelfNodeId, spec.GetName(),
+		)
 		if txErr != nil {
-			return onboardingConflict(txErr, user_errors.ErrOnboardingCandidateStale)
+			return rerrors.Wrap(txErr)
 		}
 
-		binding := domain.ContainerBinding{
-			ServiceId: serviceId, NodeId: bindingParams.NodeID, ContainerName: bindingParams.ContainerName,
+		nodeId, txErr := s.storage.Nodes().GetOwnNodeId(ctx)
+		if txErr != nil {
+			return rerrors.Wrap(txErr)
 		}
 
-		txErr = jobs.CreateBoundDeployment(ctx, s.storage.Deployments().WithTx(tx), spec, binding)
+		containersStorage := s.storage.Containers().WithTx(tx)
+		containerParams := containers_queries.InsertObservedContainerParams{
+			NodeID: nodeId, DockerID: info.ID, Name: spec.GetName(), Image: info.Config.Image,
+			Status: info.State.Status, Environment: environments.DefaultEnvironmentName,
+		}
+
+		txErr = containersStorage.InsertObservedContainer(ctx, containerParams)
+		if txErr != nil {
+			return rerrors.Wrap(txErr)
+		}
+
+		linkParams := containers_queries.SetContainerDeploymentParams{
+			NodeID: nodeId, DockerID: info.ID, DeploymentID: sql.NullInt64{Int64: deploymentId, Valid: true},
+		}
+
+		txErr = containersStorage.SetContainerDeployment(ctx, linkParams)
 		if txErr != nil {
 			return rerrors.Wrap(txErr)
 		}

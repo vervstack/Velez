@@ -9,6 +9,7 @@ import (
 )
 
 type Querier interface {
+	GetOwnNodeId(ctx context.Context) (int32, error)
 	GetOwnRegion(ctx context.Context) (string, error)
 	InitNode(ctx context.Context, region string) error
 	UpdateOnline(ctx context.Context, arg UpdateOnlineParams) error

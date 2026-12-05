@@ -11,6 +11,7 @@ import (
 	"go.vervstack.ru/Velez/internal/clients/node_clients/docker/dockerutils/network_owner"
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/labels"
+	observed "go.vervstack.ru/Velez/internal/storage/containers"
 	"go.vervstack.ru/Velez/internal/storage/environments"
 )
 
@@ -96,19 +97,28 @@ func joinedGroupMembers(
 func (v *VervServicesServiceImpl) boundRootNames(ctx context.Context, serviceName string) (map[string]struct{}, error) {
 	names := make(map[string]struct{})
 
-	bindings := v.dataStorage.ContainerBindings()
-	if bindings == nil {
+	containersStorage := v.dataStorage.Containers()
+	if containersStorage == nil {
 		return names, nil
 	}
 
-	list, err := bindings.ListByNode(ctx, domain.SelfNodeId, environments.DefaultEnvironmentName)
+	list, err := containersStorage.ListByNode(ctx, domain.SelfNodeId, environments.DefaultEnvironmentName)
 	if err != nil {
-		return nil, rerrors.Wrap(err, "error listing container bindings")
+		return nil, rerrors.Wrap(err, "error listing observed containers")
 	}
 
-	for _, binding := range list {
-		if binding.ServiceName == serviceName && !binding.IsSidecar {
-			names[binding.ContainerName] = struct{}{}
+	for _, row := range list {
+		if !row.ServiceName.Valid || row.ServiceName.String != serviceName {
+			continue
+		}
+
+		request, specErr := observed.Specification(row)
+		if specErr != nil {
+			return nil, rerrors.Wrap(specErr)
+		}
+
+		if request != nil && request.GetLabels()[labels.Sidecar] == "" {
+			names[row.Name] = struct{}{}
 		}
 	}
 

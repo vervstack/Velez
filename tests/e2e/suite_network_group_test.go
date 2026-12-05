@@ -172,7 +172,7 @@ func requireServiceSidecars(t *testing.T, env *TestEnvironment, serviceName stri
 func requireSidecarBinding(t *testing.T, env *TestEnvironment, containerName string, isSidecar bool) {
 	t.Helper()
 
-	isBoundSidecar, isBound := env.BindingIsSidecar(t, containerName, environments.DefaultEnvironmentName)
+	isBoundSidecar, isBound := env.ObservedContainerIsSidecar(t, containerName, environments.DefaultEnvironmentName)
 	require.True(t, isBound, "no container binding for %q", containerName)
 	require.Equal(t, isSidecar, isBoundSidecar)
 }

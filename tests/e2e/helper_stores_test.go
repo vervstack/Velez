@@ -290,18 +290,20 @@ func (e *TestEnvironment) clusterDb(t *testing.T) *sql.DB {
 	return openPostgresViaDind(t, persisted.ClusterState.PgNodeDsn, e.DindDialContext)
 }
 
-// BoundServiceName returns the service a container name is bound to under the
-// environment on this node, or "" when it is unbound. Cluster mode only.
+// BoundServiceName returns the service linked to a container name under the
+// environment on this node, or "" when it is unlinked. Cluster mode only.
 func (e *TestEnvironment) BoundServiceName(t *testing.T, containerName, environment string) string {
 	t.Helper()
 
 	const bindingQuery = `
 SELECT s.name
-FROM velez.container_bindings b
-         JOIN velez.services s ON s.id = b.service_id
-WHERE b.node_id = $1
-  AND b.environment = $2
-  AND b.container_name = $3`
+FROM velez.containers c
+         JOIN velez.deployments d ON d.id = c.deployment_id
+         JOIN velez.deployment_specifications ds ON ds.id = d.spec_id
+         JOIN velez.services s ON s.id = ds.service_id
+WHERE c.node_id = $1
+  AND c.environment = $2
+  AND c.name = $3`
 
 	var serviceName string
 
@@ -334,20 +336,21 @@ func (e *TestEnvironment) SpecificationVervPayload(t *testing.T, specId uint64) 
 	return payload
 }
 
-// BindingIsSidecar reports whether the container's binding under the
-// environment on this node is a sidecar one; isBound is false when the
-// container has no binding. Cluster mode only.
-func (e *TestEnvironment) BindingIsSidecar(
+// ObservedContainerIsSidecar reports whether the linked container's specification
+// marks it as a sidecar; isBound is false when the container is unlinked.
+func (e *TestEnvironment) ObservedContainerIsSidecar(
 	t *testing.T, containerName, environment string,
 ) (isSidecar bool, isBound bool) {
 	t.Helper()
 
 	const sidecarQuery = `
-SELECT is_sidecar
-FROM velez.container_bindings
-WHERE node_id = $1
-  AND environment = $2
-  AND container_name = $3`
+SELECT COALESCE(ds.verv_payload->'labels'->>'SIDECAR', '') <> ''
+FROM velez.containers c
+         JOIN velez.deployments d ON d.id = c.deployment_id
+         JOIN velez.deployment_specifications ds ON ds.id = d.spec_id
+WHERE c.node_id = $1
+  AND c.environment = $2
+  AND c.name = $3`
 
 	row := e.clusterDb(t).QueryRowContext(t.Context(), sidecarQuery, domain.SelfNodeId, environment, containerName)
 

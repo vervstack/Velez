@@ -1028,11 +1028,10 @@ func (f *fakeClusterStorage) RegistryInstances() storage.RegistryInstancesStorag
 	return f.registryInstances
 }
 
-func (f *fakeClusterStorage) ContainerBindings() storage.ContainerBindingsStorage { return nil }
-func (f *fakeClusterStorage) Settings() storage.SettingsStorage                   { return nil }
-func (f *fakeClusterStorage) DindInstances() storage.DindInstancesStorage         { return nil }
-func (f *fakeClusterStorage) Transfers() storage.TransfersStorage                 { return nil }
-func (f *fakeClusterStorage) Whitelist() storage.WhitelistStorage                 { return nil }
+func (f *fakeClusterStorage) Settings() storage.SettingsStorage           { return nil }
+func (f *fakeClusterStorage) DindInstances() storage.DindInstancesStorage { return nil }
+func (f *fakeClusterStorage) Transfers() storage.TransfersStorage         { return nil }
+func (f *fakeClusterStorage) Whitelist() storage.WhitelistStorage         { return nil }
 
 // fakeDeploymentsStorage is a minimal in-memory implementation of
 // storage.DeploymentsStorage for exercising registerPluginJob's
@@ -1641,3 +1640,6 @@ func (f *fakeAddressBook) Sync(_ context.Context, serviceName string) error {
 func (f *fakeAddressBook) Drop(_ context.Context, _ string) error {
 	return nil
 }
+
+func (f *fakeClusterStorage) Containers() storage.ContainersStorage       { return nil }
+func (f *fakeNodesStorage) GetOwnNodeId(_ context.Context) (int32, error) { return 1, nil }

@@ -19,6 +19,8 @@ import (
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/labels"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
+	observed "go.vervstack.ru/Velez/internal/storage/containers"
+	"go.vervstack.ru/Velez/internal/storage/postgres/generated/containers_queries"
 )
 
 const (
@@ -156,21 +158,34 @@ func (s *S3ServiceImpl) discoverInEnvironment(
 func (s *S3ServiceImpl) discoverBoundInstances(
 	ctx context.Context, runtime container_runtime.ContainerRuntime, environment domain.Environment,
 ) ([]instanceRef, error) {
-	bindings := s.dataStorage.ContainerBindings()
-	if bindings == nil {
+	containersStorage := s.dataStorage.Containers()
+	if containersStorage == nil {
 		return nil, nil
 	}
 
-	rows, err := bindings.ListByNode(ctx, domain.SelfNodeId, environment.Name)
+	rows, err := containersStorage.ListByNode(ctx, domain.SelfNodeId, environment.Name)
 	if err != nil {
-		return nil, rerrors.Wrap(err, "error listing Garage bindings")
+		return nil, rerrors.Wrap(err, "error listing Garage containers")
 	}
 
-	byContainer := make(map[string]domain.ContainerBinding)
+	byContainer := make(map[string]containers_queries.ListContainersByNodeEnvironmentRow)
 
-	for _, binding := range rows {
-		name, hasPrefix := strings.CutPrefix(binding.ServiceName, labels.S3NamePrefix)
-		if !hasPrefix || name == "" || binding.IsSidecar {
+	for _, row := range rows {
+		if !row.ServiceName.Valid || !row.ServiceID.Valid {
+			continue
+		}
+
+		name, hasPrefix := strings.CutPrefix(row.ServiceName.String, labels.S3NamePrefix)
+		if !hasPrefix || name == "" {
+			continue
+		}
+
+		request, specErr := observed.Specification(row)
+		if specErr != nil {
+			return nil, rerrors.Wrap(specErr)
+		}
+
+		if request == nil || request.GetLabels()[labels.Sidecar] != "" {
 			continue
 		}
 
@@ -185,7 +200,7 @@ func (s *S3ServiceImpl) discoverBoundInstances(
 			return nil, rerrors.Wrap(err)
 		}
 
-		byContainer[binding.ContainerName] = binding
+		byContainer[row.Name] = row
 	}
 
 	if len(byContainer) == 0 {
@@ -204,19 +219,19 @@ func (s *S3ServiceImpl) discoverBoundInstances(
 			continue
 		}
 
-		binding, found := byContainer[strings.TrimPrefix(summary.Names[0], "/")]
+		row, found := byContainer[strings.TrimPrefix(summary.Names[0], "/")]
 		if !found {
 			continue
 		}
 
 		ref := instanceRef{
-			name:           strings.TrimPrefix(binding.ServiceName, labels.S3NamePrefix),
+			name:           strings.TrimPrefix(row.ServiceName.String, labels.S3NamePrefix),
 			environment:    environment.Name,
 			remoteHost:     environment.RemoteHost(s.docker.Host()),
 			publishedHost:  environment.PublishedHost(s.docker.Host()),
 			runtime:        runtime,
 			instance:       summary,
-			boundServiceId: binding.ServiceId,
+			boundServiceId: row.ServiceID.Int64,
 		}
 
 		refs = append(refs, ref)

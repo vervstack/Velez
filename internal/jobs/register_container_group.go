@@ -2,17 +2,20 @@ package jobs
 
 import (
 	"context"
+	"database/sql"
 	"strings"
 
 	"github.com/docker/docker/api/types/container"
 	"go.redsock.ru/rerrors"
 
+	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/docker/dockerutils/network_owner"
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/labels"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
+	"go.vervstack.ru/Velez/internal/storage/postgres/generated/containers_queries"
 )
 
 const (
@@ -102,7 +105,7 @@ func summaryContainerName(summary container.Summary) string {
 // boundServiceNames maps container name to the service name of its binding.
 func boundServiceNames(
 	ctx context.Context,
-	bindings storage.ContainerBindingsStorage,
+	bindings storage.ContainersStorage,
 	environment string,
 ) (map[string]string, error) {
 	bound := make(map[string]string)
@@ -116,8 +119,10 @@ func boundServiceNames(
 		return nil, rerrors.Wrap(err, "error listing container bindings")
 	}
 
-	for _, binding := range list {
-		bound[binding.ContainerName] = binding.ServiceName
+	for _, row := range list {
+		if row.ServiceName.Valid {
+			bound[row.Name] = row.ServiceName.String
+		}
 	}
 
 	return bound, nil
@@ -214,6 +219,7 @@ func (j *unlessRootRegistered) Rollback(ctx context.Context) error {
 // mode, leaving the containers untouched.
 type bindSidecarsJob struct {
 	dataStorage storage.Storage
+	runtimes    container_runtime.RuntimeResolver
 
 	req      registerRequestAccessor
 	service  registeredServiceAccessor
@@ -226,24 +232,78 @@ func (j *bindSidecarsJob) Do(ctx context.Context) error {
 		return nil
 	}
 
-	bindings := j.dataStorage.ContainerBindings()
+	bindings := j.dataStorage.Containers()
 	if bindings == nil {
-		return rerrors.Wrap(user_errors.ErrContainerBindingsUnavailable)
+		return rerrors.Wrap(user_errors.ErrObservedContainersUnavailable)
+	}
+
+	if j.runtimes == nil {
+		return rerrors.New("container runtime resolver is unavailable")
 	}
 
 	for _, name := range names {
-		binding := domain.ContainerBinding{
-			ServiceId:     j.service.GetServiceId(),
-			ServiceName:   j.req.GetServiceName(),
-			NodeId:        domain.SelfNodeId,
-			Environment:   j.req.GetEnvironment(),
-			ContainerName: name,
-			IsSidecar:     true,
+		runtime, err := j.runtimes.Runtime(ctx, j.req.GetEnvironment())
+		if err != nil {
+			return rerrors.Wrap(err, "error resolving container runtime")
 		}
 
-		err := bindings.Upsert(ctx, binding)
+		info, found, err := runtime.InspectAny(ctx, name)
 		if err != nil {
-			return rerrors.Wrap(err, "error upserting sidecar binding")
+			return rerrors.Wrap(err, "error inspecting sidecar")
+		}
+
+		if !found || info.Config == nil {
+			return rerrors.Wrap(user_errors.ErrRegisterContainerNotFound)
+		}
+
+		spec := registeredContainerSpec(name, j.req.GetEnvironment(), j.req.GetServiceName(), info)
+
+		spec.GetLabels()[labels.Sidecar] = vervConfigLabelEnabled
+
+		payload, ok := j.req.(*velez_api.RegisterContainerTaskPayload)
+		if !ok {
+			return rerrors.New("register sidecar payload has unexpected type")
+		}
+
+		payload.IsSidecar = true
+
+		err = j.dataStorage.TxManager().Execute(func(tx *sql.Tx) error {
+			deploymentId, txErr := CreateBoundDeployment(
+				ctx, j.dataStorage.Deployments().WithTx(tx), spec, j.service.GetServiceId(), domain.SelfNodeId, name,
+			)
+			if txErr != nil {
+				return rerrors.Wrap(txErr)
+			}
+
+			nodeId, txErr := j.dataStorage.Nodes().GetOwnNodeId(ctx)
+			if txErr != nil {
+				return rerrors.Wrap(txErr)
+			}
+
+			containersStorage := j.dataStorage.Containers().WithTx(tx)
+			containerParams := containers_queries.InsertObservedContainerParams{
+				NodeID: nodeId, DockerID: info.ID, Name: name, Image: info.Config.Image,
+				Status: info.State.Status, Environment: j.req.GetEnvironment(),
+			}
+
+			txErr = containersStorage.InsertObservedContainer(ctx, containerParams)
+			if txErr != nil {
+				return rerrors.Wrap(txErr)
+			}
+
+			linkParams := containers_queries.SetContainerDeploymentParams{
+				NodeID: nodeId, DockerID: info.ID, DeploymentID: sql.NullInt64{Int64: deploymentId, Valid: true},
+			}
+
+			txErr = containersStorage.SetContainerDeployment(ctx, linkParams)
+			if txErr != nil {
+				return rerrors.Wrap(txErr)
+			}
+
+			return nil
+		})
+		if err != nil {
+			return rerrors.Wrap(err, "error storing sidecar deployment")
 		}
 	}
 

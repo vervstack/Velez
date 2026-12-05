@@ -1177,6 +1177,12 @@
         },
         "isImageWhitelisted": {
           "type": "boolean"
+        },
+        "nodeId": {
+          "type": "string"
+        },
+        "nodeName": {
+          "type": "string"
         }
       }
     },

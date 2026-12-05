@@ -11,7 +11,7 @@ import (
 	"go.vervstack.ru/Velez/internal/clients/sqldb"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
-	"go.vervstack.ru/Velez/internal/storage/container_bindings"
+	"go.vervstack.ru/Velez/internal/storage/containers"
 	"go.vervstack.ru/Velez/internal/storage/dind_instances"
 	"go.vervstack.ru/Velez/internal/storage/environments"
 	"go.vervstack.ru/Velez/internal/storage/pg_instances"
@@ -41,7 +41,7 @@ type Storage struct {
 	pgInstancesStorage         storage.PgInstancesStorage
 	runnersStorage             storage.RunnersStorage
 	registryInstancesStorage   storage.RegistryInstancesStorage
-	containerBindingsStorage   storage.ContainerBindingsStorage
+	containersStorage          storage.ContainersStorage
 	settingsStorage            storage.SettingsStorage
 	whitelistStorage           storage.WhitelistStorage
 	dindInstancesStorage       storage.DindInstancesStorage
@@ -73,7 +73,7 @@ func New(db *sql.DB, dsn string) *Storage {
 		pgInstancesStorage:         pg_instances.NewPg(db),
 		runnersStorage:             runners.NewPg(db),
 		registryInstancesStorage:   registry_instances.NewPg(db),
-		containerBindingsStorage:   container_bindings.NewPg(db),
+		containersStorage:          containers.NewPg(db),
 		settingsStorage:            settings.NewPg(db),
 		whitelistStorage:           settings.NewPgWhitelist(db),
 		dindInstancesStorage:       dind_instances.NewPg(db),
@@ -150,10 +150,6 @@ func (s *Storage) RegistryInstances() storage.RegistryInstancesStorage {
 	return s.registryInstancesStorage
 }
 
-func (s *Storage) ContainerBindings() storage.ContainerBindingsStorage {
-	return s.containerBindingsStorage
-}
-
 func (s *Storage) Settings() storage.SettingsStorage {
 	return s.settingsStorage
 }
@@ -205,4 +201,8 @@ func closeRows(rows *sql.Rows) {
 			Err(err).
 			Msg("error closing rows")
 	}
+}
+
+func (s *Storage) Containers() storage.ContainersStorage {
+	return s.containersStorage
 }

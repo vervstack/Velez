@@ -148,6 +148,8 @@ export type DockerContainer = {
   replacedByContainerId?: string;
   elevatedAccess?: ElevatedAccess;
   isImageWhitelisted?: boolean;
+  nodeId?: string;
+  nodeName?: string;
 };
 
 export type BindMount = {

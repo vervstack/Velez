@@ -20,6 +20,7 @@ import (
 	"go.vervstack.ru/Velez/internal/patterns/headscale"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
+	observed "go.vervstack.ru/Velez/internal/storage/containers"
 	"go.vervstack.ru/Velez/internal/storage/environments"
 )
 
@@ -42,7 +43,7 @@ type OnboardingScanner struct {
 
 type OnboardingStorage interface {
 	Environments() storage.EnvironmentsStorage
-	ContainerBindings() storage.ContainerBindingsStorage
+	Containers() storage.ContainersStorage
 }
 
 func NewOnboardingScanner(
@@ -82,7 +83,7 @@ func (s *OnboardingScanner) InspectLocalHeadscale(
 
 	var isBound bool
 
-	if bindings := s.storage.ContainerBindings(); bindings != nil {
+	if containersStorage := s.storage.Containers(); containersStorage != nil {
 		envs, listErr := s.storage.Environments().ListEnvironments(ctx)
 		if listErr != nil {
 			return container.InspectResponse{}, rerrors.Wrap(listErr)
@@ -92,7 +93,7 @@ func (s *OnboardingScanner) InspectLocalHeadscale(
 			return env.DockerHost != "" && env.DockerHost != s.nodeDockerHost
 		})
 
-		boundNames, bindingsErr := onboardingBindings(ctx, bindings, localEnvs)
+		boundNames, bindingsErr := onboardingContainers(ctx, containersStorage, localEnvs)
 		if bindingsErr != nil {
 			return container.InspectResponse{}, rerrors.Wrap(bindingsErr)
 		}
@@ -244,7 +245,7 @@ func (s *OnboardingScanner) scanDaemon(
 		return nil, rerrors.Wrap(err, "error listing onboarding containers")
 	}
 
-	boundNames, err := onboardingBindings(ctx, s.storage.ContainerBindings(), daemon.environments)
+	boundNames, err := onboardingContainers(ctx, s.storage.Containers(), daemon.environments)
 	if err != nil {
 		return nil, rerrors.Wrap(err)
 	}
@@ -277,22 +278,22 @@ func (s *OnboardingScanner) scanDaemon(
 	return out, nil
 }
 
-func onboardingBindings(
-	ctx context.Context, bindings storage.ContainerBindingsStorage, envs []domain.Environment,
+func onboardingContainers(
+	ctx context.Context, containersStorage storage.ContainersStorage, envs []domain.Environment,
 ) (map[string]bool, error) {
 	boundNames := make(map[string]bool)
-	if bindings == nil {
+	if containersStorage == nil {
 		return boundNames, nil
 	}
 
 	for _, env := range envs {
-		list, err := bindings.ListByNode(ctx, domain.SelfNodeId, env.Name)
+		list, err := observed.ListByNode(ctx, containersStorage, domain.SelfNodeId, env.Name)
 		if err != nil {
-			return nil, rerrors.Wrap(err, "error listing onboarding bindings")
+			return nil, rerrors.Wrap(err, "error listing onboarding containers")
 		}
 
-		for _, binding := range list {
-			boundNames[binding.ContainerName] = true
+		for _, row := range list {
+			boundNames[row.Name] = true
 		}
 	}
 

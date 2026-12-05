@@ -641,7 +641,7 @@ func (j *deployRegistryInstanceJob) Do(ctx context.Context) error {
 
 	smerdRequest.Labels[labels.VervServiceLabel] = instanceName
 	smerdRequest.Labels[labels.DisplayNameLabel] = request.GetName()
-	smerdRequest.Labels[labels.RegistryaasInstanceLabel] = "true"
+	smerdRequest.Labels[labels.RegistryaasInstanceLabel] = vervConfigLabelEnabled
 	smerdRequest.Labels[labels.RegistryaasUsernameLabel] = j.ctx.GetUsername()
 	smerdRequest.Labels[labels.RegistryaasPortLabel] = strconv.Itoa(int(j.ctx.GetExposedPort()))
 	smerdRequest.Labels[labels.RegistryaasUiPortLabel] = strconv.Itoa(int(j.ctx.GetUiExposedPort()))

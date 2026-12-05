@@ -87,10 +87,6 @@ func (c *Container) RegistryInstances() RegistryInstancesStorage {
 	return (*c.impl.Load()).RegistryInstances()
 }
 
-func (c *Container) ContainerBindings() ContainerBindingsStorage {
-	return (*c.impl.Load()).ContainerBindings()
-}
-
 func (c *Container) Settings() SettingsStorage {
 	return (*c.impl.Load()).Settings()
 }
@@ -114,4 +110,8 @@ func (c *Container) Networks() NetworksStorage {
 	}
 
 	return provider.Networks()
+}
+
+func (c *Container) Containers() ContainersStorage {
+	return (*c.impl.Load()).Containers()
 }

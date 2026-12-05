@@ -60,6 +60,7 @@ import (
 const (
 	defaultTaskWorkerConcurrency = 4
 	deployWatcherInterval        = time.Second * 5
+	containersHeartbeatInterval  = time.Second * 30
 
 	// shutdownForceExitGrace is added to the task drain timeout to bound the
 	// whole closer.Close chain app.go's generated Start runs on interrupt.
@@ -106,9 +107,10 @@ type Custom struct {
 	serverManager *transport.ServersManager
 
 	//	Background workers
-	DeployWatcher workers.Worker
-	TaskWorker    workers.Worker
-	autoupgrader  *autoupgrade.AutoUpgrade
+	DeployWatcher       workers.Worker
+	ContainersHeartbeat workers.Worker
+	TaskWorker          workers.Worker
+	autoupgrader        *autoupgrade.AutoUpgrade
 }
 
 func (c *Custom) Init(a *App) (err error) {
@@ -281,12 +283,7 @@ func (c *Custom) Init(a *App) (err error) {
 
 	c.JobsEngine.SetRegistry(registry)
 
-	if !a.Cfg.Environment.MakoshIsEnabled {
-		rebuildErr := c.Services.AddressBook().Rebuild(a.Ctx)
-		if rebuildErr != nil {
-			log.Ctx(a.Ctx).Warn().Err(rebuildErr).Msg("error rebuilding addresses")
-		}
-	}
+	c.rebuildAddressBook(a.Ctx, a.Cfg.Environment.MakoshIsEnabled)
 
 	err = c.InitApiServer(a)
 	if err != nil {
@@ -295,7 +292,12 @@ func (c *Custom) Init(a *App) (err error) {
 
 	c.DeployWatcher = workers.NewDeployWatcher(c.Services, c.JobsEngine, c.ClusterClients, runtimeResolver,
 		deployWatcherInterval)
+
 	go c.DeployWatcher.Start(a.Ctx)
+
+	c.ContainersHeartbeat = workers.NewContainersHeartbeat(c.ClusterClients, runtimeResolver, containersHeartbeatInterval)
+
+	go c.ContainersHeartbeat.Start(a.Ctx)
 
 	workerId, hostErr := os.Hostname()
 	if hostErr != nil || workerId == "" {
@@ -322,6 +324,7 @@ func (c *Custom) Init(a *App) (err error) {
 	// task waits on the create_smerd task the watcher dispatches.
 	closer.Add(c.drainTaskWorker)
 	closer.Add(c.DeployWatcher.Stop)
+	closer.Add(c.ContainersHeartbeat.Stop)
 
 	return nil
 }
@@ -361,6 +364,11 @@ func (c *Custom) Stop() error {
 	}
 
 	err = c.DeployWatcher.Stop()
+	if err != nil && firstErr == nil {
+		firstErr = err
+	}
+
+	err = c.ContainersHeartbeat.Stop()
 	if err != nil && firstErr == nil {
 		firstErr = err
 	}
@@ -616,4 +624,15 @@ func (c *Custom) drainTaskWorker() error {
 	}
 
 	return nil
+}
+
+func (c *Custom) rebuildAddressBook(ctx context.Context, makoshIsEnabled bool) {
+	if makoshIsEnabled {
+		return
+	}
+
+	err := c.Services.AddressBook().Rebuild(ctx)
+	if err != nil {
+		log.Ctx(ctx).Warn().Err(err).Msg("error rebuilding addresses")
+	}
 }

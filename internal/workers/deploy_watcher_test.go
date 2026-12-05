@@ -252,6 +252,9 @@ func testCreateRequest() *velez_api.CreateSmerd_Request {
 type stubStorageResolver struct{ d storage.DeploymentsStorage }
 
 func (s stubStorageResolver) Deployments() storage.DeploymentsStorage { return s.d }
+func (s stubStorageResolver) Containers() storage.ContainersStorage   { return nil }
+func (s stubStorageResolver) Nodes() storage.NodesStorage             { return nil }
+func (s stubStorageResolver) IsStatefull() bool                       { return false }
 
 // fakeSecretsStore is a pure in-process double for secrets.Store - see
 // fakeTaskRunner's doc comment above for why a hand-written record-only

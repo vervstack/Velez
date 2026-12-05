@@ -40,7 +40,6 @@ type localStorage struct {
 	pgInstances       storage.PgInstancesStorage
 	runners           storage.RunnersStorage
 	registryInstances storage.RegistryInstancesStorage
-	containerBindings storage.ContainerBindingsStorage
 	settings          storage.SettingsStorage
 	whitelist         storage.WhitelistStorage
 	dindInstances     storage.DindInstancesStorage
@@ -90,9 +89,6 @@ func New(containerAPI node_clients.Docker, stateManager node_clients.StateManage
 		// system of record instead, mirroring runners above - see
 		// registry_instances.go.
 		registryInstances: newRegistryInstancesStorage(containerAPI),
-		// Labels are the system of record in single-node/dev mode - see
-		// container_bindings.go.
-		containerBindings: newContainerBindingsStorage(),
 		// Single-node/dev mode has no velez.settings table - the toggles are
 		// persisted in the local state file, see settings.go.
 		settings: newSettingsStorage(stateManager),
@@ -173,10 +169,6 @@ func (l *localStorage) RegistryInstances() storage.RegistryInstancesStorage {
 	return l.registryInstances
 }
 
-func (l *localStorage) ContainerBindings() storage.ContainerBindingsStorage {
-	return l.containerBindings
-}
-
 func (l *localStorage) Settings() storage.SettingsStorage {
 	return l.settings
 }
@@ -201,4 +193,8 @@ func (l *localStorage) Transfers() storage.TransfersStorage {
 // Execute for the lock-sharing mechanics.
 func (l *localStorage) TxManager() storage.Transactor {
 	return l.deployments
+}
+
+func (l *localStorage) Containers() storage.ContainersStorage {
+	return &containers{}
 }

@@ -25,6 +25,7 @@ import (
 	"go.vervstack.ru/Velez/internal/service/secrets"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
+	"go.vervstack.ru/Velez/internal/storage/postgres/generated/containers_queries"
 	"go.vervstack.ru/Velez/internal/storage/postgres/generated/deployments_queries"
 	"go.vervstack.ru/Velez/internal/storage/postgres/generated/tasks_queries"
 )
@@ -51,6 +52,7 @@ type registerRequestAccessor interface {
 	GetPorts() []*velez_api.Port
 	GetKeepPortMapping() bool
 	GetIsElevatedAccessAllowed() bool
+	GetIsSidecar() bool
 }
 
 type registerRecreateAccessor interface {
@@ -293,6 +295,7 @@ func (h *registerContainerHandler) buildStandardRegistrationJobs(
 			Name: stepBindSidecars,
 			Job: &bindSidecarsJob{
 				dataStorage: h.dataStorage,
+				runtimes:    h.runtimes,
 				req:         payload,
 				service:     payload,
 				sidecars:    payload,
@@ -447,7 +450,7 @@ func inspectedContainerSpec(
 
 func containerBindingExists(
 	ctx context.Context,
-	bindings storage.ContainerBindingsStorage,
+	bindings storage.ContainersStorage,
 	environment, containerName string,
 ) (bool, error) {
 	list, err := bindings.ListByNode(ctx, domain.SelfNodeId, environment)
@@ -455,8 +458,8 @@ func containerBindingExists(
 		return false, rerrors.Wrap(err, "error listing container bindings")
 	}
 
-	for _, binding := range list {
-		if binding.ContainerName == containerName {
+	for _, row := range list {
+		if row.Name == containerName {
 			return true, nil
 		}
 	}
@@ -532,7 +535,7 @@ func (j *inspectContainerToRegisterJob) Do(ctx context.Context) error {
 		}
 	}
 
-	boundServices, err := boundServiceNames(ctx, j.dataStorage.ContainerBindings(), j.req.GetEnvironment())
+	boundServices, err := boundServiceNames(ctx, j.dataStorage.Containers(), j.req.GetEnvironment())
 	if err != nil {
 		return rerrors.Wrap(err, "error checking container binding")
 	}
@@ -697,9 +700,9 @@ type bindExistingContainerJob struct {
 }
 
 func (j *bindExistingContainerJob) Do(ctx context.Context) error {
-	bindings := j.dataStorage.ContainerBindings()
+	bindings := j.dataStorage.Containers()
 	if bindings == nil {
-		return rerrors.Wrap(user_errors.ErrContainerBindingsUnavailable)
+		return rerrors.Wrap(user_errors.ErrObservedContainersUnavailable)
 	}
 
 	containerName := j.container.GetContainerName()
@@ -762,25 +765,19 @@ func (j *bindExistingContainerJob) Do(ctx context.Context) error {
 		maps.Copy(spec.GetLabels(), registryLabels)
 	}
 
-	binding := domain.ContainerBinding{
-		ServiceId:     j.service.GetServiceId(),
-		ServiceName:   j.req.GetServiceName(),
-		NodeId:        domain.SelfNodeId,
-		Environment:   j.req.GetEnvironment(),
-		ContainerName: containerName,
-	}
-
 	err = j.dataStorage.TxManager().Execute(func(tx *sql.Tx) error {
 		deployments := j.dataStorage.Deployments().WithTx(tx)
 
-		txErr := CreateBoundDeployment(ctx, deployments, spec, binding)
+		deploymentId, txErr := CreateBoundDeployment(
+			ctx, deployments, spec, j.service.GetServiceId(), domain.SelfNodeId, containerName,
+		)
 		if txErr != nil {
 			return rerrors.Wrap(txErr)
 		}
 
-		txErr = bindings.WithTx(tx).Upsert(ctx, binding)
+		txErr = insertAndLinkObservedContainer(ctx, j.dataStorage, tx, info, deploymentId, j.req.GetEnvironment())
 		if txErr != nil {
-			return rerrors.Wrap(txErr, "error upserting container binding")
+			return rerrors.Wrap(txErr)
 		}
 
 		return nil
@@ -822,33 +819,92 @@ func OnboardingContainerSpec(
 // CreateBoundDeployment stores the spec and running deployment in the caller's binding transaction.
 func CreateBoundDeployment(
 	ctx context.Context, deployments deployments_queries.Querier,
-	spec *velez_api.CreateSmerd_Request, binding domain.ContainerBinding,
-) error {
+	spec *velez_api.CreateSmerd_Request, serviceId int64, nodeId int32, containerName string,
+) (int64, error) {
 	specPayload, err := json.Marshal(spec)
 	if err != nil {
-		return rerrors.Wrap(err, "error marshaling deployment spec payload")
+		return 0, rerrors.Wrap(err, "error marshaling deployment spec payload")
 	}
 
 	specParams := deployments_queries.CreateSpecificationParams{
-		Name:        binding.ContainerName,
-		ServiceID:   sql.NullInt64{Int64: binding.ServiceId, Valid: true},
+		Name:        containerName,
+		ServiceID:   sql.NullInt64{Int64: serviceId, Valid: true},
 		VervPayload: pqtype.NullRawMessage{RawMessage: specPayload, Valid: true},
 	}
 
 	specId, err := deployments.CreateSpecification(ctx, specParams)
 	if err != nil {
-		return rerrors.Wrap(err, "error creating deployment specification")
+		return 0, rerrors.Wrap(err, "error creating deployment specification")
 	}
 
 	deploymentParams := deployments_queries.CreateDeploymentParams{
-		NodeID: binding.NodeId,
+		NodeID: nodeId,
 		Status: deployments_queries.VelezDeploymentStatusRUNNING,
 		SpecID: specId,
 	}
 
-	_, err = deployments.CreateDeployment(ctx, deploymentParams)
+	deploymentResult, err := deployments.CreateDeployment(ctx, deploymentParams)
 	if err != nil {
-		return rerrors.Wrap(err, "error creating deployment")
+		return 0, rerrors.Wrap(err, "error creating deployment")
+	}
+
+	deploymentId, ok := deploymentResult.(int64)
+	if !ok {
+		deploymentIdInt, isInt := deploymentResult.(int)
+
+		if !isInt {
+			return 0, rerrors.New("deployment insert returned unexpected id")
+		}
+
+		deploymentId = int64(deploymentIdInt)
+	}
+
+	return deploymentId, nil
+}
+
+func insertAndLinkObservedContainer(
+	ctx context.Context, dataStorage storage.Storage, tx *sql.Tx, info container.InspectResponse,
+	deploymentId int64, environment string,
+) error {
+	nodeId, err := dataStorage.Nodes().GetOwnNodeId(ctx)
+	if err != nil {
+		if !dataStorage.IsStatefull() {
+			return nil
+		}
+
+		return rerrors.Wrap(err, "error resolving own node")
+	}
+
+	containersStorage := dataStorage.Containers()
+	if containersStorage == nil {
+		return nil
+	}
+
+	if tx != nil {
+		containersStorage = containersStorage.WithTx(tx)
+	}
+
+	params := containers_queries.InsertObservedContainerParams{
+		NodeID: nodeId, DockerID: info.ID, Name: strings.TrimPrefix(info.Name, "/"),
+		Image: info.Config.Image, Status: info.State.Status, Environment: environment,
+	}
+
+	err = containersStorage.InsertObservedContainer(ctx, params)
+	if err != nil {
+		if !dataStorage.IsStatefull() {
+			return nil
+		}
+
+		return rerrors.Wrap(err, "error inserting observed container")
+	}
+
+	linkParams := containers_queries.SetContainerDeploymentParams{
+		NodeID: nodeId, DockerID: info.ID, DeploymentID: sql.NullInt64{Int64: deploymentId, Valid: true},
+	}
+
+	err = containersStorage.SetContainerDeployment(ctx, linkParams)
+	if err != nil {
+		return rerrors.Wrap(err, "error linking container to deployment")
 	}
 
 	return nil

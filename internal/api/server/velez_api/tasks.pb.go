@@ -1253,6 +1253,7 @@ type RegisterContainerTaskPayload struct {
 	SidecarContainerNames []string `protobuf:"bytes,24,rep,name=sidecar_container_names,json=sidecarContainerNames,proto3" json:"sidecar_container_names,omitempty"`
 	// Filled by inspect_container: the root is already registered (service label or binding), only its unregistered sidecars are adopted.
 	IsRootRegistered bool `protobuf:"varint,25,opt,name=is_root_registered,json=isRootRegistered,proto3" json:"is_root_registered,omitempty"`
+	IsSidecar        bool `protobuf:"varint,35,opt,name=is_sidecar,json=isSidecar,proto3" json:"is_sidecar,omitempty"`
 	// image_tag is the tag the registered container is pinned to; unset keeps its current image reference.
 	ImageTag *string `protobuf:"bytes,26,opt,name=image_tag,json=imageTag,proto3,oneof" json:"image_tag,omitempty"`
 	// root_container_id is the network root (full id) when the service container (container_id) is another member
@@ -1469,6 +1470,13 @@ func (x *RegisterContainerTaskPayload) GetSidecarContainerNames() []string {
 func (x *RegisterContainerTaskPayload) GetIsRootRegistered() bool {
 	if x != nil {
 		return x.IsRootRegistered
+	}
+	return false
+}
+
+func (x *RegisterContainerTaskPayload) GetIsSidecar() bool {
+	if x != nil {
+		return x.IsSidecar
 	}
 	return false
 }
@@ -3708,7 +3716,7 @@ const file_tasks_proto_rawDesc = "" +
 	"\x11_old_container_idB\x0f\n" +
 	"\r_container_idB\x11\n" +
 	"\x0f_ports_overrideB\x13\n" +
-	"\x11_volumes_override\"\x94\r\n" +
+	"\x11_volumes_override\"\xb3\r\n" +
 	"\x1cRegisterContainerTaskPayload\x12!\n" +
 	"\fcontainer_id\x18\x01 \x01(\tR\vcontainerId\x12 \n" +
 	"\venvironment\x18\x02 \x01(\tR\venvironment\x12!\n" +
@@ -3736,7 +3744,9 @@ const file_tasks_proto_rawDesc = "" +
 	"\x11registry_username\x18\x16 \x01(\tR\x10registryUsername\x12A\n" +
 	"\x1dregistry_pending_secret_owner\x18\x17 \x01(\tR\x1aregistryPendingSecretOwner\x126\n" +
 	"\x17sidecar_container_names\x18\x18 \x03(\tR\x15sidecarContainerNames\x12,\n" +
-	"\x12is_root_registered\x18\x19 \x01(\bR\x10isRootRegistered\x12 \n" +
+	"\x12is_root_registered\x18\x19 \x01(\bR\x10isRootRegistered\x12\x1d\n" +
+	"\n" +
+	"is_sidecar\x18# \x01(\bR\tisSidecar\x12 \n" +
 	"\timage_tag\x18\x1a \x01(\tH\x00R\bimageTag\x88\x01\x01\x12*\n" +
 	"\x11root_container_id\x18\x1b \x01(\tR\x0frootContainerId\x12.\n" +
 	"\x13root_container_name\x18\x1c \x01(\tR\x11rootContainerName\x12;\n" +

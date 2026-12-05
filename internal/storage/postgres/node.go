@@ -30,6 +30,15 @@ func newNodeStorage(db sqldb.DB) *nodeStorage {
 	}
 }
 
+func (n *nodeStorage) GetOwnNodeId(ctx context.Context) (int32, error) {
+	id, err := n.querier.GetOwnNodeId(ctx)
+	if err != nil {
+		return 0, rerrors.Wrap(err, "error resolving own node")
+	}
+
+	return id, nil
+}
+
 func (n *nodeStorage) InitNode(ctx context.Context, region string) error {
 	err := n.querier.InitNode(ctx, region)
 	if err != nil {

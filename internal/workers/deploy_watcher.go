@@ -3,8 +3,10 @@ package workers
 import (
 	"cmp"
 	"context"
+	"database/sql"
 	"encoding/json"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 
@@ -21,6 +23,7 @@ import (
 	"go.vervstack.ru/Velez/internal/service/secrets"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
+	"go.vervstack.ru/Velez/internal/storage/postgres/generated/containers_queries"
 	"go.vervstack.ru/Velez/internal/storage/postgres/generated/deployments_queries"
 	"go.vervstack.ru/Velez/internal/storage/postgres/generated/tasks_queries"
 )
@@ -46,6 +49,9 @@ type taskRunner interface {
 // verv_services.VervServicesServiceImpl.environments() and the taskRunner interface above.
 type deploymentsStorageResolver interface {
 	Deployments() storage.DeploymentsStorage
+	Containers() storage.ContainersStorage
+	Nodes() storage.NodesStorage
+	IsStatefull() bool
 }
 
 // deploymentReconciler re-registers running containers left without a live
@@ -63,9 +69,7 @@ type deployWatcher struct {
 	// request at run time.
 	jobsEngine  taskRunner
 	dataStorage deploymentsStorageResolver
-	bindings    interface {
-		ContainerBindings() storage.ContainerBindingsStorage
-	}
+	nodes       interface{ Nodes() storage.NodesStorage }
 	// runtimes resolves a deployment's environment name into the
 	// ContainerRuntime serving it, so the liveness check and the deletion
 	// below stay scoped to the right environment instead of hitting the
@@ -96,12 +100,10 @@ func NewDeployWatcher(
 	return &deployWatcher{
 		jobsEngine:   jobsEngine,
 		dataStorage:  clusterClients.StateManager(),
-		bindings:     services.StorageContainer(),
+		nodes:        clusterClients.StateManager(),
 		runtimes:     runtimes,
 		secretsStore: services.Secrets(),
 		reconciler:   jobs.NewDeploymentReconciler(services.StorageContainer(), runtimes),
-
-		nodeId: 1,
 
 		starter: sync.Once{},
 		ticker:  time.NewTicker(interval),
@@ -116,6 +118,15 @@ func (d *deployWatcher) Start(ctx context.Context) {
 			case <-d.done:
 				return
 			case <-d.ticker.C:
+				nodeId, err := d.nodes.Nodes().GetOwnNodeId(ctx)
+				if err != nil {
+					log.Error().Err(err).Msg("error resolving deploy watcher node")
+
+					continue
+				}
+
+				d.nodeId = int64(nodeId)
+
 				list, err := d.listDeployments(ctx)
 				if err != nil {
 					if !rerrors.Is(err, user_errors.ErrServiceIsDisabled) {
@@ -280,11 +291,67 @@ func (d *deployWatcher) deploy(ctx context.Context, dep domain.Deployment) error
 		log.Error().Err(err).Msg("error deploying smerd")
 
 		updateStatusParams.Status = deployments_queries.VelezDeploymentStatusFAILED
+	} else {
+		err = d.linkCreatedContainer(ctx, dep, smerdReq)
+		if err != nil {
+			log.Error().Err(err).Msg("error linking deployed container")
+
+			updateStatusParams.Status = deployments_queries.VelezDeploymentStatusFAILED
+		}
 	}
 
 	err = d.deployments().UpdateDeploymentStatus(ctx, updateStatusParams)
 	if err != nil {
 		return rerrors.Wrap(err, "UpdateDeploymentStatus")
+	}
+
+	return nil
+}
+
+func (d *deployWatcher) linkCreatedContainer(
+	ctx context.Context, deployment domain.Deployment, request *velez_api.CreateSmerd_Request,
+) error {
+	if !d.dataStorage.IsStatefull() {
+		return nil
+	}
+
+	runtime, err := d.runtimes.Runtime(ctx, request.GetEnvironment())
+	if err != nil {
+		return rerrors.Wrap(err, "error resolving deployed container runtime")
+	}
+
+	info, found, err := runtime.InspectAny(ctx, request.GetName())
+	if err != nil {
+		return rerrors.Wrap(err, "error inspecting deployed container")
+	}
+
+	if !found || info.Config == nil || info.State == nil {
+		return rerrors.New("deployed container is missing required inspect data")
+	}
+
+	nodeId, err := d.dataStorage.Nodes().GetOwnNodeId(ctx)
+	if err != nil {
+		return rerrors.Wrap(err, "error resolving deployed container node")
+	}
+
+	insertParams := containers_queries.InsertObservedContainerParams{
+		NodeID: nodeId, DockerID: info.ID, Name: strings.TrimPrefix(info.Name, "/"),
+		Image: info.Config.Image, Status: info.State.Status, Environment: request.GetEnvironment(),
+	}
+
+	err = d.dataStorage.Containers().InsertObservedContainer(ctx, insertParams)
+	if err != nil {
+		return rerrors.Wrap(err, "error inserting deployed container")
+	}
+
+	linkParams := containers_queries.SetContainerDeploymentParams{
+		NodeID: nodeId, DockerID: info.ID,
+		DeploymentID: sql.NullInt64{Int64: deployment.Id, Valid: true},
+	}
+
+	err = d.dataStorage.Containers().SetContainerDeployment(ctx, linkParams)
+	if err != nil {
+		return rerrors.Wrap(err, "error setting deployed container deployment")
 	}
 
 	return nil
@@ -528,25 +595,18 @@ func (d *deployWatcher) isDeploymentRunning(
 		return false, rerrors.Wrap(err)
 	}
 
-	if found || d.bindings == nil {
+	if found || !d.dataStorage.IsStatefull() {
 		return running, nil
 	}
 
-	bindings := d.bindings.ContainerBindings()
-	if bindings == nil {
-		return false, nil
-	}
-
-	list, err := bindings.ListByNode(ctx, domain.SelfNodeId, req.GetEnvironment())
+	list, err := d.dataStorage.Containers().ListContainersByDeployment(ctx, sql.NullInt64{Int64: dep.Id, Valid: true})
 	if err != nil {
 		return false, rerrors.Wrap(err)
 	}
 
-	for _, binding := range list {
-		if binding.ServiceId == dep.ServiceId && binding.ContainerName == req.GetName() {
-			// A bound container can be running without the environment label
-			// required by the runtime's usual lookup.
-			info, exists, inspectErr := runtime.InspectAny(ctx, binding.ContainerName)
+	for _, item := range list {
+		if item.Name == req.GetName() {
+			info, exists, inspectErr := runtime.InspectAny(ctx, item.DockerID)
 			if inspectErr != nil {
 				return false, rerrors.Wrap(inspectErr)
 			}

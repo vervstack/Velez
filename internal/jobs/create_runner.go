@@ -563,7 +563,7 @@ func buildRunnerDeployRequest(
 	// cluster mode, where velez.runners is authoritative.
 	smerdRequest.Labels[labels.VervServiceLabel] = name
 	smerdRequest.Labels[labels.DisplayNameLabel] = request.GetName()
-	smerdRequest.Labels[labels.RunnerInstanceLabel] = "true"
+	smerdRequest.Labels[labels.RunnerInstanceLabel] = vervConfigLabelEnabled
 	smerdRequest.Labels[labels.RunnerProviderLabel] = provEnum.String()
 	smerdRequest.Labels[labels.RunnerScopeLabel] = request.GetScope().String()
 	smerdRequest.Labels[labels.RunnerTargetLabel] = request.GetTarget()

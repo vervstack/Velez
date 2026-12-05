@@ -25,7 +25,6 @@ import (
 	"go.vervstack.ru/Velez/internal/service/secrets"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
-	"go.vervstack.ru/Velez/internal/storage/postgres/generated/container_bindings_queries"
 	"go.vervstack.ru/Velez/internal/storage/postgres/generated/services_queries"
 )
 
@@ -159,7 +158,7 @@ func (j *registerGarageJob) checkCandidate(ctx context.Context, info container.I
 		return rerrors.Wrap(user_errors.ErrOnboardingCandidateStale)
 	}
 
-	bindings := j.storage.ContainerBindings()
+	bindings := j.storage.Containers()
 	if bindings != nil {
 		name := strings.TrimPrefix(info.Name, "/")
 
@@ -487,21 +486,14 @@ func (j *registerGarageJob) bind(ctx context.Context, info container.InspectResp
 			return garageBindingConflict(txErr, user_errors.ErrS3InstanceAlreadyExists)
 		}
 
-		bindingParams := container_bindings_queries.CreateContainerBindingParams{
-			ServiceID: serviceId, NodeID: domain.SelfNodeId, Environment: j.payload.GetEnvironment(),
-			ContainerName: spec.GetName(),
-		}
-
-		txErr = container_bindings_queries.New(tx).CreateContainerBinding(ctx, bindingParams)
+		deploymentId, txErr := CreateBoundDeployment(
+			ctx, j.storage.Deployments().WithTx(tx), spec, serviceId, domain.SelfNodeId, spec.GetName(),
+		)
 		if txErr != nil {
-			return garageBindingConflict(txErr, user_errors.ErrContainerAlreadyLinked)
+			return rerrors.Wrap(txErr)
 		}
 
-		binding := domain.ContainerBinding{
-			ServiceId: serviceId, NodeId: bindingParams.NodeID, ContainerName: bindingParams.ContainerName,
-		}
-
-		txErr = CreateBoundDeployment(ctx, j.storage.Deployments().WithTx(tx), spec, binding)
+		txErr = insertAndLinkObservedContainer(ctx, j.storage, tx, info, deploymentId, j.payload.GetEnvironment())
 		if txErr != nil {
 			return rerrors.Wrap(txErr)
 		}

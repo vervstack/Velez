@@ -9,6 +9,7 @@ import (
 
 	"go.vervstack.ru/Velez/internal/domain"
 	verv "go.vervstack.ru/Velez/internal/domain/vervonomicon"
+	"go.vervstack.ru/Velez/internal/storage/postgres/generated/containers_queries"
 	"go.vervstack.ru/Velez/internal/storage/postgres/generated/deployments_queries"
 	"go.vervstack.ru/Velez/internal/storage/postgres/generated/jobs_queries"
 	"go.vervstack.ru/Velez/internal/storage/postgres/generated/plugins_queries"
@@ -33,7 +34,7 @@ type Storage interface {
 	PgInstances() PgInstancesStorage
 	Runners() RunnersStorage
 	RegistryInstances() RegistryInstancesStorage
-	ContainerBindings() ContainerBindingsStorage
+	Containers() ContainersStorage
 	Settings() SettingsStorage
 	Whitelist() WhitelistStorage
 	DindInstances() DindInstancesStorage
@@ -74,6 +75,7 @@ type DeploymentsStorage interface {
 }
 
 type NodesStorage interface {
+	GetOwnNodeId(ctx context.Context) (int32, error)
 	InitNode(ctx context.Context, region string) error
 	UpdateOnline(ctx context.Context, cpuPercent, memPercent float64) error
 	List(ctx context.Context, req domain.ListNodesReq) (domain.NodesList, error)
@@ -239,13 +241,6 @@ type RegistryInstancesStorage interface {
 	DeleteRegistryInstance(ctx context.Context, serviceID int64) error
 }
 
-type ContainerBindingsStorage interface {
-	Upsert(ctx context.Context, binding domain.ContainerBinding) error
-	ListByNode(ctx context.Context, nodeId int32, environment string) ([]domain.ContainerBinding, error)
-
-	WithTx(tx *sql.Tx) ContainerBindingsStorage
-}
-
 // SettingsStorage - the node-wide singleton velez.settings row.
 //
 // Implementations: internal/storage/settings.NewPg (postgres/cluster mode)
@@ -298,4 +293,13 @@ type TransfersStorage interface {
 	Finish(ctx context.Context, id uuid.UUID, status transfers_queries.VelezTransferStatus, errMessage string) error
 	List(ctx context.Context) ([]domain.Transfer, error)
 	FailRunning(ctx context.Context) error
+}
+
+type ContainersStorage interface {
+	containers_queries.Querier
+	ListByNode(
+		ctx context.Context, nodeId int32, environment string,
+	) ([]containers_queries.ListContainersByNodeEnvironmentRow, error)
+	ListObservedContainers(ctx context.Context, environment string) ([]containers_queries.ListObservedContainersRow, error)
+	WithTx(tx *sql.Tx) ContainersStorage
 }

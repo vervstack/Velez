@@ -189,6 +189,7 @@ export type RegisterContainerTaskPayload = {
   registryPendingSecretOwner?: string;
   sidecarContainerNames?: string[];
   isRootRegistered?: boolean;
+  isSidecar?: boolean;
   imageTag?: string;
   rootContainerId?: string;
   rootContainerName?: string;

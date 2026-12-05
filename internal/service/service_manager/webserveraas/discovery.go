@@ -2,7 +2,6 @@ package webserveraas
 
 import (
 	"context"
-	"encoding/json"
 	"slices"
 	"strings"
 	"time"
@@ -16,6 +15,8 @@ import (
 	"go.vervstack.ru/Velez/internal/domain/labels"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
+	observed "go.vervstack.ru/Velez/internal/storage/containers"
+	"go.vervstack.ru/Velez/internal/storage/postgres/generated/containers_queries"
 )
 
 type instanceRef struct {
@@ -171,7 +172,7 @@ func (s *Service) discoverInEnvironment(ctx context.Context, environment, name s
 func (s *Service) boundRefs(
 	ctx context.Context, environment, name string, runtime container_runtime.ContainerRuntime,
 ) ([]instanceRef, error) {
-	bindings, err := s.dataStorage.ContainerBindings().ListByNode(ctx, domain.SelfNodeId, environment)
+	bindings, err := s.dataStorage.Containers().ListByNode(ctx, domain.SelfNodeId, environment)
 	if err != nil {
 		return nil, rerrors.Wrap(err, "error listing WebServer bindings")
 	}
@@ -179,7 +180,7 @@ func (s *Service) boundRefs(
 	var refs []instanceRef
 
 	for _, binding := range bindings {
-		if binding.IsSidecar || (name != "" && name != binding.ServiceName) {
+		if !binding.ServiceName.Valid || (name != "" && name != binding.ServiceName.String) {
 			continue
 		}
 
@@ -190,7 +191,7 @@ func (s *Service) boundRefs(
 
 		if isWebServer {
 			refs = append(refs, instanceRef{
-				name: binding.ServiceName, environment: environment, containerRef: binding.ContainerName,
+				name: binding.ServiceName.String, environment: environment, containerRef: binding.Name,
 				runtime: runtime, isAdopted: true, isBound: true,
 			})
 		}
@@ -199,36 +200,19 @@ func (s *Service) boundRefs(
 	return refs, nil
 }
 
-func (s *Service) isWebServerBinding(ctx context.Context, binding domain.ContainerBinding) (bool, error) {
-	deployments := s.dataStorage.Deployments()
-	req := domain.ListDeploymentsReq{ServiceName: binding.ServiceName, NodeIds: []int64{int64(binding.NodeId)}}
-
-	rows, err := deployments.List(ctx, req)
+func (s *Service) isWebServerBinding(
+	_ context.Context, binding containers_queries.ListContainersByNodeEnvironmentRow,
+) (bool, error) {
+	request, err := observed.Specification(binding)
 	if err != nil {
-		return false, rerrors.Wrap(err, "error listing deployments for container binding")
+		return false, rerrors.Wrap(err)
 	}
 
-	for _, row := range rows {
-		spec, specErr := deployments.GetSpecificationById(ctx, row.SpecId)
-		if specErr != nil {
-			return false, rerrors.Wrap(specErr)
-		}
-
-		if spec.Name != binding.ContainerName || !spec.VervPayload.Valid {
-			continue
-		}
-
-		var request velez_api.CreateSmerd_Request
-
-		decodeErr := json.Unmarshal(spec.VervPayload.RawMessage, &request)
-		if decodeErr != nil {
-			return false, rerrors.Wrap(decodeErr, "error reading bound container specification")
-		}
-
-		return request.GetLabels()[labels.WebServerInstanceLabel] == binding.ServiceName, nil
+	if request == nil || request.GetLabels()[labels.Sidecar] != "" {
+		return false, nil
 	}
 
-	return false, nil
+	return request.GetLabels()[labels.WebServerInstanceLabel] == binding.ServiceName.String, nil
 }
 
 func (r instanceRef) describe(ctx context.Context) (domain.WebServer, error) {

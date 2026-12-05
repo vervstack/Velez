@@ -182,15 +182,6 @@ func (s *stateManager) RegistryInstances() storage.RegistryInstancesStorage {
 	return (*l).RegistryInstances()
 }
 
-func (s *stateManager) ContainerBindings() storage.ContainerBindingsStorage {
-	l := s.state.Load()
-	if l == nil {
-		return nil
-	}
-
-	return (*l).ContainerBindings()
-}
-
 func (s *stateManager) Settings() storage.SettingsStorage {
 	l := s.state.Load()
 	if l == nil {
@@ -239,4 +230,13 @@ func (s *stateManager) Networks() storage.NetworksStorage {
 	}
 
 	return provider.Networks()
+}
+
+func (s *stateManager) Containers() storage.ContainersStorage {
+	l := s.state.Load()
+	if l == nil {
+		return nil
+	}
+
+	return (*l).Containers()
 }

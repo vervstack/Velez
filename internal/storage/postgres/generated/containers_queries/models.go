@@ -2,7 +2,7 @@
 // versions:
 //   sqlc v1.30.0
 
-package container_bindings_queries
+package containers_queries
 
 import (
 	"database/sql"
@@ -192,14 +192,18 @@ func (ns NullVelezTransferStatus) Value() (driver.Value, error) {
 	return string(ns.VelezTransferStatus), nil
 }
 
-type VelezContainerBinding struct {
-	ID            int64
-	ServiceID     int64
-	NodeID        int32
-	Environment   string
-	ContainerName string
-	CreatedAt     time.Time
-	IsSidecar     bool
+type VelezContainer struct {
+	ID          int64
+	NodeID      int32
+	DockerID    string
+	Name        string
+	Image       string
+	Status      string
+	Environment string
+	// Opaque env/ports/networks/mounts; database never queries inside.
+	Runtime      pqtype.NullRawMessage
+	DeploymentID sql.NullInt64
+	UpdatedAt    time.Time
 }
 
 type VelezDeployment struct {

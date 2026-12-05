@@ -1050,6 +1050,8 @@ type DockerContainer struct {
 	// elevated access found on the running container; unset = none
 	ElevatedAccess     *ElevatedAccess `protobuf:"bytes,17,opt,name=elevated_access,json=elevatedAccess,proto3,oneof" json:"elevated_access,omitempty"`
 	IsImageWhitelisted bool            `protobuf:"varint,18,opt,name=is_image_whitelisted,json=isImageWhitelisted,proto3" json:"is_image_whitelisted,omitempty"`
+	NodeId             string          `protobuf:"bytes,19,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
+	NodeName           string          `protobuf:"bytes,20,opt,name=node_name,json=nodeName,proto3" json:"node_name,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
@@ -1208,6 +1210,20 @@ func (x *DockerContainer) GetIsImageWhitelisted() bool {
 		return x.IsImageWhitelisted
 	}
 	return false
+}
+
+func (x *DockerContainer) GetNodeId() string {
+	if x != nil {
+		return x.NodeId
+	}
+	return ""
+}
+
+func (x *DockerContainer) GetNodeName() string {
+	if x != nil {
+		return x.NodeName
+	}
+	return ""
 }
 
 type BindMount struct {
@@ -2516,7 +2532,7 @@ const file_velez_common_proto_rawDesc = "" +
 	"\vdestination\x18\x02 \x01(\tR\vdestination\x12\x12\n" +
 	"\x04type\x18\x03 \x01(\tR\x04type\x12\x1d\n" +
 	"\n" +
-	"read_write\x18\x04 \x01(\bR\treadWrite\"\x94\t\n" +
+	"read_write\x18\x04 \x01(\bR\treadWrite\"\xca\t\n" +
 	"\x0fDockerContainer\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1d\n" +
@@ -2538,7 +2554,9 @@ const file_velez_common_proto_rawDesc = "" +
 	"\x1anetwork_owner_container_id\x18\x0f \x01(\tH\x01R\x17networkOwnerContainerId\x88\x01\x01\x12<\n" +
 	"\x18replaced_by_container_id\x18\x10 \x01(\tH\x02R\x15replacedByContainerId\x88\x01\x01\x12G\n" +
 	"\x0felevated_access\x18\x11 \x01(\v2\x19.velez_api.ElevatedAccessH\x03R\x0eelevatedAccess\x88\x01\x01\x120\n" +
-	"\x14is_image_whitelisted\x18\x12 \x01(\bR\x12isImageWhitelisted\x1a9\n" +
+	"\x14is_image_whitelisted\x18\x12 \x01(\bR\x12isImageWhitelisted\x12\x17\n" +
+	"\anode_id\x18\x13 \x01(\tR\x06nodeId\x12\x1b\n" +
+	"\tnode_name\x18\x14 \x01(\tR\bnodeName\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a6\n" +

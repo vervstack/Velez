@@ -24,11 +24,10 @@ type EnvironmentsProvider interface {
 	Environments() storage.EnvironmentsStorage
 }
 
-// BindingsProvider yields the currently-live container bindings storage,
-// re-resolved per call so a swap from local_storage to postgres is observed.
-// The returned storage is nil while no backend with bindings is loaded.
-type BindingsProvider interface {
-	ContainerBindings() storage.ContainerBindingsStorage
+// ContainersProvider yields the currently-live observed containers storage.
+type ContainersProvider interface {
+	Containers() storage.ContainersStorage
+	IsStatefull() bool
 }
 
 // JobsDrainer is the slice of the jobs engine SelfRedeploy needs. Declared
@@ -58,7 +57,7 @@ type ContainerServiceImpl struct {
 	runtimes container_runtime.RuntimeResolver
 
 	// bindings links containers to services in cluster mode; may be nil.
-	bindings BindingsProvider
+	containers ContainersProvider
 
 	// settings yields the node settings holding the user image whitelist; may be nil.
 	settings runtime_policy.SettingsProvider
@@ -73,7 +72,7 @@ type ContainerServiceImpl struct {
 func New(
 	internalClients node_clients.NodeClients,
 	runtimes container_runtime.RuntimeResolver,
-	bindings BindingsProvider,
+	containers ContainersProvider,
 	settings runtime_policy.SettingsProvider,
 	jobsEngine JobsDrainer,
 	jobsDrainTimeout time.Duration,
@@ -83,7 +82,7 @@ func New(
 
 		dockerWrapper:    internalClients.Docker(),
 		runtimes:         runtimes,
-		bindings:         bindings,
+		containers:       containers,
 		settings:         settings,
 		jobsEngine:       jobsEngine,
 		jobsDrainTimeout: jobsDrainTimeout,

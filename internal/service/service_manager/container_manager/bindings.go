@@ -6,6 +6,7 @@ import (
 	"go.redsock.ru/rerrors"
 
 	"go.vervstack.ru/Velez/internal/domain"
+	observed "go.vervstack.ru/Velez/internal/storage/containers"
 )
 
 // boundServiceNames maps container name to the service it is bound to on this
@@ -13,22 +14,24 @@ import (
 func (c *ContainerServiceImpl) boundServiceNames(ctx context.Context, environment string) (map[string]string, error) {
 	names := make(map[string]string)
 
-	if c.bindings == nil {
+	if c.containers == nil {
 		return names, nil
 	}
 
-	bindingsStorage := c.bindings.ContainerBindings()
-	if bindingsStorage == nil {
+	containersStorage := c.containers.Containers()
+	if containersStorage == nil {
 		return names, nil
 	}
 
-	list, err := bindingsStorage.ListByNode(ctx, domain.SelfNodeId, environment)
+	list, err := observed.ListByNode(ctx, containersStorage, domain.SelfNodeId, environment)
 	if err != nil {
-		return nil, rerrors.Wrap(err, "error listing container bindings")
+		return nil, rerrors.Wrap(err, "error listing observed containers")
 	}
 
-	for _, binding := range list {
-		names[binding.ContainerName] = binding.ServiceName
+	for _, row := range list {
+		if row.ServiceName.Valid {
+			names[row.Name] = row.ServiceName.String
+		}
 	}
 
 	return names, nil

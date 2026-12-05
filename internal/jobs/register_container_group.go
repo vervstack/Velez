@@ -8,14 +8,12 @@ import (
 	"github.com/docker/docker/api/types/container"
 	"go.redsock.ru/rerrors"
 
-	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/docker/dockerutils/network_owner"
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/labels"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
-	"go.vervstack.ru/Velez/internal/storage/postgres/generated/containers_queries"
 )
 
 const (
@@ -260,13 +258,6 @@ func (j *bindSidecarsJob) Do(ctx context.Context) error {
 
 		spec.GetLabels()[labels.Sidecar] = vervConfigLabelEnabled
 
-		payload, ok := j.req.(*velez_api.RegisterContainerTaskPayload)
-		if !ok {
-			return rerrors.New("register sidecar payload has unexpected type")
-		}
-
-		payload.IsSidecar = true
-
 		err = j.dataStorage.TxManager().Execute(func(tx *sql.Tx) error {
 			deploymentId, txErr := CreateBoundDeployment(
 				ctx, j.dataStorage.Deployments().WithTx(tx), spec, j.service.GetServiceId(), domain.SelfNodeId, name,
@@ -275,27 +266,7 @@ func (j *bindSidecarsJob) Do(ctx context.Context) error {
 				return rerrors.Wrap(txErr)
 			}
 
-			nodeId, txErr := j.dataStorage.Nodes().GetOwnNodeId(ctx)
-			if txErr != nil {
-				return rerrors.Wrap(txErr)
-			}
-
-			containersStorage := j.dataStorage.Containers().WithTx(tx)
-			containerParams := containers_queries.InsertObservedContainerParams{
-				NodeID: nodeId, DockerID: info.ID, Name: name, Image: info.Config.Image,
-				Status: info.State.Status, Environment: j.req.GetEnvironment(),
-			}
-
-			txErr = containersStorage.InsertObservedContainer(ctx, containerParams)
-			if txErr != nil {
-				return rerrors.Wrap(txErr)
-			}
-
-			linkParams := containers_queries.SetContainerDeploymentParams{
-				NodeID: nodeId, DockerID: info.ID, DeploymentID: sql.NullInt64{Int64: deploymentId, Valid: true},
-			}
-
-			txErr = containersStorage.SetContainerDeployment(ctx, linkParams)
+			txErr = insertAndLinkObservedContainer(ctx, j.dataStorage, tx, runtime, info, deploymentId, j.req.GetEnvironment())
 			if txErr != nil {
 				return rerrors.Wrap(txErr)
 			}

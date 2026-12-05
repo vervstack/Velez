@@ -135,8 +135,8 @@ func (m *testDeploymentsStorage) ListDeployments(
 
 func (m *testDeploymentsStorage) CreateDeployment(
 	_ context.Context, _ deployments_queries.CreateDeploymentParams,
-) (any, error) {
-	return nil, nil
+) (int64, error) {
+	return 0, nil
 }
 
 func (m *testDeploymentsStorage) CreateSpecification(

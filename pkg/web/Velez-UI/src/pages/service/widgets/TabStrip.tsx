@@ -1,16 +1,18 @@
 import cls from "@/pages/service/widgets/TabStrip.module.css";
-import {ServiceTab, TABS} from "@/pages/service/widgets/tabs.ts";
+import {ServiceTab, TABS, VCN_TABS} from "@/pages/service/widgets/tabs.ts";
 import TabButton from "@/pages/service/widgets/TabButton.tsx";
 
 interface Props {
     activeTab: ServiceTab;
     setActiveTab: (s: ServiceTab) => void;
+    isVcnService: boolean;
 }
 
-export default function TabStrip({activeTab, setActiveTab}: Props) {
+export default function TabStrip({activeTab, setActiveTab, isVcnService}: Props) {
+    const tabs = isVcnService ? VCN_TABS : TABS;
     return (
         <div className={cls.TabStripContainer}>
-            {TABS.map(function renderTab(t) {
+            {tabs.map(function renderTab(t) {
                 return (
                     <TabButton
                         key={t.id}

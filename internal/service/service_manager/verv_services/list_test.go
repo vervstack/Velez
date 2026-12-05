@@ -50,6 +50,12 @@ func (m *testContainerService) ListContainers(
 	return nil, nil
 }
 
+func (m *testContainerService) ListLiveContainers(
+	ctx context.Context, req *velez_api.ListContainers_Request,
+) (*velez_api.ListContainers_Response, error) {
+	return m.ListContainers(ctx, req)
+}
+
 func (m *testContainerService) GetContainer(
 	ctx context.Context,
 	req *velez_api.GetContainer_Request,

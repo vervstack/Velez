@@ -10,7 +10,9 @@ import (
 	"sync"
 	"time"
 
+	"github.com/docker/docker/api/types/container"
 	"github.com/rs/zerolog/log"
+	"github.com/sqlc-dev/pqtype"
 	"go.redsock.ru/rerrors"
 	"golang.org/x/sync/errgroup"
 
@@ -335,7 +337,8 @@ func (d *deployWatcher) linkCreatedContainer(
 	}
 
 	insertParams := containers_queries.InsertObservedContainerParams{
-		NodeID: nodeId, DockerID: info.ID, Name: strings.TrimPrefix(info.Name, "/"),
+		Runtime: pqtype.NullRawMessage{RawMessage: runtimeSnapshot(info), Valid: true},
+		NodeID:  nodeId, DockerID: info.ID, Name: strings.TrimPrefix(info.Name, "/"),
 		Image: info.Config.Image, Status: info.State.Status, Environment: request.GetEnvironment(),
 	}
 
@@ -355,6 +358,18 @@ func (d *deployWatcher) linkCreatedContainer(
 	}
 
 	return nil
+}
+
+func runtimeSnapshot(info container.InspectResponse) []byte {
+	data, err := json.Marshal(containerRuntimeData{
+		Env: inspectEnvironment(info), Labels: inspectLabels(info), CreatedAt: inspectCreatedAt(info),
+		Networks: inspectNetworks(info), Mounts: info.Mounts,
+	})
+	if err != nil {
+		return []byte("{}")
+	}
+
+	return data
 }
 
 // allowDockerSocket reports whether serviceName carries a docker-socket

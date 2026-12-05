@@ -5,7 +5,6 @@ import cls from '@/widgets/service/ServiceHero/ServiceHero.module.css'
 import { useGetServiceAboutQuery, useGetServiceMetricsQuery } from '@/processes/queries/services'
 import { deriveRunnerDisplayName, isGitlabRunnerName } from '@/processes/mappings/runnerDisplay.ts'
 import GitlabIcon from '@/components/base/icons/GitlabIcon.tsx'
-import EnvSwitcher from '@/widgets/service/EnvSwitcher/EnvSwitcher.tsx'
 
 interface ServiceHeroProps {
     serviceName: string
@@ -119,9 +118,6 @@ export default function ServiceHero({serviceName, serviceStatus}: ServiceHeroPro
                         <MetricTile label="Uptime" value={uptime} sub="since last deploy" />
                         <MetricTile label="CPU" value={cpuLabel} sub="avg across pods" barPct={cpuPct} />
                         <MetricTile label="Memory" value={memLabel} sub={memSub} barPct={memPct} />
-                        <div className={cls.EnvTileWrapper}>
-                            <EnvSwitcher serviceName={serviceName} sidecars={about?.sidecars}/>
-                        </div>
                     </div>
                     {isBinary && <BinaryMetricsNotice />}
                 </div>

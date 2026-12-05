@@ -18,7 +18,7 @@ INSERT
 INTO velez.deployments
     (node_id, status, spec_id)
 VALUES ($1, $2, $3)
-RETURNING (id, node_id, created_at, updated_at, status, spec_id)
+RETURNING id
 `
 
 type CreateDeploymentParams struct {
@@ -27,11 +27,11 @@ type CreateDeploymentParams struct {
 	SpecID int64
 }
 
-func (q *Queries) CreateDeployment(ctx context.Context, arg CreateDeploymentParams) (interface{}, error) {
+func (q *Queries) CreateDeployment(ctx context.Context, arg CreateDeploymentParams) (int64, error) {
 	row := q.db.QueryRowContext(ctx, createDeployment, arg.NodeID, arg.Status, arg.SpecID)
-	var column_1 interface{}
-	err := row.Scan(&column_1)
-	return column_1, err
+	var id int64
+	err := row.Scan(&id)
+	return id, err
 }
 
 const createSpecification = `-- name: CreateSpecification :one

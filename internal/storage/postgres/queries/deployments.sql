@@ -8,7 +8,7 @@ INSERT
 INTO velez.deployments
     (node_id, status, spec_id)
 VALUES ($1, $2, $3)
-RETURNING (id, node_id, created_at, updated_at, status, spec_id);
+RETURNING id;
 
 -- name: GetSpecificationById :one
 SELECT id,

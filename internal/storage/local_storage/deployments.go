@@ -117,7 +117,7 @@ func (d *deployments) GetSpecificationById(
 func (d *deployments) CreateDeployment(
 	ctx context.Context,
 	arg deployments_queries.CreateDeploymentParams,
-) (any, error) {
+) (int64, error) {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 
@@ -348,7 +348,7 @@ func (d *deployments) resolveSpecFromContainer(
 func (d *deployments) createDeploymentLocked(
 	_ context.Context,
 	arg deployments_queries.CreateDeploymentParams,
-) (any, error) {
+) (int64, error) {
 	d.nextDeploymentId++
 
 	now := time.Now()
@@ -403,7 +403,7 @@ type deploymentsLockedQuerier deployments
 func (q *deploymentsLockedQuerier) CreateDeployment(
 	ctx context.Context,
 	arg deployments_queries.CreateDeploymentParams,
-) (any, error) {
+) (int64, error) {
 	return (*deployments)(q).createDeploymentLocked(ctx, arg)
 }
 

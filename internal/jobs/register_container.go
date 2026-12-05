@@ -12,6 +12,7 @@ import (
 
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/api/types/mount"
+	"github.com/docker/docker/api/types/network"
 	"github.com/sqlc-dev/pqtype"
 	"go.redsock.ru/rerrors"
 
@@ -775,7 +776,7 @@ func (j *bindExistingContainerJob) Do(ctx context.Context) error {
 			return rerrors.Wrap(txErr)
 		}
 
-		txErr = insertAndLinkObservedContainer(ctx, j.dataStorage, tx, info, deploymentId, j.req.GetEnvironment())
+		txErr = insertAndLinkObservedContainer(ctx, j.dataStorage, tx, runtime, info, deploymentId, j.req.GetEnvironment())
 		if txErr != nil {
 			return rerrors.Wrap(txErr)
 		}
@@ -843,28 +844,17 @@ func CreateBoundDeployment(
 		SpecID: specId,
 	}
 
-	deploymentResult, err := deployments.CreateDeployment(ctx, deploymentParams)
+	deploymentId, err := deployments.CreateDeployment(ctx, deploymentParams)
 	if err != nil {
 		return 0, rerrors.Wrap(err, "error creating deployment")
-	}
-
-	deploymentId, ok := deploymentResult.(int64)
-	if !ok {
-		deploymentIdInt, isInt := deploymentResult.(int)
-
-		if !isInt {
-			return 0, rerrors.New("deployment insert returned unexpected id")
-		}
-
-		deploymentId = int64(deploymentIdInt)
 	}
 
 	return deploymentId, nil
 }
 
 func insertAndLinkObservedContainer(
-	ctx context.Context, dataStorage storage.Storage, tx *sql.Tx, info container.InspectResponse,
-	deploymentId int64, environment string,
+	ctx context.Context, dataStorage storage.Storage, tx *sql.Tx, runtime container_runtime.ContainerRuntime,
+	info container.InspectResponse, deploymentId int64, environment string,
 ) error {
 	nodeId, err := dataStorage.Nodes().GetOwnNodeId(ctx)
 	if err != nil {
@@ -884,8 +874,41 @@ func insertAndLinkObservedContainer(
 		containersStorage = containersStorage.WithTx(tx)
 	}
 
+	summaries, err := runtime.ListAllContainers(ctx, 0)
+	if err != nil {
+		return rerrors.Wrap(err, "error listing container runtime data")
+	}
+
+	var ports []container.Port
+
+	for _, summary := range summaries {
+		if summary.ID == info.ID {
+			ports = summary.Ports
+
+			break
+		}
+	}
+
+	runtimeSnapshot := struct {
+		Env       []string                             `json:"env"`
+		Labels    map[string]string                    `json:"labels"`
+		CreatedAt string                               `json:"created_at"`
+		Ports     []container.Port                     `json:"ports"`
+		Networks  map[string]*network.EndpointSettings `json:"networks"`
+		Mounts    []container.MountPoint               `json:"mounts"`
+	}{Env: info.Config.Env, Labels: info.Config.Labels, CreatedAt: info.Created, Ports: ports, Mounts: info.Mounts}
+	if info.NetworkSettings != nil {
+		runtimeSnapshot.Networks = info.NetworkSettings.Networks
+	}
+
+	runtimeData, err := json.Marshal(runtimeSnapshot)
+	if err != nil {
+		return rerrors.Wrap(err, "error marshaling container runtime data")
+	}
+
 	params := containers_queries.InsertObservedContainerParams{
-		NodeID: nodeId, DockerID: info.ID, Name: strings.TrimPrefix(info.Name, "/"),
+		Runtime: pqtype.NullRawMessage{RawMessage: runtimeData, Valid: true},
+		NodeID:  nodeId, DockerID: info.ID, Name: strings.TrimPrefix(info.Name, "/"),
 		Image: info.Config.Image, Status: info.State.Status, Environment: environment,
 	}
 

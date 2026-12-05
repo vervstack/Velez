@@ -1066,13 +1066,13 @@ func (f *fakeDeploymentsStorage) CreateSpecification(
 
 func (f *fakeDeploymentsStorage) CreateDeployment(
 	_ context.Context, arg deployments_queries.CreateDeploymentParams,
-) (any, error) {
+) (int64, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 
 	f.createDeploymentCalledWith = append(f.createDeploymentCalledWith, arg)
 
-	return nil, f.createDeploymentErr
+	return 0, f.createDeploymentErr
 }
 
 func (f *fakeDeploymentsStorage) GetSpecificationById(
@@ -1488,6 +1488,12 @@ func (f *fakeContainerService) ListContainers(
 	_ context.Context, _ *velez_api.ListContainers_Request,
 ) (*velez_api.ListContainers_Response, error) {
 	return &velez_api.ListContainers_Response{}, nil
+}
+
+func (f *fakeContainerService) ListLiveContainers(
+	ctx context.Context, req *velez_api.ListContainers_Request,
+) (*velez_api.ListContainers_Response, error) {
+	return f.ListContainers(ctx, req)
 }
 
 func (f *fakeContainerService) GetContainer(

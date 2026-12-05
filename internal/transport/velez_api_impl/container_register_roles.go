@@ -35,7 +35,7 @@ func (impl *Impl) resolveRegisterRoles(
 
 	listReq := &velez_api.ListContainers_Request{Environment: req.GetEnvironment()}
 
-	list, err := impl.smerdService.ListContainers(ctx, listReq)
+	list, err := impl.smerdService.ListLiveContainers(ctx, listReq)
 	if err != nil {
 		return registerRoles{}, rerrors.Wrap(err, "error listing containers")
 	}

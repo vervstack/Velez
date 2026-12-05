@@ -12,8 +12,6 @@ import ResourcesSection from "@/widgets/service/ResourcesSection/ResourcesSectio
 import ServiceGraph from "@/widgets/service/ServiceGraph/ServiceGraph.tsx";
 import DeploymentHistory from "@/widgets/service/DeploymentHistory/DeploymentHistory.tsx";
 import Vervonomicon from "@/widgets/service/Vervonomicon/Vervonomicon.tsx";
-import {useListVcnNetworksQuery} from "@/processes/queries/vcn.ts";
-import VcnNetworkDetails from "@/pages/vcn/components/VcnNetworkDetails/VcnNetworkDetails.tsx";
 import S3Credentials from "@/widgets/S3Credentials/S3Credentials.tsx";
 
 interface Props {
@@ -25,8 +23,6 @@ export default function ServiceOverviewTab({serviceName}: Props) {
     const deploymentsQuery = ListDeploymentsByServiceNameQuery(serviceName);
     const aboutQuery = useGetServiceAboutQuery(serviceName);
 
-    const networksQuery = useListVcnNetworksQuery();
-    const network = networksQuery.data?.find(item => item.serviceName === serviceName);
     const service = serviceQuery.data;
     const deployments = deploymentsQuery.data?.deployments || [];
     const s3InstanceName = s3InstanceNameOf(serviceName);
@@ -45,7 +41,6 @@ export default function ServiceOverviewTab({serviceName}: Props) {
             </div>
 
             <ResourcesSection serviceName={serviceName}/>
-            {network?.id && <VcnNetworkDetails networkId={network.id}/>}
             {s3InstanceName && <S3Credentials key={s3InstanceName} instanceName={s3InstanceName}/>}
             <ServiceGraph serviceName={serviceName} sidecars={aboutQuery.data?.sidecars}/>
             <DeploymentHistory

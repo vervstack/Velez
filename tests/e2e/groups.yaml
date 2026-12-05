@@ -17,7 +17,7 @@ groups:
   - name: cluster_lifecycle
     run: "^Test_ClusterLifecycle$"
   - name: statefull
-    run: "^(Test_EnableStatefull_BackfillsLabeledContainers|Test_Reconcile_RunningContainerWithOnlyFailedDeployment_GetsRunningDeployment\
+    run: "^(Test_ContainersInventoryObservedRow|Test_EnableStatefull_BackfillsLabeledContainers|Test_Reconcile_RunningContainerWithOnlyFailedDeployment_GetsRunningDeployment\
         |Test_NetworkGroup_ListMarksSidecarOwner|Test_NetworkGroup_RegisterSingleMode\
         |Test_NetworkGroup_RegisterClusterMode|Test_NetworkGroup_RegisterSidecarIsRefused\
         |Test_NetworkGroup_PartialGroupAdoptsNewSidecar|Test_NetworkGroup_UpgradeReattachesSidecar\

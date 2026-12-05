@@ -2,6 +2,7 @@ import {keepPreviousData, useMutation, useQuery} from '@tanstack/react-query'
 
 import {
     ContainerFilter,
+    ContainerFilterField,
     FinishOnboardingRequest,
     PreviewRegisterContainerRequest,
     RegisterContainerRequest,
@@ -13,6 +14,10 @@ export const CONTAINERS_QUERY_KEY = ['containers'] as const
 export const CONTAINER_QUERY_KEY = ['container'] as const
 export const IMAGE_VERSIONS_QUERY_KEY = ['image-versions'] as const
 export const REGISTER_PREVIEW_QUERY_KEY = ['register-preview'] as const
+
+export function serviceContainerFilter(serviceName: string): ContainerFilter[] {
+    return [{field: ContainerFilterField.service, value: serviceName}]
+}
 
 const REGISTER_PREVIEW_DEBOUNCE_MS = 300
 

@@ -52,6 +52,9 @@ type ContainerService interface {
 	DropSmerds(ctx context.Context, req *velez_api.DropSmerd_Request) (*velez_api.DropSmerd_Response, error)
 	InspectSmerd(ctx context.Context, environment, contID string) (*velez_api.Smerd, error)
 	ListContainers(ctx context.Context, req *velez_api.ListContainers_Request) (*velez_api.ListContainers_Response, error)
+	ListLiveContainers(
+		ctx context.Context, req *velez_api.ListContainers_Request,
+	) (*velez_api.ListContainers_Response, error)
 	GetContainer(ctx context.Context, req *velez_api.GetContainer_Request) (*velez_api.DockerContainer, error)
 	WatchContainerLogs(
 		ctx context.Context,

@@ -116,7 +116,7 @@ func (j *registerGarageJob) Do(ctx context.Context) error {
 	login := garageCredentials{token: token, rpcSecret: rpcSecret}
 
 	if j.storage.IsStatefull() {
-		return j.bind(ctx, info, login)
+		return j.bind(ctx, runtime, info, login)
 	}
 
 	j.adoptionMu.Lock()
@@ -461,7 +461,10 @@ func waitForReplacementGarage(ctx context.Context, runtime container_runtime.Con
 	}
 }
 
-func (j *registerGarageJob) bind(ctx context.Context, info container.InspectResponse, login garageCredentials) error {
+func (j *registerGarageJob) bind(
+	ctx context.Context, runtime container_runtime.ContainerRuntime,
+	info container.InspectResponse, login garageCredentials,
+) error {
 	serviceName := j.payload.GetServiceName()
 	extraLabels := map[string]string{
 		labels.S3InstanceLabel:    j.payload.GetS3InstanceName(),
@@ -493,7 +496,7 @@ func (j *registerGarageJob) bind(ctx context.Context, info container.InspectResp
 			return rerrors.Wrap(txErr)
 		}
 
-		txErr = insertAndLinkObservedContainer(ctx, j.storage, tx, info, deploymentId, j.payload.GetEnvironment())
+		txErr = insertAndLinkObservedContainer(ctx, j.storage, tx, runtime, info, deploymentId, j.payload.GetEnvironment())
 		if txErr != nil {
 			return rerrors.Wrap(txErr)
 		}

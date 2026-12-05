@@ -49,21 +49,31 @@ func NewContainersHeartbeat(
 
 func (c *containersHeartbeat) Start(ctx context.Context) {
 	c.starter.Do(func() {
-		if !c.state.IsStatefull() {
-			return
+		var nodeID *int32
+
+		run := func() {
+			if !c.state.IsStatefull() {
+				return
+			}
+
+			if nodeID == nil {
+				resolvedNodeID, err := c.state.Nodes().GetOwnNodeId(ctx)
+				if err != nil {
+					log.Error().Err(err).Msg("error resolving containers heartbeat node")
+
+					return
+				}
+
+				nodeID = &resolvedNodeID
+			}
+
+			err := c.heartbeat(ctx, *nodeID)
+			if err != nil {
+				log.Error().Err(err).Msg("error running containers heartbeat")
+			}
 		}
 
-		nodeID, err := c.state.Nodes().GetOwnNodeId(ctx)
-		if err != nil {
-			log.Error().Err(err).Msg("error resolving containers heartbeat node")
-
-			return
-		}
-
-		err = c.heartbeat(ctx, nodeID)
-		if err != nil {
-			log.Error().Err(err).Msg("error running containers heartbeat")
-		}
+		run()
 
 		for {
 			select {
@@ -72,10 +82,7 @@ func (c *containersHeartbeat) Start(ctx context.Context) {
 			case <-ctx.Done():
 				return
 			case <-c.ticker.C:
-				err = c.heartbeat(ctx, nodeID)
-				if err != nil {
-					log.Error().Err(err).Msg("error running containers heartbeat")
-				}
+				run()
 			}
 		}
 	})
@@ -147,7 +154,9 @@ func (c *containersHeartbeat) observeEnvironments(
 
 			err = c.observeContainer(ctx, nodeID, summary, runtime, knownByID, containersStorage)
 			if err != nil {
-				return nil, rerrors.Wrap(err)
+				log.Error().Err(err).Str("container_id", summary.ID).Msg("error observing container heartbeat")
+
+				continue
 			}
 		}
 	}
@@ -185,14 +194,7 @@ func (c *containersHeartbeat) observeContainer(
 	data := pqtype.NullRawMessage{RawMessage: runtimeData, Valid: true}
 
 	if previous, exists := knownByID[summary.ID]; exists {
-		var previousRuntime containerRuntimeData
-
-		err = json.Unmarshal(previous.Runtime.RawMessage, &previousRuntime)
-		if err != nil {
-			return rerrors.Wrap(err, "error unmarshaling previous container runtime data")
-		}
-
-		if previous.Status == summary.State && reflect.DeepEqual(previousRuntime, runtimeSnapshot) {
+		if !isObservedChanged(previous, summary.State, runtimeSnapshot) {
 			return nil
 		}
 
@@ -266,4 +268,21 @@ func inspectNetworks(info container.InspectResponse) map[string]*network.Endpoin
 	}
 
 	return info.NetworkSettings.Networks
+}
+
+func isObservedChanged(
+	previous containers_queries.ListContainersByNodeRow, state string, snapshot containerRuntimeData,
+) bool {
+	if previous.Status != state || !previous.Runtime.Valid || len(previous.Runtime.RawMessage) == 0 {
+		return true
+	}
+
+	var previousRuntime containerRuntimeData
+
+	err := json.Unmarshal(previous.Runtime.RawMessage, &previousRuntime)
+	if err != nil {
+		return true
+	}
+
+	return !reflect.DeepEqual(previousRuntime, snapshot)
 }

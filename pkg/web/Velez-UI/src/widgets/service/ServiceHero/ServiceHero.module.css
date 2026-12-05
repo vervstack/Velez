@@ -142,12 +142,6 @@
     gap: 0.875rem;
 }
 
-.EnvTileWrapper {
-    display: flex;
-    align-items: stretch;
-    grid-column: span 4;
-}
-
 .BinaryNoticeWrapper {
     position: absolute;
     inset: 0;

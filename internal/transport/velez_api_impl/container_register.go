@@ -12,6 +12,7 @@ import (
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/jobs"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
+	"go.vervstack.ru/Velez/internal/storage/environments"
 )
 
 func (impl *Impl) RegisterContainer(
@@ -80,6 +81,10 @@ func (impl *Impl) RegisterContainer(
 		Ports:           req.GetPorts(),
 
 		IsElevatedAccessAllowed: req.GetIsElevatedAccessAllowed(),
+	}
+
+	if payload.GetEnvironment() == "" {
+		payload.Environment = environments.DefaultEnvironmentName
 	}
 
 	payload.ImageTag = req.ImageTag

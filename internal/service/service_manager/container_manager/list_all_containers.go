@@ -15,6 +15,7 @@ import (
 	"go.vervstack.ru/Velez/internal/clients/node_clients/docker/dockerutils/parser"
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/labels"
+	"go.vervstack.ru/Velez/internal/storage/environments"
 	"go.vervstack.ru/Velez/internal/storage/postgres/generated/containers_queries"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -33,6 +34,12 @@ func (c *ContainerServiceImpl) ListContainers(
 		return c.listClusterContainers(ctx, req)
 	}
 
+	return c.ListLiveContainers(ctx, req)
+}
+
+func (c *ContainerServiceImpl) ListLiveContainers(
+	ctx context.Context, req *velez_api.ListContainers_Request,
+) (*velez_api.ListContainers_Response, error) {
 	runtime, err := c.runtimes.Runtime(ctx, req.GetEnvironment())
 	if err != nil {
 		return nil, errors.Wrap(err, "error resolving environment")
@@ -115,7 +122,12 @@ func (c *ContainerServiceImpl) ListContainers(
 func (c *ContainerServiceImpl) listClusterContainers(
 	ctx context.Context, req *velez_api.ListContainers_Request,
 ) (*velez_api.ListContainers_Response, error) {
-	rows, err := c.containers.Containers().ListObservedContainers(ctx, req.GetEnvironment())
+	environment := req.GetEnvironment()
+	if environment == "" {
+		environment = environments.DefaultEnvironmentName
+	}
+
+	rows, err := c.containers.Containers().ListObservedContainers(ctx, environment)
 	if err != nil {
 		return nil, errors.Wrap(err, "error listing observed containers")
 	}

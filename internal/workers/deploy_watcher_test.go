@@ -209,8 +209,8 @@ func (s *stubDeploymentsStorage) CreateSpecification(
 
 func (s *stubDeploymentsStorage) CreateDeployment(
 	_ context.Context, _ deployments_queries.CreateDeploymentParams,
-) (any, error) {
-	return nil, nil
+) (int64, error) {
+	return 0, nil
 }
 
 func (s *stubDeploymentsStorage) List(

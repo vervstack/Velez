@@ -31,7 +31,9 @@ func (q *Queries) DeleteMissingContainers(ctx context.Context, arg DeleteMissing
 const insertObservedContainer = `-- name: InsertObservedContainer :exec
 INSERT INTO velez.containers (node_id, docker_id, name, image, status, environment, runtime)
 VALUES ($1, $2, $3, $4, $5, $6, $7)
-ON CONFLICT (node_id, docker_id) DO NOTHING
+ON CONFLICT (node_id, docker_id) DO UPDATE SET
+    environment = EXCLUDED.environment,
+    runtime = COALESCE(velez.containers.runtime, EXCLUDED.runtime)
 `
 
 type InsertObservedContainerParams struct {

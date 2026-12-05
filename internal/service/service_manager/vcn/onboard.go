@@ -3,12 +3,15 @@ package vcn
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"maps"
 	"strings"
 	"time"
 
 	"github.com/docker/docker/api/types/container"
+	"github.com/docker/docker/api/types/network"
 	"github.com/lib/pq"
+	"github.com/sqlc-dev/pqtype"
 	"go.redsock.ru/rerrors"
 
 	"go.vervstack.ru/Velez/internal/clients/cluster_clients/headscale"
@@ -234,8 +237,27 @@ func (s *Service) bindHeadscale(
 		}
 
 		containersStorage := s.storage.Containers().WithTx(tx)
+		runtimeSnapshot := struct {
+			Env       []string                             `json:"env"`
+			Labels    map[string]string                    `json:"labels"`
+			CreatedAt string                               `json:"created_at"`
+			Ports     []container.Port                     `json:"ports"`
+			Networks  map[string]*network.EndpointSettings `json:"networks"`
+			Mounts    []container.MountPoint               `json:"mounts"`
+		}{Env: info.Config.Env, Labels: info.Config.Labels, CreatedAt: info.Created, Mounts: info.Mounts}
+
+		if info.NetworkSettings != nil {
+			runtimeSnapshot.Networks = info.NetworkSettings.Networks
+		}
+
+		runtimeData, txErr := json.Marshal(runtimeSnapshot)
+		if txErr != nil {
+			return rerrors.Wrap(txErr, "error marshaling onboarded container runtime data")
+		}
+
 		containerParams := containers_queries.InsertObservedContainerParams{
-			NodeID: nodeId, DockerID: info.ID, Name: spec.GetName(), Image: info.Config.Image,
+			Runtime: pqtype.NullRawMessage{RawMessage: runtimeData, Valid: true},
+			NodeID:  nodeId, DockerID: info.ID, Name: spec.GetName(), Image: info.Config.Image,
 			Status: info.State.Status, Environment: environments.DefaultEnvironmentName,
 		}
 

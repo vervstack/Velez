@@ -11,8 +11,6 @@ export const DEFAULT_ENVIRONMENT_NAME = "PROD";
 //
 // NOTE: this is unrelated to `ServiceEnvironment`
 // (src/model/service_page/ServicePageModel.ts), which is a per-service
-// dashboard status concept backing the local EnvSwitcher widget
-// (src/widgets/service/EnvSwitcher/EnvSwitcher.tsx). Do not merge the two.
 export interface EnvironmentStore {
     environments: Environment[];
     selectedEnvironment: string;

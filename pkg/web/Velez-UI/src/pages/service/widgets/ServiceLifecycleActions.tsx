@@ -1,3 +1,4 @@
+import {useListVcnNetworksQuery} from "@/processes/queries/vcn.ts";
 import {useNavigate} from "react-router-dom";
 
 import cls from "@/pages/service/widgets/ServiceLifecycleActions.module.css";
@@ -32,6 +33,8 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
     const deploymentsQuery = ListDeploymentsByServiceNameQuery(serviceName);
     const {isInFlight} = useUpgradeProgress(serviceName);
     const isConnectingTailscale = useIsConnectServicePending(serviceName)
+    const networksQuery = useListVcnNetworksQuery();
+    const isVcnService = networksQuery.data?.some(network => network.serviceName === serviceName) ?? false;
     const isWebServer = serviceQuery.data?.labels?.includes(WEBSERVER_LABEL) ?? false;
     const reloadWebServer = useReloadWebServerMutation();
 
@@ -143,9 +146,9 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
 
             <ServiceProxyButton serviceName={serviceName}/>
 
-            <Button onClick={openTailscaleDialog} disabled={isInFlight || isConnectingTailscale}>
-                Tailscale
-            </Button>
+            {!isVcnService && !networksQuery.isPending && <Button onClick={openTailscaleDialog} disabled={isInFlight || isConnectingTailscale}>
+                VCN
+            </Button>}
 
             <Button variant="danger" onClick={openRemoveDialog} disabled={isInFlight}>
                 ✕ Remove

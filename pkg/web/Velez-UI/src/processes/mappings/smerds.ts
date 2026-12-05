@@ -16,7 +16,7 @@ export interface AppData {
     version: string;
 }
 
-export type ServiceIconKind = 'gitlab' | 'postgres' | 's3' | 'dind';
+export type ServiceIconKind = 'gitlab' | 'postgres' | 's3' | 'dind' | 'headscale';
 
 export interface ServiceListItem {
     name: string;

@@ -1,4 +1,3 @@
-import CollapsibleListSection from "@/components/CollapsibleListSection/CollapsibleListSection.tsx"
 import {useMemo} from 'react'
 
 import {useGetServiceResourcesQuery, useGetVervonomiconQuery} from '@/processes/queries/services'
@@ -25,11 +24,9 @@ export default function ResourcesSection({serviceName}: ResourcesSectionProps) {
 
     return (
         <div className={cls.ResourcesSectionContainer}>
-            <CollapsibleListSection title="Resources" subtitle="External dependencies attached to this service" items={mergedResources}
-                searchableText={resource => `${resource.name} ${resource.type} ${resource.status}`}
-                emptyMessage="No resources configured"
-                renderList={items => <div className={cls.Grid}>{items}</div>}
-                renderItem={resource => <ResourceCard key={resource.name} resource={resource}/>}/>
+            <div className={cls.HeaderWrapper}><h2 className={cls.Title}>Resources</h2><p className={cls.Subtitle}>External dependencies attached to this service</p></div>
+            {mergedResources.length === 0 ? <p className={cls.Empty}>No resources configured</p> :
+                <div className={cls.Grid}>{mergedResources.map(resource => <ResourceCard key={resource.name} resource={resource}/>)}</div>}
         </div>
     )
 }

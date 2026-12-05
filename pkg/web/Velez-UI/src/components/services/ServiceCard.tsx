@@ -1,3 +1,4 @@
+import HeadscaleIcon from '@/assets/icons/services/headscale.svg';
 import cls from '@/components/services/ServiceCard.module.css';
 import serviceCls from '@/components/service/ServiceCard.module.css';
 import StatusDot from '@/components/base/StatusDot';
@@ -16,6 +17,7 @@ const SERVICE_ICONS: Record<ServiceIconKind, React.ComponentType<{ className?: s
     postgres: PostgresIcon,
     s3: S3Icon,
     dind: DindIcon,
+    headscale: HeadscaleServiceIcon,
 };
 
 interface ServiceCardProps {
@@ -104,4 +106,8 @@ export default function ServiceCard({ service, onOpen, onDeploy }: ServiceCardPr
             </div>
         </div>
     );
+}
+
+function HeadscaleServiceIcon({className}: {className?: string}) {
+    return <img className={className} src={HeadscaleIcon} alt=""/>;
 }

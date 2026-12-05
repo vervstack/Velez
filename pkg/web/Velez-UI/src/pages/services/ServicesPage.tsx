@@ -1,3 +1,4 @@
+import {useListVcnNetworksQuery} from "@/processes/queries/vcn.ts";
 import { useMemo, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Toggle } from '@vervstack/chures';
@@ -83,6 +84,7 @@ export default function ServicesPage() {
     useInvalidateOnDialogClose(SERVICES_QUERY_KEY);
 
     const servicesQuery = useListServicesQuery(includeInternal);
+    const networksQuery = useListVcnNetworksQuery();
     useEffect(() => {
         if (servicesQuery.error) toaster.catchGrpc(servicesQuery.error);
     }, [servicesQuery.error]);
@@ -109,9 +111,12 @@ export default function ServicesPage() {
     const services: ServiceListItem[] = useMemo(function computeServices() {
         const smerds = smerdsQuery.data?.smerds ?? [];
         return (servicesQuery.data?.services ?? []).map(function toItem(s) {
-            return mapServiceToListItem(s, smerds);
+            const item = mapServiceToListItem(s, smerds);
+            return networksQuery.data?.some(network => network.serviceName === item.name)
+                ? {...item, subtitle: "VCN", icon: "headscale" as const}
+                : item;
         });
-    }, [servicesQuery.data, smerdsQuery.data]);
+    }, [servicesQuery.data, smerdsQuery.data, networksQuery.data]);
 
     const provisioningTasks = servicesQuery.data?.provisioning;
 

@@ -1,3 +1,5 @@
+import {useNavigate} from "react-router-dom"
+import {Routes} from "@/app/router/Routes.ts"
 import {Button, ConfirmDialog} from "@vervstack/chures"
 
 import type {VcnNetwork} from "@/app/api/velez/verv_closed_network.pb"
@@ -13,6 +15,7 @@ interface Props {
 }
 
 export default function VcnNetworkRow({network, onOpen}: Props) {
+    const navigate = useNavigate()
     const {OpenDialog, CloseDialog, LockClosing, UnlockClosing} = useDialog()
     const toaster = useToaster()
     const networkId = network.id ?? ""
@@ -21,10 +24,6 @@ export default function VcnNetworkRow({network, onOpen}: Props) {
     const dropNetwork = useDropVcnNetworkMutation()
     const isUnavailable = !networkId || detailsQuery.isError
     const isChecking = !isUnavailable && detailsQuery.isPending
-
-    function handleOpen() {
-        onOpen(networkId)
-    }
 
     function handleRetry() {
         detailsQuery.refetch()
@@ -86,9 +85,7 @@ export default function VcnNetworkRow({network, onOpen}: Props) {
                 {isUnavailable && networkId && (
                     <Button onClick={handleRetry} disabled={detailsQuery.isFetching}>Retry</Button>
                 )}
-                <Button onClick={handleOpen} disabled={!networkId} aria-label={`View details for ${name}`}>
-                    Details
-                </Button>
+                <Button onClick={() => network.serviceName ? navigate(`${Routes.Service}/${encodeURIComponent(network.serviceName)}`) : onOpen(networkId)} disabled={!networkId} aria-label={`View details for ${name}`}>Details</Button>
                 <Button
                     variant="danger"
                     onClick={handleDrop}

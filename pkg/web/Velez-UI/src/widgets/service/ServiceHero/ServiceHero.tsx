@@ -1,3 +1,5 @@
+import HeadscaleIcon from '@/assets/icons/services/headscale.svg'
+import {useListVcnNetworksQuery} from '@/processes/queries/vcn.ts'
 import cls from '@/widgets/service/ServiceHero/ServiceHero.module.css'
 
 import { useGetServiceAboutQuery, useGetServiceMetricsQuery } from '@/processes/queries/services'
@@ -61,7 +63,10 @@ function MetricTile({ label, value, sub, barPct }: MetricTileProps) {
 }
 
 export default function ServiceHero({serviceName, serviceStatus}: ServiceHeroProps) {
-    const {data: about} = useGetServiceAboutQuery(serviceName)
+    const aboutQuery = useGetServiceAboutQuery(serviceName)
+    const {data: about} = aboutQuery
+    const networksQuery = useListVcnNetworksQuery()
+    const network = networksQuery.data?.find(item => item.serviceName === serviceName)
     const {data: metrics} = useGetServiceMetricsQuery(serviceName)
 
     const replicas = metrics?.replicas ?? '—'
@@ -78,7 +83,7 @@ export default function ServiceHero({serviceName, serviceStatus}: ServiceHeroPro
     const cpuPct = cpu
     const memPct = memMax > 0 ? (mem / memMax) * 100 : 0
 
-    const displayName = about?.originalName || deriveRunnerDisplayName(serviceName)
+    const displayName = network?.name || about?.originalName || deriveRunnerDisplayName(serviceName)
     const description = about?.description || 'No description available.'
     const serviceType = about?.type || '—'
     const team = about?.team || '—'
@@ -92,7 +97,8 @@ export default function ServiceHero({serviceName, serviceStatus}: ServiceHeroPro
                 <div className={cls.NameRow}>
                     <span className={`${cls.StatusDot} ${statusDotClass(serviceStatus)}`} />
                     {isGitlabRunnerName(serviceName) && <GitlabIcon className={cls.HeroIcon} />}
-                    <h1 className={cls.ServiceName}>{displayName}</h1>
+                    {network && <img className={cls.HeroIcon} src={HeadscaleIcon} alt=""/>}
+                    <h1 className={cls.ServiceName}>{aboutQuery.isLoading || networksQuery.isLoading ? "" : displayName}</h1>
                     <span className={cls.TagCyan}>{serviceType}</span>
                     <span className={cls.Tag}>team · {team}</span>
                     {env && <span className={cls.Tag}>env · {env}</span>}

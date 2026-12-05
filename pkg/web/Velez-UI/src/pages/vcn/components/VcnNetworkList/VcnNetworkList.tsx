@@ -4,11 +4,7 @@ import VcnNetworkRow from "@/pages/vcn/components/VcnNetworkRow/VcnNetworkRow.ts
 import {useListVcnNetworksQuery} from "@/processes/queries/vcn.ts"
 import cls from "@/pages/vcn/components/VcnNetworkList/VcnNetworkList.module.css"
 
-interface Props {
-    onOpen: (networkId: string) => void
-}
-
-export default function VcnNetworkList({onOpen}: Props) {
+export default function VcnNetworkList({onOpen}: {onOpen: (networkId: string) => void}) {
     const networksQuery = useListVcnNetworksQuery()
     const networks = networksQuery.data ?? []
 

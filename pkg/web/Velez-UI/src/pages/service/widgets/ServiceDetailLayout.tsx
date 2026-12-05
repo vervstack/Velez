@@ -9,7 +9,6 @@ import {GetServiceByNameQuery} from "@/processes/queries/services.ts";
 import QueryErrorState from "@/components/complex/QueryErrorState/QueryErrorState.tsx";
 import {ServiceTab} from "@/pages/service/widgets/tabs.ts";
 import TabStrip from "@/pages/service/widgets/TabStrip.tsx";
-import ServiceTagsStrip from "@/pages/service/widgets/ServiceTagsStrip.tsx";
 import ServiceOverviewTab from "@/pages/service/widgets/ServiceOverviewTab.tsx";
 import ServicePageSkeleton from "@/pages/service/widgets/ServicePageSkeleton.tsx";
 import ServiceComingSoon from "@/pages/service/widgets/ServiceComingSoon.tsx";
@@ -80,12 +79,8 @@ export default function ServiceDetailLayout({serviceName, headerActions, extraCo
         <div className={cls.ServiceDetailLayoutContainer}>
             <div className={cls.ServicePageContentWrapper}>
                 <div className={cls.PageActionsRow}>
-                    <ServiceTagsStrip serviceName={serviceName}/>
-                    {headerActions}
-                </div>
-
-                <div className={cls.TabsRow}>
                     <TabStrip activeTab={activeTab} setActiveTab={setActiveTab}/>
+                    {headerActions}
                 </div>
 
                 {activeTab === 'overview'

@@ -68,3 +68,8 @@
     color: #3a3a52;
     flex-shrink: 0;
 }
+
+.Title {
+    font-size: 1rem;
+    margin: 0 0 0.5rem;
+}

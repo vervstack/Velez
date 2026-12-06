@@ -45,6 +45,12 @@ afterEach(() => {
 })
 
 describe("ServiceOverviewTab", () => {
+    it("shows metrics and access placeholders", () => {
+        renderTab("postgres_main")
+        expect(screen.getByText("Metrics — coming soon")).toBeTruthy()
+        expect(screen.getByText("Access — coming soon")).toBeTruthy()
+    })
+
     it("shows history availability outside cluster mode", () => {
         renderTab("postgres_main")
         expect(screen.getByText("History")).toBeTruthy()

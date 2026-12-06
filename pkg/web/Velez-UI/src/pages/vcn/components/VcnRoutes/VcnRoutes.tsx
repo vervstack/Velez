@@ -50,7 +50,7 @@ export default function VcnRoutes({networkId}: Props) {
 
         return (
             <tr key={id || `${nodeId}:${prefix}`}>
-                <th scope="row">{prefix || "—"}</th>
+                <th className={cls.Mono} scope="row">{prefix || "—"}</th>
                 <td>{nodeName || nodeId || "—"}</td>
                 <td>{isAdvertised ? "Yes" : "No"}</td>
                 <td>
@@ -111,7 +111,7 @@ export default function VcnRoutes({networkId}: Props) {
     }
 
     return (
-        <section className={cls.SectionContainer} aria-label="Routes">
+        <section className={`${cls.SectionContainer} ${cls.Panel}`} aria-label="Routes">
             <h2 className={cls.Title}>Routes</h2>
             {renderMutationError()}
             {renderContent()}

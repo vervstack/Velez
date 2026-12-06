@@ -3,65 +3,107 @@
     flex-direction: column;
     gap: 0.75rem;
     min-width: 0;
+}
 
-    & .Title {
-        margin: 0;
-        font-size: 1.125rem;
-        font-weight: 600;
+.Panel {
+    padding: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg2);
+    font-family: var(--font-sans);
+}
+
+.Toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.Title {
+    margin: 0;
+    color: var(--fg);
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.FormWrapper {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 0.75rem;
+}
+
+.TableWrapper {
+    overflow-x: auto;
+}
+
+.Table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-family: var(--font-sans);
+
+    & :is(th, td) {
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--border-s);
     }
 
-    & .FormWrapper {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: flex-start;
-        gap: 0.75rem;
-    }
-
-    & .TableWrapper {
-        overflow-x: auto;
-    }
-
-    & .Table {
-        width: 100%;
-        border: 0.0625rem solid var(--border);
-        border-collapse: collapse;
-        background: var(--bg2);
-        text-align: left;
-
-        & :is(th, td) {
-            padding: 0.75rem 1rem;
-            border-bottom: 0.0625rem solid var(--border);
-        }
-
-        & thead {
-            color: var(--fg-dim);
-            font-size: 0.8125rem;
-        }
-    }
-
-    & :is(.EmptyMessage, .Hint) {
-        margin: 0;
+    & thead {
         color: var(--fg-dim);
+        font-size: 0.75rem;
     }
 
-    & .Secret {
-        display: flex;
-        flex-direction: column;
-        gap: 0.5rem;
-        padding: 1rem;
-        border: 0.0625rem solid var(--border);
-        border-radius: var(--radius);
-        background: var(--bg2);
+    & tbody tr:hover {
+        background: var(--bg3);
     }
+}
 
-    & .SecretValue {
-        overflow-wrap: anywhere;
-        user-select: all;
-    }
+.Mono {
+    font-family: var(--font-mono);
+}
 
-    & .ActionsWrapper {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-    }
+.Status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-transform: capitalize;
+}
+
+.Type {
+    text-transform: capitalize;
+}
+
+.EmptyMessage {
+    margin: 0;
+    padding: 1.5rem;
+    color: var(--fg-dim);
+    text-align: center;
+}
+
+.Hint, .SecretNote {
+    margin: 0;
+    color: var(--fg-dim);
+}
+
+.Secret {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg3);
+}
+
+.SecretValue {
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+.ActionsWrapper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
 }

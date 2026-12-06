@@ -89,7 +89,7 @@ export default function VcnUsers({networkId}: Props) {
     function renderUser({id, name}: Namespace) {
         return (
             <tr key={id || name}>
-                <td>{id || "—"}</td>
+                <td className={cls.Mono}>{id || "—"}</td>
                 <th scope="row">{name || "—"}</th>
                 <td>{id && renderDeleteButton(id, name || id)}</td>
             </tr>
@@ -124,10 +124,10 @@ export default function VcnUsers({networkId}: Props) {
     }
 
     return (
-        <section className={cls.SectionContainer} aria-label="Users">
-            <h2 className={cls.Title}>Users</h2>
-            <div className={cls.TableWrapper} aria-busy={users.isFetching}>{renderUsers()}</div>
-            {users.isSuccess && (
+        <section className={`${cls.SectionContainer} ${cls.Panel}`} aria-label="Users">
+            <header className={cls.Toolbar}>
+                <h2 className={cls.Title}>Users</h2>
+                {users.isSuccess && (
                 <form className={cls.FormWrapper} onSubmit={handleCreate}>
                     <Input label="User name" aria-label="User name" value={name} setValue={handleNameChange}
                            disabled={isMutating} error={hasNameError ? "Enter a user name." : undefined}/>
@@ -135,7 +135,9 @@ export default function VcnUsers({networkId}: Props) {
                         {createUser.isPending ? "Creating…" : "Create user"}
                     </Button>
                 </form>
-            )}
+                )}
+            </header>
+            <div className={cls.TableWrapper} aria-busy={users.isFetching}>{renderUsers()}</div>
             {renderMutationError()}
         </section>
     )

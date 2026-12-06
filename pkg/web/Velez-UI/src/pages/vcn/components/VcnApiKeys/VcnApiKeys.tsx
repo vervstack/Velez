@@ -8,7 +8,7 @@ import {
     useExpireNetworkApiKeyMutation,
     useIssueNetworkApiKeyMutation,
 } from "@/processes/queries/vcn.ts"
-import cls from "@/pages/vcn/components/VcnApiKeys/VcnApiKeys.module.css"
+import cls from "@/pages/vcn/components/VcnManagement.module.css"
 import {copyText} from "@/processes/clipboard.ts"
 
 interface Props {
@@ -105,7 +105,7 @@ export default function VcnApiKeys({networkId, apiKeys = [], loadError, onReload
     }
 
     return (
-        <section className={cls.VcnApiKeysContainer}>
+        <section className={`${cls.SectionContainer} ${cls.Panel}`}>
             <header className={cls.Toolbar}>
                 <h2 className={cls.Title}>API keys</h2>
                 <Button variant="primary" onClick={handleIssue} disabled={issueKey.isPending || !!secret}>

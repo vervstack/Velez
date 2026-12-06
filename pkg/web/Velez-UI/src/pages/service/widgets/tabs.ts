@@ -1,7 +1,7 @@
 import {ComponentType} from "react";
-import {OverviewIcon, MetricsIcon, AccessIcon, UsersIcon, PeersIcon, ApiKeysIcon, RoutesIcon, PreauthKeysIcon, AclIcon} from "./tabIcons.tsx";
+import {OverviewIcon, UsersIcon, PeersIcon, ApiKeysIcon, RoutesIcon, PreauthKeysIcon, AclIcon} from "./tabIcons.tsx";
 
-export type ServiceTab = 'overview' | 'metrics' | 'access' | 'users' | 'peers' | 'api-keys' | 'routes' | 'preauth-keys' | 'acl';
+export type ServiceTab = 'overview' | 'users' | 'peers' | 'api-keys' | 'routes' | 'preauth-keys' | 'acl';
 
 export interface TabInfo {
     id: ServiceTab;
@@ -11,8 +11,6 @@ export interface TabInfo {
 
 export const TABS: TabInfo[] = [
     {id: 'overview', label: 'Overview', icon: OverviewIcon},
-    {id: 'metrics', label: 'Metrics', icon: MetricsIcon},
-    {id: 'access', label: 'Access', icon: AccessIcon},
 ];
 
 export const VCN_TABS: TabInfo[] = [

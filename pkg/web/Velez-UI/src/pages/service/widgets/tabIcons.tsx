@@ -8,14 +8,6 @@ export function OverviewIcon() {
     return <Icon><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></Icon>;
 }
 
-export function MetricsIcon() {
-    return <Icon><path d="M3 14V9h2v5M7 14V5h2v9M11 14V2h2v12"/></Icon>;
-}
-
-export function AccessIcon() {
-    return <Icon><circle cx="5" cy="6" r="3"/><path d="m7 8 6 6m-2-2 2-2m-4 0 2-2"/></Icon>;
-}
-
 export function UsersIcon() {
     return <Icon><circle cx="8" cy="5" r="3"/><path d="M2 14c0-3 2-5 6-5s6 2 6 5"/></Icon>;
 }

@@ -63,7 +63,7 @@ export default function VcnPreauthKeys({networkId}: Props) {
     }
 
     return (
-        <section className={cls.SectionContainer} aria-label="Preauth keys">
+        <section className={`${cls.SectionContainer} ${cls.Panel}`} aria-label="Preauth keys">
             <h2 className={cls.Title}>Preauth keys</h2>
             {renderUserSelector()}
             {renderSelectedUser()}

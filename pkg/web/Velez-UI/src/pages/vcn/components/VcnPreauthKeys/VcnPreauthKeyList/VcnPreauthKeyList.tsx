@@ -18,8 +18,8 @@ export default function VcnPreauthKeyList({networkId, namespaceId}: Props) {
 
         return (
             <tr key={entry.id}>
-                <th scope="row">{entry.id || "—"}</th>
-                <td>{maskedKey}</td>
+                <th className={cls.Mono} scope="row">{entry.id || "—"}</th>
+                <td className={cls.Mono}>{maskedKey}</td>
                 <td>{entry.reusable ? "Yes" : "No"}</td>
                 <td>{entry.ephemeral ? "Yes" : "No"}</td>
                 <td>{entry.used ? "Yes" : "No"}</td>

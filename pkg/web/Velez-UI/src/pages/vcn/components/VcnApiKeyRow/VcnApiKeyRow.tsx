@@ -1,3 +1,4 @@
+import cls from "@/pages/vcn/components/VcnManagement.module.css"
 import {Button} from "@vervstack/chures"
 
 import type {NetworkApiKey} from "@/app/api/velez/verv_closed_network.pb"
@@ -37,7 +38,7 @@ export default function VcnApiKeyRow({apiKey, isExpiryPending, onExpire}: Props)
 
     return (
         <tr>
-            <th scope="row">{prefix || "—"}</th>
+            <th className={cls.Mono} scope="row">{prefix || "—"}</th>
             <td>{formatContainerTimestamp(apiKey.createdAt)}</td>
             <td>{formatContainerTimestamp(apiKey.expiration)}</td>
             <td>{formatContainerTimestamp(apiKey.lastSeen)}</td>

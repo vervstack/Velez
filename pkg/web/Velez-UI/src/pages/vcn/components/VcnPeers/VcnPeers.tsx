@@ -1,8 +1,9 @@
+import StatusDot from "@/components/base/StatusDot.tsx"
 import {Button} from "@vervstack/chures"
 
 import type {VcnPeer} from "@/app/api/velez/verv_closed_network.pb"
 import QueryErrorState from "@/components/complex/QueryErrorState/QueryErrorState.tsx"
-import cls from "@/pages/vcn/components/VcnPeers/VcnPeers.module.css"
+import cls from "@/pages/vcn/components/VcnManagement.module.css"
 import {confirmVcnAction} from "@/pages/vcn/processes/confirmVcnAction.tsx"
 import {useRemoveVcnPeerMutation} from "@/processes/queries/vcn.ts"
 
@@ -51,8 +52,8 @@ export default function VcnPeers({networkId, peers = [], loadError, onReload}: P
         return (
             <tr key={peer.id}>
                 <th scope="row">{peer.host || peer.id || "Unnamed peer"}</th>
-                <td className={cls.Status}>{peer.status || "Unknown"}</td>
-                <td>{peer.ipAddresses?.join(", ") || "—"}</td>
+                <td><span className={cls.Status}><StatusDot status={peer.status?.toLowerCase() === "online" ? "online" : peer.status?.toLowerCase() === "offline" ? "offline" : "pending"}/>{peer.status || "Unknown"}</span></td>
+                <td className={cls.Mono}>{peer.ipAddresses?.join(", ") || "—"}</td>
                 <td className={cls.Type}>{peer.type || "—"}</td>
                 <td>{renderRemoveAction(peer)}</td>
             </tr>
@@ -85,7 +86,7 @@ export default function VcnPeers({networkId, peers = [], loadError, onReload}: P
     }
 
     return (
-        <section className={cls.VcnPeersContainer} aria-label="Peers">
+        <section className={`${cls.SectionContainer} ${cls.Panel}`} aria-label="Peers">
             <h2 className={cls.Title}>Peers ({peers.length})</h2>
             {error && <QueryErrorState message={error.message} onRetry={handleRetry}/>}
             <div className={cls.TableWrapper}>{renderPeerTable()}</div>

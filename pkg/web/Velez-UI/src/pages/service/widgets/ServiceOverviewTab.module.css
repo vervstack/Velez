@@ -10,3 +10,13 @@
     color: var(--fg, #e0e0f0);
     margin: 0;
 }
+
+.DisabledHistory {
+    color: var(--fg-dim);
+    opacity: 0.55;
+}
+
+.DisabledHistory p {
+    margin: 0.5rem 0 0;
+    font-size: 0.8rem;
+}

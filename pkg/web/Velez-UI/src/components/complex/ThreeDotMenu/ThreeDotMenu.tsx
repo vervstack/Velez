@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { ReactNode, useState, useEffect, useRef } from 'react';
 import cls from '@/components/complex/ThreeDotMenu/ThreeDotMenu.module.css';
 import cn from 'classnames';
 
@@ -6,14 +6,17 @@ export interface MenuAction {
     label: string;
     icon: string;
     danger?: boolean;
+    disabled?: boolean;
+    content?: ReactNode;
     onClick?: () => void;
 }
 
 interface ThreeDotMenuProps {
     actions: MenuAction[];
+    label?: string;
 }
 
-export default function ThreeDotMenu({ actions }: ThreeDotMenuProps) {
+export default function ThreeDotMenu({ actions, label }: ThreeDotMenuProps) {
     const [open, setOpen] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
 
@@ -38,11 +41,12 @@ export default function ThreeDotMenu({ actions }: ThreeDotMenuProps) {
     return (
         <div ref={ref} className={cls.ThreeDotMenuContainer}>
             <button
-                className={cn(cls.trigger, { [cls.triggerOpen]: open })}
+                className={cn(cls.trigger, { [cls.triggerOpen]: open, [cls.labelledTrigger]: label })}
                 onClick={handleTriggerClick}
-                aria-label="Open menu"
+                aria-label={label || "Open menu"}
+                aria-expanded={open}
             >
-                ···
+                {label || "···"}
             </button>
 
             {open && (
@@ -53,11 +57,16 @@ export default function ThreeDotMenu({ actions }: ThreeDotMenuProps) {
                             action.onClick?.();
                         }
 
+                        if (action.content) {
+                            return <div key={i} onClick={() => setOpen(false)}>{action.content}</div>;
+                        }
+
                         return (
                             <button
                                 key={i}
                                 className={cn(cls.action, { [cls.actionDanger]: action.danger })}
                                 onClick={handleActionClick}
+                                disabled={action.disabled}
                             >
                                 <span className={cls.actionIcon}>{action.icon}</span>
                                 {action.label}

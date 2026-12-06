@@ -14,7 +14,6 @@ import ServicePageSkeleton from "@/pages/service/widgets/ServicePageSkeleton.tsx
 import ServiceComingSoon from "@/pages/service/widgets/ServiceComingSoon.tsx";
 import {useListVcnNetworksQuery} from "@/processes/queries/vcn.ts";
 import VcnNetworkTab from "@/pages/service/widgets/VcnNetworkTab/VcnNetworkTab.tsx";
-import ServiceInstancesTab from "@/pages/service/widgets/ServiceInstancesTab/ServiceInstancesTab.tsx";
 
 interface Props {
     serviceName: string;
@@ -54,7 +53,6 @@ export default function ServiceDetailLayout({serviceName, headerActions, extraCo
 
     function renderTabContent() {
         if (activeTab === 'overview') return <ServiceOverviewTab serviceName={service?.name ?? serviceName}/>;
-        if (activeTab === 'instances') return <ServiceInstancesTab serviceName={service?.name ?? serviceName}/>;
         if (!network?.id) return <ServiceComingSoon label={activeTab}/>;
         if (
             activeTab === 'users' || activeTab === 'routes' || activeTab === 'preauth-keys' ||

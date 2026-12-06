@@ -1,5 +1,7 @@
 .TabStripContainer {
     display: flex;
+    flex-wrap: wrap;
+    max-width: 100%;
     gap: 0.15rem;
     background: var(--bg);
     padding: 0.2rem 0.2rem 0.2rem 0;

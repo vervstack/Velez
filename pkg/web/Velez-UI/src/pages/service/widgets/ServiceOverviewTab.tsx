@@ -14,6 +14,9 @@ import DeploymentHistory from "@/widgets/service/DeploymentHistory/DeploymentHis
 import Vervonomicon from "@/widgets/service/Vervonomicon/Vervonomicon.tsx";
 import S3Credentials from "@/widgets/S3Credentials/S3Credentials.tsx";
 
+import {useNetworkStatusQuery} from "@/processes/queries/networks.ts";
+import ServiceInstancesTab from "@/pages/service/widgets/ServiceInstancesTab/ServiceInstancesTab.tsx";
+
 interface Props {
     serviceName: string;
 }
@@ -23,6 +26,7 @@ export default function ServiceOverviewTab({serviceName}: Props) {
     const deploymentsQuery = ListDeploymentsByServiceNameQuery(serviceName);
     const aboutQuery = useGetServiceAboutQuery(serviceName);
 
+    const networkStatusQuery = useNetworkStatusQuery();
     const service = serviceQuery.data;
     const deployments = deploymentsQuery.data?.deployments || [];
     const s3InstanceName = s3InstanceNameOf(serviceName);
@@ -41,13 +45,18 @@ export default function ServiceOverviewTab({serviceName}: Props) {
             </div>
 
             <ResourcesSection serviceName={serviceName}/>
+            <ServiceInstancesTab serviceName={serviceName}/>
             {s3InstanceName && <S3Credentials key={s3InstanceName} instanceName={s3InstanceName}/>}
             <ServiceGraph serviceName={serviceName} sidecars={aboutQuery.data?.sidecars}/>
-            <DeploymentHistory
-                deployments={deployments}
-                currentDeploymentId={service?.currentDeploymentId}
-            />
             <Vervonomicon serviceName={serviceName}/>
+            {networkStatusQuery.data?.isClusterMode === false ? (
+                <section className={cls.DisabledHistory} aria-disabled="true">
+                    <h2 className={cls.SectionTitle}>History</h2>
+                    <p>Available in cluster mode</p>
+                </section>
+            ) : networkStatusQuery.data?.isClusterMode === true ? (
+                <DeploymentHistory deployments={deployments} currentDeploymentId={service?.currentDeploymentId}/>
+            ) : null}
         </>
     );
 }

@@ -19,9 +19,10 @@ const TERMINAL_LINGER_MS = 2500;
 
 interface Props {
     serviceName: string;
+    isMenuItem?: boolean;
 }
 
-export default function ServiceProxyButton({serviceName}: Props) {
+export default function ServiceProxyButton({serviceName, isMenuItem = false}: Props) {
     const {OpenDialog} = useDialog();
     const watch = useServiceUpgrade((state) => state.watch);
     const taskStatus = useServiceUpgrade((state) => state.statusByService[serviceName]?.status);
@@ -80,6 +81,10 @@ export default function ServiceProxyButton({serviceName}: Props) {
         }
 
         return currentProxyUrl ? "⇄ Proxy: on" : "⇄ Proxy";
+    }
+
+    if (isMenuItem) {
+        return <button className={cls.MenuItem} onClick={openProxyDialog} disabled={proxyQuery.isLoading || isInFlight}>{buttonLabel()}</button>;
     }
 
     return (

@@ -21,6 +21,8 @@ import DeployMenu from "@/pages/service/widgets/DeployMenu.tsx";
 import ServiceProxyButton from "@/pages/service/widgets/ServiceProxyButton.tsx";
 import {useReloadWebServerMutation} from "@/processes/queries/webserver.ts";
 
+import ThreeDotMenu, {MenuAction} from "@/components/complex/ThreeDotMenu/ThreeDotMenu.tsx";
+
 interface Props {
     serviceName: string;
 }
@@ -118,41 +120,26 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
             });
     }
 
+    const actions: MenuAction[] = [
+        {label: "Stop", icon: "■", onClick: handleStop, disabled: isInFlight || serviceState != DeploymentStatus.RUNNING},
+        {label: serviceState == DeploymentStatus.RUNNING ? "Restart" : "Start", icon: "↺", onClick: handleRestart, disabled: isInFlight},
+        {label: "Deploy", icon: "+", onClick: openDeployMenu, disabled: isInFlight},
+        {label: "Proxy", icon: "", content: <ServiceProxyButton serviceName={serviceName} isMenuItem/>},
+        {label: "Remove", icon: "✕", onClick: openRemoveDialog, disabled: isInFlight, danger: true},
+    ];
+
     return (
         <div className={cls.ServiceLifecycleActionsContainer}>
-            <Button
-                onClick={handleStop}
-                disabled={isInFlight || serviceState != DeploymentStatus.RUNNING}
-            >
-                ■ Stop
-            </Button>
-
-            <Button onClick={handleRestart} disabled={isInFlight}>
-                {serviceState == DeploymentStatus.RUNNING ? '↺ Restart' : '▶ Start'}
-            </Button>
-
-            {isWebServer && (
-                <Button
-                    onClick={handleWebServerReload}
-                    disabled={isInFlight || reloadWebServer.isPending || serviceState != DeploymentStatus.RUNNING}
-                >
-                    ↻ Reload
-                </Button>
-            )}
-
-            <Button onClick={openDeployMenu} disabled={isInFlight}>
-                + Deploy
-            </Button>
-
-            <ServiceProxyButton serviceName={serviceName}/>
-
-            {!isVcnService && !networksQuery.isPending && <Button onClick={openTailscaleDialog} disabled={isInFlight || isConnectingTailscale}>
-                VCN
-            </Button>}
-
-            <Button variant="danger" onClick={openRemoveDialog} disabled={isInFlight}>
-                ✕ Remove
-            </Button>
+            <div className={cls.ExpandedActions}>
+                <Button onClick={handleStop} disabled={isInFlight || serviceState != DeploymentStatus.RUNNING}>■ Stop</Button>
+                <Button onClick={handleRestart} disabled={isInFlight}>{serviceState == DeploymentStatus.RUNNING ? '↺ Restart' : '▶ Start'}</Button>
+                <Button onClick={openDeployMenu} disabled={isInFlight}>+ Deploy</Button>
+                <ServiceProxyButton serviceName={serviceName}/>
+                <Button variant="danger" onClick={openRemoveDialog} disabled={isInFlight}>✕ Remove</Button>
+            </div>
+            <div className={cls.CompactActions}><ThreeDotMenu label="Manage" actions={actions}/></div>
+            {isWebServer && <Button onClick={handleWebServerReload} disabled={isInFlight || reloadWebServer.isPending || serviceState != DeploymentStatus.RUNNING}>↻ Reload</Button>}
+            {!isVcnService && !networksQuery.isPending && <Button onClick={openTailscaleDialog} disabled={isInFlight || isConnectingTailscale}>VCN</Button>}
         </div>
     );
 }

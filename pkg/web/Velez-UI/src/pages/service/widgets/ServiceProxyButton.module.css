@@ -25,3 +25,19 @@
         color: var(--red);
     }
 }
+
+.MenuItem {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: var(--radius-sm);
+    padding: 0.4375rem 0.625rem;
+    background: transparent;
+    color: var(--fg-mid);
+    font-family: var(--font-mono);
+    font-size: 0.71875rem;
+    text-align: left;
+    cursor: pointer;
+}
+.MenuItem:hover { background: var(--bg4); }
+.MenuItem:disabled { opacity: 0.45; cursor: not-allowed; }

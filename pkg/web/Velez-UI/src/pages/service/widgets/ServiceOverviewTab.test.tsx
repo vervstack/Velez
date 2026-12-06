@@ -13,6 +13,8 @@ vi.mock("@/processes/queries/services.ts", () => ({
     ListDeploymentsByServiceNameQuery: vi.fn(),
     useGetServiceAboutQuery: vi.fn(),
 }))
+vi.mock("@/processes/queries/networks.ts", () => ({useNetworkStatusQuery: () => ({data: {isClusterMode: false}})}))
+vi.mock("@/pages/service/widgets/ServiceInstancesTab/ServiceInstancesTab.tsx", () => ({default: () => null}))
 vi.mock("@/widgets/service/PgConnectionSection/PgConnectionSection.tsx", () => ({default: () => null}))
 vi.mock("@/widgets/service/ServiceHero/ServiceHero.tsx", () => ({default: () => null}))
 vi.mock("@/widgets/service/ObservabilityTools/ObservabilityTools.tsx", () => ({default: () => null}))
@@ -43,6 +45,12 @@ afterEach(() => {
 })
 
 describe("ServiceOverviewTab", () => {
+    it("shows history availability outside cluster mode", () => {
+        renderTab("postgres_main")
+        expect(screen.getByText("History")).toBeTruthy()
+        expect(screen.getByText("Available in cluster mode")).toBeTruthy()
+    })
+
     it("shows the S3 credentials block for an s3_ service", () => {
         renderTab("s3_tstd")
 

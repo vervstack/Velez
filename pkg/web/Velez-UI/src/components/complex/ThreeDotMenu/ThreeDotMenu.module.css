@@ -28,6 +28,7 @@
 
 .dropdown {
     position: absolute;
+    z-index: 10;
     top: calc(100% + 0.25rem);
     right: 0;
     background: var(--bg3);
@@ -74,4 +75,18 @@
     width: 0.875rem;
     text-align: center;
     flex-shrink: 0;
+}
+
+.labelledTrigger {
+    width: auto;
+    height: auto;
+    min-height: 2rem;
+    padding: 0.4rem 0.75rem;
+    font-family: inherit;
+    letter-spacing: normal;
+}
+
+.action:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
 }

@@ -19,6 +19,7 @@ export default function TabButton({tab, isActive, setActiveTab}: Props) {
             className={cn(cls.TabButton, {[cls.tabActive]: isActive})}
             onClick={handleClick}
         >
+            <tab.icon/>
             {tab.label}
         </button>
     );

@@ -44,7 +44,13 @@ export function useVcnNetworkQuery(networkId: string) {
 export function useVcnNetworkUsersQuery(networkId: string) {
     return useQuery({
         queryKey: vcnNetworkUsersQueryKey(networkId),
-        queryFn: () => vcnService.listNetworkUsers(networkId).then((response) => response.users ?? []),
+        queryFn: () => vcnService.listNetworkUsers(networkId).then((response) => {
+            const details = response.detailedUsers ?? []
+            return (response.users ?? []).map(user => ({
+                ...user,
+                nodes: details.find(detail => detail.user?.id === user.id)?.nodes ?? [],
+            }))
+        }),
     })
 }
 
@@ -137,6 +143,7 @@ export function useRemoveVcnPeerMutation(networkId: string) {
         mutationFn: (peerId: string) => vcnService.removePeer(networkId, peerId),
         onSuccess: () => {
             void queryClient.invalidateQueries({queryKey: vcnRoutesQueryKey(networkId)})
+            void queryClient.invalidateQueries({queryKey: vcnNetworkUsersQueryKey(networkId)})
             return queryClient.invalidateQueries({queryKey: vcnNetworkQueryKey(networkId)})
         },
     })

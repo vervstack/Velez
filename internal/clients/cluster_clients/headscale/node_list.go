@@ -21,6 +21,10 @@ type nodeResponse struct {
 	IsOnline        bool        `json:"online"`
 	AvailableRoutes []string    `json:"availableRoutes"`
 	ApprovedRoutes  []string    `json:"approvedRoutes"`
+	User            struct {
+		Id   json.Number `json:"id"`
+		Name string      `json:"name"`
+	} `json:"user"`
 }
 
 type listNodesResponse struct {
@@ -40,6 +44,8 @@ func (s *Client) ListNodes(ctx context.Context) ([]domain.VcnNode, error) {
 			Name:        node.displayName(),
 			IpAddresses: node.IpAddresses,
 			IsOnline:    node.IsOnline,
+			UserId:      node.User.Id.String(),
+			UserName:    node.User.Name,
 		}
 	}
 

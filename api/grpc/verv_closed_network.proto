@@ -435,6 +435,11 @@ message RemoveVcnPeer {
   message Response {}
 }
 
+message VcnNetworkUser {
+  Namespace user = 1;
+  repeated VcnPeer nodes = 2;
+}
+
 message ListVcnNetworkUsers {
   message Request {
     string network_id = 1;
@@ -442,6 +447,7 @@ message ListVcnNetworkUsers {
 
   message Response {
     repeated Namespace users = 1;
+    repeated VcnNetworkUser detailed_users = 2;
   }
 }
 

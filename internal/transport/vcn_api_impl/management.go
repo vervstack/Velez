@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/rs/zerolog/log"
 	"go.redsock.ru/rerrors"
 
 	pb "go.vervstack.ru/Velez/internal/api/server/velez_api"
@@ -126,12 +127,38 @@ func (impl *Impl) ListVcnNetworkUsers(ctx context.Context, req *pb.ListVcnNetwor
 		return nil, rerrors.Wrap(err)
 	}
 
-	resp := &pb.ListVcnNetworkUsers_Response{Users: make([]*pb.Namespace, 0, len(users))}
-	for _, user := range users {
-		resp.Users = append(resp.Users, namespaceToPb(user))
+	nodes, err := impl.networks.Peers(ctx, req.GetNetworkId())
+	if err != nil {
+		log.Error().Err(err).Msg("error listing network peers for detailed users")
+
+		nodes = nil
 	}
 
-	return resp, nil
+	return networkUsersResponse(users, nodes), nil
+}
+
+func networkUsersResponse(users []domain.VcnNamespace, nodes []domain.VcnNode) *pb.ListVcnNetworkUsers_Response {
+	nodesByUser := make(map[string][]domain.VcnNode)
+
+	for _, node := range nodes {
+		if node.UserId != "" {
+			nodesByUser[node.UserId] = append(nodesByUser[node.UserId], node)
+		}
+	}
+
+	resp := &pb.ListVcnNetworkUsers_Response{
+		Users:         make([]*pb.Namespace, 0, len(users)),
+		DetailedUsers: make([]*pb.VcnNetworkUser, 0, len(users)),
+	}
+	for _, user := range users {
+		namespace := namespaceToPb(user)
+		detailedUser := &pb.VcnNetworkUser{User: namespace, Nodes: toPeers(nodesByUser[user.Id])}
+
+		resp.Users = append(resp.Users, namespace)
+		resp.DetailedUsers = append(resp.DetailedUsers, detailedUser)
+	}
+
+	return resp
 }
 
 func (impl *Impl) CreateVcnNetworkUser(ctx context.Context, req *pb.CreateVcnNetworkUser_Request) (

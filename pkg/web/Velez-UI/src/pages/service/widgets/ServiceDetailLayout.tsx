@@ -1,5 +1,5 @@
-import {ReactNode, useEffect, useState} from "react";
-import {useNavigate} from "react-router-dom";
+import {ReactNode, useEffect} from "react";
+import {useNavigate, useSearchParams} from "react-router-dom";
 
 import cls from "@/pages/service/widgets/ServiceDetailLayout.module.css";
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts";
@@ -7,7 +7,7 @@ import {useBreadcrumbs} from "@/app/hooks/breadcrumbs/Breadcrumbs.ts";
 import {deriveRunnerDisplayName} from "@/processes/mappings/runnerDisplay.ts";
 import {GetServiceByNameQuery} from "@/processes/queries/services.ts";
 import QueryErrorState from "@/components/complex/QueryErrorState/QueryErrorState.tsx";
-import {ServiceTab} from "@/pages/service/widgets/tabs.ts";
+import {ServiceTab, TABS, VCN_TABS} from "@/pages/service/widgets/tabs.ts";
 import TabStrip from "@/pages/service/widgets/TabStrip.tsx";
 import ServiceOverviewTab from "@/pages/service/widgets/ServiceOverviewTab.tsx";
 import ServicePageSkeleton from "@/pages/service/widgets/ServicePageSkeleton.tsx";
@@ -25,7 +25,7 @@ export default function ServiceDetailLayout({serviceName, headerActions, extraCo
     const navigate = useNavigate();
     const toaster = useToaster();
     const setCrumbs = useBreadcrumbs((s) => s.setCrumbs);
-    const [activeTab, setActiveTab] = useState<ServiceTab>('overview');
+    const [searchParams, setSearchParams] = useSearchParams();
 
     const serviceQuery = GetServiceByNameQuery(serviceName);
     useEffect(function reportServiceError() {
@@ -34,6 +34,8 @@ export default function ServiceDetailLayout({serviceName, headerActions, extraCo
     const service = serviceQuery.data;
     const networksQuery = useListVcnNetworksQuery();
     const network = networksQuery.data?.find(item => item.serviceName === serviceName);
+    const tabs = network ? VCN_TABS : TABS;
+    const activeTab = tabs.find(tab => tab.id === searchParams.get('tab'))?.id ?? 'overview';
     const displayName = service?.displayName || deriveRunnerDisplayName(serviceName);
 
     useEffect(function publishBreadcrumbs() {
@@ -49,6 +51,13 @@ export default function ServiceDetailLayout({serviceName, headerActions, extraCo
 
     function goToServices() {
         navigate("/");
+    }
+
+    function setActiveTab(tab: ServiceTab) {
+        if (tab === activeTab) return;
+        const nextParams = new URLSearchParams(searchParams);
+        nextParams.set('tab', tab);
+        setSearchParams(nextParams, {replace: false, preventScrollReset: true});
     }
 
     function renderTabContent() {

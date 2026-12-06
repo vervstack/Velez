@@ -79,7 +79,7 @@ describe("VcnNetworkDetails", () => {
 
         expect(await preauthKeys.findByText("Create a user to manage preauth keys.")).toBeInTheDocument()
         expect(preauthKeys.queryByRole("button", {name: "Create key"})).not.toBeInTheDocument()
-        expect(screen.queryByRole("rowheader", {name: "Alice"})).not.toBeInTheDocument()
+        await waitFor(() => expect(screen.queryByRole("rowheader", {name: "Alice"})).not.toBeInTheDocument())
         expect(await screen.findByRole("heading", {name: "Peers (0)"})).toBeInTheDocument()
         expect(deleteUser).toHaveBeenCalledWith({networkId: "network-1", userId: "7"}, expect.anything())
     })

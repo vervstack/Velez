@@ -27,7 +27,8 @@ func Test_Client_ListNodes_Success(t *testing.T) {
 					"name": "node-1",
 					"givenName": "svc-ts-sidecar",
 					"ipAddresses": ["100.64.0.1", "fd7a:115c:a1e0::1"],
-					"online": true
+					"online": true,
+					"user": {"id": "42", "name": "alice"}
 				},
 				{
 					"id": 2,
@@ -54,11 +55,15 @@ func Test_Client_ListNodes_Success(t *testing.T) {
 	require.Equal(t, "svc-ts-sidecar", nodes[0].Name)
 	require.Equal(t, []string{"100.64.0.1", "fd7a:115c:a1e0::1"}, nodes[0].IpAddresses)
 	require.True(t, nodes[0].IsOnline)
+	require.Equal(t, "42", nodes[0].UserId)
+	require.Equal(t, "alice", nodes[0].UserName)
 
 	require.Equal(t, "2", nodes[1].Id)
 	require.Equal(t, "node-2-fallback", nodes[1].Name)
 	require.Equal(t, []string{"100.64.0.2"}, nodes[1].IpAddresses)
 	require.False(t, nodes[1].IsOnline)
+	require.Empty(t, nodes[1].UserId)
+	require.Empty(t, nodes[1].UserName)
 }
 
 func Test_Client_ListNodes_NonOkStatus(t *testing.T) {

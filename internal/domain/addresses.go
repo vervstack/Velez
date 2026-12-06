@@ -19,6 +19,8 @@ type ServiceAddress struct {
 
 type VcnNode struct {
 	Id          string
+	UserId      string
+	UserName    string
 	Name        string // headscale node name / given name == the sidecar hostname
 	IpAddresses []string
 	IsOnline    bool

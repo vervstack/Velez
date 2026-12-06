@@ -285,12 +285,18 @@ export type RemoveVcnPeerResponse = Record<string, never>;
 
 export type RemoveVcnPeer = Record<string, never>;
 
+export type VcnNetworkUser = {
+  user?: Namespace;
+  nodes?: VcnPeer[];
+};
+
 export type ListVcnNetworkUsersRequest = {
   networkId?: string;
 };
 
 export type ListVcnNetworkUsersResponse = {
   users?: Namespace[];
+  detailedUsers?: VcnNetworkUser[];
 };
 
 export type ListVcnNetworkUsers = Record<string, never>;

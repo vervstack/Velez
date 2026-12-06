@@ -1097,6 +1097,13 @@
             "type": "object",
             "$ref": "#/definitions/velez_apiNamespace"
           }
+        },
+        "detailedUsers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiVcnNetworkUser"
+          }
         }
       }
     },
@@ -1244,6 +1251,21 @@
         "createdAt": {
           "type": "string",
           "format": "date-time"
+        }
+      }
+    },
+    "velez_apiVcnNetworkUser": {
+      "type": "object",
+      "properties": {
+        "user": {
+          "$ref": "#/definitions/velez_apiNamespace"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiVcnPeer"
+          }
         }
       }
     },

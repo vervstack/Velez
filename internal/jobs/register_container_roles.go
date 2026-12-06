@@ -197,5 +197,19 @@ func (j *recreateWithLabelsJob) recreateRootAsSidecar(ctx context.Context) error
 		return rerrors.Wrap(err)
 	}
 
+	created, found, err := runtime.Inspect(ctx, rootName)
+	if err != nil {
+		return rerrors.Wrap(err, "error inspecting recreated network root")
+	}
+
+	if !found || created.HostConfig == nil {
+		return rerrors.Wrap(user_errors.ErrRegisterContainerNotFound)
+	}
+
+	err = attachMovedNetworks(ctx, runtime, created.ID, info, created.HostConfig.NetworkMode)
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
 	return nil
 }

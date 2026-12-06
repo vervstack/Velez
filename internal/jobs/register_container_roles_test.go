@@ -1,14 +1,19 @@
 package jobs
 
 import (
+	"context"
 	"testing"
 
 	"github.com/docker/docker/api/types/container"
+	"github.com/docker/docker/api/types/network"
 	"github.com/stretchr/testify/require"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
+	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
 	"go.vervstack.ru/Velez/internal/domain/labels"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
+	"go.vervstack.ru/Velez/internal/storage/postgres/generated/tasks_queries"
+	"go.vervstack.ru/Velez/tests/test_helper"
 )
 
 const (
@@ -168,4 +173,145 @@ func Test_PlanNetworkGroup_RecreatedServiceMemberIsRegistered(t *testing.T) {
 	plan := planNetworkGroup(map[string]string{}, "", sidecars, map[string]string{})
 
 	require.Empty(t, plan.SidecarNames)
+}
+
+func Test_RecreatedRootNetworks(t *testing.T) {
+	t.Parallel()
+
+	for _, hasCustomNetworks := range []bool{false, true} {
+		name := "primary_only"
+		if hasCustomNetworks {
+			name = "custom_primary_and_extra_networks"
+		}
+
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			ctx := t.Context()
+			environment := test_helper.UniqueName(t, "roles")
+			_, runtimes, cli := newRealUpgradeFixture(t, environment)
+			test_helper.EnsurePulled(t, cli, test_helper.HelloWorldAppImage)
+
+			runtime, err := runtimes.Runtime(ctx, environment)
+			require.NoError(t, err)
+
+			primary := defaultBridgeNetwork
+			extra := ""
+
+			if hasCustomNetworks {
+				primary = test_helper.UniqueName(t, "primary")
+				extra = test_helper.UniqueName(t, "extra")
+
+				for _, networkName := range []string{primary, extra} {
+					opts := network.CreateOptions{Driver: "bridge"}
+					created, createErr := cli.NetworkCreate(ctx, networkName, opts)
+					require.NoError(t, createErr)
+					t.Cleanup(func() { _ = cli.NetworkRemove(context.Background(), created.ID) })
+				}
+			}
+
+			oldName := test_helper.UniqueName(t, "oldroot")
+			oldConfig := &container.Config{Image: test_helper.HelloWorldAppImage}
+			oldHost := &container.HostConfig{NetworkMode: container.NetworkMode(primary)}
+			oldNetworking := &network.NetworkingConfig{}
+
+			if hasCustomNetworks {
+				oldNetworking.EndpointsConfig = map[string]*network.EndpointSettings{
+					primary: {Aliases: []string{"primary-alias"}},
+				}
+			}
+
+			oldRoot, err := cli.ContainerCreate(ctx, oldConfig, oldHost, oldNetworking, nil, oldName)
+			require.NoError(t, err)
+			t.Cleanup(func() { test_helper.RemoveContainer(t, cli, oldRoot.ID) })
+
+			startOptions := container.StartOptions{}
+
+			err = cli.ContainerStart(ctx, oldRoot.ID, startOptions)
+			require.NoError(t, err)
+
+			if hasCustomNetworks {
+				endpoint := &network.EndpointSettings{Aliases: []string{"extra-alias"}}
+
+				err = cli.NetworkConnect(ctx, extra, oldRoot.ID, endpoint)
+				require.NoError(t, err)
+			}
+
+			info, err := cli.ContainerInspect(ctx, oldRoot.ID)
+			require.NoError(t, err)
+
+			config := &container.Config{Image: test_helper.HelloWorldAppImage}
+			host := &container.HostConfig{}
+			createReq := container_runtime.ContainerCreateRequest{
+				Config:        &container_runtime.ContainerConfig{Config: config},
+				HostConfig:    &container_runtime.HostConfig{HostConfig: host},
+				ContainerName: oldName,
+			}
+
+			created, err := runtime.ContainerCreate(ctx, createReq)
+			require.NoError(t, err)
+			t.Cleanup(func() { test_helper.RemoveContainer(t, cli, created.ID) })
+
+			err = cli.ContainerStart(ctx, created.ID, startOptions)
+			require.NoError(t, err)
+
+			payload := &velez_api.RegisterContainerTaskPayload{
+				Environment: environment, ServiceName: testRolesService,
+				RootContainerId: info.ID, RootContainerName: oldName,
+			}
+			job := &recreateWithLabelsJob{
+				jobsEngine: completedUpgradeEngine{}, runtimes: runtimes, req: payload, root: payload,
+			}
+
+			err = job.recreateRootAsSidecar(ctx)
+			require.NoError(t, err)
+
+			sidecar, err := cli.ContainerInspect(ctx, created.ID)
+			require.NoError(t, err)
+
+			if hasCustomNetworks {
+				require.Contains(t, sidecar.NetworkSettings.Networks, primary)
+				require.Contains(t, sidecar.NetworkSettings.Networks, extra)
+				require.Contains(t, sidecar.NetworkSettings.Networks[primary].Aliases, "primary-alias")
+				require.Contains(t, sidecar.NetworkSettings.Networks[extra].Aliases, "extra-alias")
+				require.Contains(t, sidecar.NetworkSettings.Networks[primary].Aliases, oldName)
+				require.Contains(t, sidecar.NetworkSettings.Networks[extra].Aliases, oldName)
+			} else {
+				require.Len(t, sidecar.NetworkSettings.Networks, 1)
+				require.Contains(t, sidecar.NetworkSettings.Networks, defaultBridgeNetwork)
+			}
+		})
+	}
+}
+
+type completedUpgradeEngine struct {
+	Engine
+}
+
+func (completedUpgradeEngine) Enqueue(
+	context.Context, string, string, any,
+) (tasks_queries.VelezTask, error) {
+	return tasks_queries.VelezTask{}, nil
+}
+
+func (completedUpgradeEngine) Watch(context.Context, string, string) <-chan tasks_queries.VelezTask {
+	tasks := make(chan tasks_queries.VelezTask, 1)
+	tasks <- tasks_queries.VelezTask{Status: tasks_queries.VelezTaskStatusDONE}
+
+	close(tasks)
+
+	return tasks
+}
+
+func Test_RecreatedRootNetworks_NonEndpointModes(t *testing.T) {
+	t.Parallel()
+
+	for _, mode := range []container.NetworkMode{hostNetwork, noneNetwork, "container:other"} {
+		oldRoot := newSwitchOldRoot()
+
+		oldRoot.HostConfig.NetworkMode = mode
+
+		err := attachMovedNetworks(t.Context(), nil, "new", oldRoot, defaultNetworkMode)
+		require.NoError(t, err)
+	}
 }

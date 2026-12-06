@@ -348,7 +348,7 @@ func (j *switchRootJob) createNewRoot(
 		return "", rerrors.Wrap(err, "error starting the new network root")
 	}
 
-	err = attachMovedNetworks(ctx, runtime, created.ID, oldRoot)
+	err = attachMovedNetworks(ctx, runtime, created.ID, oldRoot, oldRoot.HostConfig.NetworkMode)
 	if err != nil {
 		return "", rerrors.Wrap(err)
 	}
@@ -498,18 +498,19 @@ func movedAliases(oldRoot container.InspectResponse, endpoint *network.EndpointS
 	return aliases
 }
 
-// attachMovedNetworks connects the new root to the networks of the old root besides the one it was created in.
+// attachMovedNetworks connects the new container to the old root's networks except the network it was created in.
 func attachMovedNetworks(
 	ctx context.Context,
 	runtime container_runtime.ContainerRuntime,
 	newRootId string,
 	oldRoot container.InspectResponse,
+	createdNetworkMode container.NetworkMode,
 ) error {
 	if !isEndpointNetwork(oldRoot.HostConfig.NetworkMode) || oldRoot.NetworkSettings == nil {
 		return nil
 	}
 
-	primary := primaryNetworkName(oldRoot.HostConfig.NetworkMode)
+	primary := primaryNetworkName(createdNetworkMode)
 
 	for _, networkName := range slices.Sorted(maps.Keys(oldRoot.NetworkSettings.Networks)) {
 		if networkName == primary {

@@ -36,6 +36,7 @@ export interface ServiceSidecarView {
 
 export interface ServiceMetrics {
     replicas: string
+    replicasDesired: number
     uptime: string
     cpu: number
     mem: number

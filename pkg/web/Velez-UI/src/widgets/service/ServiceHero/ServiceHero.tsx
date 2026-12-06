@@ -11,9 +11,9 @@ interface ServiceHeroProps {
     serviceStatus?: string
 }
 
-// Velez itself runs as a bare binary, not a container, so the container-stats
-// path behind GetServiceMetrics has nothing to read. Mirrors the backend
-// velezServiceName constant.
+// Velez can run as a bare binary, not a container, in which case the
+// container-stats path behind GetServiceMetrics finds no container to read.
+// Mirrors the backend velezServiceName constant.
 const VELEZ_BINARY_SERVICE_NAME = 'velez'
 
 function BinaryMetricsNotice() {
@@ -75,6 +75,8 @@ export default function ServiceHero({serviceName, serviceStatus}: ServiceHeroPro
     const memMax = metrics?.memMax ?? 0
 
     const isBinary = serviceName === VELEZ_BINARY_SERVICE_NAME
+    const hasContainers = (metrics?.replicasDesired ?? 0) > 0
+    const showBinaryNotice = isBinary && metrics !== undefined && !hasContainers
 
     const cpuLabel = cpu > 0 ? `${cpu.toFixed(1)}%` : '—'
     const memLabel = mem > 0 ? `${mem} MiB` : '—'
@@ -119,7 +121,7 @@ export default function ServiceHero({serviceName, serviceStatus}: ServiceHeroPro
                         <MetricTile label="CPU" value={cpuLabel} sub="avg across pods" barPct={cpuPct} />
                         <MetricTile label="Memory" value={memLabel} sub={memSub} barPct={memPct} />
                     </div>
-                    {isBinary && <BinaryMetricsNotice />}
+                    {showBinaryNotice && <BinaryMetricsNotice />}
                 </div>
             </div>
         </div>

@@ -320,6 +320,7 @@ class ServiceService extends ApiService {
             const res = await ServiceApi.GetServiceMetrics(payload, req)
             return {
                 replicas: `${res.replicasRunning ?? 0} / ${res.replicasDesired ?? 0}`,
+                replicasDesired: res.replicasDesired ?? 0,
                 uptime:   formatUptime(res.uptimeSeconds),
                 cpu:      res.cpuPercent ?? 0,
                 mem:      Number(res.memMi ?? 0),

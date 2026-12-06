@@ -22,9 +22,23 @@ func NewServer() http.Handler {
 	}
 
 	ffs := http.FileServer(http.FS(stripped))
-	mux.Handle("/", spaFallback(stripped, ffs))
+	mux.Handle("/", cacheHeaders(spaFallback(stripped, ffs)))
 
 	return mux
+}
+
+func cacheHeaders(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		cleanedPath := path.Clean(r.URL.Path)
+		cacheControl := "no-cache"
+
+		if strings.HasPrefix(cleanedPath, "/assets/") {
+			cacheControl = "public, max-age=31536000, immutable"
+		}
+
+		w.Header().Set("Cache-Control", cacheControl)
+		next.ServeHTTP(w, r)
+	})
 }
 
 // spaFallback rewrites requests for paths that don't exist in the embedded

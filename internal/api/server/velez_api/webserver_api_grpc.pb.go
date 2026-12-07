@@ -21,6 +21,7 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	WebServerAPI_CreateWebServer_FullMethodName          = "/velez_api.WebServerAPI/CreateWebServer"
 	WebServerAPI_OnboardWebServer_FullMethodName         = "/velez_api.WebServerAPI/OnboardWebServer"
+	WebServerAPI_GetOnboardPreview_FullMethodName        = "/velez_api.WebServerAPI/GetOnboardPreview"
 	WebServerAPI_ApplyWebServerOnboarding_FullMethodName = "/velez_api.WebServerAPI/ApplyWebServerOnboarding"
 	WebServerAPI_ListWebServers_FullMethodName           = "/velez_api.WebServerAPI/ListWebServers"
 	WebServerAPI_GetWebServer_FullMethodName             = "/velez_api.WebServerAPI/GetWebServer"
@@ -41,6 +42,7 @@ const (
 type WebServerAPIClient interface {
 	CreateWebServer(ctx context.Context, in *CreateWebServer_Request, opts ...grpc.CallOption) (*CreateWebServer_Response, error)
 	OnboardWebServer(ctx context.Context, in *OnboardWebServer_Request, opts ...grpc.CallOption) (*OnboardWebServer_Response, error)
+	GetOnboardPreview(ctx context.Context, in *GetOnboardPreview_Request, opts ...grpc.CallOption) (*GetOnboardPreview_Response, error)
 	ApplyWebServerOnboarding(ctx context.Context, in *ApplyWebServerOnboarding_Request, opts ...grpc.CallOption) (*ApplyWebServerOnboarding_Response, error)
 	ListWebServers(ctx context.Context, in *ListWebServers_Request, opts ...grpc.CallOption) (*ListWebServers_Response, error)
 	GetWebServer(ctx context.Context, in *GetWebServer_Request, opts ...grpc.CallOption) (*GetWebServer_Response, error)
@@ -75,6 +77,16 @@ func (c *webServerAPIClient) OnboardWebServer(ctx context.Context, in *OnboardWe
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(OnboardWebServer_Response)
 	err := c.cc.Invoke(ctx, WebServerAPI_OnboardWebServer_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *webServerAPIClient) GetOnboardPreview(ctx context.Context, in *GetOnboardPreview_Request, opts ...grpc.CallOption) (*GetOnboardPreview_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetOnboardPreview_Response)
+	err := c.cc.Invoke(ctx, WebServerAPI_GetOnboardPreview_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -189,6 +201,7 @@ func (c *webServerAPIClient) SetWebServerSiteEnabled(ctx context.Context, in *Se
 type WebServerAPIServer interface {
 	CreateWebServer(context.Context, *CreateWebServer_Request) (*CreateWebServer_Response, error)
 	OnboardWebServer(context.Context, *OnboardWebServer_Request) (*OnboardWebServer_Response, error)
+	GetOnboardPreview(context.Context, *GetOnboardPreview_Request) (*GetOnboardPreview_Response, error)
 	ApplyWebServerOnboarding(context.Context, *ApplyWebServerOnboarding_Request) (*ApplyWebServerOnboarding_Response, error)
 	ListWebServers(context.Context, *ListWebServers_Request) (*ListWebServers_Response, error)
 	GetWebServer(context.Context, *GetWebServer_Request) (*GetWebServer_Response, error)
@@ -214,6 +227,9 @@ func (UnimplementedWebServerAPIServer) CreateWebServer(context.Context, *CreateW
 }
 func (UnimplementedWebServerAPIServer) OnboardWebServer(context.Context, *OnboardWebServer_Request) (*OnboardWebServer_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method OnboardWebServer not implemented")
+}
+func (UnimplementedWebServerAPIServer) GetOnboardPreview(context.Context, *GetOnboardPreview_Request) (*GetOnboardPreview_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetOnboardPreview not implemented")
 }
 func (UnimplementedWebServerAPIServer) ApplyWebServerOnboarding(context.Context, *ApplyWebServerOnboarding_Request) (*ApplyWebServerOnboarding_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ApplyWebServerOnboarding not implemented")
@@ -298,6 +314,24 @@ func _WebServerAPI_OnboardWebServer_Handler(srv interface{}, ctx context.Context
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(WebServerAPIServer).OnboardWebServer(ctx, req.(*OnboardWebServer_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _WebServerAPI_GetOnboardPreview_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetOnboardPreview_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WebServerAPIServer).GetOnboardPreview(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WebServerAPI_GetOnboardPreview_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WebServerAPIServer).GetOnboardPreview(ctx, req.(*GetOnboardPreview_Request))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -496,6 +530,10 @@ var WebServerAPI_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "OnboardWebServer",
 			Handler:    _WebServerAPI_OnboardWebServer_Handler,
+		},
+		{
+			MethodName: "GetOnboardPreview",
+			Handler:    _WebServerAPI_GetOnboardPreview_Handler,
 		},
 		{
 			MethodName: "ApplyWebServerOnboarding",

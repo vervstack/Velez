@@ -4,6 +4,7 @@ import type {
     CreateWebServerRequest,
     CreateWebServerSiteRequest,
     DropWebServerRequest,
+    GetOnboardPreviewRequest,
     GetWebServerConfigRequest,
     GetWebServerRequest,
     ListWebServerConfigsRequest,
@@ -25,6 +26,10 @@ class WebServerService extends ApiService {
 
     createWebServer(req: CreateWebServerRequest) {
         return this.mutate((initReq) => WebServerAPI.CreateWebServer(req, initReq))
+    }
+
+    getOnboardPreview(req: GetOnboardPreviewRequest) {
+        return this.execute((initReq) => WebServerAPI.GetOnboardPreview(req, initReq))
     }
 
     onboardWebServer(req: OnboardWebServerRequest) {

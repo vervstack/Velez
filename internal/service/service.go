@@ -344,6 +344,9 @@ type HaproxyService interface {
 
 //nolint:interfacebloat // instance lifecycle + config editing seams of one WebServer service
 type WebServerService interface {
+	GetOnboardPreview(
+		ctx context.Context, req *velez_api.GetOnboardPreview_Request,
+	) (*velez_api.GetOnboardPreview_Response, error)
 	OnboardInstance(
 		ctx context.Context, req *velez_api.OnboardWebServer_Request,
 	) (*velez_api.OnboardWebServer_Response, error)

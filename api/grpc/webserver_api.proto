@@ -27,6 +27,13 @@ service WebServerAPI {
     };
   }
 
+  rpc GetOnboardPreview(GetOnboardPreview.Request) returns (GetOnboardPreview.Response) {
+    option (google.api.http) = {
+      post: "/api/webserver/onboard/preview"
+      body: "*"
+    };
+  }
+
   rpc ApplyWebServerOnboarding(ApplyWebServerOnboarding.Request) returns (ApplyWebServerOnboarding.Response) {
     option (google.api.http) = {
       post: "/api/webserver/onboard/apply"
@@ -184,6 +191,35 @@ message OnboardWebServer {
     string name = 1;
     string entity_id = 2;
     string action = 3;
+  }
+}
+
+enum OnboardPreviewStatus {
+  ONBOARD_PREVIEW_STATUS_UNSPECIFIED = 0;
+  ONBOARD_PREVIEW_STATUS_MAPPED = 1;
+  ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE = 2;
+  ONBOARD_PREVIEW_STATUS_UNSUPPORTED = 3;
+  ONBOARD_PREVIEW_STATUS_EPHEMERAL = 4;
+}
+
+message OnboardPreviewBlock {
+  string kind = 1;
+  string title = 2;
+  string summary = 3;
+  OnboardPreviewStatus status = 4;
+  string field_path = 5;
+  string target_summary = 6;
+}
+
+message GetOnboardPreview {
+  message Request {
+    string container_name = 1;
+    optional string environment = 2;
+    optional Probe liveness_probe = 3;
+    optional Probe readiness_probe = 4;
+  }
+  message Response {
+    repeated OnboardPreviewBlock blocks = 1;
   }
 }
 

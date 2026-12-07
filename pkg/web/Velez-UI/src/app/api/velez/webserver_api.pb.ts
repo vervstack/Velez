@@ -10,6 +10,14 @@ import * as GoogleProtobufTimestamp from "./google/protobuf/timestamp.pb";
 import * as VelezApiVelezCommon from "./velez_common.pb";
 
 
+export enum OnboardPreviewStatus {
+  ONBOARD_PREVIEW_STATUS_UNSPECIFIED = "ONBOARD_PREVIEW_STATUS_UNSPECIFIED",
+  ONBOARD_PREVIEW_STATUS_MAPPED = "ONBOARD_PREVIEW_STATUS_MAPPED",
+  ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE = "ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE",
+  ONBOARD_PREVIEW_STATUS_UNSUPPORTED = "ONBOARD_PREVIEW_STATUS_UNSUPPORTED",
+  ONBOARD_PREVIEW_STATUS_EPHEMERAL = "ONBOARD_PREVIEW_STATUS_EPHEMERAL",
+}
+
 export enum WebServerConfigSaveMode {
   WEB_SERVER_CONFIG_SAVE_MODE_UNSPECIFIED = "WEB_SERVER_CONFIG_SAVE_MODE_UNSPECIFIED",
   WEB_SERVER_CONFIG_SAVE_MODE_VALIDATE = "WEB_SERVER_CONFIG_SAVE_MODE_VALIDATE",
@@ -104,6 +112,28 @@ export type OnboardWebServerResponse = {
 
 export type OnboardWebServer = Record<string, never>;
 
+export type OnboardPreviewBlock = {
+  kind?: string;
+  title?: string;
+  summary?: string;
+  status?: OnboardPreviewStatus;
+  fieldPath?: string;
+  targetSummary?: string;
+};
+
+export type GetOnboardPreviewRequest = {
+  containerName?: string;
+  environment?: string;
+  livenessProbe?: VelezApiVelezCommon.Probe;
+  readinessProbe?: VelezApiVelezCommon.Probe;
+};
+
+export type GetOnboardPreviewResponse = {
+  blocks?: OnboardPreviewBlock[];
+};
+
+export type GetOnboardPreview = Record<string, never>;
+
 export type ApplyWebServerOnboardingRequest = {
   name?: string;
 };
@@ -186,6 +216,9 @@ export class WebServerAPI {
   }
   static OnboardWebServer(this:void, req: OnboardWebServerRequest, initReq?: fm.InitReq): Promise<OnboardWebServerResponse> {
     return fm.fetchRequest<OnboardWebServerResponse>(`/api/webserver/onboard`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static GetOnboardPreview(this:void, req: GetOnboardPreviewRequest, initReq?: fm.InitReq): Promise<GetOnboardPreviewResponse> {
+    return fm.fetchRequest<GetOnboardPreviewResponse>(`/api/webserver/onboard/preview`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
   }
   static ApplyWebServerOnboarding(this:void, req: ApplyWebServerOnboardingRequest, initReq?: fm.InitReq): Promise<ApplyWebServerOnboardingResponse> {
     return fm.fetchRequest<ApplyWebServerOnboardingResponse>(`/api/webserver/onboard/apply`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});

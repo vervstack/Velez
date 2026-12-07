@@ -10,6 +10,7 @@ import Input from "@/components/base/Input.tsx"
 import QueryErrorState from "@/components/complex/QueryErrorState/QueryErrorState.tsx"
 import cls from "@/dialogs/CreateServiceDialog/screens/WebServerScreen/WebServerScreen.module.css"
 import probeCls from "./WebServerOnboardScreen.module.css"
+import WebServerOnboardReview, {type PreviewBlock} from "@/dialogs/CreateServiceDialog/screens/WebServerOnboardReview/WebServerOnboardReview.tsx"
 import {webServerService} from "@/processes/api/webserver.ts"
 import {validateInstanceName} from "@/processes/mappings/instanceName.ts"
 import {ListEnvironmentsQuery} from "@/processes/queries/control_plane.ts"
@@ -36,6 +37,8 @@ export default function WebServerOnboardScreen({selection}: Props) {
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [liveness, setLiveness] = useState<ProbeForm>(defaultProbe)
     const [readiness, setReadiness] = useState<ProbeForm>(defaultProbe)
+    const [preview, setPreview] = useState<PreviewBlock[] | null>(null)
+    const [restartNow, setRestartNow] = useState(false)
     const [task, setTask] = useState<OnboardWebServerResponse | null>(null)
 
     const containerName = selection?.containerName ?? manualContainerName.trim()
@@ -48,7 +51,28 @@ export default function WebServerOnboardScreen({selection}: Props) {
         name: env.name ?? "",
     }))
 
-    async function onboard(restartNow: boolean) {
+    async function review(shouldRestart: boolean) {
+        if (!canSubmit) return
+        setIsSubmitting(true)
+        try {
+            const response = await webServerService.getOnboardPreview({
+                containerName,
+                environment: environment || undefined,
+                livenessProbe: toProbe(liveness),
+                readinessProbe: toProbe(readiness),
+            })
+            setRestartNow(shouldRestart)
+            setPreview(response.blocks ?? [])
+        } catch (err) {
+            const error = parseGrpcError(err)
+            handleOnboardingError(error.message)
+            toaster.catchGrpc(error)
+        } finally {
+            setIsSubmitting(false)
+        }
+    }
+
+    async function onboard() {
         if (!canSubmit) return
         setIsSubmitting(true)
         try {
@@ -97,6 +121,10 @@ export default function WebServerOnboardScreen({selection}: Props) {
         )
     }
 
+    if (preview) {
+        return <WebServerOnboardReview blocks={preview} isSubmitting={isSubmitting} onBack={() => setPreview(null)} onOnboard={() => void onboard()}/>
+    }
+
     return (
         <div className={cls.WebServerScreenContainer}>
             {selection
@@ -130,10 +158,10 @@ export default function WebServerOnboardScreen({selection}: Props) {
                 In cluster mode, Velez binds the running container immediately.</p>
             <div className={cls.ActionsRow}>
                 <Button variant="secondary" onClick={CloseDialog}>Cancel</Button>
-                <Button variant="secondary" onClick={() => void onboard(false)} disabled={!canSubmit}>
+                <Button variant="secondary" onClick={() => void review(false)} disabled={!canSubmit}>
                     Restart later
                 </Button>
-                <Button variant="primary" onClick={() => void onboard(true)} disabled={!canSubmit}>
+                <Button variant="primary" onClick={() => void review(true)} disabled={!canSubmit}>
                     Restart now
                 </Button>
             </div>

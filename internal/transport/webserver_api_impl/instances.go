@@ -123,6 +123,17 @@ func (impl *Impl) OnboardWebServer(
 	return resp, nil
 }
 
+func (impl *Impl) GetOnboardPreview(
+	ctx context.Context, req *pb.GetOnboardPreview_Request,
+) (*pb.GetOnboardPreview_Response, error) {
+	resp, err := impl.webServerService.GetOnboardPreview(ctx, req)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	return resp, nil
+}
+
 func (impl *Impl) ApplyWebServerOnboarding(
 	ctx context.Context, req *pb.ApplyWebServerOnboarding_Request,
 ) (*pb.ApplyWebServerOnboarding_Response, error) {

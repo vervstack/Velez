@@ -3,16 +3,25 @@ import {describe, expect, it} from "vitest"
 
 import WebServerOnboardReview, {type PreviewBlock} from "./WebServerOnboardReview.tsx"
 
+// Mirrors the backend's shape: everything nests under top-level deployment:.
 const targetYaml = [
     'version: "1"',
     "service:",
     "    name: web",
+    "environment: production",
     "deployment:",
     "    app:",
     "        image: nginx:latest",
+    "        command: nginx -g daemon off;",
+    "        env:",
+    "            PATH: /usr/bin",
+    "            A: B",
     "        ports:",
     "            - port: 80",
     "              expose_to: 8080",
+    "        volumes:",
+    "            - name: data",
+    "              path: /data",
     "",
 ].join("\n")
 
@@ -22,17 +31,38 @@ const blocks: PreviewBlock[] = [
         fieldPath: "app.image", containerJsonPath: "Config.Image",
     },
     {
+        kind: "env", title: "Environment", summary: "PATH=/usr/bin", status: "ONBOARD_PREVIEW_STATUS_MAPPED",
+        fieldPath: "app.env", containerJsonPath: "Config.Env",
+    },
+    {
+        kind: "env", title: "Environment", summary: "A=B", status: "ONBOARD_PREVIEW_STATUS_MAPPED",
+        fieldPath: "app.env", containerJsonPath: "Config.Env",
+    },
+    {
         kind: "ports", title: "Published port", summary: "8080 -> 80/tcp", status: "ONBOARD_PREVIEW_STATUS_MAPPED",
         fieldPath: "app.ports", containerJsonPath: `HostConfig.PortBindings."80/tcp"`,
     },
     {
-        kind: "volumes", title: "Mount", summary: "/data:/data", status: "ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE",
-        containerJsonPath: "Mounts",
+        kind: "volumes", title: "Mount", summary: "data:/data", status: "ONBOARD_PREVIEW_STATUS_MAPPED",
+        fieldPath: "app.volumes", containerJsonPath: "Mounts",
+    },
+    {
+        kind: "labels", title: "Label", summary: "maintainer=team@example.com",
+        status: "ONBOARD_PREVIEW_STATUS_MAPPED",
+        fieldPath: "app.labels", containerJsonPath: `Config.Labels."maintainer"`,
+    },
+    {
+        kind: "volumes", title: "Mount", summary: "/tmp/config:/etc/nginx",
+        status: "ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE", containerJsonPath: "Mounts",
     },
 ]
 
 function renderReview(blocks: PreviewBlock[]) {
     render(<WebServerOnboardReview blocks={blocks} targetYaml={targetYaml}/>)
+}
+
+function yamlAnchorLine(blockIndex: number) {
+    return document.querySelector(`[data-yaml-anchor="${blockIndex}"]`)
 }
 
 describe("WebServerOnboardReview", () => {
@@ -43,19 +73,61 @@ describe("WebServerOnboardReview", () => {
         expect(screen.getByText("Vervonomicon")).toBeInTheDocument()
         expect(screen.getByText(/"Image": "nginx:latest"/)).toBeInTheDocument()
         expect(screen.getByText('"80/tcp": "8080 -> 80/tcp"')).toBeInTheDocument()
-        expect(screen.getByText('"Mounts": "/data:/data"')).toBeInTheDocument()
 
         const yamlImageLine = screen.getByText((_, element) =>
             typeof element?.className === "string" &&
             element.className.includes("YamlLine") &&
             element.textContent?.trim() === "image: nginx:latest")
         expect(yamlImageLine).toBeInTheDocument()
+    })
 
-        const yamlServiceLine = screen.getByText((_, element) =>
-            typeof element?.className === "string" &&
-            element.className.includes("YamlLine") &&
-            element.textContent?.trim() === "name: web")
-        expect(yamlServiceLine).toBeInTheDocument()
+    it("anchors the image mapping to its YAML section line under deployment:", () => {
+        renderReview(blocks)
+
+        const anchor = yamlAnchorLine(0)
+        expect(anchor).not.toBeNull()
+        expect(anchor!.textContent?.trim()).toBe("image: nginx:latest")
+    })
+
+    it("anchors each env var to its own YAML entry line", () => {
+        renderReview(blocks)
+
+        const pathAnchor = yamlAnchorLine(1)
+        expect(pathAnchor).not.toBeNull()
+        expect(pathAnchor!.textContent?.trim()).toBe("PATH: /usr/bin")
+
+        const aAnchor = yamlAnchorLine(2)
+        expect(aAnchor).not.toBeNull()
+        expect(aAnchor!.textContent?.trim()).toBe("A: B")
+    })
+
+    it("anchors a published port to its '- port:' YAML line", () => {
+        renderReview(blocks)
+
+        const anchor = yamlAnchorLine(3)
+        expect(anchor).not.toBeNull()
+        expect(anchor!.textContent?.trim()).toBe("- port: 80")
+    })
+
+    it("anchors a named volume to its '- name:' YAML line", () => {
+        renderReview(blocks)
+
+        const anchor = yamlAnchorLine(4)
+        expect(anchor).not.toBeNull()
+        expect(anchor!.textContent?.trim()).toBe("- name: data")
+    })
+
+    it("renders label values without the duplicated key", () => {
+        renderReview(blocks)
+
+        expect(screen.getByText('"maintainer": "team@example.com"')).toBeInTheDocument()
+        expect(screen.queryByText(/maintainer=maintainer/)).not.toBeInTheDocument()
+    })
+
+    it("keeps env entries as full KEY=value strings in the JSON pane", () => {
+        renderReview(blocks)
+
+        expect(screen.getByText('"PATH=/usr/bin"')).toBeInTheDocument()
     })
 
     it("keeps the kept-on-container hint on kept lines", () => {
@@ -105,6 +177,7 @@ describe("WebServerOnboardReview", () => {
         fireEvent.mouseEnter(jsonLine!)
 
         expect(jsonLine!.className).toContain("Highlighted")
+        expect(yamlAnchorLine(0)!.className).toContain("Highlighted")
 
         fireEvent.mouseLeave(jsonLine!)
     })

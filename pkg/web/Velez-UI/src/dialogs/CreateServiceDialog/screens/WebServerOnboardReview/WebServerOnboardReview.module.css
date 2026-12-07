@@ -12,7 +12,6 @@
     gap: 4rem;
     flex: 1;
     min-height: 0;
-    overflow: auto;
     padding: 0.5rem 0;
 }
 
@@ -23,6 +22,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
+    overflow: auto;
 }
 
 .PaneTitle {
@@ -45,6 +45,8 @@
     line-height: 1.5;
     color: var(--fg);
     white-space: pre;
+    width: max-content;
+    min-width: 100%;
 }
 
 .JsonLine,
@@ -73,7 +75,7 @@
 
 .LineText {
     flex: 1;
-    overflow-wrap: anywhere;
+    white-space: pre;
 }
 
 .KeptLine {

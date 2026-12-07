@@ -93,7 +93,14 @@ function renderJsonTree(
     const pad = "    ".repeat(depth)
 
     if (node.children.length === 0) {
-        const value = (index: number) => JSON.stringify(source[index].summary ?? "")
+        // Label summaries are "key=value"; the key already renders as the
+        // JSON object key from the container_json_path segment.
+        const value = (index: number) => {
+            const summary = source[index].summary ?? ""
+            const rendered = source[index].kind === "labels" ? summary.slice(summary.indexOf("=") + 1) : summary
+
+            return JSON.stringify(rendered)
+        }
 
         if (node.blockIndexes.length === 1) {
             lines.push({
@@ -207,6 +214,7 @@ export default function WebServerOnboardReview({blocks, targetYaml}: Props) {
     const panesRef = useRef<HTMLDivElement>(null)
     const jsonPaneRef = useRef<HTMLDivElement>(null)
     const yamlPaneRef = useRef<HTMLDivElement>(null)
+    const overlayRef = useRef<SVGSVGElement>(null)
     const [curves, setCurves] = useState<Curve[]>([])
     const [hovered, setHovered] = useState<number | null>(null)
 
@@ -242,54 +250,72 @@ export default function WebServerOnboardReview({blocks, targetYaml}: Props) {
 
     // anchorLines: visible block index -> YAML line index, for mapped blocks.
     // A fieldPath like "app.env" anchors to the entry line under it
-    // ("app.env.PATH"); for repeated entries (env vars, published ports,
-    // volumes) the block's own value picks the exact line.
+    // ("deployment.app.env.PATH"); for repeated entries (env vars, published
+    // ports, volumes) the block's own value picks the exact line.
     const anchorLines = useMemo(() => {
         const anchors = new Map<number, number>()
         const usedLines = new Set<number>()
 
+        // suffixAfter returns the dotted path remainder past the fieldPath,
+        // or null when the joined path does not contain the fieldPath as a
+        // whole segment sequence: "deployment.app.env.PATH" -> "PATH".
+        function suffixAfter(joined: string, fieldPath: string): string | null {
+            if (joined === fieldPath) return ""
+            if (joined.startsWith(fieldPath + ".")) return joined.slice(fieldPath.length + 1)
+            if (joined.endsWith("." + fieldPath)) return ""
+
+            const marker = "." + fieldPath + "."
+            const at = joined.indexOf(marker)
+            if (at >= 0) return joined.slice(at + marker.length)
+
+            return null
+        }
+
         visibleBlocks.forEach((block, index) => {
             if (block.status !== mapped || !block.fieldPath) return
 
-            const candidates: number[] = []
+            const fieldPath = block.fieldPath
+            const candidates: { lineIndex: number, suffix: string }[] = []
+
             yamlPaths.forEach((path, lineIndex) => {
-                const joined = path.join(".")
-                if (joined === block.fieldPath || joined.startsWith(block.fieldPath + ".")) {
-                    candidates.push(lineIndex)
+                if (path.length === 0) return
+
+                const suffix = suffixAfter(path.join("."), fieldPath)
+                if (suffix !== null) {
+                    candidates.push({lineIndex, suffix})
                 }
             })
 
             if (candidates.length === 0) return
 
-            const preferred = candidates.find((lineIndex) => {
-                const path = yamlPaths[lineIndex].join(".")
+            const preferred = candidates.find(({lineIndex, suffix}) => {
                 const line = yamlLines[lineIndex]
                 const valueMatch = line.match(/:\s*"?([^"\s][^"]*?)"?\s*$/)
                 const value = valueMatch ? valueMatch[1].trim() : ""
 
                 if (block.kind === "env") {
                     const key = (block.summary ?? "").split("=")[0]
-                    return path === block.fieldPath + "." + key
+                    return suffix === key
                 }
                 if (block.kind === "ports") {
-                    // summary: "8080 -> 80/tcp"; the YAML line is "port: 80".
+                    // summary: "8080 -> 80/tcp"; the YAML line is "- port: 80".
                     const containerPort = (block.summary ?? "").split("->")[1]?.trim().split("/")[0]
-                    return path === block.fieldPath + ".port" && value === containerPort
+                    return suffix === "port" && value === containerPort
                 }
                 if (block.kind === "volumes") {
-                    // summary: "<name>:<path>"; the YAML line is "name: <name>".
+                    // summary: "<name>:<path>"; the YAML line is "- name: <name>".
                     const name = (block.summary ?? "").split(":")[0]
-                    return path === block.fieldPath + ".name" && value === name
+                    return suffix === "name" && value === name
                 }
                 if (block.kind === "labels") {
                     const key = (block.summary ?? "").split("=")[0]
-                    return path === block.fieldPath + "." + key
+                    return suffix === key
                 }
 
-                return path === block.fieldPath
+                return suffix === ""
             })
 
-            const lineIndex = preferred ?? candidates.find((candidate) => !usedLines.has(candidate))
+            const lineIndex = preferred?.lineIndex ?? candidates.find((c) => !usedLines.has(c.lineIndex))?.lineIndex
             if (lineIndex == null) return
 
             anchors.set(index, lineIndex)
@@ -303,39 +329,60 @@ export default function WebServerOnboardReview({blocks, targetYaml}: Props) {
         const container = panesRef.current
         const jsonPane = jsonPaneRef.current
         const yamlPane = yamlPaneRef.current
-        if (!container || !jsonPane || !yamlPane) return
+        const overlay = overlayRef.current
+        if (!container || !jsonPane || !yamlPane || !overlay) return
 
-        const containerRect = container.getBoundingClientRect()
+        function recompute() {
+            const containerRect = container!.getBoundingClientRect()
 
-        const blockLineElements = new Map<number, HTMLElement>()
-        jsonPane.querySelectorAll<HTMLElement>("[data-json-block]").forEach((element) => {
-            blockLineElements.set(Number(element.dataset.jsonBlock), element)
-        })
+            // The overlay lives in content coordinates: it spans the whole
+            // scrollable extent, not just the visible viewport.
+            overlay!.style.width = `${container!.scrollWidth}px`
+            overlay!.style.height = `${container!.scrollHeight}px`
 
-        const yamlLineElements = Array.from(
-            yamlPane.querySelectorAll<HTMLElement>("[data-yaml-line]"),
-        )
+            const blockLineElements = new Map<number, HTMLElement>()
+            jsonPane!.querySelectorAll<HTMLElement>("[data-json-block]").forEach((element) => {
+                blockLineElements.set(Number(element.dataset.jsonBlock), element)
+            })
 
-        const x1 = jsonPane.getBoundingClientRect().right - containerRect.left + container.scrollLeft
-        const x2 = yamlPane.getBoundingClientRect().left - containerRect.left + container.scrollLeft
+            const yamlLineElements = Array.from(
+                yamlPane!.querySelectorAll<HTMLElement>("[data-yaml-line]"),
+            )
 
-        const next: Curve[] = []
+            const x1 = jsonPane!.getBoundingClientRect().right - containerRect.left + container!.scrollLeft
+            const x2 = yamlPane!.getBoundingClientRect().left - containerRect.left + container!.scrollLeft
 
-        anchorLines.forEach((yamlIndex, blockIndex) => {
-            const leftEl = blockLineElements.get(blockIndex)
-            const rightEl = yamlLineElements[yamlIndex]
-            if (!leftEl || !rightEl) return
+            const next: Curve[] = []
 
-            const y1 = leftEl.getBoundingClientRect().top - containerRect.top +
-                container.scrollTop + leftEl.offsetHeight / 2
-            const y2 = rightEl.getBoundingClientRect().top - containerRect.top +
-                container.scrollTop + rightEl.offsetHeight / 2
-            const color = kindColors[visibleBlocks[blockIndex].kind?.toLowerCase() ?? ""] ?? "#8f96b8"
+            anchorLines.forEach((yamlIndex, blockIndex) => {
+                const leftEl = blockLineElements.get(blockIndex)
+                const rightEl = yamlLineElements[yamlIndex]
+                if (!leftEl || !rightEl) return
 
-            next.push({blockIndex, x1, y1, x2, y2, color})
-        })
+                const y1 = leftEl.getBoundingClientRect().top - containerRect.top +
+                    container!.scrollTop + leftEl.offsetHeight / 2
+                const y2 = rightEl.getBoundingClientRect().top - containerRect.top +
+                    container!.scrollTop + rightEl.offsetHeight / 2
+                const color = kindColors[visibleBlocks[blockIndex].kind?.toLowerCase() ?? ""] ?? "#8f96b8"
 
-        setCurves(next)
+                next.push({blockIndex, x1, y1, x2, y2, color})
+            })
+
+            setCurves(next)
+        }
+
+        recompute()
+
+        // Panes scroll independently - curves must follow the lines.
+        jsonPane.addEventListener("scroll", recompute)
+        yamlPane.addEventListener("scroll", recompute)
+        window.addEventListener("resize", recompute)
+
+        return () => {
+            jsonPane.removeEventListener("scroll", recompute)
+            yamlPane.removeEventListener("scroll", recompute)
+            window.removeEventListener("resize", recompute)
+        }
     }, [anchorLines, visibleBlocks, jsonLines, yamlLines])
 
     function renderJsonLine(line: JsonLine, index: number) {
@@ -402,7 +449,7 @@ export default function WebServerOnboardReview({blocks, targetYaml}: Props) {
                         </details>
                     )}
                 </div>
-                <svg className={cls.Overlay} aria-hidden="true">
+                <svg className={cls.Overlay} ref={overlayRef} aria-hidden="true">
                     {curves.map((curve) => {
                         const midX = (curve.x1 + curve.x2) / 2
 
@@ -429,6 +476,7 @@ export default function WebServerOnboardReview({blocks, targetYaml}: Props) {
                                         className={`${cls.YamlLine} ${
                                             anchorBlock != null && hovered === anchorBlock ? cls.Highlighted : ""}`}
                                         data-yaml-line
+                                        data-yaml-anchor={anchorBlock ?? undefined}
                                         onMouseEnter={anchorBlock != null ? () => setHovered(anchorBlock) : undefined}
                                         onMouseLeave={anchorBlock != null ? () => setHovered(null) : undefined}
                                     >

@@ -330,6 +330,30 @@ func (r *dockerRuntime) Inspect(ctx context.Context, identifier string) (contain
 	return info, true, nil
 }
 
+func (r *dockerRuntime) Start(ctx context.Context, identifier string) error {
+	resolvedId, found, err := r.resolveOwnedContainer(ctx, identifier)
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
+	if !found {
+		return nil
+	}
+
+	startOpts := container.StartOptions{}
+
+	err = r.cli.ContainerStart(ctx, resolvedId, startOpts)
+	if err != nil {
+		if strings.Contains(err.Error(), docker.NoSuchContainerError) {
+			return nil
+		}
+
+		return rerrors.Wrap(err, "error starting container")
+	}
+
+	return nil
+}
+
 // Stop stops a container identified by uuid or logical/Docker name, using the
 // same resolveOwnedContainer resolution/ownership check as Remove/Rename: a
 // container that doesn't exist under either identifier form, or that belongs

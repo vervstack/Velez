@@ -92,6 +92,10 @@ type seededRunnerRuntime struct {
 	writtenMode fs.FileMode
 }
 
+func (r *seededRunnerRuntime) Start(context.Context, string) error {
+	return nil
+}
+
 func (r *seededRunnerRuntime) CopyFromContainer(context.Context, string, string) ([]byte, error) {
 	return r.config, r.copyFromErr
 }

@@ -310,6 +310,120 @@
         ]
       }
     },
+    "/api/container/{id}/restart": {
+      "post": {
+        "operationId": "VelezAPI_RestartContainer",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiRestartContainerResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiVelezAPIRestartContainerBody"
+            }
+          }
+        ],
+        "tags": [
+          "VelezAPI"
+        ]
+      }
+    },
+    "/api/container/{id}/start": {
+      "post": {
+        "operationId": "VelezAPI_StartContainer",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiStartContainerResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiVelezAPIStartContainerBody"
+            }
+          }
+        ],
+        "tags": [
+          "VelezAPI"
+        ]
+      }
+    },
+    "/api/container/{id}/stop": {
+      "post": {
+        "operationId": "VelezAPI_StopContainer",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiStopContainerResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiVelezAPIStopContainerBody"
+            }
+          }
+        ],
+        "tags": [
+          "VelezAPI"
+        ]
+      }
+    },
     "/api/hardware": {
       "get": {
         "operationId": "VelezAPI_GetHardware",
@@ -1639,6 +1753,9 @@
         }
       }
     },
+    "velez_apiRestartContainerResponse": {
+      "type": "object"
+    },
     "velez_apiRestartPolicy": {
       "type": "object",
       "properties": {
@@ -1836,6 +1953,12 @@
       ],
       "default": "unknown"
     },
+    "velez_apiStartContainerResponse": {
+      "type": "object"
+    },
+    "velez_apiStopContainerResponse": {
+      "type": "object"
+    },
     "velez_apiSuggestedRunnerDefaults": {
       "type": "object",
       "properties": {
@@ -1893,6 +2016,30 @@
         "ADDED"
       ],
       "default": "VALUE_ORIGIN_UNSPECIFIED"
+    },
+    "velez_apiVelezAPIRestartContainerBody": {
+      "type": "object",
+      "properties": {
+        "environment": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiVelezAPIStartContainerBody": {
+      "type": "object",
+      "properties": {
+        "environment": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiVelezAPIStopContainerBody": {
+      "type": "object",
+      "properties": {
+        "environment": {
+          "type": "string"
+        }
+      }
     },
     "velez_apiVersionResponse": {
       "type": "object",

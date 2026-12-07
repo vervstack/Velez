@@ -137,3 +137,71 @@ func TestResolveEnvironment_ValidEnvironmentResolvesSuffix(t *testing.T) {
 	require.Equal(t, "stg", suffix)
 	require.Equal(t, "STAGE", resolver.gotName)
 }
+
+func TestContainerLifecycle_UnknownEnvironmentRejected(t *testing.T) {
+	resolver := &fakeEnvResolver{err: rerrors.Wrap(user_errors.ErrEnvironmentNotFound)}
+	impl := &Impl{vervServices: resolver, smerdService: &panickingSmerdService{}}
+	ctx := context.Background()
+
+	startReq := &velez_api.StartContainer_Request{Id: testSvcName, Environment: testGhostEnv}
+	_, err := impl.StartContainer(ctx, startReq)
+	require.ErrorIs(t, err, user_errors.ErrEnvironmentNotFound)
+
+	stopReq := &velez_api.StopContainer_Request{Id: testSvcName, Environment: testGhostEnv}
+
+	_, err = impl.StopContainer(ctx, stopReq)
+	require.ErrorIs(t, err, user_errors.ErrEnvironmentNotFound)
+
+	restartReq := &velez_api.RestartContainer_Request{Id: testSvcName, Environment: testGhostEnv}
+
+	_, err = impl.RestartContainer(ctx, restartReq)
+	require.ErrorIs(t, err, user_errors.ErrEnvironmentNotFound)
+}
+
+type lifecycleSmerdService struct {
+	service.ContainerService
+
+	action, id, environment string
+}
+
+func (s *lifecycleSmerdService) StartContainer(_ context.Context, id, environment string) error {
+	s.action, s.id, s.environment = "start", id, environment
+
+	return nil
+}
+
+func (s *lifecycleSmerdService) StopContainer(_ context.Context, id, environment string) error {
+	s.action, s.id, s.environment = "stop", id, environment
+
+	return nil
+}
+
+func (s *lifecycleSmerdService) RestartContainer(_ context.Context, id, environment string) error {
+	s.action, s.id, s.environment = "restart", id, environment
+
+	return nil
+}
+
+func TestContainerLifecycle_PassesIdentifierAndEnvironment(t *testing.T) {
+	resolver := &fakeEnvResolver{}
+	svc := &lifecycleSmerdService{}
+	impl := &Impl{vervServices: resolver, smerdService: svc}
+	ctx := context.Background()
+
+	startReq := &velez_api.StartContainer_Request{Id: testSvcName, Environment: testGhostEnv}
+	_, err := impl.StartContainer(ctx, startReq)
+	require.NoError(t, err)
+	require.Equal(t, []string{"start", testSvcName, testGhostEnv}, []string{svc.action, svc.id, svc.environment})
+
+	stopReq := &velez_api.StopContainer_Request{Id: testSvcName, Environment: testGhostEnv}
+
+	_, err = impl.StopContainer(ctx, stopReq)
+	require.NoError(t, err)
+	require.Equal(t, []string{"stop", testSvcName, testGhostEnv}, []string{svc.action, svc.id, svc.environment})
+
+	restartReq := &velez_api.RestartContainer_Request{Id: testSvcName, Environment: testGhostEnv}
+
+	_, err = impl.RestartContainer(ctx, restartReq)
+	require.NoError(t, err)
+	require.Equal(t, []string{"restart", testSvcName, testGhostEnv}, []string{svc.action, svc.id, svc.environment})
+}

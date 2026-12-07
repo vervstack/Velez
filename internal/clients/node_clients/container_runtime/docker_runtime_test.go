@@ -723,6 +723,38 @@ func TestLabelBasedRuntime_Inspect_NotFoundUnderEitherForm(t *testing.T) {
 // Stop/Restart/Stats are exercised against a real local Docker daemon, same
 // as Rename/IsContainerRunning/Inspect above - see createRealContainer.
 
+func TestLabelBasedRuntime_Start_OwnedContainer_StartsIt(t *testing.T) {
+	t.Parallel()
+
+	api := test_helper.NewRealDockerAPI(t)
+	name := test_helper.UniqueName(t, testSmerdName)
+	id := createRealContainer(t, api, testSuffix, nil, name)
+	runtime := newLabelRuntime(api, testSuffix, nil)
+
+	err := runtime.Start(context.Background(), id)
+	require.NoError(t, err)
+
+	inspected, err := api.ContainerInspect(context.Background(), id)
+	require.NoError(t, err)
+	require.True(t, inspected.State.Running)
+}
+
+func TestLabelBasedRuntime_Start_SuffixMismatch_DoesNotStart(t *testing.T) {
+	t.Parallel()
+
+	api := test_helper.NewRealDockerAPI(t)
+	name := test_helper.UniqueName(t, testSmerdName)
+	id := createRealContainer(t, api, test_helper.UniqueName(t, "othersfx"), nil, name)
+	runtime := newLabelRuntime(api, testSuffix, nil)
+
+	err := runtime.Start(context.Background(), id)
+	require.NoError(t, err)
+
+	inspected, err := api.ContainerInspect(context.Background(), id)
+	require.NoError(t, err)
+	require.False(t, inspected.State.Running)
+}
+
 // A running container owned by this environment is actually stopped.
 func TestLabelBasedRuntime_Stop_OwnedContainer_StopsIt(t *testing.T) {
 	t.Parallel()

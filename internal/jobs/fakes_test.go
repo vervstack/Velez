@@ -746,6 +746,11 @@ func (f *fakeContainerRuntime) Inspect(
 }
 
 // Stop is not exercised by any job test today - see Rename's comment above.
+func (f *fakeContainerRuntime) Start(_ context.Context, _ string) error {
+	return nil
+}
+
+// Stop is not exercised by any job test today - see Rename's comment above.
 func (f *fakeContainerRuntime) Stop(_ context.Context, _ string) error {
 	return nil
 }
@@ -1484,6 +1489,18 @@ func (f *fakeContainerService) DropSmerds(
 	_ context.Context, _ *velez_api.DropSmerd_Request,
 ) (*velez_api.DropSmerd_Response, error) {
 	return &velez_api.DropSmerd_Response{}, nil
+}
+
+func (f *fakeContainerService) StartContainer(_ context.Context, _, _ string) error {
+	return nil
+}
+
+func (f *fakeContainerService) StopContainer(_ context.Context, _, _ string) error {
+	return nil
+}
+
+func (f *fakeContainerService) RestartContainer(_ context.Context, _, _ string) error {
+	return nil
 }
 
 func (f *fakeContainerService) ListContainers(

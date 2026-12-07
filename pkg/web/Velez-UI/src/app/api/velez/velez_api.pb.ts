@@ -238,6 +238,33 @@ export type WatchContainerLogsResponse = {
 
 export type WatchContainerLogs = Record<string, never>;
 
+export type StartContainerRequest = {
+  id?: string;
+  environment?: string;
+};
+
+export type StartContainerResponse = Record<string, never>;
+
+export type StartContainer = Record<string, never>;
+
+export type StopContainerRequest = {
+  id?: string;
+  environment?: string;
+};
+
+export type StopContainerResponse = Record<string, never>;
+
+export type StopContainer = Record<string, never>;
+
+export type RestartContainerRequest = {
+  id?: string;
+  environment?: string;
+};
+
+export type RestartContainerResponse = Record<string, never>;
+
+export type RestartContainer = Record<string, never>;
+
 export type DropSmerdRequest = {
   uuids?: string[];
   name?: string[];
@@ -366,6 +393,15 @@ export class VelezAPI {
   }
   static FinishOnboarding(this:void, req: FinishOnboardingRequest, initReq?: fm.InitReq): Promise<FinishOnboardingResponse> {
     return fm.fetchRequest<FinishOnboardingResponse>(`/api/container/finish_onboarding`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static StartContainer(this:void, req: StartContainerRequest, initReq?: fm.InitReq): Promise<StartContainerResponse> {
+    return fm.fetchRequest<StartContainerResponse>(`/api/container/${req.id}/start`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static StopContainer(this:void, req: StopContainerRequest, initReq?: fm.InitReq): Promise<StopContainerResponse> {
+    return fm.fetchRequest<StopContainerResponse>(`/api/container/${req.id}/stop`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static RestartContainer(this:void, req: RestartContainerRequest, initReq?: fm.InitReq): Promise<RestartContainerResponse> {
+    return fm.fetchRequest<RestartContainerResponse>(`/api/container/${req.id}/restart`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
   }
   static DropSmerd(this:void, req: DropSmerdRequest, initReq?: fm.InitReq): Promise<DropSmerdResponse> {
     return fm.fetchRequest<DropSmerdResponse>(`/api/smerd/drop`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});

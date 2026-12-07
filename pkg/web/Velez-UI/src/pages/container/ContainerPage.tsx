@@ -4,7 +4,9 @@ import {useNavigate, useParams, useSearchParams} from "react-router-dom"
 import cls from "@/pages/container/ContainerPage.module.css"
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {useBreadcrumbs} from "@/app/hooks/breadcrumbs/Breadcrumbs.ts"
-import {useGetContainerQuery} from "@/processes/queries/containers.ts"
+import {useGetContainerQuery, useStartContainerMutation, useStopContainerMutation, useRestartContainerMutation, useDropContainerMutation} from "@/processes/queries/containers.ts"
+import {SmerdStatus} from "@/app/api/velez"
+import {confirmVcnAction} from "@/pages/vcn/processes/confirmVcnAction.tsx"
 import {deriveContainerServicePresentation} from "@/processes/mappings/containers.ts"
 import {CONTAINER_TABS, ContainerTab, parseContainerTab} from "@/processes/mappings/containerTabs.ts"
 import Button from "@/components/base/Button.tsx"
@@ -21,9 +23,46 @@ export default function ContainerPage() {
     const params = useParams<Record<string, string>>()
     const navigate = useNavigate()
     const toaster = useToaster()
+    const startContainer = useStartContainerMutation()
+    const stopContainer = useStopContainerMutation()
+    const restartContainer = useRestartContainerMutation()
+    const dropContainer = useDropContainerMutation()
     const [searchParams, setSearchParams] = useSearchParams()
     const containerId = params["id"] || ""
     const activeTab = parseContainerTab(searchParams.get("tab"))
+
+    function handleStart() {
+        startContainer.mutateAsync(containerId).catch(toaster.catchGrpc)
+    }
+
+    function handleStop() {
+        confirmVcnAction({
+            title: "Stop container?",
+            message: "The container will stop running.",
+            confirmLabel: "Stop",
+            onConfirm: () => stopContainer.mutateAsync(containerId).catch(toaster.catchGrpc),
+        })
+    }
+
+    function handleRestart() {
+        confirmVcnAction({
+            title: "Restart container?",
+            message: "The container will be restarted.",
+            confirmLabel: "Restart",
+            onConfirm: () => restartContainer.mutateAsync(containerId).catch(toaster.catchGrpc),
+        })
+    }
+
+    function handleDrop() {
+        confirmVcnAction({
+            title: "Drop container?",
+            message: "The container will be removed. This cannot be undone.",
+            confirmLabel: "Drop",
+            onConfirm: () => dropContainer.mutateAsync(containerId).then(() => {
+                navigate(linkedServiceName ? Routes.Service + "/" + linkedServiceName : "/")
+            }).catch(toaster.catchGrpc),
+        })
+    }
 
     const {data: container, isLoading, isError, error, refetch} = useGetContainerQuery(
         containerId, containerId !== ""
@@ -92,6 +131,8 @@ export default function ContainerPage() {
     const servicePresentation = container.linkedServiceName
         ? deriveContainerServicePresentation(container)
         : null
+    const isRunning = container.status === SmerdStatus.running
+    const isActionPending = startContainer.isPending || stopContainer.isPending || restartContainer.isPending || dropContainer.isPending
 
     return (
         <div className={cls.ContainerPageContainer}>
@@ -108,6 +149,13 @@ export default function ContainerPage() {
                         onClick={() => navigate(Routes.Service + "/" + container.linkedServiceName)}
                     />
                 )}
+            </div>
+
+            <div className={cls.Actions}>
+                <Button onClick={handleStart} disabled={isActionPending || isRunning}>▶ Start</Button>
+                <Button onClick={handleStop} disabled={isActionPending || !isRunning}>■ Stop</Button>
+                <Button onClick={handleRestart} disabled={isActionPending || !isRunning}>↺ Restart</Button>
+                <Button variant="danger" onClick={handleDrop} disabled={isActionPending}>✕ Drop</Button>
             </div>
 
             <div className={cls.Tabs}>

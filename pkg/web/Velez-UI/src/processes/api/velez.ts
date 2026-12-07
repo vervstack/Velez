@@ -57,6 +57,29 @@ class VelezService extends ApiService {
         return this.mutate((req) => VelezAPI.FinishOnboarding(body, req))
     }
 
+    async startContainer(id: string): Promise<void> {
+        const environment = useEnvironmentStore.getState().selectedEnvironment
+        await this.mutate((req) => VelezAPI.StartContainer({id, environment}, req))
+    }
+
+    async stopContainer(id: string): Promise<void> {
+        const environment = useEnvironmentStore.getState().selectedEnvironment
+        await this.mutate((req) => VelezAPI.StopContainer({id, environment}, req))
+    }
+
+    async restartContainer(id: string): Promise<void> {
+        const environment = useEnvironmentStore.getState().selectedEnvironment
+        await this.mutate((req) => VelezAPI.RestartContainer({id, environment}, req))
+    }
+
+    async dropContainer(id: string): Promise<void> {
+        const environment = useEnvironmentStore.getState().selectedEnvironment
+        const response = await this.mutate((req) => VelezAPI.DropSmerd({uuids: [id], environment}, req))
+        if (response.failed?.length) {
+            throw new Error(response.failed.map((failure) => failure.cause || "Failed to drop container").join(", "))
+        }
+    }
+
     async selfRedeploy(image: string): Promise<SelfRedeployResponse> {
         return this.mutate((req) => {
             const payload: SelfRedeployRequest = {image}

@@ -39,6 +39,18 @@ func (m *testContainerService) DropSmerds(
 	return nil, nil
 }
 
+func (m *testContainerService) StartContainer(ctx context.Context, id, environment string) error {
+	return nil
+}
+
+func (m *testContainerService) StopContainer(ctx context.Context, id, environment string) error {
+	return nil
+}
+
+func (m *testContainerService) RestartContainer(ctx context.Context, id, environment string) error {
+	return nil
+}
+
 func (m *testContainerService) InspectSmerd(ctx context.Context, environment, contId string) (*velez_api.Smerd, error) {
 	return nil, nil
 }

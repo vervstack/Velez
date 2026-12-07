@@ -34,6 +34,10 @@ type proxyRunnerRuntime struct {
 	isWritten  bool
 }
 
+func (r *proxyRunnerRuntime) Start(context.Context, string) error {
+	return nil
+}
+
 func (r *proxyRunnerRuntime) Inspect(context.Context, string) (container.InspectResponse, bool, error) {
 	if r.inspectErr != nil {
 		return container.InspectResponse{}, false, r.inspectErr

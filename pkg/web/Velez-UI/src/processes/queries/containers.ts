@@ -1,4 +1,4 @@
-import {keepPreviousData, useMutation, useQuery} from '@tanstack/react-query'
+import {keepPreviousData, useMutation, useQuery, useQueryClient} from '@tanstack/react-query'
 
 import {
     ContainerFilter,
@@ -33,6 +33,50 @@ export function useGetContainerQuery(id: string, enabled = true) {
         queryKey: [...CONTAINER_QUERY_KEY, id] as const,
         queryFn: () => FetchContainer(id),
         enabled,
+    })
+}
+
+export function useStartContainerMutation() {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: (id: string) => velezService.startContainer(id),
+        onSuccess: (_data, id) => {
+            queryClient.invalidateQueries({queryKey: [...CONTAINER_QUERY_KEY, id]})
+            queryClient.invalidateQueries({queryKey: CONTAINERS_QUERY_KEY})
+        },
+    })
+}
+
+export function useStopContainerMutation() {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: (id: string) => velezService.stopContainer(id),
+        onSuccess: (_data, id) => {
+            queryClient.invalidateQueries({queryKey: [...CONTAINER_QUERY_KEY, id]})
+            queryClient.invalidateQueries({queryKey: CONTAINERS_QUERY_KEY})
+        },
+    })
+}
+
+export function useRestartContainerMutation() {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: (id: string) => velezService.restartContainer(id),
+        onSuccess: (_data, id) => {
+            queryClient.invalidateQueries({queryKey: [...CONTAINER_QUERY_KEY, id]})
+            queryClient.invalidateQueries({queryKey: CONTAINERS_QUERY_KEY})
+        },
+    })
+}
+
+export function useDropContainerMutation() {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: (id: string) => velezService.dropContainer(id),
+        onSuccess: (_data, id) => {
+            queryClient.invalidateQueries({queryKey: [...CONTAINER_QUERY_KEY, id], refetchType: 'none'})
+            queryClient.invalidateQueries({queryKey: CONTAINERS_QUERY_KEY})
+        },
     })
 }
 

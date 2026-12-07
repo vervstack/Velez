@@ -131,6 +131,10 @@ func (f *fakeContainerRuntime) Inspect(context.Context, string) (container.Inspe
 	return info, !f.isInspectMissing, nil
 }
 
+func (f *fakeContainerRuntime) Start(context.Context, string) error {
+	panic("not implemented")
+}
+
 func (f *fakeContainerRuntime) Stop(context.Context, string) error {
 	panic("not implemented")
 }

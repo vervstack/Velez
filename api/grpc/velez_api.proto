@@ -73,6 +73,25 @@ service VelezAPI {
       body: "*"
     };
   }
+  rpc StartContainer(StartContainer.Request) returns (StartContainer.Response) {
+    option (google.api.http) = {
+      post: "/api/container/{id}/start"
+      body: "*"
+    };
+  }
+  rpc StopContainer(StopContainer.Request) returns (StopContainer.Response) {
+    option (google.api.http) = {
+      post: "/api/container/{id}/stop"
+      body: "*"
+    };
+  }
+  rpc RestartContainer(RestartContainer.Request) returns (RestartContainer.Response) {
+    option (google.api.http) = {
+      post: "/api/container/{id}/restart"
+      body: "*"
+    };
+  }
+
   rpc DropSmerd(DropSmerd.Request) returns (DropSmerd.Response) {
     option (google.api.http) = {
       post: "/api/smerd/drop"
@@ -420,6 +439,30 @@ enum LogStream {
   LOG_STREAM_UNSPECIFIED = 0;
   STDOUT = 1;
   STDERR = 2;
+}
+
+message StartContainer {
+  message Request {
+    string id = 1;
+    string environment = 2;
+  }
+  message Response {}
+}
+
+message StopContainer {
+  message Request {
+    string id = 1;
+    string environment = 2;
+  }
+  message Response {}
+}
+
+message RestartContainer {
+  message Request {
+    string id = 1;
+    string environment = 2;
+  }
+  message Response {}
 }
 
 message DropSmerd {

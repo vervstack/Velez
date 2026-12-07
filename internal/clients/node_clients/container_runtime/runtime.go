@@ -189,6 +189,10 @@ type ContainerRuntime interface {
 	// labelBasedRuntime.Inspect.
 	Inspect(ctx context.Context, identifier string) (container.InspectResponse, bool, error)
 
+	// Start starts a container in this environment. A missing or foreign
+	// container is treated as an idempotent success, like Stop.
+	Start(ctx context.Context, nameOrID string) error
+
 	// Stop stops the container identified by uuid or logical/Docker name,
 	// scoped to the environment this runtime instance was resolved for - same
 	// resolution/ownership semantics as Remove/Rename: a container belonging

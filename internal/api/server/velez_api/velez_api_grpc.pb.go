@@ -29,6 +29,9 @@ const (
 	VelezAPI_WatchContainerLogs_FullMethodName         = "/velez_api.VelezAPI/WatchContainerLogs"
 	VelezAPI_ListContainerImageVersions_FullMethodName = "/velez_api.VelezAPI/ListContainerImageVersions"
 	VelezAPI_FinishOnboarding_FullMethodName           = "/velez_api.VelezAPI/FinishOnboarding"
+	VelezAPI_StartContainer_FullMethodName             = "/velez_api.VelezAPI/StartContainer"
+	VelezAPI_StopContainer_FullMethodName              = "/velez_api.VelezAPI/StopContainer"
+	VelezAPI_RestartContainer_FullMethodName           = "/velez_api.VelezAPI/RestartContainer"
 	VelezAPI_DropSmerd_FullMethodName                  = "/velez_api.VelezAPI/DropSmerd"
 	VelezAPI_GetHardware_FullMethodName                = "/velez_api.VelezAPI/GetHardware"
 	VelezAPI_UpgradeSmerd_FullMethodName               = "/velez_api.VelezAPI/UpgradeSmerd"
@@ -55,6 +58,9 @@ type VelezAPIClient interface {
 	WatchContainerLogs(ctx context.Context, in *WatchContainerLogs_Request, opts ...grpc.CallOption) (grpc.ServerStreamingClient[WatchContainerLogs_Response], error)
 	ListContainerImageVersions(ctx context.Context, in *ListContainerImageVersions_Request, opts ...grpc.CallOption) (*ListContainerImageVersions_Response, error)
 	FinishOnboarding(ctx context.Context, in *FinishOnboarding_Request, opts ...grpc.CallOption) (*FinishOnboarding_Response, error)
+	StartContainer(ctx context.Context, in *StartContainer_Request, opts ...grpc.CallOption) (*StartContainer_Response, error)
+	StopContainer(ctx context.Context, in *StopContainer_Request, opts ...grpc.CallOption) (*StopContainer_Response, error)
+	RestartContainer(ctx context.Context, in *RestartContainer_Request, opts ...grpc.CallOption) (*RestartContainer_Response, error)
 	DropSmerd(ctx context.Context, in *DropSmerd_Request, opts ...grpc.CallOption) (*DropSmerd_Response, error)
 	GetHardware(ctx context.Context, in *GetHardware_Request, opts ...grpc.CallOption) (*GetHardware_Response, error)
 	UpgradeSmerd(ctx context.Context, in *UpgradeSmerd_Request, opts ...grpc.CallOption) (*UpgradeSmerd_Response, error)
@@ -186,6 +192,36 @@ func (c *velezAPIClient) FinishOnboarding(ctx context.Context, in *FinishOnboard
 	return out, nil
 }
 
+func (c *velezAPIClient) StartContainer(ctx context.Context, in *StartContainer_Request, opts ...grpc.CallOption) (*StartContainer_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(StartContainer_Response)
+	err := c.cc.Invoke(ctx, VelezAPI_StartContainer_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *velezAPIClient) StopContainer(ctx context.Context, in *StopContainer_Request, opts ...grpc.CallOption) (*StopContainer_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(StopContainer_Response)
+	err := c.cc.Invoke(ctx, VelezAPI_StopContainer_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *velezAPIClient) RestartContainer(ctx context.Context, in *RestartContainer_Request, opts ...grpc.CallOption) (*RestartContainer_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(RestartContainer_Response)
+	err := c.cc.Invoke(ctx, VelezAPI_RestartContainer_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *velezAPIClient) DropSmerd(ctx context.Context, in *DropSmerd_Request, opts ...grpc.CallOption) (*DropSmerd_Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(DropSmerd_Response)
@@ -282,6 +318,9 @@ type VelezAPIServer interface {
 	WatchContainerLogs(*WatchContainerLogs_Request, grpc.ServerStreamingServer[WatchContainerLogs_Response]) error
 	ListContainerImageVersions(context.Context, *ListContainerImageVersions_Request) (*ListContainerImageVersions_Response, error)
 	FinishOnboarding(context.Context, *FinishOnboarding_Request) (*FinishOnboarding_Response, error)
+	StartContainer(context.Context, *StartContainer_Request) (*StartContainer_Response, error)
+	StopContainer(context.Context, *StopContainer_Request) (*StopContainer_Response, error)
+	RestartContainer(context.Context, *RestartContainer_Request) (*RestartContainer_Response, error)
 	DropSmerd(context.Context, *DropSmerd_Request) (*DropSmerd_Response, error)
 	GetHardware(context.Context, *GetHardware_Request) (*GetHardware_Response, error)
 	UpgradeSmerd(context.Context, *UpgradeSmerd_Request) (*UpgradeSmerd_Response, error)
@@ -333,6 +372,15 @@ func (UnimplementedVelezAPIServer) ListContainerImageVersions(context.Context, *
 }
 func (UnimplementedVelezAPIServer) FinishOnboarding(context.Context, *FinishOnboarding_Request) (*FinishOnboarding_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method FinishOnboarding not implemented")
+}
+func (UnimplementedVelezAPIServer) StartContainer(context.Context, *StartContainer_Request) (*StartContainer_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method StartContainer not implemented")
+}
+func (UnimplementedVelezAPIServer) StopContainer(context.Context, *StopContainer_Request) (*StopContainer_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method StopContainer not implemented")
+}
+func (UnimplementedVelezAPIServer) RestartContainer(context.Context, *RestartContainer_Request) (*RestartContainer_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method RestartContainer not implemented")
 }
 func (UnimplementedVelezAPIServer) DropSmerd(context.Context, *DropSmerd_Request) (*DropSmerd_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method DropSmerd not implemented")
@@ -552,6 +600,60 @@ func _VelezAPI_FinishOnboarding_Handler(srv interface{}, ctx context.Context, de
 	return interceptor(ctx, in, info, handler)
 }
 
+func _VelezAPI_StartContainer_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StartContainer_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VelezAPIServer).StartContainer(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VelezAPI_StartContainer_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VelezAPIServer).StartContainer(ctx, req.(*StartContainer_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _VelezAPI_StopContainer_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(StopContainer_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VelezAPIServer).StopContainer(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VelezAPI_StopContainer_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VelezAPIServer).StopContainer(ctx, req.(*StopContainer_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _VelezAPI_RestartContainer_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(RestartContainer_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VelezAPIServer).RestartContainer(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VelezAPI_RestartContainer_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VelezAPIServer).RestartContainer(ctx, req.(*RestartContainer_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _VelezAPI_DropSmerd_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DropSmerd_Request)
 	if err := dec(in); err != nil {
@@ -738,6 +840,18 @@ var VelezAPI_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "FinishOnboarding",
 			Handler:    _VelezAPI_FinishOnboarding_Handler,
+		},
+		{
+			MethodName: "StartContainer",
+			Handler:    _VelezAPI_StartContainer_Handler,
+		},
+		{
+			MethodName: "StopContainer",
+			Handler:    _VelezAPI_StopContainer_Handler,
+		},
+		{
+			MethodName: "RestartContainer",
+			Handler:    _VelezAPI_RestartContainer_Handler,
 		},
 		{
 			MethodName: "DropSmerd",

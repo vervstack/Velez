@@ -1,0 +1,35 @@
+.StepContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    & .Intro {
+        margin: 0;
+        color: var(--fg-mid);
+        font-family: var(--font-sans);
+        font-size: 0.8125rem;
+    }
+
+    & .Note {
+        margin: 0;
+        color: var(--fg-dim);
+        font-family: var(--font-sans);
+        font-size: 0.75rem;
+    }
+
+    & .Probes {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+
+        & > :not(summary) {
+            margin-top: 0.75rem;
+        }
+    }
+
+    & .RestartChoice {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+}

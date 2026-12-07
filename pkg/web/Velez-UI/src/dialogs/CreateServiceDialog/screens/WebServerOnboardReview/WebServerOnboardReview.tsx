@@ -1,6 +1,5 @@
-import {useState, type CSSProperties} from "react"
+import type {CSSProperties} from "react"
 
-import Button from "@/components/base/Button.tsx"
 import cls from "./WebServerOnboardReview.module.css"
 
 export interface PreviewBlock {
@@ -14,9 +13,6 @@ export interface PreviewBlock {
 
 interface Props {
     blocks: PreviewBlock[]
-    isSubmitting: boolean
-    onBack: () => void
-    onOnboard: () => void
 }
 
 const mapped = "ONBOARD_PREVIEW_STATUS_MAPPED"
@@ -29,9 +25,7 @@ const colors: Record<string, string> = {
     healthcheck: "#f7e2e8", probes: "#f7e5d0", sidecars: "#e4e6f4", resources: "#e8ebd9",
 }
 
-export default function WebServerOnboardReview({blocks, isSubmitting, onBack, onOnboard}: Props) {
-    const [isConfirming, setIsConfirming] = useState(false)
-    const hasRisks = blocks.some((block) => block.status === unsupported)
+export default function WebServerOnboardReview({blocks}: Props) {
     const visibleBlocks = blocks.filter((block) => block.status !== "ONBOARD_PREVIEW_STATUS_EPHEMERAL")
 
     return <div className={cls.Review}>
@@ -59,18 +53,6 @@ export default function WebServerOnboardReview({blocks, isSubmitting, onBack, on
                     </>}
                 </div>
             })}
-        </div>
-        <div className={cls.Actions}>
-            <Button onClick={onBack} disabled={isSubmitting}>Back</Button>
-            <div className={cls.ConfirmAnchor}>
-                <Button variant="primary" disabled={isSubmitting} onClick={() => hasRisks ? setIsConfirming(true) : onOnboard()}>
-                    {hasRisks ? "Onboard with risks" : "Onboard"}
-                </Button>
-                {isConfirming && <div className={cls.Popover} role="dialog" aria-label="Onboarding risks">
-                    <p>Some container settings are not supported and will not be carried over.</p>
-                    <Button variant="primary" disabled={isSubmitting} onClick={onOnboard}>Accept risks and onboard</Button>
-                </div>}
-            </div>
         </div>
     </div>
 }

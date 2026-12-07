@@ -19,7 +19,9 @@ vi.mock("@/dialogs/CreateServiceDialog/openOnboardDialog.tsx", () => ({openOnboa
 vi.mock("@/processes/api/service.ts", () => ({serviceService: {listOnboardingCandidates: vi.fn()}}))
 vi.mock("@/processes/api/tasks.ts", () => ({WatchTaskStream: vi.fn()}))
 vi.mock("@/processes/api/velez.ts", () => ({FetchContainer: vi.fn()}))
-vi.mock("@/processes/api/webserver.ts", () => ({webServerService: {onboardWebServer: vi.fn()}}))
+vi.mock("@/processes/api/webserver.ts", () => ({
+    webServerService: {onboardWebServer: vi.fn(), getOnboardPreview: vi.fn()},
+}))
 
 const postgres: OnboardingCandidate = {
     containerId: "123456789abc123456789abc",
@@ -127,6 +129,7 @@ describe("AvailableOnboardings", () => {
     it("prefills WebServer onboarding and refetches when the onboarding task reports a stale candidate", async () => {
         const staleMessage = "This container is no longer eligible for onboarding"
         const webServer = {...postgres, containerName: "proxy", image: "nginx:stable", serviceType: "webserver"}
+        vi.mocked(webServerService.getOnboardPreview).mockResolvedValue({blocks: []})
         vi.mocked(webServerService.onboardWebServer).mockResolvedValue({entityId: "proxy", action: "onboard_webserver"})
         vi.mocked(WatchTaskStream).mockImplementation(async function failOnboarding(_request, onStatus) {
             onStatus({status: TaskStatusStatus.FAILED, error: staleMessage})
@@ -135,9 +138,19 @@ describe("AvailableOnboardings", () => {
 
         fireEvent.click(await screen.findByRole("button", {name: "Onboard"}))
         vi.mocked(serviceService.listOnboardingCandidates).mockResolvedValue([])
-        expect(screen.getByText("Environment production", {exact: false, selector: "p"})).toBeInTheDocument()
+
+        // Details step is pre-filled from the candidate.
+        expect(await screen.findByText("Environment production", {exact: false, selector: "p"})).toBeInTheDocument()
         expect(screen.queryByText("Docker container name", {selector: "label"})).not.toBeInTheDocument()
-        fireEvent.click(screen.getByRole("button", {name: "Restart now"}))
+        fireEvent.click(screen.getByRole("button", {name: "Next"}))
+        fireEvent.click(screen.getByRole("button", {name: "Next"}))
+
+        // Review step shows the preview and carries the restart choice.
+        expect(await screen.findByText("Review onboarding")).toBeInTheDocument()
+        fireEvent.click(screen.getByRole("switch"))
+        // The candidate row behind the dialog also has an "Onboard" button - use the wizard footer one.
+        const onboardButtons = screen.getAllByRole("button", {name: "Onboard"})
+        fireEvent.click(onboardButtons[onboardButtons.length - 1])
 
         expect(await screen.findByText(staleMessage)).toBeInTheDocument()
         expect(FetchContainer).not.toHaveBeenCalled()
@@ -146,6 +159,8 @@ describe("AvailableOnboardings", () => {
             name: undefined,
             environment: "production",
             restartNow: true,
+            livenessProbe: undefined,
+            readinessProbe: undefined,
         })
         await waitFor(() => {
             expect(screen.queryByRole("region", {name: "Available onboardings"})).not.toBeInTheDocument()

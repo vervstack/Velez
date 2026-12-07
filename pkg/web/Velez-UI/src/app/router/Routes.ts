@@ -16,6 +16,7 @@ export enum Routes {
     Dinds = '/dinds',
     S3 = '/s3',
     Haproxy = '/haproxy',
+    WebServers = '/webservers',
     Transfer = '/transfer',
     AutoUpdate = '/auto-update',
     Settings = '/settings',

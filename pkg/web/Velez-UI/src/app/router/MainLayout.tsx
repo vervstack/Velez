@@ -9,7 +9,7 @@ import {Routes} from '@/app/router/Routes';
 import Dialog from "@/app/hooks/dialog/Dialog.tsx";
 import {Tooltip} from "react-tooltip";
 
-type NavId = 'controlplane' | 'vcn' | 'networks' | 'deployments' | 'services' | 'postgres' | 'registries' | 'runners' | 'dinds' | 's3' | 'haproxy' | 'transfer' | 'search';
+type NavId = 'controlplane' | 'vcn' | 'networks' | 'deployments' | 'services' | 'postgres' | 'registries' | 'runners' | 'dinds' | 's3' | 'haproxy' | 'webservers' | 'transfer' | 'search';
 type ToolId = 'secrets' | 'config' | 'logs' | 'settings';
 
 const NAV_TO_ROUTE: Record<NavId, string> = {
@@ -24,6 +24,7 @@ const NAV_TO_ROUTE: Record<NavId, string> = {
     dinds: Routes.Dinds,
     s3: Routes.S3,
     haproxy: Routes.Haproxy,
+    webservers: Routes.WebServers,
     transfer: Routes.Transfer,
     search: Routes.Search,
 };
@@ -40,6 +41,7 @@ const ROUTE_TO_NAV: Record<string, NavId> = {
     [Routes.Dinds]: 'dinds',
     [Routes.S3]: 's3',
     [Routes.Haproxy]: 'haproxy',
+    [Routes.WebServers]: 'webservers',
     [Routes.Transfer]: 'transfer',
     [Routes.Search]: 'search',
 };

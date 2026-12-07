@@ -1,5 +1,6 @@
 import {useMemo} from "react"
 
+import type {OnboardingCandidate} from "@/app/api/velez"
 import type {ProvisioningTask} from "@/app/api/velez/velez_common.pb"
 import type {WebServer} from "@/app/api/velez/webserver_api.pb"
 import Button from "@/components/base/Button.tsx"
@@ -10,6 +11,7 @@ import {openWebServerOnboardDialog} from "@/dialogs/CreateServiceDialog/openWebS
 import cls from "@/pages/webservers/WebServersPage.module.css"
 import WebServerInstanceRow from "@/pages/webservers/components/WebServerInstanceRow/WebServerInstanceRow.tsx"
 import {isInstanceProvisioning} from "@/processes/mappings/provisioning.ts"
+import {useListOnboardingCandidatesQuery} from "@/processes/queries/services.ts"
 import {WEB_SERVERS_QUERY_KEY, useListWebServersQuery} from "@/processes/queries/webserver.ts"
 import ProvisioningRow from "@/widgets/ProvisioningRow/ProvisioningRow.tsx"
 
@@ -21,6 +23,26 @@ function renderColumnHeader(label: string, i: number) {
 
 export default function WebServersPage() {
     const instancesQuery = useListWebServersQuery()
+    const candidatesQuery = useListOnboardingCandidatesQuery()
+    const candidates = useMemo(() => (candidatesQuery.data ?? []).filter(
+        (candidate) => candidate.serviceType === "webserver",
+    ), [candidatesQuery.data])
+
+    function renderCandidate(candidate: OnboardingCandidate) {
+        return <div key={candidate.containerId} className={cls.CandidateRow}>
+            <span>{candidate.containerName}</span>
+            <Button onClick={() => openWebServerOnboardDialog({
+                containerName: candidate.containerName ?? "", environment: candidate.environment ?? "",
+            })}>Onboard</Button>
+        </div>
+    }
+
+    function renderCandidates() {
+        if (candidatesQuery.isLoading) return <SkeletonLoader shape="block" height="4rem"/>
+        if (candidatesQuery.isError) return <QueryErrorState message="Failed to load onboarding candidates." onRetry={() => candidatesQuery.refetch()}/>
+        if (candidates.length === 0) return <div className={cls.EmptyMessage}>No onboarding candidates.</div>
+        return candidates.map(renderCandidate)
+    }
 
     const instances = useMemo(() => instancesQuery.data?.instances ?? [], [instancesQuery.data])
     const tasks = useMemo(() => instancesQuery.data?.provisioning ?? [], [instancesQuery.data])
@@ -69,6 +91,10 @@ export default function WebServersPage() {
                 </div>
             </div>
             {renderContent()}
+            <section className={cls.Candidates}>
+                <h2>Onboard candidates</h2>
+                {renderCandidates()}
+            </section>
         </div>
     )
 }

@@ -28,7 +28,8 @@ export default function WebServerDetailsStep({selection, containerNameDraft, nam
                 : <Input
                     label="Docker container name"
                     inputValue={containerNameDraft}
-                    onChange={(containerNameDraft) => updateContext({containerNameDraft})}
+                    onChange={(nextName) => updateContext({containerNameDraft: nextName,
+                        nameDraft: nameDraft === containerNameDraft ? nextName : nameDraft})}
                 />
             }
             <Input

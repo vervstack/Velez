@@ -8,8 +8,10 @@ import {ProvisioningTaskStatus} from "@/app/api/velez/velez_common.pb"
 import type {WebServer} from "@/app/api/velez/webserver_api.pb"
 import {openWebServerOnboardDialog} from "@/dialogs/CreateServiceDialog/openWebServerOnboardDialog.tsx"
 import WebServersPage from "@/pages/webservers/WebServersPage.tsx"
+import {useListOnboardingCandidatesQuery} from "@/processes/queries/services.ts"
 import {useListWebServersQuery} from "@/processes/queries/webserver.ts"
 
+vi.mock("@/processes/queries/services.ts", () => ({useListOnboardingCandidatesQuery: vi.fn()}))
 vi.mock("@/processes/queries/webserver.ts", () => ({
     useListWebServersQuery: vi.fn(),
     WEB_SERVERS_QUERY_KEY: ["web-servers"],
@@ -31,6 +33,10 @@ function runningCreateTask(entityId: string): ProvisioningTask {
 }
 
 function renderPage(query: Partial<Query>) {
+    vi.mocked(useListOnboardingCandidatesQuery).mockReturnValue({data: [
+        {containerId: "one", containerName: "nginx", serviceType: "webserver", environment: "prod"},
+        {containerId: "two", containerName: "db", serviceType: "postgres"},
+    ]} as ReturnType<typeof useListOnboardingCandidatesQuery>)
     const queryClient = new QueryClient({defaultOptions: {queries: {retry: false, gcTime: 0}}})
     vi.mocked(useListWebServersQuery).mockReturnValue({refetch: vi.fn(), ...query} as Partial<Query> as Query)
 
@@ -93,4 +99,12 @@ describe("WebServersPage", () => {
 
         expect(openWebServerOnboardDialog).toHaveBeenCalledOnce()
     })
+    it("lists only webserver candidates and opens the selected container", () => {
+        renderPage(loaded([]))
+        expect(screen.getByText("nginx")).toBeInTheDocument()
+        expect(screen.queryByText("db")).not.toBeInTheDocument()
+        fireEvent.click(screen.getByRole("button", {name: "Onboard"}))
+        expect(openWebServerOnboardDialog).toHaveBeenCalledWith({containerName: "nginx", environment: "prod"})
+    })
+
 })

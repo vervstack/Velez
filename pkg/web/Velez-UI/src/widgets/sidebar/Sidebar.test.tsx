@@ -1,5 +1,5 @@
 import {describe, expect, it, vi} from 'vitest';
-import {render, screen} from '@testing-library/react';
+import {fireEvent, render, screen} from '@testing-library/react';
 import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
 import {createElement, ReactNode} from 'react';
 
@@ -29,4 +29,17 @@ describe('Sidebar', () => {
         expect(screen.getByText('Control Plane')).toBeInTheDocument();
         expect(screen.getByText('Deployments')).toBeInTheDocument();
     });
+    it("filters all navigation items and expands the remainder", () => {
+        const Wrapper = createWrapper();
+        render(createElement(Wrapper, null, createElement(Sidebar, {activeNav: 'services', onNavChange: vi.fn()})));
+        expect(screen.getByText('WebServers').closest('[aria-hidden]')).toHaveAttribute('aria-hidden', 'true');
+        fireEvent.click(screen.getByRole('button', {name: /Show more/}));
+        expect(screen.getByText('WebServers').closest('[aria-hidden]')).toHaveAttribute('aria-hidden', 'false');
+        fireEvent.click(screen.getByRole('button', {name: /Show less/}));
+        fireEvent.change(screen.getByRole('textbox', {name: 'Search services'}), {target: {value: 'WEBSERVERS'}});
+        expect(screen.getByText('WebServers')).toBeInTheDocument();
+        expect(screen.queryByText('Control Plane')).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', {name: /Show more/})).not.toBeInTheDocument();
+    });
+
 });

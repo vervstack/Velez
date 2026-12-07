@@ -33,7 +33,7 @@ export function initialWebServerOnboardContext(selection?: WebServerOnboardSelec
     return {
         selection,
         containerNameDraft: "",
-        nameDraft: "",
+        nameDraft: selection?.containerName ?? "",
         environmentDraft: selection?.environment ?? "",
         liveness: defaultProbe,
         readiness: defaultProbe,

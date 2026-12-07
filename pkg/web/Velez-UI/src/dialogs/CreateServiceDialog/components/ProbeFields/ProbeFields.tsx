@@ -1,4 +1,6 @@
-import {Dropdown} from "@vervstack/chures"
+import {Dropdown, Toggle} from "@vervstack/chures"
+import {AnimatePresence, motion, useReducedMotion} from "framer-motion"
+import cn from "classnames"
 
 import {ProbeType, type Probe} from "@/app/api/velez/velez_common.pb"
 import Input from "@/components/base/Input.tsx"
@@ -47,12 +49,34 @@ export default function ProbeFields({title, value, onChange}: Props) {
         onChange({...value, [key]: field})
     }
 
-    return <details className={cls.Probe}>
-        <summary>{title}</summary>
-        <Dropdown label="Type" options={[{id: "", name: "None"}, {id: ProbeType.HTTP, name: "HTTP"}, {id: ProbeType.EXEC, name: "Exec"}, {id: ProbeType.TCP, name: "TCP"}]} value={value.type ? [value.type] : []} onChange={(ids) => update("type", ids[0] ?? "")} portal/>
-        {value.type === ProbeType.HTTP && <><Input label="Path" inputValue={value.path} onChange={(v) => update("path", v)}/><Input label="Expected status" inputValue={value.status} onChange={(v) => update("status", v)}/></>}
-        {value.type === ProbeType.EXEC && <Input label="Command" inputValue={value.command} onChange={(v) => update("command", v)}/>}
-        {value.type === ProbeType.TCP && <Input label="Port" inputValue={value.port} onChange={(v) => update("port", v)}/>}
-        {value.type && <><Input label="Interval (seconds)" inputValue={value.interval} onChange={(v) => update("interval", v)}/><Input label="Timeout (seconds)" inputValue={value.timeout} onChange={(v) => update("timeout", v)}/><Input label="Retries" inputValue={value.retries} onChange={(v) => update("retries", v)}/>{!isProbeValid(value) && <p>Enter valid probe values.</p>}</>}
-    </details>
+    const reduceMotion = useReducedMotion()
+    const activeType = value.type || ProbeType.HTTP
+
+    return <div className={cls.Probe}>
+        <Toggle label={`${title} probe`} labelPosition="right" checked={Boolean(value.type)}
+                onChange={(checked) => onChange(checked ? {...defaultProbe, type: ProbeType.HTTP} : {...value, type: ""})}/>
+        <div className={cn(cls.Collapse, {[cls.Open]: value.type})} aria-hidden={!value.type}>
+            <div className={cls.Inner}>
+                <div className={cls.Fields}>
+                    <Dropdown label="Type" options={[{id: ProbeType.HTTP, name: "HTTP"}, {id: ProbeType.EXEC, name: "Exec"}, {id: ProbeType.TCP, name: "TCP"}]} value={[activeType]} onChange={(ids) => update("type", ids[0] ?? ProbeType.HTTP)} portal/>
+                    <AnimatePresence mode="wait" initial={false}>
+                        <motion.div key={activeType} className={cls.TypeFields} initial={{opacity: 0}} animate={{opacity: 1}} exit={{opacity: 0}} transition={{duration: reduceMotion ? 0 : 0.2}}>
+                            {activeType === ProbeType.HTTP && <div className={cls.Row}>
+                                <Input label="Path" inputValue={value.path} onChange={(v) => update("path", v)}/>
+                                <Input label="Expected status" inputValue={value.status} onChange={(v) => update("status", v)}/>
+                            </div>}
+                            {activeType === ProbeType.EXEC && <Input label="Command" inputValue={value.command} onChange={(v) => update("command", v)}/>}
+                            {activeType === ProbeType.TCP && <Input label="Port" inputValue={value.port} onChange={(v) => update("port", v)}/>}
+                        </motion.div>
+                    </AnimatePresence>
+                    <div className={cls.Row}>
+                        <Input label="Interval (seconds)" inputValue={value.interval} onChange={(v) => update("interval", v)}/>
+                        <Input label="Timeout (seconds)" inputValue={value.timeout} onChange={(v) => update("timeout", v)}/>
+                        <Input label="Retries" inputValue={value.retries} onChange={(v) => update("retries", v)}/>
+                    </div>
+                    {value.type && !isProbeValid(value) && <p>Enter valid probe values.</p>}
+                </div>
+            </div>
+        </div>
+    </div>
 }

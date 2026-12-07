@@ -71,6 +71,8 @@ describe("Onboard VCN network", () => {
 
         const submit = screen.getByRole("button", {name: "Onboard"})
         await waitFor(() => expect(submit).toBeEnabled())
+        expect(screen.getByRole("textbox", {name: "Network name"})).toHaveValue("vpn")
+        fireEvent.change(screen.getByRole("textbox", {name: "Network name"}), {target: {value: ""}})
         fireEvent.click(submit)
 
         expect(screen.getByRole("textbox", {name: "Headscale URL"})).toHaveValue("")

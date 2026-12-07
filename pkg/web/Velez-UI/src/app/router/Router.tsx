@@ -1,4 +1,5 @@
 import {createBrowserRouter, Navigate} from "react-router-dom";
+
 import HomePage from "@/pages/home/HomePage";
 import ErrorPage from "@/pages/error/ErrorPage";
 import ControlPlanePage from "@/pages/controlplane/ControlPlanePage.tsx";
@@ -10,9 +11,7 @@ import ContainerPage from "@/pages/container/ContainerPage.tsx";
 import DeployPage from "@/pages/deploy/DeployPage.tsx";
 import VervClosedNetworkPage from "@/pages/vcn/VervClosedNetworkPage.tsx";
 import DeploymentsPage from "@/pages/deployments/DeploymentsPage";
-import SearchPage from "@/pages/search/SearchPage";
 import ServicesPage from "@/pages/services/ServicesPage";
-
 import NewServicePage from "@/pages/service/NewServicePage.tsx";
 import ServiceRouteDispatch from "@/pages/service/ServiceRouteDispatch.tsx";
 import SettingsPage from "@/pages/settings/SettingsPage.tsx";
@@ -26,7 +25,6 @@ import S3Page from "@/pages/s3/S3Page.tsx";
 import AutoUpdatePage from "@/pages/auto-update/AutoUpdatePage.tsx";
 import NetworksPage from "@/pages/networks/NetworksPage.tsx";
 import TransferPage from "@/pages/transfer/TransferPage.tsx";
-
 import {Routes, Arguments} from "@/app/router/Routes";
 
 export {Routes, Arguments};
@@ -140,11 +138,6 @@ const router = createBrowserRouter([
             {
                 path: Routes.VCN,
                 element: (<VervClosedNetworkPage/>)
-            },
-
-            {
-                path: Routes.Search,
-                element: (<SearchPage/>),
             },
 
             {

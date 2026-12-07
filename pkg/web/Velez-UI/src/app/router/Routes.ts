@@ -7,7 +7,6 @@ export enum Routes {
     Container = "/container",
     VCN = "/vcn",
     Networks = "/networks",
-    Search = "/search",
     NewVervService = '/new_verv_service',
     Service = '/service',
     Postgres = '/postgres',

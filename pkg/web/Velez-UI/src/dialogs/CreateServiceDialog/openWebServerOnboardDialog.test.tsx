@@ -32,6 +32,7 @@ describe("openWebServerOnboardDialog", () => {
         openWebServerOnboardDialog({containerName: "nginx-1", environment: "prod"})
 
         expect(openedProps().initialContext).toEqual(initialWebServerOnboardContext({containerName: "nginx-1", environment: "prod"}))
+        expect(initialWebServerOnboardContext({containerName: "nginx-1", environment: "prod"}).nameDraft).toBe("nginx-1")
     })
 
     it("lets the details step proceed only with a container and a valid name", async () => {

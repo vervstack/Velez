@@ -20,9 +20,9 @@ const kept = "ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE"
 const unsupported = "ONBOARD_PREVIEW_STATUS_UNSUPPORTED"
 
 const colors: Record<string, string> = {
-    image: "#dcebf5", command: "#eee2f5", ports: "#dff1df", env: "#e9e1f6",
-    volumes: "#f4e9d8", networks: "#daeaf7", restart: "#f6eadb", labels: "#e4ece8",
-    healthcheck: "#f7e2e8", probes: "#f7e5d0", sidecars: "#e4e6f4", resources: "#e8ebd9",
+    image: "blue", command: "violet", ports: "green", env: "violet",
+    volumes: "blue", networks: "blue", restart: "violet", labels: "green",
+    healthcheck: "red", probes: "green", sidecars: "violet", resources: "green",
 }
 
 export default function WebServerOnboardReview({blocks}: Props) {
@@ -35,8 +35,8 @@ export default function WebServerOnboardReview({blocks}: Props) {
             {visibleBlocks.map((block, index) => {
                 const isMapped = block.status === mapped
                 const isUnsupported = block.status === unsupported
-                const color = colors[block.kind?.toLowerCase() ?? ""] ?? "#e5eaf0"
-                const style = {"--block-color": color} as CSSProperties
+                const color = colors[block.kind?.toLowerCase() ?? ""] ?? "blue"
+                const style = {"--block-color": `var(--${color})`, "--block-background": `var(--${color}-dim)`} as CSSProperties
                 return <div className={cls.Row} key={`${block.kind}-${index}`} style={style}>
                     <div className={`${cls.Block} ${isMapped ? cls.Mapped : cls.Neutral} ${isUnsupported ? cls.Unsupported : ""}`}
                         title={isUnsupported ? "onboarding not supported" : undefined}>

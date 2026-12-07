@@ -156,7 +156,7 @@ describe("AvailableOnboardings", () => {
         expect(FetchContainer).not.toHaveBeenCalled()
         expect(webServerService.onboardWebServer).toHaveBeenCalledWith({
             containerName: "proxy",
-            name: undefined,
+            name: "proxy",
             environment: "production",
             restartNow: true,
             livenessProbe: undefined,

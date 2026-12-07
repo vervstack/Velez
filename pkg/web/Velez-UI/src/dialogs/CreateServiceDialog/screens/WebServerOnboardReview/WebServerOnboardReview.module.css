@@ -34,9 +34,9 @@
     overflow-wrap: anywhere;
 }
 
-.Mapped { background: var(--block-color); }
-.Neutral { background: #ededed; }
-.Unsupported { border-color: #c73434; }
+.Mapped { background: var(--block-background); border-color: var(--block-color); color: var(--fg); }
+.Neutral { background: var(--bg3); border-left-color: var(--block-color); color: var(--fg); }
+.Unsupported { border-color: var(--red); background: var(--red-dim); color: var(--fg); }
 .Target { grid-column: 3; }
 
 .Connector {

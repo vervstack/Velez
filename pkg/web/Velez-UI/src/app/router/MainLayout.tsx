@@ -1,15 +1,14 @@
 import {Outlet, useNavigate, useLocation} from 'react-router-dom';
+import {Tooltip} from "react-tooltip";
 
 import cls from '@/app/router/MainLayout.module.css';
-
 import Sidebar from '@/widgets/sidebar/Sidebar';
 import TopBar from '@/widgets/topbar/TopBar';
 import Toaster from '@/segments/Toaster';
 import {Routes} from '@/app/router/Routes';
 import Dialog from "@/app/hooks/dialog/Dialog.tsx";
-import {Tooltip} from "react-tooltip";
 
-type NavId = 'controlplane' | 'vcn' | 'networks' | 'deployments' | 'services' | 'postgres' | 'registries' | 'runners' | 'dinds' | 's3' | 'haproxy' | 'webservers' | 'transfer' | 'search';
+type NavId = 'controlplane' | 'vcn' | 'networks' | 'deployments' | 'services' | 'postgres' | 'registries' | 'runners' | 'dinds' | 's3' | 'haproxy' | 'webservers' | 'transfer';
 type ToolId = 'secrets' | 'config' | 'logs' | 'settings';
 
 const NAV_TO_ROUTE: Record<NavId, string> = {
@@ -26,7 +25,6 @@ const NAV_TO_ROUTE: Record<NavId, string> = {
     haproxy: Routes.Haproxy,
     webservers: Routes.WebServers,
     transfer: Routes.Transfer,
-    search: Routes.Search,
 };
 
 const ROUTE_TO_NAV: Record<string, NavId> = {
@@ -43,7 +41,6 @@ const ROUTE_TO_NAV: Record<string, NavId> = {
     [Routes.Haproxy]: 'haproxy',
     [Routes.WebServers]: 'webservers',
     [Routes.Transfer]: 'transfer',
-    [Routes.Search]: 'search',
 };
 
 const TOOL_TO_ROUTE: Record<ToolId, string> = {

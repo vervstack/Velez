@@ -28,7 +28,7 @@ export function openOnboardVcnNetworkDialog(candidate: OnboardingCandidate) {
 
 export default function OnboardVcnNetworkDialog({candidate, onClose}: Props) {
     const {containerId = "", environment = "", nodeName} = candidate
-    const [name, setName] = useState("")
+    const [name, setName] = useState(candidate.containerName ?? "")
     const [editedUrl, setEditedUrl] = useState<string>()
     const [hasConfirmedRecreation, setHasConfirmedRecreation] = useState(false)
     const [hasSubmitted, setHasSubmitted] = useState(false)

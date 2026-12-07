@@ -6,12 +6,11 @@ import type {StepScreenProps} from "@/dialogs/StepsDialog/Step.ts"
 export default function WebServerProbesStep({liveness, readiness, updateContext}: StepScreenProps<WebServerOnboardContext>) {
     return (
         <div className={cls.StepContainer}>
-            <details className={cls.Probes} open>
-                <summary>Health probes</summary>
+            <div className={cls.Probes}>
                 <ProbeFields title="Liveness" value={liveness} onChange={(liveness) => updateContext({liveness})}/>
                 <ProbeFields title="Readiness" value={readiness} onChange={(readiness) => updateContext({readiness})}/>
-            </details>
-            <p className={cls.Note}>Probes are optional. Leave the type as None to skip a probe.</p>
+            </div>
+            <p className={cls.Note}>Probes are optional. Turn on a probe to configure it.</p>
         </div>
     )
 }

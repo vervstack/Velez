@@ -354,6 +354,8 @@ type HaproxyService interface {
 
 //nolint:interfacebloat // instance lifecycle + config editing seams of one WebServer service
 type WebServerService interface {
+	EnableAcmeCerts(ctx context.Context, req *velez_api.EnableAcmeCerts_Request) (string, error)
+	DisableAcmeCerts(ctx context.Context, req *velez_api.DisableAcmeCerts_Request) error
 	GetOnboardPreview(
 		ctx context.Context, req *velez_api.GetOnboardPreview_Request,
 	) (*velez_api.GetOnboardPreview_Response, error)

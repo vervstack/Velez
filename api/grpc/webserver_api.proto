@@ -62,6 +62,14 @@ service WebServerAPI {
     };
   }
 
+  rpc EnableAcmeCerts(EnableAcmeCerts.Request) returns (EnableAcmeCerts.Response) {
+    option (google.api.http) = { post: "/api/webserver/acme/enable" body: "*" };
+  }
+
+  rpc DisableAcmeCerts(DisableAcmeCerts.Request) returns (DisableAcmeCerts.Response) {
+    option (google.api.http) = { post: "/api/webserver/acme/disable" body: "*" };
+  }
+
   rpc DropWebServer(DropWebServer.Request) returns (DropWebServer.Response) {
     option (google.api.http) = {
       post: "/api/webserver/drop"
@@ -308,4 +316,22 @@ message SetWebServerSiteEnabled {
   message Response {
     bool is_enabled = 1;
   }
+}
+
+message EnableAcmeCerts {
+  message Request {
+    string name = 1;
+    repeated string domains = 2;
+    string email = 3;
+    string environment = 4;
+    // Optional ACME directory URL override (e.g. a test server such as pebble).
+    // Implies --no-verify-ssl so self-signed test directories work.
+    string server = 5;
+  }
+  message Response { string cron_name = 1; }
+}
+
+message DisableAcmeCerts {
+  message Request { string name = 1; string environment = 2; }
+  message Response {}
 }

@@ -240,6 +240,46 @@ creates a fresh container; missed runs are skipped after restart, and overlappin
 A successful run executes each hook in order in the named running container. Deploying a descriptor creates or updates
 its cron definitions for the service and environment.
 
+### ACME certificates with certbot
+
+A daily certbot renewal job can be declared in `vervonomicon.yaml`:
+
+```yaml
+crons:
+  - name: example-web-acme
+    schedule: "17 3 * * *"
+    image: certbot/certbot
+    command:
+      - certonly
+      - --webroot
+      - --webroot-path
+      - /var/www/certbot
+      - --email
+      - admin@example.com
+      - --agree-tos
+      - --no-eff-email
+      - --keep-until-expiring
+      - -d
+      - example.com
+      - -d
+      - www.example.com
+    volumes:
+      - {name: example-web-acme, path: /var/www/certbot, subpath: www}
+      - {name: example-web-acme, path: /etc/letsencrypt, subpath: conf}
+    on_success:
+      - exec:
+          container_name: example-web
+          command: [nginx, -s, reload]
+```
+
+Replace the example names, address, and domains. The named volume and its `www` and `conf` directories must exist
+before Docker mounts the subpaths. Mount `www` into the webserver for challenge files, and mount `conf` read-only for
+the certificate files. Configure nginx to serve `/.well-known/acme-challenge/` from the webroot; Velez does not
+modify the user's nginx configuration. The domains must resolve to the webserver and HTTP port 80 must be reachable
+by the ACME server. A declarative cron is scheduled on deployment; run it manually for initial issuance.
+Cron containers and hooks run on Velez's Docker daemon, so the volume and the named webserver container must be
+available on that daemon.
+
 ---
 
 ## Environment overlays

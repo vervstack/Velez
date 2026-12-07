@@ -210,6 +210,29 @@ export type SetWebServerSiteEnabledResponse = {
 
 export type SetWebServerSiteEnabled = Record<string, never>;
 
+export type EnableAcmeCertsRequest = {
+  name?: string;
+  domains?: string[];
+  email?: string;
+  environment?: string;
+  server?: string;
+};
+
+export type EnableAcmeCertsResponse = {
+  cronName?: string;
+};
+
+export type EnableAcmeCerts = Record<string, never>;
+
+export type DisableAcmeCertsRequest = {
+  name?: string;
+  environment?: string;
+};
+
+export type DisableAcmeCertsResponse = Record<string, never>;
+
+export type DisableAcmeCerts = Record<string, never>;
+
 export class WebServerAPI {
   static CreateWebServer(this:void, req: CreateWebServerRequest, initReq?: fm.InitReq): Promise<CreateWebServerResponse> {
     return fm.fetchRequest<CreateWebServerResponse>(`/api/webserver/create`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
@@ -231,6 +254,12 @@ export class WebServerAPI {
   }
   static ReloadWebServer(this:void, req: ReloadWebServerRequest, initReq?: fm.InitReq): Promise<ReloadWebServerResponse> {
     return fm.fetchRequest<ReloadWebServerResponse>(`/api/webserver/reload`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static EnableAcmeCerts(this:void, req: EnableAcmeCertsRequest, initReq?: fm.InitReq): Promise<EnableAcmeCertsResponse> {
+    return fm.fetchRequest<EnableAcmeCertsResponse>(`/api/webserver/acme/enable`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static DisableAcmeCerts(this:void, req: DisableAcmeCertsRequest, initReq?: fm.InitReq): Promise<DisableAcmeCertsResponse> {
+    return fm.fetchRequest<DisableAcmeCertsResponse>(`/api/webserver/acme/disable`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
   }
   static DropWebServer(this:void, req: DropWebServerRequest, initReq?: fm.InitReq): Promise<DropWebServerResponse> {
     return fm.fetchRequest<DropWebServerResponse>(`/api/webserver/drop`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});

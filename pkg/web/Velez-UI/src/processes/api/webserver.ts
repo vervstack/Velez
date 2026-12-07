@@ -1,6 +1,8 @@
 import {WebServerAPI} from "@/app/api/velez/webserver_api.pb"
 import type {
     ApplyWebServerOnboardingRequest,
+    EnableAcmeCertsRequest,
+    DisableAcmeCertsRequest,
     CreateWebServerRequest,
     CreateWebServerSiteRequest,
     DropWebServerRequest,
@@ -16,6 +18,14 @@ import type {
 import {ApiService} from "@/processes/ApiService.ts"
 
 class WebServerService extends ApiService {
+    enableAcmeCerts(req: EnableAcmeCertsRequest) {
+        return this.mutate((initReq) => WebServerAPI.EnableAcmeCerts(req, initReq))
+    }
+
+    disableAcmeCerts(req: DisableAcmeCertsRequest) {
+        return this.mutate((initReq) => WebServerAPI.DisableAcmeCerts(req, initReq))
+    }
+
     listWebServers() {
         return this.execute((initReq) => WebServerAPI.ListWebServers({}, initReq))
     }

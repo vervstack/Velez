@@ -17,6 +17,70 @@
     "application/json"
   ],
   "paths": {
+    "/api/webserver/acme/disable": {
+      "post": {
+        "operationId": "WebServerAPI_DisableAcmeCerts",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiDisableAcmeCertsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiDisableAcmeCertsRequest"
+            }
+          }
+        ],
+        "tags": [
+          "WebServerAPI"
+        ]
+      }
+    },
+    "/api/webserver/acme/enable": {
+      "post": {
+        "operationId": "WebServerAPI_EnableAcmeCerts",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiEnableAcmeCertsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiEnableAcmeCertsRequest"
+            }
+          }
+        ],
+        "tags": [
+          "WebServerAPI"
+        ]
+      }
+    },
     "/api/webserver/configs/create_site": {
       "post": {
         "operationId": "WebServerAPI_CreateWebServerSite",
@@ -580,6 +644,20 @@
         }
       }
     },
+    "velez_apiDisableAcmeCertsRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiDisableAcmeCertsResponse": {
+      "type": "object"
+    },
     "velez_apiDropWebServerRequest": {
       "type": "object",
       "properties": {
@@ -595,6 +673,38 @@
           "type": "string"
         },
         "action": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiEnableAcmeCertsRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "domains": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "email": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "server": {
+          "type": "string",
+          "description": "Optional ACME directory URL override (e.g. a test server such as pebble).\nImplies --no-verify-ssl so self-signed test directories work."
+        }
+      }
+    },
+    "velez_apiEnableAcmeCertsResponse": {
+      "type": "object",
+      "properties": {
+        "cronName": {
           "type": "string"
         }
       }

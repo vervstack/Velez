@@ -11,6 +11,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
+	"go.vervstack.ru/Velez/internal/domain/labels"
 )
 
 const (
@@ -58,7 +59,10 @@ func Test_CronsScheduledRunsAndHook(t *testing.T) {
 	ensureImagePresent(t, dockerClient, cronTestImage)
 
 	targetName := "cron-hook-" + suffix
-	config := &container.Config{Image: cronTestImage, Cmd: []string{publishingFixtureEntryPoint, "300"}}
+	config := &container.Config{
+		Image: cronTestImage, Cmd: []string{publishingFixtureEntryPoint, "300"},
+		Labels: map[string]string{labels.SuffixLabel: suffix},
+	}
 	target, err := dockerClient.ContainerCreate(t.Context(), config, nil, nil, nil, targetName)
 	require.NoError(t, err)
 	t.Cleanup(func() {

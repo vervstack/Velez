@@ -3,10 +3,14 @@
 package e2e
 
 import (
+	"archive/tar"
+	"bytes"
 	"context"
 	"encoding/base64"
 	"io"
 	"net/http"
+	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -18,6 +22,7 @@ import (
 	"github.com/docker/docker/api/types/mount"
 	"github.com/docker/docker/client"
 	"github.com/docker/go-connections/nat"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"github.com/stretchr/testify/suite"
 
@@ -480,6 +485,172 @@ func (s *WebServerSuite) Test_OnboardClusterBinding() {
 	}
 
 	requireWebServerHTTP(t, env, webServerPublishedPort(t, source))
+}
+
+func (s *WebServerSuite) Test_AcmeCerts() {
+	t := s.T()
+	t.Parallel()
+
+	name := "web-acme-" + string(s.plane.Mode)
+	env := s.plane.NewEnvironment(t, WithContainerSuffix(name))
+	containerName := name + "_" + name
+	volumeName := name + "_conf"
+	acmeVolumeName := name + "-acme"
+	client := velez_api.NewWebServerAPIClient(env.grpcConn)
+	removeWebServerFixtureOnCleanup(t, env, containerName, volumeName)
+
+	docker := env.DockerClient()
+
+	const (
+		// The stub stands in for letsencrypt/pebble: the e2e DinD daemon
+		// cannot pull letsencrypt/* images on this network (Docker Hub denies
+		// the namespace), so the test runs a minimal in-repo ACME v2 stub.
+		stubImage  = "python:3-alpine"
+		stubPort   = "14000"
+		acmeDomain = "acme-e2e.test"
+	)
+
+	ensureImagePresent(t, docker, stubImage)
+	stubConfig := &container.Config{
+		Image:  stubImage,
+		Cmd:    []string{"python", "/stub/acme_stub.py", stubPort, "/tmp"},
+		Labels: map[string]string{testCaseNameLabel: t.Name()},
+	}
+	stubHost := &container.HostConfig{}
+
+	// The stub script is copied into the container: containers run inside the
+	// DinD daemon, where host bind sources do not exist. It needs no
+	// published port - the cron container reaches it over the DinD-internal
+	// bridge address.
+	stubName := "acme-stub-" + name
+	stubCreated, err := docker.ContainerCreate(t.Context(), stubConfig, stubHost, nil, nil, stubName)
+	require.NoError(t, err)
+	t.Cleanup(func() {
+		ctx := context.Background()
+		opts := container.RemoveOptions{Force: true}
+		for _, ref := range []string{stubName, stubCreated.ID} {
+			_ = docker.ContainerRemove(ctx, ref, opts)
+		}
+	})
+
+	copyAcmeStubIntoContainer(t, docker, stubCreated.ID)
+
+	err = docker.ContainerStart(t.Context(), stubCreated.ID, container.StartOptions{})
+	require.NoError(t, err)
+
+	stubInfo, err := docker.ContainerInspect(t.Context(), stubCreated.ID)
+	require.NoError(t, err)
+	stubAddr := stubInfo.NetworkSettings.IPAddress
+	require.NotEmpty(t, stubAddr)
+
+	t.Cleanup(func() {
+		_ = docker.VolumeRemove(context.Background(), acmeVolumeName, true)
+	})
+
+	// Unique ports: default 80/443 would collide with the parallel
+	// Test_CreateAndDrop on the shared DinD daemon.
+	httpPort := uint32(48080)
+	httpsPort := uint32(48443)
+	createReq := newWebServerFixtureRequest(name)
+	createReq.HttpPort = &httpPort
+	createReq.HttpsPort = &httpsPort
+
+	created, err := client.CreateWebServer(t.Context(), createReq)
+	require.NoError(t, err)
+	requireWebServerTask(t, env, created.GetEntityId(), created.GetAction())
+
+	before, err := docker.ContainerInspect(t.Context(), containerName)
+	require.NoError(t, err)
+	require.True(t, before.State.Running)
+
+	enableReq := &velez_api.EnableAcmeCerts_Request{
+		Name:    name,
+		Domains: []string{acmeDomain},
+		Email:   "e2e@acme-e2e.test",
+		Server:  "https://" + stubAddr + ":" + stubPort + "/dir",
+	}
+	enabled, err := client.EnableAcmeCerts(t.Context(), enableReq)
+	require.NoError(t, err)
+	require.Equal(t, acmeVolumeName, enabled.GetCronName())
+
+	cronClient := velez_api.NewCronAPIClient(env.grpcConn)
+	listReq := &velez_api.ListCronJobs_Request{ServiceName: name}
+	listed, err := cronClient.ListCronJobs(t.Context(), listReq)
+	require.NoError(t, err)
+	require.Len(t, listed.GetCronJobs(), 1)
+
+	cronJob := listed.GetCronJobs()[0]
+	require.Equal(t, acmeVolumeName, cronJob.GetName())
+	require.Equal(t, "certbot/certbot", cronJob.GetImage())
+
+	getCronReq := &velez_api.GetCronJob_Request{
+		ServiceName: name, Environment: cronJob.GetEnvironment(), Name: acmeVolumeName,
+	}
+
+	var lastRun *velez_api.CronRun
+	isOk := assert.Eventually(t, func() bool {
+		got, getErr := cronClient.GetCronJob(t.Context(), getCronReq)
+		if getErr != nil {
+			return false
+		}
+
+		lastRun = got.GetCronJob().GetLastRun()
+
+		return lastRun.GetStatus() == "ok"
+	}, 4*time.Minute, 2*time.Second, "ACME cron run must reach ok")
+
+	if !isOk {
+		final, getErr := cronClient.GetCronJob(t.Context(), getCronReq)
+		require.NoError(t, getErr)
+
+		t.Fatalf("ACME cron run did not reach ok: last status=%q error=%q runs=%v",
+			final.GetCronJob().GetLastRun().GetStatus(), final.GetCronJob().GetLastRun().GetError(), final.GetRuns())
+	}
+
+	require.Empty(t, lastRun.GetError(), "on_success reload hook must succeed")
+
+	// Mount replacement must recreate the WebServer from its original image
+	// (no commit/snapshot) and drop the backup container.
+	after, err := docker.ContainerInspect(t.Context(), containerName)
+	require.NoError(t, err)
+	require.NotEqual(t, before.ID, after.ID)
+	require.True(t, after.State.Running)
+	require.Equal(t, webServerFixtureImage, after.Config.Image)
+	require.NotContains(t, after.Config.Labels, "velez.onboarding.snapshot")
+
+	_, err = docker.ContainerInspect(t.Context(), "velez-backup-"+before.ID)
+	require.True(t, errdefs.IsNotFound(err), "backup container must be removed, got %v", err)
+
+	confAttached := slices.ContainsFunc(after.Mounts, func(item container.MountPoint) bool {
+		return item.Name == acmeVolumeName && item.Destination == "/etc/letsencrypt" && !item.RW
+	})
+	require.True(t, confAttached, "letsencrypt volume must be attached read-only, got %+v", after.Mounts)
+
+	wwwAttached := slices.ContainsFunc(after.Mounts, func(item container.MountPoint) bool {
+		return item.Name == acmeVolumeName && item.Destination == "/var/www/certbot" && !item.RW
+	})
+	require.True(t, wwwAttached, "webroot volume must be attached, got %+v", after.Mounts)
+
+	// Issued cert material must be visible inside the WebServer via the shared volume.
+	files := execInContainer(t, docker, after.ID, "ls", "/etc/letsencrypt/live")
+	require.Contains(t, files, acmeDomain)
+	execInContainer(t, docker, after.ID, "sh", "-c", "test -f /etc/letsencrypt/live/"+acmeDomain+"/fullchain.pem")
+}
+
+func copyAcmeStubIntoContainer(t *testing.T, docker client.APIClient, containerID string) {
+	t.Helper()
+
+	script, err := os.ReadFile(filepath.Join(testDataDir, "acme_stub.py"))
+	require.NoError(t, err)
+
+	var buf bytes.Buffer
+	writer := tar.NewWriter(&buf)
+	addTarFile(t, writer, "stub/acme_stub.py", script)
+	err = writer.Close()
+	require.NoError(t, err)
+
+	err = docker.CopyToContainer(t.Context(), containerID, "/", &buf, container.CopyToContainerOptions{})
+	require.NoError(t, err)
 }
 
 func (s *WebServerSuite) Test_Reload() {

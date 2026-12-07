@@ -27,8 +27,8 @@ func (e *recordingExecutor) Run(_ context.Context, _ *velez_api.CronJob, _ time.
 	return 0, nil
 }
 
-func (e *recordingExecutor) ExecHook(_ context.Context, hook *velez_api.CronHook) error {
-	e.calls <- hook.GetExec().GetContainerName()
+func (e *recordingExecutor) ExecHook(_ context.Context, environment string, hook *velez_api.CronHook) error {
+	e.calls <- environment + ":" + hook.GetExec().GetContainerName()
 
 	return nil
 }
@@ -42,18 +42,19 @@ func TestHooksFollowSuccessfulRun(t *testing.T) {
 	first := &velez_api.CronHook{Exec: &velez_api.CronExec{ContainerName: "first", Command: []string{"true"}}}
 	second := &velez_api.CronHook{Exec: &velez_api.CronExec{ContainerName: "second", Command: []string{"true"}}}
 	job := &velez_api.CronJob{
-		Name: testCronName, ServiceName: testServiceName, Image: "alpine", Schedule: everyMinuteSchedule,
+		Name: testCronName, ServiceName: testServiceName, Environment: "remote", Image: "alpine",
+		Schedule:  everyMinuteSchedule,
 		OnSuccess: []*velez_api.CronHook{first, second},
 	}
 	err := service.Upsert(t.Context(), job)
 	require.NoError(t, err)
 
-	req := &velez_api.RunCronJob_Request{ServiceName: testServiceName, Name: testCronName}
+	req := &velez_api.RunCronJob_Request{ServiceName: testServiceName, Environment: "remote", Name: testCronName}
 
 	_, err = service.RunCronJob(t.Context(), req)
 	require.NoError(t, err)
 
-	for _, want := range []string{"run", "first", "second"} {
+	for _, want := range []string{"run", "remote:first", "remote:second"} {
 		select {
 		case got := <-executor.calls:
 			require.Equal(t, want, got)
@@ -63,7 +64,7 @@ func TestHooksFollowSuccessfulRun(t *testing.T) {
 	}
 
 	require.Eventually(t, func() bool {
-		stored, _, getErr := store.Get(testServiceName, "", testCronName)
+		stored, _, getErr := store.Get(testServiceName, "remote", testCronName)
 
 		return getErr == nil && stored.GetLastRun().GetStatus() == "ok"
 	}, time.Second, time.Millisecond)

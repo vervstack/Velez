@@ -143,7 +143,7 @@ func New(
 
 		return diskCronStore
 	}
-	cronService := cronjobs.New(cronStore, cronjobs.NewExecutor(nodeClients.Docker().Client()), state.IsClusterMode)
+	cronService := cronjobs.New(cronStore, cronjobs.NewExecutor(runtimeResolver), state.IsClusterMode)
 	cronService.Start(ctx)
 	vervServices.SetCronJobs(cronService)
 
@@ -199,7 +199,7 @@ func New(
 		haproxyService: haproxyaas.New(
 			clusterClients.StateManager(), configResolver, jobsEngine, runtimeResolver, nodeClients.Docker(), secretsStore,
 		),
-		webServerService: webserveraas.New(clusterClients.StateManager(), jobsEngine, runtimeResolver),
+		webServerService: webserveraas.New(clusterClients.StateManager(), jobsEngine, runtimeResolver, cronService),
 		networkService:   network_manager.New(runtimeResolver, clusterClients.Vpn(), clusterClients.StateManager()),
 		configResolver:   configResolver,
 		addressBook:      addressBook,

@@ -36,7 +36,7 @@ export default function CronsSection({serviceName}: Props) {
         {query.isError ? <p className={cls.Empty}>Could not load crons.</p> : query.isLoading ?
             <p className={cls.Empty}>Loading crons…</p> : !query.data?.cronJobs?.length ?
                 <p className={cls.Empty}>No crons configured</p> :
-                <div className={cls.Grid}>{query.data.cronJobs.map(cron => <article className={cls.Card} key={cron.name}>
+                <div className={cls.Grid}>{query.data.cronJobs.map(cron => <article className={cls.Card} key={cron.name} id={`cron-${cron.name ?? ""}`}>
                     <div className={cls.CardHeader}>
                         <strong>{cron.name}</strong>
                         <span className={cls.Status}>{cron.lastRun?.status || 'Not run'}</span>

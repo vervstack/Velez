@@ -49,11 +49,28 @@ type ReversibleContainerReplacer interface {
 	) error
 }
 
+type ContainerMountReplacer interface {
+	ReplaceContainerMounts(ctx context.Context, source container.InspectResponse, extraMounts []mount.Mount) error
+}
+
 type replacementOptions struct {
-	originalId string
-	extraEnv   []string
-	initialize func(containerId string) error
-	detached   *detachedImageConfig
+	extraMounts []mount.Mount
+	originalId  string
+	extraEnv    []string
+	initialize  func(containerId string) error
+	detached    *detachedImageConfig
+
+	// keepWritableLayer commits the stopped source into a snapshot image and
+	// recreates the container from it, preserving unmounted filesystem
+	// changes. Onboarding flows need it; plain mount replacement must not
+	// touch the image reference.
+	keepWritableLayer bool
+	// removeBackups drops the renamed source containers once the replacement
+	// succeeds. Flows that keep the source as a restoration target set false.
+	removeBackups bool
+	// lenientBackupRemove logs backup-removal failures instead of failing:
+	// onboarding keeps a leftover backup rather than breaking the flow.
+	lenientBackupRemove bool
 }
 
 const (
@@ -61,6 +78,7 @@ const (
 )
 
 type containerSwap struct {
+	extraMounts []mount.Mount
 	source      container.InspectResponse
 	name        string
 	replacement string
@@ -71,10 +89,21 @@ type containerSwap struct {
 	detached    *detachedImageConfig
 }
 
+func (r *dockerRuntime) ReplaceContainerMounts(
+	ctx context.Context, source container.InspectResponse, extraMounts []mount.Mount,
+) error {
+	targetLabels := maps.Clone(source.Config.Labels)
+	opts := replacementOptions{extraMounts: extraMounts, removeBackups: true}
+
+	return r.replaceContainerLabels(ctx, source, targetLabels, opts)
+}
+
 func (r *dockerRuntime) ReplaceContainerLabels(
 	ctx context.Context, source container.InspectResponse, targetLabels map[string]string, originalId string,
 ) error {
-	opts := replacementOptions{originalId: originalId}
+	// Adoption (originalId == "") keeps the renamed source as a restore
+	// target; restore (originalId set) drops the adopted container.
+	opts := replacementOptions{originalId: originalId, removeBackups: originalId != ""}
 
 	return r.replaceContainerLabels(ctx, source, targetLabels, opts)
 }
@@ -83,7 +112,10 @@ func (r *dockerRuntime) ReplaceForOnboarding(
 	ctx context.Context, source container.InspectResponse, targetLabels map[string]string,
 	initialize func(containerId string) error,
 ) error {
-	opts := replacementOptions{initialize: initialize}
+	opts := replacementOptions{
+		initialize: initialize, keepWritableLayer: true,
+		removeBackups: true, lenientBackupRemove: true,
+	}
 
 	return r.replaceContainerLabels(ctx, source, targetLabels, opts)
 }
@@ -92,7 +124,10 @@ func (r *dockerRuntime) AdoptContainer(
 	ctx context.Context, source container.InspectResponse, targetLabels map[string]string,
 	extraEnv []string, initialize func(containerId string) error,
 ) error {
-	opts := replacementOptions{extraEnv: extraEnv, initialize: initialize}
+	opts := replacementOptions{
+		extraEnv: extraEnv, initialize: initialize, keepWritableLayer: true,
+		removeBackups: true, lenientBackupRemove: true,
+	}
 
 	return r.replaceContainerLabels(ctx, source, targetLabels, opts)
 }
@@ -111,7 +146,10 @@ func (r *dockerRuntime) DetachAdoptedContainer(
 		env:       baseImage.Config.Env,
 	}
 
-	opts := replacementOptions{initialize: initialize, detached: &detached}
+	opts := replacementOptions{
+		initialize: initialize, detached: &detached,
+		keepWritableLayer: true, removeBackups: true, lenientBackupRemove: true,
+	}
 
 	err = r.replaceContainerLabels(ctx, source, baseImage.Config.Labels, opts)
 	if err != nil {
@@ -152,6 +190,7 @@ func (r *dockerRuntime) replaceContainerLabels(
 	root := newContainerSwap(source)
 
 	root.extraEnv = opts.extraEnv
+	root.extraMounts = opts.extraMounts
 	root.detached = opts.detached
 
 	if originalId != "" {
@@ -160,8 +199,18 @@ func (r *dockerRuntime) replaceContainerLabels(
 			return rerrors.Wrap(inspectErr)
 		}
 
-		if !found || original.Name != "/"+backupContainerName(originalId) || original.State.Running {
-			return user_errors.New("the original WebServer container is unavailable to restore")
+		if !found {
+			return user_errors.New("the original WebServer container is unavailable to restore: backup not found")
+		}
+
+		if original.Name != "/"+backupContainerName(originalId) {
+			msg := "the original WebServer container is unavailable to restore: unexpected name " + original.Name
+
+			return user_errors.New(msg)
+		}
+
+		if original.State.Running {
+			return user_errors.New("the original WebServer container is unavailable to restore: backup is still running")
 		}
 
 		root.original = &original
@@ -180,7 +229,7 @@ func (r *dockerRuntime) replaceContainerLabels(
 		}
 	}
 
-	err = r.replaceNetworkGroup(ctx, swaps, sharers, targetLabels, initialize != nil)
+	err = r.replaceNetworkGroup(ctx, swaps, sharers, targetLabels, opts.keepWritableLayer)
 	if err == nil && initialize != nil {
 		err = initialize(root.replacement)
 	}
@@ -195,19 +244,19 @@ func (r *dockerRuntime) replaceContainerLabels(
 	}
 
 	cleanup := swaps
-	if originalId == "" && initialize == nil {
+	if !opts.removeBackups {
 		cleanup = swaps[1:]
 	}
 
-	return r.removeSwapBackups(ctx, cleanup, initialize != nil)
+	return r.removeSwapBackups(ctx, cleanup, opts.lenientBackupRemove)
 }
 
-func (r *dockerRuntime) removeSwapBackups(ctx context.Context, swaps []*containerSwap, isOnboarding bool) error {
+func (r *dockerRuntime) removeSwapBackups(ctx context.Context, swaps []*containerSwap, lenient bool) error {
 	var err error
 
 	for _, swap := range slices.Backward(swaps) {
 		removeErr := r.cli.ContainerRemove(ctx, swap.source.ID, container.RemoveOptions{})
-		if isOnboarding && removeErr != nil {
+		if lenient && removeErr != nil {
 			log.Warn().Err(removeErr).Str("container", swap.source.ID).Msg("could not remove onboarding backup")
 
 			continue
@@ -367,6 +416,8 @@ func (r *dockerRuntime) swapContainer(
 
 	preserveResolvedMounts(&hostConfig, source.Mounts)
 
+	hostConfig.Mounts = append(hostConfig.Mounts, swap.extraMounts...)
+
 	endpoints := replacementEndpoints(source)
 	if source.State.Running && !mode.IsContainer() && source.NetworkSettings != nil {
 		hostConfig.PortBindings = maps.Clone(hostConfig.PortBindings)
@@ -456,7 +507,9 @@ func (r *dockerRuntime) prepareSwapImage(
 		config.Labels = make(map[string]string, 1)
 	}
 
-	config.Labels[OnboardingSnapshotLabel] = snapshot.ID
+	if len(swap.extraMounts) == 0 || config.Labels[OnboardingSnapshotLabel] == "" {
+		config.Labels[OnboardingSnapshotLabel] = snapshot.ID
+	}
 
 	return nil
 }

@@ -1,50 +1,51 @@
 package cronjobs
 
 import (
+	"bytes"
 	"context"
 	"io"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/docker/docker/api/types/container"
-	"github.com/docker/docker/api/types/image"
 	"github.com/docker/docker/api/types/mount"
-	"github.com/docker/docker/client"
+	"github.com/docker/docker/pkg/stdcopy"
 	"go.redsock.ru/rerrors"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
+	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
 )
 
 const (
-	cleanupTimeout = 30 * time.Second
+	cleanupTimeout  = 30 * time.Second
+	outputTailLines = 20
 )
 
 type Executor struct {
-	client client.APIClient
+	runtimes container_runtime.RuntimeResolver
 }
 
-func NewExecutor(cli client.APIClient) *Executor {
-	return &Executor{client: cli}
+func NewExecutor(runtimes container_runtime.RuntimeResolver) *Executor {
+	return &Executor{runtimes: runtimes}
 }
 
 func (e *Executor) Run(ctx context.Context, job *velez_api.CronJob, started time.Time) (int32, error) {
-	pullOptions := image.PullOptions{}
+	runtime, err := e.runtimes.Runtime(ctx, job.GetEnvironment())
+	if err != nil {
+		return 0, rerrors.Wrap(err, "error resolving cron environment")
+	}
 
-	reader, err := e.client.ImagePull(ctx, job.GetImage(), pullOptions)
+	puller, ok := runtime.(interface {
+		PullImageFresh(ctx context.Context, imageName string) error
+	})
+	if !ok {
+		return 0, rerrors.Wrap(errWait, "runtime cannot pull cron image")
+	}
+
+	err = puller.PullImageFresh(ctx, job.GetImage())
 	if err != nil {
 		return 0, rerrors.Wrap(err, "error pulling cron image")
-	}
-
-	_, err = io.Copy(io.Discard, reader)
-
-	closeErr := reader.Close()
-
-	if err != nil {
-		return 0, rerrors.Wrap(err, "error reading image pull")
-	}
-
-	if closeErr != nil {
-		return 0, rerrors.Wrap(closeErr, "error closing image pull")
 	}
 
 	env := make([]string, 0, len(job.GetEnv()))
@@ -73,77 +74,97 @@ func (e *Executor) Run(ctx context.Context, job *velez_api.CronJob, started time
 	hostConfig := &container.HostConfig{Mounts: mounts, RestartPolicy: container.RestartPolicy{Name: "no"}}
 	name := job.GetServiceName() + "-cron-" + job.GetName() + "-" + strconv.FormatInt(started.UTC().UnixNano(), 10)
 
-	created, err := e.client.ContainerCreate(ctx, config, hostConfig, nil, nil, name)
+	req := container_runtime.ContainerCreateRequest{
+		Config:     &container_runtime.ContainerConfig{Config: config},
+		HostConfig: &container_runtime.HostConfig{HostConfig: hostConfig}, ContainerName: name,
+	}
+
+	created, err := runtime.ContainerCreate(ctx, req)
 	if err != nil {
 		return 0, rerrors.Wrap(err, "error creating cron container")
 	}
-	defer e.remove(created.ID)
+	defer e.remove(runtime, created.ID)
 
-	startOptions := container.StartOptions{}
-
-	err = e.client.ContainerStart(ctx, created.ID, startOptions)
+	err = runtime.Start(ctx, created.ID)
 	if err != nil {
 		return 0, rerrors.Wrap(err, "error starting cron container")
 	}
 
-	status, failures := e.client.ContainerWait(ctx, created.ID, container.WaitConditionNotRunning)
-	select {
-	case err = <-failures:
-		if err != nil {
-			return 0, rerrors.Wrap(err, "error waiting for cron container")
-		}
-	case result := <-status:
-		if result.Error != nil {
-			return 0, rerrors.Wrap(errWait, result.Error.Message)
-		}
-
-		return int32(result.StatusCode), nil
-	case <-ctx.Done():
-		return 0, rerrors.Wrap(ctx.Err())
+	waiter, ok := runtime.(interface {
+		Wait(ctx context.Context, identifier string) (int32, error)
+	})
+	if !ok {
+		return 0, rerrors.Wrap(errWait, "runtime cannot wait for cron container")
 	}
 
-	return 0, rerrors.Wrap(errWait)
+	exitCode, err := waiter.Wait(ctx, created.ID)
+	if err != nil {
+		return 0, rerrors.Wrap(err)
+	}
+
+	if exitCode != 0 {
+		tail := e.outputTail(runtime, created.ID)
+
+		return exitCode, rerrors.Wrapf(errCronContainerFailed, "exit code %d: %s", exitCode, tail)
+	}
+
+	return exitCode, nil
 }
 
-func (e *Executor) ExecHook(ctx context.Context, hook *velez_api.CronHook) error {
+func (e *Executor) ExecHook(ctx context.Context, environment string, hook *velez_api.CronHook) error {
+	runtime, err := e.runtimes.Runtime(ctx, environment)
+	if err != nil {
+		return rerrors.Wrap(err, "error resolving cron environment")
+	}
+
 	options := container.ExecOptions{Cmd: hook.GetExec().GetCommand(), AttachStdout: true, AttachStderr: true}
 
-	created, err := e.client.ContainerExecCreate(ctx, hook.GetExec().GetContainerName(), options)
+	_, code, err := runtime.Exec(ctx, hook.GetExec().GetContainerName(), options)
 	if err != nil {
-		return rerrors.Wrap(err, "error creating cron hook")
+		return rerrors.Wrap(err, "error executing cron hook")
 	}
 
-	attachOptions := container.ExecAttachOptions{}
-
-	attached, err := e.client.ContainerExecAttach(ctx, created.ID, attachOptions)
-	if err != nil {
-		return rerrors.Wrap(err, "error starting cron hook")
-	}
-
-	_, err = io.Copy(io.Discard, attached.Reader)
-	attached.Close()
-
-	if err != nil {
-		return rerrors.Wrap(err, "error reading cron hook")
-	}
-
-	result, err := e.client.ContainerExecInspect(ctx, created.ID)
-	if err != nil {
-		return rerrors.Wrap(err, "error inspecting cron hook")
-	}
-
-	if result.ExitCode != 0 {
+	if code != 0 {
 		return rerrors.Wrap(errHookFailed)
 	}
 
 	return nil
 }
 
-func (e *Executor) remove(id string) {
+// outputTail returns the last output lines of a finished cron container so a
+// failed run carries the actual error instead of a bare exit code.
+func (e *Executor) outputTail(runtime container_runtime.ContainerRuntime, id string) string {
+	logger, ok := runtime.(interface {
+		Logs(ctx context.Context, id string, req container_runtime.LogsRequest) (io.ReadCloser, error)
+	})
+	if !ok {
+		return ""
+	}
+
 	ctx, cancel := context.WithTimeout(context.Background(), cleanupTimeout)
 	defer cancel()
 
-	options := container.RemoveOptions{Force: true}
+	stream, err := logger.Logs(ctx, id, container_runtime.LogsRequest{Tail: outputTailLines})
+	if err != nil {
+		return ""
+	}
 
-	_ = e.client.ContainerRemove(ctx, id, options)
+	defer func() { _ = stream.Close() }()
+
+	var output bytes.Buffer
+
+	// Container logs carry the docker multiplex stream header - demux to plain text.
+	_, err = stdcopy.StdCopy(&output, &output, stream)
+	if err != nil {
+		return ""
+	}
+
+	return strings.TrimSpace(output.String())
+}
+
+func (e *Executor) remove(runtime container_runtime.ContainerRuntime, id string) {
+	ctx, cancel := context.WithTimeout(context.Background(), cleanupTimeout)
+	defer cancel()
+
+	_ = runtime.Remove(ctx, id)
 }

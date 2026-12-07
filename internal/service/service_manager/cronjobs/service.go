@@ -29,7 +29,7 @@ type ClusterStore interface {
 
 type RunExecutor interface {
 	Run(ctx context.Context, job *velez_api.CronJob, started time.Time) (int32, error)
-	ExecHook(ctx context.Context, hook *velez_api.CronHook) error
+	ExecHook(ctx context.Context, environment string, hook *velez_api.CronHook) error
 }
 
 type ServiceImpl struct {
@@ -312,20 +312,21 @@ func (s *ServiceImpl) execute(ctx context.Context, job *velez_api.CronJob, run *
 	exitCode, err := s.executor.Run(ctx, job, run.GetStartedAt().AsTime())
 
 	run.FinishedAt = timestamppb.Now()
+	if exitCode != 0 {
+		run.ExitCode = &exitCode
+	}
 
 	switch {
 	case err != nil:
 		run.Status = statusFailed
 		run.Error = err.Error()
 	case exitCode != 0:
-		run.ExitCode = &exitCode
 		run.Status = statusFailed
 	default:
-		run.ExitCode = &exitCode
 		run.Status = statusOk
 
 		for _, hook := range job.GetOnSuccess() {
-			hookErr := s.executor.ExecHook(ctx, hook)
+			hookErr := s.executor.ExecHook(ctx, job.GetEnvironment(), hook)
 			if hookErr != nil {
 				run.Error = hookErr.Error()
 

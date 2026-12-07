@@ -11,6 +11,7 @@ import (
 	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/jobs"
+	"go.vervstack.ru/Velez/internal/service"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
 )
@@ -19,15 +20,19 @@ var webServerNamePattern = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_-]{1,31}$`
 
 type Service struct {
 	dataStorage storage.Storage
+	cronService service.CronJobsService
 	jobsEngine  jobs.Engine
 	runtimes    container_runtime.RuntimeResolver
 	adoptionMu  sync.Mutex
 	pending     map[string]*velez_api.OnboardWebServerTaskPayload
 }
 
-func New(dataStorage storage.Storage, jobsEngine jobs.Engine, runtimes container_runtime.RuntimeResolver) *Service {
+func New(
+	dataStorage storage.Storage, jobsEngine jobs.Engine, runtimes container_runtime.RuntimeResolver,
+	cronService service.CronJobsService,
+) *Service {
 	return &Service{
-		dataStorage: dataStorage, jobsEngine: jobsEngine, runtimes: runtimes,
+		dataStorage: dataStorage, jobsEngine: jobsEngine, runtimes: runtimes, cronService: cronService,
 		pending: make(map[string]*velez_api.OnboardWebServerTaskPayload),
 	}
 }

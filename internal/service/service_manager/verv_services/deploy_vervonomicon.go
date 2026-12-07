@@ -51,6 +51,11 @@ func (v *VervServicesServiceImpl) CreateDeployFromVervonomicon(
 		return rerrors.Wrap(err, "error resolving vervonomicon deployment request")
 	}
 
+	crons := vervonomicon.ResolveCrons(descriptor, req.ServiceName, req.Environment)
+	if len(crons) > 0 && v.cronJobs == nil {
+		return rerrors.Wrap(user_errors.New("cron service is unavailable"))
+	}
+
 	deployReq := domain.CreateDeployReq{
 		ServiceName:    req.ServiceName,
 		VervDescriptor: &descriptor,
@@ -62,6 +67,13 @@ func (v *VervServicesServiceImpl) CreateDeployFromVervonomicon(
 	err = v.CreateNewDeploy(ctx, deployReq)
 	if err != nil {
 		return rerrors.Wrap(err, "error creating vervonomicon deploy")
+	}
+
+	for _, cron := range crons {
+		err = v.cronJobs.Upsert(ctx, cron)
+		if err != nil {
+			return rerrors.Wrap(err, "error updating vervonomicon cron")
+		}
 	}
 
 	return nil

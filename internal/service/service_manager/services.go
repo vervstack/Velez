@@ -19,6 +19,7 @@ import (
 	"go.vervstack.ru/Velez/internal/service/service_manager/configresolver"
 	"go.vervstack.ru/Velez/internal/service/service_manager/configurator"
 	"go.vervstack.ru/Velez/internal/service/service_manager/container_manager"
+	"go.vervstack.ru/Velez/internal/service/service_manager/cronjobs"
 	"go.vervstack.ru/Velez/internal/service/service_manager/dinds"
 	"go.vervstack.ru/Velez/internal/service/service_manager/haproxyaas"
 	"go.vervstack.ru/Velez/internal/service/service_manager/image_versions"
@@ -38,6 +39,10 @@ import (
 	"go.vervstack.ru/Velez/internal/service/service_manager/webserveraas"
 	"go.vervstack.ru/Velez/internal/storage"
 	"go.vervstack.ru/Velez/internal/storage/local_storage"
+)
+
+var (
+	errCronStorageUnavailable = rerrors.New("cron storage unavailable")
 )
 
 type ServiceManager struct {
@@ -67,6 +72,7 @@ type ServiceManager struct {
 	addressBook              service.AddressBook
 	provisioningService      service.ProvisioningService
 	autoUpdateService        service.AutoUpdateService
+	cronJobsService          service.CronJobsService
 }
 
 func New(
@@ -115,9 +121,36 @@ func New(
 		addressBook,
 	)
 
+	state := clusterClients.StateManager()
+	cronProvider, ok := state.(interface {
+		CronJobs() storage.CronJobsStorage
+	})
+
+	if !ok {
+		return nil, rerrors.Wrap(errCronStorageUnavailable)
+	}
+
+	localStatePath := cfg.Environment.LocalStatePath
+	if localStatePath == "" {
+		localStatePath = "/tmp/velez/private-keys.json"
+	}
+
+	diskCronStore := cronjobs.NewDiskStore(localStatePath)
+	cronStore := func() cronjobs.Store {
+		if state.IsClusterMode() {
+			return cronProvider.CronJobs()
+		}
+
+		return diskCronStore
+	}
+	cronService := cronjobs.New(cronStore, cronjobs.NewExecutor(nodeClients.Docker().Client()), state.IsClusterMode)
+	cronService.Start(ctx)
+	vervServices.SetCronJobs(cronService)
+
 	configResolver := configresolver.New(configService, clusterClients, runtimeResolver)
 
 	sm := &ServiceManager{
+		cronJobsService:  cronService,
 		containerManager: cm,
 		configurator:     configService,
 		vervServices:     vervServices,
@@ -275,4 +308,8 @@ func (s *ServiceManager) Provisioning() service.ProvisioningService {
 
 func (s *ServiceManager) AutoUpdate() service.AutoUpdateService {
 	return s.autoUpdateService
+}
+
+func (s *ServiceManager) CronJobs() service.CronJobsService {
+	return s.cronJobsService
 }

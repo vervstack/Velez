@@ -18,6 +18,7 @@ vi.mock("@/pages/service/widgets/ServiceInstancesTab/ServiceInstancesTab.tsx", (
 vi.mock("@/widgets/service/PgConnectionSection/PgConnectionSection.tsx", () => ({default: () => null}))
 vi.mock("@/widgets/service/ServiceHero/ServiceHero.tsx", () => ({default: () => null}))
 vi.mock("@/widgets/service/ObservabilityTools/ObservabilityTools.tsx", () => ({default: () => null}))
+vi.mock("@/widgets/service/CronsSection/CronsSection.tsx", () => ({default: () => null}))
 vi.mock("@/widgets/service/ResourcesSection/ResourcesSection.tsx", () => ({default: () => null}))
 vi.mock("@/widgets/service/ServiceGraph/ServiceGraph.tsx", () => ({default: () => null}))
 vi.mock("@/widgets/service/DeploymentHistory/DeploymentHistory.tsx", () => ({default: () => null}))

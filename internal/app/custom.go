@@ -38,6 +38,7 @@ import (
 	"go.vervstack.ru/Velez/internal/transport/auto_update_api_impl"
 	"go.vervstack.ru/Velez/internal/transport/container_registry_api_impl"
 	"go.vervstack.ru/Velez/internal/transport/control_plane_api_impl"
+	"go.vervstack.ru/Velez/internal/transport/cron_api_impl"
 	"go.vervstack.ru/Velez/internal/transport/dind_api_impl"
 	"go.vervstack.ru/Velez/internal/transport/haproxy_api_impl"
 	"go.vervstack.ru/Velez/internal/transport/network_api_impl"
@@ -103,6 +104,7 @@ type Custom struct {
 	WebServerApiImpl         *webserver_api_impl.Impl
 	ContainerRegistryApiImpl *container_registry_api_impl.Impl
 	AutoUpdateApiImpl        *auto_update_api_impl.Impl
+	CronApiImpl              *cron_api_impl.Impl
 
 	serverManager *transport.ServersManager
 
@@ -455,11 +457,13 @@ func (c *Custom) InitApiServer(a *App) error {
 	c.WebServerApiImpl = webserver_api_impl.New(c.Services)
 	c.ContainerRegistryApiImpl = container_registry_api_impl.New(c.Services)
 	c.AutoUpdateApiImpl = auto_update_api_impl.New(c.Services)
+	c.CronApiImpl = cron_api_impl.New(c.Services)
 
 	c.serverManager.AddImplementation(a.Ctx,
 		c.ApiGrpcImpl, c.ControlPlaneApiImpl, c.VpnApiImpl, c.ServiceApiImpl, c.TasksApiImpl, c.PgaasApiImpl,
 		c.RunnersApiImpl, c.ContainerRegistryApiImpl, c.SettingsApiImpl, c.DindApiImpl,
-		c.TransferApiImpl, c.S3ApiImpl, c.HaproxyApiImpl, c.WebServerApiImpl, c.NetworkApiImpl, c.AutoUpdateApiImpl)
+		c.TransferApiImpl, c.S3ApiImpl, c.HaproxyApiImpl, c.WebServerApiImpl, c.NetworkApiImpl,
+		c.AutoUpdateApiImpl, c.CronApiImpl)
 	c.serverManager.AddHttpHandler(docs.Swagger())
 	c.serverManager.AddHttpHandler("/", ui.NewServer())
 

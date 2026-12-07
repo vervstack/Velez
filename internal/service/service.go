@@ -44,6 +44,16 @@ type Services interface {
 	AddressBook() AddressBook
 	Provisioning() ProvisioningService
 	AutoUpdate() AutoUpdateService
+	CronJobs() CronJobsService
+}
+
+type CronJobsService interface {
+	CreateCronJob(ctx context.Context, req *velez_api.CreateCronJob_Request) (*velez_api.CreateCronJob_Response, error)
+	ListCronJobs(ctx context.Context, req *velez_api.ListCronJobs_Request) (*velez_api.ListCronJobs_Response, error)
+	GetCronJob(ctx context.Context, req *velez_api.GetCronJob_Request) (*velez_api.GetCronJob_Response, error)
+	DeleteCronJob(ctx context.Context, req *velez_api.DeleteCronJob_Request) (*velez_api.DeleteCronJob_Response, error)
+	RunCronJob(ctx context.Context, req *velez_api.RunCronJob_Request) (*velez_api.RunCronJob_Response, error)
+	Upsert(ctx context.Context, job *velez_api.CronJob) error
 }
 
 //nolint:interfacebloat

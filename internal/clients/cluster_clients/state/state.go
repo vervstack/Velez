@@ -240,3 +240,19 @@ func (s *stateManager) Containers() storage.ContainersStorage {
 
 	return (*l).Containers()
 }
+
+func (s *stateManager) CronJobs() storage.CronJobsStorage {
+	state := s.state.Load()
+	if state == nil {
+		return nil
+	}
+
+	provider, ok := (*state).(interface {
+		CronJobs() storage.CronJobsStorage
+	})
+	if !ok {
+		return nil
+	}
+
+	return provider.CronJobs()
+}

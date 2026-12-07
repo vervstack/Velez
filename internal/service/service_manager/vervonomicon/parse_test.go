@@ -156,3 +156,75 @@ func TestParseProbeMapping(t *testing.T) {
 	require.Equal(t, "/", request.GetReadinessProbe().GetHttpTarget().GetPath())
 	require.EqualValues(t, 200, request.GetReadinessProbe().GetHttpTarget().GetExpectedStatus())
 }
+
+const (
+	cronTestCommand     = "cleanup-now"
+	cronTestOutput      = "/cleanup-finished"
+	cronTestHookCommand = "touch"
+)
+
+func TestMergeEnvironment_Crons(t *testing.T) {
+	files := map[string][]byte{
+		indexFileName: []byte(`version: "1"
+service: {name: demo}
+crons:
+  - name: cleanup
+    schedule: "0 3 * * *"
+    image: alpine
+    command: ["cleanup-now"]
+    env: {MODE: cleanup}
+    volumes: [{name: data, path: /data}]
+    on_success:
+      - exec: {container_name: app, command: ["touch", "/cleanup-finished"]}
+`),
+		"prod/vervonomicon.yaml": []byte(`crons:
+  - name: cleanup
+    schedule: "0 4 * * *"
+`),
+	}
+
+	descriptor, err := MergeEnvironment(files, "prod")
+	require.NoError(t, err)
+	require.Len(t, descriptor.Index.Crons, 1)
+
+	cron := descriptor.Index.Crons[0]
+	require.Equal(t, "0 4 * * *", cron.Schedule)
+	require.Equal(t, "alpine", cron.Image)
+	require.Equal(t, []string{cronTestCommand}, cron.Command)
+	require.Equal(t, "cleanup", cron.Env["MODE"])
+	require.Equal(t, "/data", cron.Volumes[0].Path)
+	require.Equal(t, "app", cron.OnSuccess[0].Exec.ContainerName)
+	require.Equal(t, []string{cronTestHookCommand, cronTestOutput}, cron.OnSuccess[0].Exec.Command)
+
+	resolved, err := MarshalResolvedYaml(descriptor)
+	require.NoError(t, err)
+	require.Contains(t, string(resolved), "crons:")
+	require.Contains(t, string(resolved), "0 4 * * *")
+}
+
+func TestResolveCrons(t *testing.T) {
+	descriptor := verv.Descriptor{Index: verv.Index{Crons: []verv.Cron{{
+		Name: "cleanup", Schedule: "0 3 * * *", Image: "alpine", Command: []string{cronTestCommand},
+		Env:     map[string]string{"MODE": "cleanup"},
+		Volumes: []verv.VolumeMount{{Name: "data", Path: "/data", Subpath: "tmp", IsReadOnly: true}},
+		OnSuccess: []verv.CronHook{{Exec: verv.CronExec{
+			ContainerName: "app", Command: []string{cronTestHookCommand, cronTestOutput},
+		}}},
+	}}}}
+
+	jobs := ResolveCrons(descriptor, "service", "prod")
+	require.Len(t, jobs, 1)
+	require.Equal(t, "service", jobs[0].GetServiceName())
+	require.Equal(t, "prod", jobs[0].GetEnvironment())
+	require.Equal(t, "cleanup", jobs[0].GetName())
+	require.Equal(t, "0 3 * * *", jobs[0].GetSchedule())
+	require.Equal(t, "alpine", jobs[0].GetImage())
+	require.Equal(t, []string{cronTestCommand}, jobs[0].GetCommand())
+	require.Equal(t, "cleanup", jobs[0].GetEnv()["MODE"])
+	require.Equal(t, "data", jobs[0].GetVolumes()[0].GetVolumeName())
+	require.Equal(t, "/data", jobs[0].GetVolumes()[0].GetContainerPath())
+	require.Equal(t, "tmp", jobs[0].GetVolumes()[0].GetSubpath())
+	require.True(t, jobs[0].GetVolumes()[0].GetIsReadOnly())
+	require.Equal(t, "app", jobs[0].GetOnSuccess()[0].GetExec().GetContainerName())
+	require.Equal(t, []string{cronTestHookCommand, cronTestOutput}, jobs[0].GetOnSuccess()[0].GetExec().GetCommand())
+}

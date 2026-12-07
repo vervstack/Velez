@@ -9,6 +9,7 @@ import {s3InstanceNameOf} from "@/processes/mappings/s3.ts";
 import PgConnectionSection from "@/widgets/service/PgConnectionSection/PgConnectionSection.tsx";
 import ServiceHero from "@/widgets/service/ServiceHero/ServiceHero.tsx";
 import ObservabilityTools from "@/widgets/service/ObservabilityTools/ObservabilityTools.tsx";
+import CronsSection from "@/widgets/service/CronsSection/CronsSection.tsx";
 import ResourcesSection from "@/widgets/service/ResourcesSection/ResourcesSection.tsx";
 import ServiceGraph from "@/widgets/service/ServiceGraph/ServiceGraph.tsx";
 import DeploymentHistory from "@/widgets/service/DeploymentHistory/DeploymentHistory.tsx";
@@ -46,6 +47,7 @@ export default function ServiceOverviewTab({serviceName}: Props) {
             </div>
 
             <ResourcesSection serviceName={serviceName}/>
+            <CronsSection serviceName={serviceName}/>
             <ServiceInstancesTab serviceName={serviceName}/>
             {s3InstanceName && <S3Credentials key={s3InstanceName} instanceName={s3InstanceName}/>}
             <section aria-label="Metrics">

@@ -31,6 +31,8 @@ type Index struct {
 
 	Config Config `yaml:"config,omitempty"`
 
+	Crons []Cron `yaml:"crons,omitempty"`
+
 	// Path overrides. All optional — an omitted field resolves to the
 	// conventional filename, and a missing file is not an error.
 	Deployment string `yaml:"deployment,omitempty"`

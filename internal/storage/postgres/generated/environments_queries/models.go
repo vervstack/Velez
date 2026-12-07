@@ -7,6 +7,7 @@ package environments_queries
 import (
 	"database/sql"
 	"database/sql/driver"
+	"encoding/json"
 	"fmt"
 	"time"
 
@@ -204,6 +205,34 @@ type VelezContainer struct {
 	Runtime      pqtype.NullRawMessage
 	DeploymentID sql.NullInt64
 	UpdatedAt    time.Time
+}
+
+type VelezCronJob struct {
+	ServiceName string
+	Environment string
+	Name        string
+	Schedule    string
+	IsDisabled  bool
+	// Opaque execution configuration; storage does not query its contents.
+	Payload json.RawMessage
+}
+
+type VelezCronRun struct {
+	ServiceName string
+	Environment string
+	Name        string
+	StartedAt   time.Time
+	FinishedAt  sql.NullTime
+	Status      string
+	ExitCode    sql.NullInt32
+	Error       string
+}
+
+type VelezCronSlot struct {
+	ServiceName string
+	Environment string
+	Name        string
+	ScheduledAt time.Time
 }
 
 type VelezDeployment struct {

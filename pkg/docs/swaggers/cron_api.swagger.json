@@ -1,0 +1,417 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "cron_api.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "CronAPI"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/api/crons/create": {
+      "post": {
+        "operationId": "CronAPI_CreateCronJob",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiCreateCronJobResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiCreateCronJobRequest"
+            }
+          }
+        ],
+        "tags": [
+          "CronAPI"
+        ]
+      }
+    },
+    "/api/crons/delete": {
+      "post": {
+        "operationId": "CronAPI_DeleteCronJob",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiDeleteCronJobResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiDeleteCronJobRequest"
+            }
+          }
+        ],
+        "tags": [
+          "CronAPI"
+        ]
+      }
+    },
+    "/api/crons/get": {
+      "get": {
+        "operationId": "CronAPI_GetCronJob",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiGetCronJobResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "serviceName",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "environment",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "CronAPI"
+        ]
+      }
+    },
+    "/api/crons/list": {
+      "get": {
+        "operationId": "CronAPI_ListCronJobs",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiListCronJobsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "serviceName",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "environment",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "CronAPI"
+        ]
+      }
+    },
+    "/api/crons/run": {
+      "post": {
+        "operationId": "CronAPI_RunCronJob",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiRunCronJobResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiRunCronJobRequest"
+            }
+          }
+        ],
+        "tags": [
+          "CronAPI"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "googleRpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "velez_apiCreateCronJobRequest": {
+      "type": "object",
+      "properties": {
+        "cronJob": {
+          "$ref": "#/definitions/velez_apiCronJob"
+        }
+      }
+    },
+    "velez_apiCreateCronJobResponse": {
+      "type": "object",
+      "properties": {
+        "cronJob": {
+          "$ref": "#/definitions/velez_apiCronJob"
+        }
+      }
+    },
+    "velez_apiCronExec": {
+      "type": "object",
+      "properties": {
+        "containerName": {
+          "type": "string"
+        },
+        "command": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "velez_apiCronHook": {
+      "type": "object",
+      "properties": {
+        "exec": {
+          "$ref": "#/definitions/velez_apiCronExec"
+        }
+      }
+    },
+    "velez_apiCronJob": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "serviceName": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "schedule": {
+          "type": "string",
+          "description": "Five-field cron expression evaluated in UTC."
+        },
+        "image": {
+          "type": "string"
+        },
+        "command": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "env": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "volumes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiVolume"
+          }
+        },
+        "onSuccess": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiCronHook"
+          }
+        },
+        "isDisabled": {
+          "type": "boolean"
+        },
+        "lastRun": {
+          "$ref": "#/definitions/velez_apiCronRun"
+        }
+      }
+    },
+    "velez_apiCronRun": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "finishedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "exitCode": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "error": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiDeleteCronJobRequest": {
+      "type": "object",
+      "properties": {
+        "serviceName": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiDeleteCronJobResponse": {
+      "type": "object"
+    },
+    "velez_apiGetCronJobResponse": {
+      "type": "object",
+      "properties": {
+        "cronJob": {
+          "$ref": "#/definitions/velez_apiCronJob"
+        },
+        "runs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiCronRun"
+          }
+        }
+      }
+    },
+    "velez_apiListCronJobsResponse": {
+      "type": "object",
+      "properties": {
+        "cronJobs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiCronJob"
+          }
+        }
+      }
+    },
+    "velez_apiRunCronJobRequest": {
+      "type": "object",
+      "properties": {
+        "serviceName": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiRunCronJobResponse": {
+      "type": "object"
+    },
+    "velez_apiVolume": {
+      "type": "object",
+      "properties": {
+        "volumeName": {
+          "type": "string"
+        },
+        "containerPath": {
+          "type": "string"
+        },
+        "subpath": {
+          "type": "string",
+          "description": "Relative path inside the named volume. Absent mounts the entire volume."
+        },
+        "isReadOnly": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

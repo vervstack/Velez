@@ -28,6 +28,7 @@ type resolvedView struct {
 	Service     verv.Service    `yaml:"service"`
 	Box         string          `yaml:"box,omitempty"`
 	Config      verv.Config     `yaml:"config,omitempty"`
+	Crons       []verv.Cron     `yaml:"crons,omitempty"`
 	Environment string          `yaml:"environment,omitempty"`
 	Deployment  verv.Deployment `yaml:"deployment,omitempty"`
 	Resources   []verv.Resource `yaml:"resources,omitempty"`
@@ -55,6 +56,7 @@ func MarshalResolvedYaml(descriptor verv.Descriptor) ([]byte, error) {
 		Service:     descriptor.Index.Service,
 		Box:         descriptor.Index.Box,
 		Config:      descriptor.Index.Config,
+		Crons:       descriptor.Index.Crons,
 		Environment: descriptor.Environment,
 		Deployment:  descriptor.Deployment,
 		Resources:   descriptor.Resources,

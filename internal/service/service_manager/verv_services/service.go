@@ -1,13 +1,21 @@
 package verv_services
 
 import (
+	"context"
+
+	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/clients/node_clients"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
 	"go.vervstack.ru/Velez/internal/service"
 	"go.vervstack.ru/Velez/internal/storage"
 )
 
+type CronJobWriter interface {
+	Upsert(ctx context.Context, job *velez_api.CronJob) error
+}
+
 type VervServicesServiceImpl struct {
+	cronJobs    CronJobWriter
 	dataStorage storage.Storage
 
 	containerService service.ContainerService
@@ -57,6 +65,10 @@ func New(
 // per call so a runtime swap from local_storage is picked up immediately.
 func (v *VervServicesServiceImpl) IsStatefull() bool {
 	return v.dataStorage.IsStatefull()
+}
+
+func (v *VervServicesServiceImpl) SetCronJobs(cronJobs CronJobWriter) {
+	v.cronJobs = cronJobs
 }
 
 // environments returns the environments storage of whatever storage backend is

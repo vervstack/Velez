@@ -57,6 +57,20 @@ service:
 # override it. See "Boxes" below.
 box: small
 
+# Scheduled containers run in UTC. Each successful run executes its hooks.
+crons:
+  - name: cleanup
+    schedule: "0 3 * * *"
+    image: alpine:3
+    command: ["sh", "-c", "rm -rf /data/tmp/*"]
+    env: {MODE: cleanup}
+    volumes:
+      - {name: zpotify-data, path: /data}
+    on_success:
+      - exec:
+          container_name: zpotify
+          command: ["sh", "-c", "touch /data/cleanup-complete"]
+
 config:
   # matreshka key paths whose values are masked in the UI and excluded from
   # deployment snapshots. matreshka remains the only place the values live.
@@ -218,6 +232,16 @@ enforced from this file yet.
 
 ---
 
+## Scheduled containers
+
+`crons` is an optional top-level list in `vervonomicon.yaml`. Each entry has a unique `name`, a five-field `schedule`,
+`image`, and optional `command`, `env`, `volumes`, and `on_success` hooks. Schedule evaluation uses UTC. Each firing
+creates a fresh container; missed runs are skipped after restart, and overlapping runs are recorded as skipped.
+A successful run executes each hook in order in the named running container. Deploying a descriptor creates or updates
+its cron definitions for the service and environment.
+
+---
+
 ## Environment overlays
 
 `.verv/<env>/` mirrors the root layout and is merged over it when deploying to environment `<env>`.
@@ -354,3 +378,5 @@ deploy time, not before.
 - Every file under `.verv/` is safe to commit and safe to bake into the image.
 - The descriptor is a snapshot taken at deploy time, not continuously reconciled desired state.
 - A container that runs alongside the app is a **resource**, not a sidecar; there is no sidecar key.
+
+In cluster mode, nodes reserve each scheduled minute in PostgreSQL before execution. Manual runs use the same minute reservation. Reservations still running after one hour are marked failed when a scheduler starts.

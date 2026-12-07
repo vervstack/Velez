@@ -26,6 +26,7 @@ import (
 )
 
 type Storage struct {
+	cronJobsStorage            storage.CronJobsStorage
 	nodeStorage                *nodeStorage
 	servicesStorage            *servicesStorage
 	deploymentsStorage         *deploymentsStorage
@@ -53,7 +54,8 @@ type Storage struct {
 
 func New(db *sql.DB, dsn string) *Storage {
 	return &Storage{
-		nodeStorage: newNodeStorage(db),
+		cronJobsStorage: newCronJobsStorage(db),
+		nodeStorage:     newNodeStorage(db),
 		servicesStorage: &servicesStorage{
 			conn:            db,
 			querier:         services_queries.New(db),
@@ -205,4 +207,8 @@ func closeRows(rows *sql.Rows) {
 
 func (s *Storage) Containers() storage.ContainersStorage {
 	return s.containersStorage
+}
+
+func (s *Storage) CronJobs() storage.CronJobsStorage {
+	return s.cronJobsStorage
 }

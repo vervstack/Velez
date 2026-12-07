@@ -293,3 +293,16 @@ sql:
         sql_package: "database/sql"
         emit_interface: true
         emit_empty_slices: true
+  - engine: "postgresql"
+    queries:
+      - "internal/storage/postgres/queries/cron_jobs.sql"
+    schema:
+      - "migrations/*.sql"
+    gen:
+      go:
+        package: "cron_jobs_queries"
+        out: "internal/storage/postgres/generated/cron_jobs_queries"
+        sql_package: "database/sql"
+        emit_interface: true
+        emit_empty_slices: true
+        omit_unused_structs: true

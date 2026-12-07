@@ -78,6 +78,16 @@ export type ListRunnersResponse = {
 
 export type ListRunners = Record<string, never>;
 
+export type ValidateRunnerCredentialsRequest = {
+  scope?: RunnerScope;
+  target?: string;
+  github?: GithubConfig;
+};
+
+export type ValidateRunnerCredentialsResponse = Record<string, never>;
+
+export type ValidateRunnerCredentials = Record<string, never>;
+
 type BaseCreateRunnerRequest = {
   name?: string;
   scope?: RunnerScope;
@@ -213,6 +223,9 @@ export class RunnersAPI {
   }
   static CreateRunner(this:void, req: CreateRunnerRequest, initReq?: fm.InitReq): Promise<CreateRunnerResponse> {
     return fm.fetchRequest<CreateRunnerResponse>(`/api/runners/create`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static ValidateRunnerCredentials(this:void, req: ValidateRunnerCredentialsRequest, initReq?: fm.InitReq): Promise<ValidateRunnerCredentialsResponse> {
+    return fm.fetchRequest<ValidateRunnerCredentialsResponse>(`/api/runners/validate`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
   }
   static DropRunner(this:void, req: DropRunnerRequest, initReq?: fm.InitReq): Promise<DropRunnerResponse> {
     return fm.fetchRequest<DropRunnerResponse>(`/api/runners/drop`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});

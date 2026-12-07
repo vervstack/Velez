@@ -25,6 +25,10 @@ export interface InputProps {
     placeholder?: string
 
     error?: string
+
+    type?: string
+
+    autoComplete?: string
 }
 
 export default function Input({
@@ -37,6 +41,8 @@ export default function Input({
     hint,
     placeholder,
     error,
+    type = 'text',
+    autoComplete,
 }: InputProps) {
     const [isFocused, setIsFocused] = useState(false);
 
@@ -65,6 +71,8 @@ export default function Input({
         >
             <div className={cls.Field}>
                 <input
+                    type={type}
+                    autoComplete={autoComplete}
                     className={cn(cls.input, {
                         [cls.Disabled]: disabled,
                     })}

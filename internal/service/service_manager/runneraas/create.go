@@ -44,6 +44,13 @@ func (s *RunnersServiceImpl) CreateRunner(ctx context.Context, req domain.Create
 		}
 	}
 
+	if req.Provider == velez_api.RunnerProvider_GITHUB {
+		err = validateGithubAccessToken(req.AccessToken)
+		if err != nil {
+			return rerrors.Wrap(err)
+		}
+	}
+
 	if req.IsBuildkitEnabled {
 		err = validateBuildkitRunner(req.Provider, req.DindName != "")
 		if err != nil {
@@ -75,6 +82,11 @@ func (s *RunnersServiceImpl) CreateRunner(ctx context.Context, req domain.Create
 
 	payloadReq := req
 	isAdopted := isGitlab && isGitlabRunnerAuthToken(req.AccessToken)
+	adoptedToken := githubAdoptedRegistrationToken(req)
+
+	if adoptedToken != "" {
+		payloadReq.AccessToken = ""
+	}
 
 	if isGitlab {
 		if isAdopted {
@@ -97,6 +109,10 @@ func (s *RunnersServiceImpl) CreateRunner(ctx context.Context, req domain.Create
 	if isGitlab {
 		initialContext.SetRegistrationToken(created.Token)
 		initialContext.SetGitlabRunnerId(created.Id)
+	}
+
+	if adoptedToken != "" {
+		initialContext.SetRegistrationToken(adoptedToken)
 	}
 
 	_, err = s.jobsEngine.EnqueueReplacing(ctx, req.Name, jobs.CreateRunnerAction, initialContext)
@@ -254,4 +270,21 @@ func runnerRequestToPb(req domain.CreateRunnerReq) *velez_api.CreateRunner_Reque
 	}
 
 	return pbReq
+}
+
+// githubAdoptedRegistrationToken returns the access token when the request is
+// a GitHub runner whose token is NOT PAT-shaped - practically always the
+// ephemeral registration token from the "Add self-hosted runner" page - and
+// therefore adopted as-is instead of minted with. The token is seeded as the
+// task's registration token so mintRunnerTokenJob skips minting and stores
+// it via RunnerRegistrationTokenSecretRef, exactly like a resumed task; it
+// expires an hour after issue (see GithubConfig.access_token's proto
+// comment). The service stores nothing here - the task does - so an enqueue
+// failure needs no cleanup.
+func githubAdoptedRegistrationToken(req domain.CreateRunnerReq) string {
+	if req.Provider != velez_api.RunnerProvider_GITHUB || !isGithubRegistrationToken(req.AccessToken) {
+		return ""
+	}
+
+	return req.AccessToken
 }

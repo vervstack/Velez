@@ -245,6 +245,39 @@
         ]
       }
     },
+    "/api/runners/validate": {
+      "post": {
+        "summary": "ValidateRunnerCredentials pre-flights a runner's credentials before the\ncreate task is enqueued: it calls the provider's registration-token\nmint with the submitted token, so a bad token fails here, inline,\ninstead of minutes later inside the create_runner task. GitHub only\nfor now; failure is reported via the gRPC error.",
+        "operationId": "RunnersAPI_ValidateRunnerCredentials",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiValidateRunnerCredentialsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiValidateRunnerCredentialsRequest"
+            }
+          }
+        ],
+        "tags": [
+          "RunnersAPI"
+        ]
+      }
+    },
     "/api/runners/{name}/config": {
       "get": {
         "summary": "GetRunnerConfig reads the runner's currently stored provider config\n(base_url, docker_image, docker_socket_address) - the values the next\nReregisterRunner/RedeployRunner call will apply, not necessarily what\nthe running container was deployed with. pull_policy,\nallowed_pull_policies, check_interval, log_level and shutdown_timeout are\nthe exception: they are read live from the runner's config.toml.",
@@ -491,7 +524,7 @@
       "properties": {
         "accessToken": {
           "type": "string",
-          "description": "access_token - a GitHub PAT with permission to mint a runner\nregistration token for target. Never stored as given; see\ninternal/service/secrets."
+          "description": "access_token - either of two forms:\n - a personal access token (fine-grained: Administration read-write on\n   the target; classic: repo scope / admin:org) - Velez mints a runner\n   registration token from it at deploy time;\n - the ephemeral runner registration token from the \"Add self-hosted\n   runner\" page - recognized by not looking like a PAT (PATs start with\n   ghp_/github_pat_/gho_/ghu_/ghs_/ghr_) and adopted as-is: no mint call,\n   but it expires 1 hour after issue, so the runner must register within\n   that window. A PAT is recommended.\nNever stored as given; see internal/service/secrets."
         }
       },
       "description": "GithubConfig - GitHub Actions-specific CreateRunner body."
@@ -826,6 +859,24 @@
           "description": "requires_redeploy - true when docker_socket_address and/or dind_name was\nset; apply by calling RedeployRunner."
         }
       }
+    },
+    "velez_apiValidateRunnerCredentialsRequest": {
+      "type": "object",
+      "properties": {
+        "scope": {
+          "$ref": "#/definitions/velez_apiRunnerScope"
+        },
+        "target": {
+          "type": "string"
+        },
+        "github": {
+          "$ref": "#/definitions/velez_apiGithubConfig",
+          "description": "github-only for now; the token is used for a single mint call and\nnever stored."
+        }
+      }
+    },
+    "velez_apiValidateRunnerCredentialsResponse": {
+      "type": "object"
     }
   }
 }

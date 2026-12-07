@@ -133,3 +133,28 @@ func Test_RegistrationEnv_Scenarios(t *testing.T) {
 		})
 	}
 }
+
+func Test_RegistrationTokenMintError_MapsStatuses(t *testing.T) {
+	cases := []struct {
+		name    string
+		status  int
+		wantErr error
+	}{
+		{"unauthorized means the token was rejected", 401, user_errors.ErrGithubAccessTokenRejected},
+		{"forbidden means the token was rejected", 403, user_errors.ErrGithubAccessTokenRejected},
+		{"not found means the target is gone or invisible", 404, user_errors.ErrGithubTargetNotFound},
+		{"unexpected statuses keep the generic error", 500, user_errors.ErrGithubRegistrationTokenRequestFailed},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			err := registrationTokenMintError(tc.status)
+
+			require.ErrorIs(t, err, tc.wantErr)
+
+			if tc.status == 500 {
+				require.Contains(t, err.Error(), "status: 500")
+			}
+		})
+	}
+}

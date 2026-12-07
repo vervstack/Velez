@@ -220,9 +220,16 @@ type PostgresService interface {
 // runner provisioning - see runners_api.proto's RunnersAPI. GitHub Actions is
 // the first provider; others are added as new runneraas.Provider
 // implementations, never as contract changes.
+//
+//nolint:interfacebloat // one method per RunnersAPI RPC; splitting would only scatter the transport mapping
 type RunnersService interface {
 	ListRunners(ctx context.Context, req domain.ListRunnersReq) (domain.RunnerList, error)
 	CreateRunner(ctx context.Context, req domain.CreateRunnerReq) error
+	// ValidateRunnerCredentials pre-flights runner credentials (GitHub only
+	// for now) by minting a registration token with the submitted token, so
+	// a bad token fails inline instead of minutes later inside the
+	// create_runner task.
+	ValidateRunnerCredentials(ctx context.Context, req domain.ValidateRunnerCredentialsReq) error
 	DropRunner(ctx context.Context, name string) error
 	// ReregisterRunner re-runs registration against the runner's existing
 	// container without minting a new token or deploying a new container.

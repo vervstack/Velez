@@ -84,9 +84,7 @@ func (p *Provider) MintRegistrationToken(
 	defer common.CloseWithLog(resp.Body.Close, "github registration token response body")
 
 	if resp.StatusCode != http.StatusCreated {
-		statusDetail := fmt.Sprintf("status: %d", resp.StatusCode)
-
-		return "", rerrors.Wrap(user_errors.ErrGithubRegistrationTokenRequestFailed, statusDetail)
+		return "", registrationTokenMintError(resp.StatusCode)
 	}
 
 	body, err := io.ReadAll(resp.Body)
@@ -100,6 +98,22 @@ func (p *Provider) MintRegistrationToken(
 	}
 
 	return token, nil
+}
+
+// registrationTokenMintError maps a non-201 mint response onto an
+// actionable user error: 401/403 means the submitted token was rejected
+// (almost always the ephemeral registration token from GitHub's "Add
+// self-hosted runner" page pasted where a PAT belongs), 404 means the
+// target is gone or invisible to the token.
+func registrationTokenMintError(statusCode int) error {
+	switch statusCode {
+	case http.StatusUnauthorized, http.StatusForbidden:
+		return rerrors.Wrap(user_errors.ErrGithubAccessTokenRejected)
+	case http.StatusNotFound:
+		return rerrors.Wrap(user_errors.ErrGithubTargetNotFound)
+	default:
+		return rerrors.Wrap(user_errors.ErrGithubRegistrationTokenRequestFailed, fmt.Sprintf("status: %d", statusCode))
+	}
 }
 
 // RegistrationEnv sets the actions-runner image's registration env vars -

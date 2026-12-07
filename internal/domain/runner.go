@@ -98,6 +98,16 @@ type UpsertRunnerReq struct {
 	GitlabRunnerId      int64
 }
 
+// ValidateRunnerCredentialsReq is the input to
+// RunnersService.ValidateRunnerCredentials. GitHub-only for now - Scope and
+// Target are the runner's registration scope, AccessToken the submitted
+// GitHub token to pre-flight with a registration-token mint.
+type ValidateRunnerCredentialsReq struct {
+	Scope       velez_api.RunnerScope
+	Target      string
+	AccessToken string
+}
+
 // CreateRunnerReq is the input to RunnersService.CreateRunner. See
 // runners_api.proto's CreateRunner.Request. Provider and AccessToken are
 // resolved by the transport layer from the request's provider_config oneof

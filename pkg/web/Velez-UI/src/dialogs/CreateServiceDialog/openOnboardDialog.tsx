@@ -3,6 +3,7 @@ import OnboardConfirm from "@/dialogs/CreateServiceDialog/components/OnboardConf
 import OnboardProgress from "@/dialogs/CreateServiceDialog/components/OnboardProgress/OnboardProgress.tsx"
 import {
     initialOnboardContext,
+    isReviewReady,
     isTypeStepReady,
     OnboardContext,
 } from "@/dialogs/CreateServiceDialog/processes/onboardContext.ts"
@@ -13,8 +14,8 @@ import OnboardTypeScreen from "@/dialogs/CreateServiceDialog/screens/OnboardType
 import {Step} from "@/dialogs/StepsDialog/Step.ts"
 import {OpenWizardDialog} from "@/dialogs/StepsDialog/openWizardDialog.tsx"
 
-function isReviewReady(context: OnboardContext): boolean {
-    return context.form?.request != null
+function shouldConfirmOnboard(context: OnboardContext): boolean {
+    return context.form?.isRecreating ?? true
 }
 
 const STEPS: Step<OnboardContext>[] = [
@@ -28,10 +29,6 @@ const STEPS: Step<OnboardContext>[] = [
         canProceed: isReviewReady,
     },
 ]
-
-function shouldConfirmOnboard(context: OnboardContext): boolean {
-    return context.form?.isRecreating ?? true
-}
 
 export function openOnboardDialog(
     container: DockerContainer,

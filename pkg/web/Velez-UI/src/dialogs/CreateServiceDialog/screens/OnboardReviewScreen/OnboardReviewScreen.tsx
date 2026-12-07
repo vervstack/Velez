@@ -1,10 +1,15 @@
+import {useEffect, useRef, useState} from "react"
+import {parseGrpcError} from "@vervstack/chures"
+
 import cls from "@/dialogs/CreateServiceDialog/screens/OnboardReviewScreen/OnboardReviewScreen.module.css"
 import {StepScreenProps} from "@/dialogs/StepsDialog/Step.ts"
 import NetworkGroupList from "@/dialogs/CreateServiceDialog/components/NetworkGroupList/NetworkGroupList.tsx"
 import {AdoptGroup, AdoptGroupContext} from "@/dialogs/CreateServiceDialog/hooks/AdoptGroup.ts"
 import {
+    githubRunnerOf,
     OnboardContext,
     OnboardFormState,
+    runnerCredentialsSignature,
     selectedScreenOf,
     serviceNameOf,
 } from "@/dialogs/CreateServiceDialog/processes/onboardContext.ts"
@@ -13,10 +18,62 @@ import GenericAdoptScreen from "@/dialogs/CreateServiceDialog/screens/GenericAdo
 import PostgresAdoptScreen from "@/dialogs/CreateServiceDialog/screens/PostgresAdoptScreen/PostgresAdoptScreen.tsx"
 import RegistryAdoptScreen from "@/dialogs/CreateServiceDialog/screens/RegistryAdoptScreen/RegistryAdoptScreen.tsx"
 import RunnerAdoptScreen from "@/dialogs/CreateServiceDialog/screens/RunnerAdoptScreen/RunnerAdoptScreen.tsx"
+import {runnersService} from "@/processes/api/runners.ts"
 
 export default function OnboardReviewScreen(props: StepScreenProps<OnboardContext>) {
     const {updateContext, ...context} = props
     const screen = selectedScreenOf(context)
+    const form = context.form
+    const githubRunner = form ? githubRunnerOf(form) : undefined
+    const [isCheckingCredentials, setIsCheckingCredentials] = useState(false)
+
+    // Latest-form ref so an in-flight check merges its result into the
+    // newest form state instead of clobbering edits made while it ran.
+    const formRef = useRef(form)
+    formRef.current = form
+    const checkedSignatureRef = useRef(form?.credentialsChecked ?? "")
+
+    function patchForm(partial: Partial<OnboardFormState>) {
+        const current = formRef.current
+        if (!current) return
+        updateContext({form: {...current, ...partial}})
+    }
+
+    useEffect(() => {
+        if (!form || !githubRunner || !githubRunner.target || !githubRunner.accessToken) {
+            checkedSignatureRef.current = ""
+            if (form?.credentialsError) patchForm({credentialsError: undefined})
+            return
+        }
+
+        const signature = runnerCredentialsSignature(form)
+        // Set at attempt time, not resolution time: edits to unrelated fields
+        // must not retrigger a network call after a failure, and a stale
+        // response must not patch a form that has since moved on.
+        if (signature === checkedSignatureRef.current) return
+        checkedSignatureRef.current = signature
+
+        setIsCheckingCredentials(true)
+        runnersService.validateRunnerCredentials({
+            scope: githubRunner.scope,
+            target: githubRunner.target,
+            github: {accessToken: githubRunner.accessToken},
+        })
+            .then(() => {
+                setIsCheckingCredentials(false)
+                if (formRef.current && runnerCredentialsSignature(formRef.current) === signature) {
+                    patchForm({credentialsChecked: signature, credentialsError: undefined})
+                }
+            })
+            .catch((err) => {
+                setIsCheckingCredentials(false)
+                if (formRef.current && runnerCredentialsSignature(formRef.current) === signature) {
+                    patchForm({credentialsError: parseGrpcError(err).message})
+                }
+            })
+        // The signature covers scope/target/token; revalidate only when one changes.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [form?.request])
 
     function handleServiceNameChange(name: string) {
         updateContext({serviceNameDraft: name})
@@ -61,6 +118,12 @@ export default function OnboardReviewScreen(props: StepScreenProps<OnboardContex
         <AdoptGroupContext.Provider value={group}>
             <div className={cls.OnboardReviewScreenContainer}>
                 {renderForm()}
+                {form?.credentialsError && (
+                    <p className={cls.CredentialsError} role="alert">{form.credentialsError}</p>
+                )}
+                {isCheckingCredentials && (
+                    <p className={cls.CredentialsChecking}>Checking the GitHub token…</p>
+                )}
                 <section className={cls.ResultSection}>
                     <h3 className={cls.SectionTitle}>Result</h3>
                     <NetworkGroupList group={group} pattern={registerPatternOf(screen)} serviceScreen={screen}/>

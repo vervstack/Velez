@@ -44,3 +44,40 @@ export function initialRunnerForm(container: DockerContainer): RunnerForm {
         registrationToken: "",
     }
 }
+
+// githubPatPrefixes mirror the Go side (runneraas.validate): token shapes
+// GitHub issues for personal access (ghp_, github_pat_) and OAuth apps
+// (gho_/ghu_/ghs_/ghr_). Anything else - practically always the 29-char
+// uppercase ephemeral registration token from the "Add self-hosted runner"
+// page - is treated as a registration token and adopted as-is, never minted.
+const githubPatPrefixes = ["ghp_", "github_pat_", "gho_", "ghu_", "ghs_", "ghr_"]
+
+export function isGithubRegistrationToken(token: string): boolean {
+    const trimmed = token.trim()
+    if (!trimmed) return false
+
+    return !githubPatPrefixes.some((prefix) => trimmed.startsWith(prefix))
+}
+
+// githubRunnerSettingsLink builds the "Add self-hosted runner" settings deep
+// link for the filled-in target; empty when there is no target yet.
+export function githubRunnerSettingsLink(scope: RunnerScope, target: string): string {
+    const trimmed = target.trim()
+    if (!trimmed) return ""
+    if (scope === RunnerScope.ORG) {
+        return `https://github.com/organizations/${trimmed}/settings/actions/runners/new`
+    }
+
+    return `https://github.com/${trimmed}/settings/actions/runners/new`
+}
+
+// gitlabProjectAccessTokensLink builds the project access tokens settings
+// deep link from the instance base URL and the project path; empty while
+// either is missing.
+export function gitlabProjectAccessTokensLink(baseUrl: string, target: string): string {
+    const trimmedBase = baseUrl.trim().replace(/\/+$/, "")
+    const trimmedTarget = target.trim()
+    if (!trimmedBase || !trimmedTarget) return ""
+
+    return `${trimmedBase}/${trimmedTarget}/-/settings/access_tokens`
+}

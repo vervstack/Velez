@@ -66,6 +66,42 @@ func isGitlabRunnerAuthToken(token string) bool {
 	return strings.HasPrefix(token, gitlabRunnerAuthTokenPrefix)
 }
 
+// githubPatPrefixes are the token shapes GitHub issues for personal access
+// (classic ghp_, fine-grained github_pat_) and OAuth apps (gho_/ghu_/ghs_/
+// ghr_, also valid for minting). Anything else pasted into access_token -
+// practically always the 29-char uppercase ephemeral registration token from
+// the "Add self-hosted runner" page (AAD2...) - is treated as a registration
+// token and adopted as-is, never minted with.
+var githubPatPrefixes = []string{"ghp_", "github_pat_", "gho_", "ghu_", "ghs_", "ghr_"}
+
+// isGithubRegistrationToken reports whether token is NOT PAT-shaped and
+// therefore is adopted as an ephemeral runner registration token.
+func isGithubRegistrationToken(token string) bool {
+	if token == "" {
+		return false
+	}
+
+	for _, prefix := range githubPatPrefixes {
+		if strings.HasPrefix(token, prefix) {
+			return false
+		}
+	}
+
+	return true
+}
+
+// validateGithubAccessToken rejects an empty GitHub access token. A non-empty
+// token is either PAT-shaped - proven by minting a registration token with
+// it, see RunnersServiceImpl.ValidateRunnerCredentials - or registration-
+// token-shaped and adopted as-is, see isGithubRegistrationToken.
+func validateGithubAccessToken(token string) error {
+	if token == "" {
+		return rerrors.Wrap(user_errors.ErrGithubAccessTokenEmpty)
+	}
+
+	return nil
+}
+
 // validateDockerSocketAddress checks a request's docker_socket_address.
 // Empty is fine - it means fallback to the default host socket grant. A
 // non-empty value must be tcp:// - unix:// and bare filesystem paths are

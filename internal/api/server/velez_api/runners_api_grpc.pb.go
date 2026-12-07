@@ -19,15 +19,16 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	RunnersAPI_ListRunners_FullMethodName          = "/velez_api.RunnersAPI/ListRunners"
-	RunnersAPI_CreateRunner_FullMethodName         = "/velez_api.RunnersAPI/CreateRunner"
-	RunnersAPI_DropRunner_FullMethodName           = "/velez_api.RunnersAPI/DropRunner"
-	RunnersAPI_ReregisterRunner_FullMethodName     = "/velez_api.RunnersAPI/ReregisterRunner"
-	RunnersAPI_GetRunnerCredentials_FullMethodName = "/velez_api.RunnersAPI/GetRunnerCredentials"
-	RunnersAPI_GetRunnerConfig_FullMethodName      = "/velez_api.RunnersAPI/GetRunnerConfig"
-	RunnersAPI_UpdateRunnerConfig_FullMethodName   = "/velez_api.RunnersAPI/UpdateRunnerConfig"
-	RunnersAPI_RedeployRunner_FullMethodName       = "/velez_api.RunnersAPI/RedeployRunner"
-	RunnersAPI_SetRunnerBuildkit_FullMethodName    = "/velez_api.RunnersAPI/SetRunnerBuildkit"
+	RunnersAPI_ListRunners_FullMethodName               = "/velez_api.RunnersAPI/ListRunners"
+	RunnersAPI_CreateRunner_FullMethodName              = "/velez_api.RunnersAPI/CreateRunner"
+	RunnersAPI_ValidateRunnerCredentials_FullMethodName = "/velez_api.RunnersAPI/ValidateRunnerCredentials"
+	RunnersAPI_DropRunner_FullMethodName                = "/velez_api.RunnersAPI/DropRunner"
+	RunnersAPI_ReregisterRunner_FullMethodName          = "/velez_api.RunnersAPI/ReregisterRunner"
+	RunnersAPI_GetRunnerCredentials_FullMethodName      = "/velez_api.RunnersAPI/GetRunnerCredentials"
+	RunnersAPI_GetRunnerConfig_FullMethodName           = "/velez_api.RunnersAPI/GetRunnerConfig"
+	RunnersAPI_UpdateRunnerConfig_FullMethodName        = "/velez_api.RunnersAPI/UpdateRunnerConfig"
+	RunnersAPI_RedeployRunner_FullMethodName            = "/velez_api.RunnersAPI/RedeployRunner"
+	RunnersAPI_SetRunnerBuildkit_FullMethodName         = "/velez_api.RunnersAPI/SetRunnerBuildkit"
 )
 
 // RunnersAPIClient is the client API for RunnersAPI service.
@@ -43,6 +44,12 @@ const (
 type RunnersAPIClient interface {
 	ListRunners(ctx context.Context, in *ListRunners_Request, opts ...grpc.CallOption) (*ListRunners_Response, error)
 	CreateRunner(ctx context.Context, in *CreateRunner_Request, opts ...grpc.CallOption) (*CreateRunner_Response, error)
+	// ValidateRunnerCredentials pre-flights a runner's credentials before the
+	// create task is enqueued: it calls the provider's registration-token
+	// mint with the submitted token, so a bad token fails here, inline,
+	// instead of minutes later inside the create_runner task. GitHub only
+	// for now; failure is reported via the gRPC error.
+	ValidateRunnerCredentials(ctx context.Context, in *ValidateRunnerCredentials_Request, opts ...grpc.CallOption) (*ValidateRunnerCredentials_Response, error)
 	DropRunner(ctx context.Context, in *DropRunner_Request, opts ...grpc.CallOption) (*DropRunner_Response, error)
 	// ReregisterRunner unregisters and re-registers the runner's existing
 	// container in place, reusing its already-stored registration token - no
@@ -102,6 +109,16 @@ func (c *runnersAPIClient) CreateRunner(ctx context.Context, in *CreateRunner_Re
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(CreateRunner_Response)
 	err := c.cc.Invoke(ctx, RunnersAPI_CreateRunner_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *runnersAPIClient) ValidateRunnerCredentials(ctx context.Context, in *ValidateRunnerCredentials_Request, opts ...grpc.CallOption) (*ValidateRunnerCredentials_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ValidateRunnerCredentials_Response)
+	err := c.cc.Invoke(ctx, RunnersAPI_ValidateRunnerCredentials_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -191,6 +208,12 @@ func (c *runnersAPIClient) SetRunnerBuildkit(ctx context.Context, in *SetRunnerB
 type RunnersAPIServer interface {
 	ListRunners(context.Context, *ListRunners_Request) (*ListRunners_Response, error)
 	CreateRunner(context.Context, *CreateRunner_Request) (*CreateRunner_Response, error)
+	// ValidateRunnerCredentials pre-flights a runner's credentials before the
+	// create task is enqueued: it calls the provider's registration-token
+	// mint with the submitted token, so a bad token fails here, inline,
+	// instead of minutes later inside the create_runner task. GitHub only
+	// for now; failure is reported via the gRPC error.
+	ValidateRunnerCredentials(context.Context, *ValidateRunnerCredentials_Request) (*ValidateRunnerCredentials_Response, error)
 	DropRunner(context.Context, *DropRunner_Request) (*DropRunner_Response, error)
 	// ReregisterRunner unregisters and re-registers the runner's existing
 	// container in place, reusing its already-stored registration token - no
@@ -241,6 +264,9 @@ func (UnimplementedRunnersAPIServer) ListRunners(context.Context, *ListRunners_R
 }
 func (UnimplementedRunnersAPIServer) CreateRunner(context.Context, *CreateRunner_Request) (*CreateRunner_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateRunner not implemented")
+}
+func (UnimplementedRunnersAPIServer) ValidateRunnerCredentials(context.Context, *ValidateRunnerCredentials_Request) (*ValidateRunnerCredentials_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ValidateRunnerCredentials not implemented")
 }
 func (UnimplementedRunnersAPIServer) DropRunner(context.Context, *DropRunner_Request) (*DropRunner_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method DropRunner not implemented")
@@ -316,6 +342,24 @@ func _RunnersAPI_CreateRunner_Handler(srv interface{}, ctx context.Context, dec 
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(RunnersAPIServer).CreateRunner(ctx, req.(*CreateRunner_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _RunnersAPI_ValidateRunnerCredentials_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ValidateRunnerCredentials_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(RunnersAPIServer).ValidateRunnerCredentials(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: RunnersAPI_ValidateRunnerCredentials_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(RunnersAPIServer).ValidateRunnerCredentials(ctx, req.(*ValidateRunnerCredentials_Request))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -460,6 +504,10 @@ var RunnersAPI_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "CreateRunner",
 			Handler:    _RunnersAPI_CreateRunner_Handler,
+		},
+		{
+			MethodName: "ValidateRunnerCredentials",
+			Handler:    _RunnersAPI_ValidateRunnerCredentials_Handler,
 		},
 		{
 			MethodName: "DropRunner",

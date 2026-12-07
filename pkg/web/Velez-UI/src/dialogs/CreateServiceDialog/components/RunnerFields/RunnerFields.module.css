@@ -7,5 +7,9 @@
         font-size: 0.75rem;
         line-height: 1.4;
         color: var(--fg-mid);
+
+        & a {
+            color: var(--cyan);
+        }
     }
 }

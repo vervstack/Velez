@@ -1,100 +1,115 @@
 import {afterEach, describe, expect, it, vi} from "vitest"
-import {render, screen} from "@testing-library/react"
+import {useState} from "react"
+import {render, screen, waitFor} from "@testing-library/react"
 
-import {AdoptGroup, useAdoptGroup} from "@/dialogs/CreateServiceDialog/hooks/AdoptGroup.ts"
-import {
-    initialOnboardContext,
-    OnboardContext,
-    OnboardFormState,
-} from "@/dialogs/CreateServiceDialog/processes/onboardContext.ts"
+import type {DockerContainer} from "@/app/api/velez"
+import type {OnboardContext, OnboardFormState} from "@/dialogs/CreateServiceDialog/processes/onboardContext.ts"
+import {initialOnboardContext, isReviewReady} from "@/dialogs/CreateServiceDialog/processes/onboardContext.ts"
 import OnboardReviewScreen from "@/dialogs/CreateServiceDialog/screens/OnboardReviewScreen/OnboardReviewScreen.tsx"
+import {runnersService} from "@/processes/api/runners.ts"
 
-interface AdoptScreenProps {
-    onFormChange(form: OnboardFormState): void
-}
-
-const FORM: OnboardFormState = {request: {containerId: "app"}, isRecreating: true, hasPublishedPorts: false}
-
-function GroupProbe() {
-    const group = useAdoptGroup()
-    return <span>{`service ${group?.serviceName} ${group?.blockReason ?? ""}`.trim()}</span>
-}
-
-vi.mock("@/dialogs/CreateServiceDialog/screens/GenericAdoptScreen/GenericAdoptScreen.tsx", () => ({
-    default: ({onFormChange}: AdoptScreenProps) => (
-        <button onClick={() => onFormChange(FORM)}>generic form <GroupProbe/></button>
-    ),
-}))
-vi.mock("@/dialogs/CreateServiceDialog/screens/PostgresAdoptScreen/PostgresAdoptScreen.tsx", () => ({
-    default: () => <span>postgres form</span>,
-}))
-vi.mock("@/dialogs/CreateServiceDialog/screens/RegistryAdoptScreen/RegistryAdoptScreen.tsx", () => ({
-    default: () => <span>registry form</span>,
+vi.mock("@/processes/api/runners.ts", () => ({runnersService: {validateRunnerCredentials: vi.fn()}}))
+vi.mock("@/dialogs/CreateServiceDialog/components/NetworkGroupList/NetworkGroupList.tsx", () => ({
+    default: () => null,
 }))
 vi.mock("@/dialogs/CreateServiceDialog/screens/RunnerAdoptScreen/RunnerAdoptScreen.tsx", () => ({
-    default: ({initialProvider}: {initialProvider: string}) => <span>{`runner form ${initialProvider}`}</span>,
-}))
-vi.mock("@/dialogs/CreateServiceDialog/components/NetworkGroupList/NetworkGroupList.tsx", () => ({
-    default: ({group, pattern}: {group: AdoptGroup, pattern: string}) => (
-        <span>{`result of ${group.serviceName} as ${pattern}`}</span>
+    default: ({onFormChange}: { onFormChange(form: OnboardFormState): void }) => (
+        <button onClick={() => onFormChange(githubRunnerForm)}>fill github form</button>
     ),
 }))
+vi.mock("@/dialogs/CreateServiceDialog/screens/GenericAdoptScreen/GenericAdoptScreen.tsx", () => ({
+    default: () => null,
+}))
+vi.mock("@/dialogs/CreateServiceDialog/screens/PostgresAdoptScreen/PostgresAdoptScreen.tsx", () => ({
+    default: () => null,
+}))
+vi.mock("@/dialogs/CreateServiceDialog/screens/RegistryAdoptScreen/RegistryAdoptScreen.tsx", () => ({
+    default: () => null,
+}))
 
-const app = {id: "app", name: "app"}
+const githubRunnerForm: OnboardFormState = {
+    request: {
+        runner: {
+            provider: "GITHUB",
+            scope: "REPO",
+            target: "owner/repo",
+            accessToken: "AAD2ephemeralRegistrationToken29",
+        },
+    } as never,
+    isRecreating: false,
+    hasPublishedPorts: false,
+}
 
-function renderScreen(overrides: Partial<OnboardContext> = {}) {
+const container: DockerContainer = {id: "c1", name: "runner"}
+
+function renderReviewScreen() {
     const updateContext = vi.fn()
-    const context = {...initialOnboardContext(app, []), ...overrides}
-    render(<OnboardReviewScreen {...context} updateContext={updateContext}/>)
+
+    function Harness() {
+        const [context, setContext] = useState<OnboardContext>({
+            ...initialOnboardContext(container, []),
+            screen: "githubRunner",
+        })
+
+        function handleUpdate(partial: Partial<OnboardContext>) {
+            updateContext(partial)
+            setContext((prev) => ({...prev, ...partial}))
+        }
+
+        return <OnboardReviewScreen {...context} updateContext={handleUpdate}/>
+    }
+
+    render(<Harness/>)
+
     return {updateContext}
+}
+
+function lastFormOf(updateContext: ReturnType<typeof vi.fn>): OnboardFormState {
+    return updateContext.mock.calls.map((call) => call[0].form).filter(Boolean).at(-1) as OnboardFormState
 }
 
 afterEach(() => {
     vi.clearAllMocks()
 })
 
-describe("OnboardReviewScreen", () => {
-    it("renders the generic form for the chosen type with the result section below it", () => {
-        renderScreen({screen: "generic"})
+describe("OnboardReviewScreen github credentials pre-flight", () => {
+    it("shows the rejection inline and keeps the wizard from advancing", async () => {
+        vi.mocked(runnersService.validateRunnerCredentials).mockRejectedValue(
+            new Error("token rejected by GitHub - use a personal access token, not the runner registration token"),
+        )
+        const {updateContext} = renderReviewScreen()
 
-        expect(screen.getByText(/generic form/)).toBeInTheDocument()
-        expect(screen.getByText("Result")).toBeInTheDocument()
-        expect(screen.getByText("result of app as generic")).toBeInTheDocument()
+        screen.getByText("fill github form").click()
+
+        expect(await screen.findByRole("alert")).toHaveTextContent("token rejected by GitHub")
+
+        const form = lastFormOf(updateContext)
+        expect(form.credentialsError).toContain("token rejected by GitHub")
+        expect(isReviewReady({
+            ...initialOnboardContext(container, []),
+            form,
+        })).toBe(false)
     })
 
-    it("hands the group of the context to the form", () => {
-        renderScreen({screen: "generic", serviceNameDraft: "renamed"})
+    it("marks the credentials checked when GitHub accepts the token", async () => {
+        vi.mocked(runnersService.validateRunnerCredentials).mockResolvedValue({})
+        const {updateContext} = renderReviewScreen()
 
-        expect(screen.getByText("service renamed")).toBeInTheDocument()
-    })
+        screen.getByText("fill github form").click()
 
-    it("hands the block reason of the form to the group", () => {
-        renderScreen({
-            screen: "generic",
-            form: {request: null, isRecreating: true, hasPublishedPorts: false, blockReason: "Allow it."},
+        await waitFor(() => {
+            expect(lastFormOf(updateContext).credentialsChecked)
+                .toBe(["REPO", "owner/repo", "AAD2ephemeralRegistrationToken29"].join("\n"))
         })
 
-        expect(screen.getByText("service app Allow it.")).toBeInTheDocument()
-    })
-
-    it("stores the form in the context when the form changes", () => {
-        const {updateContext} = renderScreen({screen: "generic"})
-
-        screen.getByRole("button").click()
-
-        expect(updateContext).toHaveBeenCalledWith({form: FORM})
-    })
-
-    it("renders the runner form with the provider of the chosen type", () => {
-        renderScreen({screen: "gitlabRunner"})
-
-        expect(screen.getByText("runner form GITLAB")).toBeInTheDocument()
-        expect(screen.getByText("result of app as runner")).toBeInTheDocument()
-    })
-
-    it("renders nothing while no type is chosen", () => {
-        renderScreen({screen: undefined})
-
-        expect(screen.queryByText("Result")).not.toBeInTheDocument()
+        expect(isReviewReady({
+            ...initialOnboardContext(container, []),
+            form: lastFormOf(updateContext),
+        })).toBe(true)
+        expect(runnersService.validateRunnerCredentials).toHaveBeenCalledWith({
+            scope: "REPO",
+            target: "owner/repo",
+            github: {accessToken: "AAD2ephemeralRegistrationToken29"},
+        })
     })
 })

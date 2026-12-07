@@ -1,4 +1,5 @@
-import type {DockerContainer, RegisterContainerRequest} from "@/app/api/velez"
+import type {DockerContainer, RegisterContainerRequest, RegisterContainerRequestRunnerPattern} from "@/app/api/velez"
+import {RunnerProvider} from "@/app/api/velez"
 import {
     initialRoles,
     isGenericOnly,
@@ -12,6 +13,12 @@ export interface OnboardFormState {
     isRecreating: boolean
     hasPublishedPorts: boolean
     blockReason?: string
+    // GitHub runner credentials pre-flight: credentialsError carries the
+    // ValidateRunnerCredentials failure for inline display, credentialsChecked
+    // the scope/target/token signature that passed. The wizard may only
+    // proceed when the signature in the current form was checked.
+    credentialsError?: string
+    credentialsChecked?: string
 }
 
 export interface OnboardContext {
@@ -61,6 +68,42 @@ export function selectedScreenOf(context: OnboardContext): ProductScreen | undef
 
 export function isTypeStepReady(context: OnboardContext): boolean {
     return selectedScreenOf(context) !== undefined
+}
+
+// githubRunnerOf returns the runner pattern of a GitHub-runner form request -
+// the only kind that needs the ValidateRunnerCredentials pre-flight.
+export function githubRunnerOf(form: OnboardFormState): RegisterContainerRequestRunnerPattern | undefined {
+    const runner = form.request?.runner
+
+    if (!runner || runner.provider !== RunnerProvider.GITHUB) return undefined
+
+    return runner
+}
+
+// runnerCredentialsSignature identifies the scope/target/token triple a
+// credentials check was run against; a form is advanceable only when the
+// checked signature matches the triple it currently carries.
+export function runnerCredentialsSignature(form: OnboardFormState): string {
+    const runner = githubRunnerOf(form)
+    if (!runner) return ""
+
+    return [runner.scope ?? "", runner.target ?? "", runner.accessToken ?? ""].join("\n")
+}
+
+// isReviewReady gates the wizard's review step: a complete request, no
+// credentials error, and - for a GitHub runner - a passed credentials check
+// for exactly the scope/target/token in the form.
+export function isReviewReady(context: OnboardContext): boolean {
+    const form = context.form
+    if (form?.request == null) return false
+    if (form.credentialsError) return false
+
+    const runner = githubRunnerOf(form)
+    if (runner && runner.target && runner.accessToken) {
+        return form.credentialsChecked === runnerCredentialsSignature(form)
+    }
+
+    return true
 }
 
 export function networkModeOf(container: DockerContainer, context: OnboardContext): string {

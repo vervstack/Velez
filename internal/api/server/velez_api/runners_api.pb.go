@@ -458,6 +458,42 @@ func (*ListRunners) Descriptor() ([]byte, []int) {
 	return file_runners_api_proto_rawDescGZIP(), []int{2}
 }
 
+type ValidateRunnerCredentials struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ValidateRunnerCredentials) Reset() {
+	*x = ValidateRunnerCredentials{}
+	mi := &file_runners_api_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ValidateRunnerCredentials) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ValidateRunnerCredentials) ProtoMessage() {}
+
+func (x *ValidateRunnerCredentials) ProtoReflect() protoreflect.Message {
+	mi := &file_runners_api_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ValidateRunnerCredentials.ProtoReflect.Descriptor instead.
+func (*ValidateRunnerCredentials) Descriptor() ([]byte, []int) {
+	return file_runners_api_proto_rawDescGZIP(), []int{3}
+}
+
 type CreateRunner struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -466,7 +502,7 @@ type CreateRunner struct {
 
 func (x *CreateRunner) Reset() {
 	*x = CreateRunner{}
-	mi := &file_runners_api_proto_msgTypes[3]
+	mi := &file_runners_api_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -478,7 +514,7 @@ func (x *CreateRunner) String() string {
 func (*CreateRunner) ProtoMessage() {}
 
 func (x *CreateRunner) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[3]
+	mi := &file_runners_api_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -491,15 +527,23 @@ func (x *CreateRunner) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRunner.ProtoReflect.Descriptor instead.
 func (*CreateRunner) Descriptor() ([]byte, []int) {
-	return file_runners_api_proto_rawDescGZIP(), []int{3}
+	return file_runners_api_proto_rawDescGZIP(), []int{4}
 }
 
 // GithubConfig - GitHub Actions-specific CreateRunner body.
 type GithubConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// access_token - a GitHub PAT with permission to mint a runner
-	// registration token for target. Never stored as given; see
-	// internal/service/secrets.
+	// access_token - either of two forms:
+	//   - a personal access token (fine-grained: Administration read-write on
+	//     the target; classic: repo scope / admin:org) - Velez mints a runner
+	//     registration token from it at deploy time;
+	//   - the ephemeral runner registration token from the "Add self-hosted
+	//     runner" page - recognized by not looking like a PAT (PATs start with
+	//     ghp_/github_pat_/gho_/ghu_/ghs_/ghr_) and adopted as-is: no mint call,
+	//     but it expires 1 hour after issue, so the runner must register within
+	//     that window. A PAT is recommended.
+	//
+	// Never stored as given; see internal/service/secrets.
 	AccessToken   string `protobuf:"bytes,1,opt,name=access_token,json=accessToken,proto3" json:"access_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -507,7 +551,7 @@ type GithubConfig struct {
 
 func (x *GithubConfig) Reset() {
 	*x = GithubConfig{}
-	mi := &file_runners_api_proto_msgTypes[4]
+	mi := &file_runners_api_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -519,7 +563,7 @@ func (x *GithubConfig) String() string {
 func (*GithubConfig) ProtoMessage() {}
 
 func (x *GithubConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[4]
+	mi := &file_runners_api_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -532,7 +576,7 @@ func (x *GithubConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GithubConfig.ProtoReflect.Descriptor instead.
 func (*GithubConfig) Descriptor() ([]byte, []int) {
-	return file_runners_api_proto_rawDescGZIP(), []int{4}
+	return file_runners_api_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *GithubConfig) GetAccessToken() string {
@@ -571,7 +615,7 @@ type GitlabConfig struct {
 
 func (x *GitlabConfig) Reset() {
 	*x = GitlabConfig{}
-	mi := &file_runners_api_proto_msgTypes[5]
+	mi := &file_runners_api_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -583,7 +627,7 @@ func (x *GitlabConfig) String() string {
 func (*GitlabConfig) ProtoMessage() {}
 
 func (x *GitlabConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[5]
+	mi := &file_runners_api_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -596,7 +640,7 @@ func (x *GitlabConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GitlabConfig.ProtoReflect.Descriptor instead.
 func (*GitlabConfig) Descriptor() ([]byte, []int) {
-	return file_runners_api_proto_rawDescGZIP(), []int{5}
+	return file_runners_api_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *GitlabConfig) GetAccessToken() string {
@@ -636,7 +680,7 @@ type GetRunnerConfig struct {
 
 func (x *GetRunnerConfig) Reset() {
 	*x = GetRunnerConfig{}
-	mi := &file_runners_api_proto_msgTypes[6]
+	mi := &file_runners_api_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -648,7 +692,7 @@ func (x *GetRunnerConfig) String() string {
 func (*GetRunnerConfig) ProtoMessage() {}
 
 func (x *GetRunnerConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[6]
+	mi := &file_runners_api_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -661,7 +705,7 @@ func (x *GetRunnerConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRunnerConfig.ProtoReflect.Descriptor instead.
 func (*GetRunnerConfig) Descriptor() ([]byte, []int) {
-	return file_runners_api_proto_rawDescGZIP(), []int{6}
+	return file_runners_api_proto_rawDescGZIP(), []int{7}
 }
 
 type UpdateRunnerConfig struct {
@@ -672,7 +716,7 @@ type UpdateRunnerConfig struct {
 
 func (x *UpdateRunnerConfig) Reset() {
 	*x = UpdateRunnerConfig{}
-	mi := &file_runners_api_proto_msgTypes[7]
+	mi := &file_runners_api_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -684,7 +728,7 @@ func (x *UpdateRunnerConfig) String() string {
 func (*UpdateRunnerConfig) ProtoMessage() {}
 
 func (x *UpdateRunnerConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[7]
+	mi := &file_runners_api_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -697,7 +741,7 @@ func (x *UpdateRunnerConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateRunnerConfig.ProtoReflect.Descriptor instead.
 func (*UpdateRunnerConfig) Descriptor() ([]byte, []int) {
-	return file_runners_api_proto_rawDescGZIP(), []int{7}
+	return file_runners_api_proto_rawDescGZIP(), []int{8}
 }
 
 type RedeployRunner struct {
@@ -708,7 +752,7 @@ type RedeployRunner struct {
 
 func (x *RedeployRunner) Reset() {
 	*x = RedeployRunner{}
-	mi := &file_runners_api_proto_msgTypes[8]
+	mi := &file_runners_api_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -720,7 +764,7 @@ func (x *RedeployRunner) String() string {
 func (*RedeployRunner) ProtoMessage() {}
 
 func (x *RedeployRunner) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[8]
+	mi := &file_runners_api_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -733,7 +777,7 @@ func (x *RedeployRunner) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RedeployRunner.ProtoReflect.Descriptor instead.
 func (*RedeployRunner) Descriptor() ([]byte, []int) {
-	return file_runners_api_proto_rawDescGZIP(), []int{8}
+	return file_runners_api_proto_rawDescGZIP(), []int{9}
 }
 
 type SetRunnerBuildkit struct {
@@ -744,7 +788,7 @@ type SetRunnerBuildkit struct {
 
 func (x *SetRunnerBuildkit) Reset() {
 	*x = SetRunnerBuildkit{}
-	mi := &file_runners_api_proto_msgTypes[9]
+	mi := &file_runners_api_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -756,7 +800,7 @@ func (x *SetRunnerBuildkit) String() string {
 func (*SetRunnerBuildkit) ProtoMessage() {}
 
 func (x *SetRunnerBuildkit) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[9]
+	mi := &file_runners_api_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -769,7 +813,7 @@ func (x *SetRunnerBuildkit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetRunnerBuildkit.ProtoReflect.Descriptor instead.
 func (*SetRunnerBuildkit) Descriptor() ([]byte, []int) {
-	return file_runners_api_proto_rawDescGZIP(), []int{9}
+	return file_runners_api_proto_rawDescGZIP(), []int{10}
 }
 
 type DropRunner struct {
@@ -780,7 +824,7 @@ type DropRunner struct {
 
 func (x *DropRunner) Reset() {
 	*x = DropRunner{}
-	mi := &file_runners_api_proto_msgTypes[10]
+	mi := &file_runners_api_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -792,7 +836,7 @@ func (x *DropRunner) String() string {
 func (*DropRunner) ProtoMessage() {}
 
 func (x *DropRunner) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[10]
+	mi := &file_runners_api_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -805,7 +849,7 @@ func (x *DropRunner) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DropRunner.ProtoReflect.Descriptor instead.
 func (*DropRunner) Descriptor() ([]byte, []int) {
-	return file_runners_api_proto_rawDescGZIP(), []int{10}
+	return file_runners_api_proto_rawDescGZIP(), []int{11}
 }
 
 type ReregisterRunner struct {
@@ -816,7 +860,7 @@ type ReregisterRunner struct {
 
 func (x *ReregisterRunner) Reset() {
 	*x = ReregisterRunner{}
-	mi := &file_runners_api_proto_msgTypes[11]
+	mi := &file_runners_api_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -828,7 +872,7 @@ func (x *ReregisterRunner) String() string {
 func (*ReregisterRunner) ProtoMessage() {}
 
 func (x *ReregisterRunner) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[11]
+	mi := &file_runners_api_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -841,7 +885,7 @@ func (x *ReregisterRunner) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReregisterRunner.ProtoReflect.Descriptor instead.
 func (*ReregisterRunner) Descriptor() ([]byte, []int) {
-	return file_runners_api_proto_rawDescGZIP(), []int{11}
+	return file_runners_api_proto_rawDescGZIP(), []int{12}
 }
 
 // GetRunnerCredentials.Response is the only RunnersAPI message that ever
@@ -854,7 +898,7 @@ type GetRunnerCredentials struct {
 
 func (x *GetRunnerCredentials) Reset() {
 	*x = GetRunnerCredentials{}
-	mi := &file_runners_api_proto_msgTypes[12]
+	mi := &file_runners_api_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -866,7 +910,7 @@ func (x *GetRunnerCredentials) String() string {
 func (*GetRunnerCredentials) ProtoMessage() {}
 
 func (x *GetRunnerCredentials) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[12]
+	mi := &file_runners_api_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -879,7 +923,7 @@ func (x *GetRunnerCredentials) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRunnerCredentials.ProtoReflect.Descriptor instead.
 func (*GetRunnerCredentials) Descriptor() ([]byte, []int) {
-	return file_runners_api_proto_rawDescGZIP(), []int{12}
+	return file_runners_api_proto_rawDescGZIP(), []int{13}
 }
 
 type ListRunners_Request struct {
@@ -891,7 +935,7 @@ type ListRunners_Request struct {
 
 func (x *ListRunners_Request) Reset() {
 	*x = ListRunners_Request{}
-	mi := &file_runners_api_proto_msgTypes[13]
+	mi := &file_runners_api_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -903,7 +947,7 @@ func (x *ListRunners_Request) String() string {
 func (*ListRunners_Request) ProtoMessage() {}
 
 func (x *ListRunners_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[13]
+	mi := &file_runners_api_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -937,7 +981,7 @@ type ListRunners_Response struct {
 
 func (x *ListRunners_Response) Reset() {
 	*x = ListRunners_Response{}
-	mi := &file_runners_api_proto_msgTypes[14]
+	mi := &file_runners_api_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -949,7 +993,7 @@ func (x *ListRunners_Response) String() string {
 func (*ListRunners_Response) ProtoMessage() {}
 
 func (x *ListRunners_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[14]
+	mi := &file_runners_api_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -986,6 +1030,104 @@ func (x *ListRunners_Response) GetProvisioning() []*ProvisioningTask {
 	return nil
 }
 
+type ValidateRunnerCredentials_Request struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Scope  RunnerScope            `protobuf:"varint,1,opt,name=scope,proto3,enum=velez_api.RunnerScope" json:"scope,omitempty"`
+	Target string                 `protobuf:"bytes,2,opt,name=target,proto3" json:"target,omitempty"`
+	// github-only for now; the token is used for a single mint call and
+	// never stored.
+	Github        *GithubConfig `protobuf:"bytes,3,opt,name=github,proto3" json:"github,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ValidateRunnerCredentials_Request) Reset() {
+	*x = ValidateRunnerCredentials_Request{}
+	mi := &file_runners_api_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ValidateRunnerCredentials_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ValidateRunnerCredentials_Request) ProtoMessage() {}
+
+func (x *ValidateRunnerCredentials_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_runners_api_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ValidateRunnerCredentials_Request.ProtoReflect.Descriptor instead.
+func (*ValidateRunnerCredentials_Request) Descriptor() ([]byte, []int) {
+	return file_runners_api_proto_rawDescGZIP(), []int{3, 0}
+}
+
+func (x *ValidateRunnerCredentials_Request) GetScope() RunnerScope {
+	if x != nil {
+		return x.Scope
+	}
+	return RunnerScope_RUNNER_SCOPE_UNSPECIFIED
+}
+
+func (x *ValidateRunnerCredentials_Request) GetTarget() string {
+	if x != nil {
+		return x.Target
+	}
+	return ""
+}
+
+func (x *ValidateRunnerCredentials_Request) GetGithub() *GithubConfig {
+	if x != nil {
+		return x.Github
+	}
+	return nil
+}
+
+type ValidateRunnerCredentials_Response struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ValidateRunnerCredentials_Response) Reset() {
+	*x = ValidateRunnerCredentials_Response{}
+	mi := &file_runners_api_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ValidateRunnerCredentials_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ValidateRunnerCredentials_Response) ProtoMessage() {}
+
+func (x *ValidateRunnerCredentials_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_runners_api_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ValidateRunnerCredentials_Response.ProtoReflect.Descriptor instead.
+func (*ValidateRunnerCredentials_Response) Descriptor() ([]byte, []int) {
+	return file_runners_api_proto_rawDescGZIP(), []int{3, 1}
+}
+
 type CreateRunner_Request struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
 	Name        string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -1016,7 +1158,7 @@ type CreateRunner_Request struct {
 
 func (x *CreateRunner_Request) Reset() {
 	*x = CreateRunner_Request{}
-	mi := &file_runners_api_proto_msgTypes[15]
+	mi := &file_runners_api_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1028,7 +1170,7 @@ func (x *CreateRunner_Request) String() string {
 func (*CreateRunner_Request) ProtoMessage() {}
 
 func (x *CreateRunner_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[15]
+	mi := &file_runners_api_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1041,7 +1183,7 @@ func (x *CreateRunner_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRunner_Request.ProtoReflect.Descriptor instead.
 func (*CreateRunner_Request) Descriptor() ([]byte, []int) {
-	return file_runners_api_proto_rawDescGZIP(), []int{3, 0}
+	return file_runners_api_proto_rawDescGZIP(), []int{4, 0}
 }
 
 func (x *CreateRunner_Request) GetName() string {
@@ -1155,7 +1297,7 @@ type CreateRunner_Response struct {
 
 func (x *CreateRunner_Response) Reset() {
 	*x = CreateRunner_Response{}
-	mi := &file_runners_api_proto_msgTypes[16]
+	mi := &file_runners_api_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1167,7 +1309,7 @@ func (x *CreateRunner_Response) String() string {
 func (*CreateRunner_Response) ProtoMessage() {}
 
 func (x *CreateRunner_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[16]
+	mi := &file_runners_api_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1180,7 +1322,7 @@ func (x *CreateRunner_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRunner_Response.ProtoReflect.Descriptor instead.
 func (*CreateRunner_Response) Descriptor() ([]byte, []int) {
-	return file_runners_api_proto_rawDescGZIP(), []int{3, 1}
+	return file_runners_api_proto_rawDescGZIP(), []int{4, 1}
 }
 
 func (x *CreateRunner_Response) GetRunner() *Runner {
@@ -1213,7 +1355,7 @@ type GetRunnerConfig_Request struct {
 
 func (x *GetRunnerConfig_Request) Reset() {
 	*x = GetRunnerConfig_Request{}
-	mi := &file_runners_api_proto_msgTypes[17]
+	mi := &file_runners_api_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1225,7 +1367,7 @@ func (x *GetRunnerConfig_Request) String() string {
 func (*GetRunnerConfig_Request) ProtoMessage() {}
 
 func (x *GetRunnerConfig_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[17]
+	mi := &file_runners_api_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1238,7 +1380,7 @@ func (x *GetRunnerConfig_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRunnerConfig_Request.ProtoReflect.Descriptor instead.
 func (*GetRunnerConfig_Request) Descriptor() ([]byte, []int) {
-	return file_runners_api_proto_rawDescGZIP(), []int{6, 0}
+	return file_runners_api_proto_rawDescGZIP(), []int{7, 0}
 }
 
 func (x *GetRunnerConfig_Request) GetName() string {
@@ -1271,7 +1413,7 @@ type GetRunnerConfig_Response struct {
 
 func (x *GetRunnerConfig_Response) Reset() {
 	*x = GetRunnerConfig_Response{}
-	mi := &file_runners_api_proto_msgTypes[18]
+	mi := &file_runners_api_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1283,7 +1425,7 @@ func (x *GetRunnerConfig_Response) String() string {
 func (*GetRunnerConfig_Response) ProtoMessage() {}
 
 func (x *GetRunnerConfig_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[18]
+	mi := &file_runners_api_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1296,7 +1438,7 @@ func (x *GetRunnerConfig_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRunnerConfig_Response.ProtoReflect.Descriptor instead.
 func (*GetRunnerConfig_Response) Descriptor() ([]byte, []int) {
-	return file_runners_api_proto_rawDescGZIP(), []int{6, 1}
+	return file_runners_api_proto_rawDescGZIP(), []int{7, 1}
 }
 
 func (x *GetRunnerConfig_Response) GetBaseUrl() string {
@@ -1403,7 +1545,7 @@ type UpdateRunnerConfig_Request struct {
 
 func (x *UpdateRunnerConfig_Request) Reset() {
 	*x = UpdateRunnerConfig_Request{}
-	mi := &file_runners_api_proto_msgTypes[19]
+	mi := &file_runners_api_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1415,7 +1557,7 @@ func (x *UpdateRunnerConfig_Request) String() string {
 func (*UpdateRunnerConfig_Request) ProtoMessage() {}
 
 func (x *UpdateRunnerConfig_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[19]
+	mi := &file_runners_api_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1428,7 +1570,7 @@ func (x *UpdateRunnerConfig_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateRunnerConfig_Request.ProtoReflect.Descriptor instead.
 func (*UpdateRunnerConfig_Request) Descriptor() ([]byte, []int) {
-	return file_runners_api_proto_rawDescGZIP(), []int{7, 0}
+	return file_runners_api_proto_rawDescGZIP(), []int{8, 0}
 }
 
 func (x *UpdateRunnerConfig_Request) GetName() string {
@@ -1522,7 +1664,7 @@ type UpdateRunnerConfig_Response struct {
 
 func (x *UpdateRunnerConfig_Response) Reset() {
 	*x = UpdateRunnerConfig_Response{}
-	mi := &file_runners_api_proto_msgTypes[20]
+	mi := &file_runners_api_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1534,7 +1676,7 @@ func (x *UpdateRunnerConfig_Response) String() string {
 func (*UpdateRunnerConfig_Response) ProtoMessage() {}
 
 func (x *UpdateRunnerConfig_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[20]
+	mi := &file_runners_api_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1547,7 +1689,7 @@ func (x *UpdateRunnerConfig_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateRunnerConfig_Response.ProtoReflect.Descriptor instead.
 func (*UpdateRunnerConfig_Response) Descriptor() ([]byte, []int) {
-	return file_runners_api_proto_rawDescGZIP(), []int{7, 1}
+	return file_runners_api_proto_rawDescGZIP(), []int{8, 1}
 }
 
 func (x *UpdateRunnerConfig_Response) GetRequiresReregister() bool {
@@ -1573,7 +1715,7 @@ type RedeployRunner_Request struct {
 
 func (x *RedeployRunner_Request) Reset() {
 	*x = RedeployRunner_Request{}
-	mi := &file_runners_api_proto_msgTypes[21]
+	mi := &file_runners_api_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1585,7 +1727,7 @@ func (x *RedeployRunner_Request) String() string {
 func (*RedeployRunner_Request) ProtoMessage() {}
 
 func (x *RedeployRunner_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[21]
+	mi := &file_runners_api_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1598,7 +1740,7 @@ func (x *RedeployRunner_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RedeployRunner_Request.ProtoReflect.Descriptor instead.
 func (*RedeployRunner_Request) Descriptor() ([]byte, []int) {
-	return file_runners_api_proto_rawDescGZIP(), []int{8, 0}
+	return file_runners_api_proto_rawDescGZIP(), []int{9, 0}
 }
 
 func (x *RedeployRunner_Request) GetName() string {
@@ -1618,7 +1760,7 @@ type RedeployRunner_Response struct {
 
 func (x *RedeployRunner_Response) Reset() {
 	*x = RedeployRunner_Response{}
-	mi := &file_runners_api_proto_msgTypes[22]
+	mi := &file_runners_api_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1630,7 +1772,7 @@ func (x *RedeployRunner_Response) String() string {
 func (*RedeployRunner_Response) ProtoMessage() {}
 
 func (x *RedeployRunner_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[22]
+	mi := &file_runners_api_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1643,7 +1785,7 @@ func (x *RedeployRunner_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RedeployRunner_Response.ProtoReflect.Descriptor instead.
 func (*RedeployRunner_Response) Descriptor() ([]byte, []int) {
-	return file_runners_api_proto_rawDescGZIP(), []int{8, 1}
+	return file_runners_api_proto_rawDescGZIP(), []int{9, 1}
 }
 
 func (x *RedeployRunner_Response) GetEntityId() string {
@@ -1670,7 +1812,7 @@ type SetRunnerBuildkit_Request struct {
 
 func (x *SetRunnerBuildkit_Request) Reset() {
 	*x = SetRunnerBuildkit_Request{}
-	mi := &file_runners_api_proto_msgTypes[23]
+	mi := &file_runners_api_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1682,7 +1824,7 @@ func (x *SetRunnerBuildkit_Request) String() string {
 func (*SetRunnerBuildkit_Request) ProtoMessage() {}
 
 func (x *SetRunnerBuildkit_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[23]
+	mi := &file_runners_api_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1695,7 +1837,7 @@ func (x *SetRunnerBuildkit_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetRunnerBuildkit_Request.ProtoReflect.Descriptor instead.
 func (*SetRunnerBuildkit_Request) Descriptor() ([]byte, []int) {
-	return file_runners_api_proto_rawDescGZIP(), []int{9, 0}
+	return file_runners_api_proto_rawDescGZIP(), []int{10, 0}
 }
 
 func (x *SetRunnerBuildkit_Request) GetName() string {
@@ -1721,7 +1863,7 @@ type SetRunnerBuildkit_Response struct {
 
 func (x *SetRunnerBuildkit_Response) Reset() {
 	*x = SetRunnerBuildkit_Response{}
-	mi := &file_runners_api_proto_msgTypes[24]
+	mi := &file_runners_api_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1733,7 +1875,7 @@ func (x *SetRunnerBuildkit_Response) String() string {
 func (*SetRunnerBuildkit_Response) ProtoMessage() {}
 
 func (x *SetRunnerBuildkit_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[24]
+	mi := &file_runners_api_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1746,7 +1888,7 @@ func (x *SetRunnerBuildkit_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetRunnerBuildkit_Response.ProtoReflect.Descriptor instead.
 func (*SetRunnerBuildkit_Response) Descriptor() ([]byte, []int) {
-	return file_runners_api_proto_rawDescGZIP(), []int{9, 1}
+	return file_runners_api_proto_rawDescGZIP(), []int{10, 1}
 }
 
 func (x *SetRunnerBuildkit_Response) GetTaskId() string {
@@ -1765,7 +1907,7 @@ type DropRunner_Request struct {
 
 func (x *DropRunner_Request) Reset() {
 	*x = DropRunner_Request{}
-	mi := &file_runners_api_proto_msgTypes[25]
+	mi := &file_runners_api_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1777,7 +1919,7 @@ func (x *DropRunner_Request) String() string {
 func (*DropRunner_Request) ProtoMessage() {}
 
 func (x *DropRunner_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[25]
+	mi := &file_runners_api_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1790,7 +1932,7 @@ func (x *DropRunner_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DropRunner_Request.ProtoReflect.Descriptor instead.
 func (*DropRunner_Request) Descriptor() ([]byte, []int) {
-	return file_runners_api_proto_rawDescGZIP(), []int{10, 0}
+	return file_runners_api_proto_rawDescGZIP(), []int{11, 0}
 }
 
 func (x *DropRunner_Request) GetName() string {
@@ -1812,7 +1954,7 @@ type DropRunner_Response struct {
 
 func (x *DropRunner_Response) Reset() {
 	*x = DropRunner_Response{}
-	mi := &file_runners_api_proto_msgTypes[26]
+	mi := &file_runners_api_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1824,7 +1966,7 @@ func (x *DropRunner_Response) String() string {
 func (*DropRunner_Response) ProtoMessage() {}
 
 func (x *DropRunner_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[26]
+	mi := &file_runners_api_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1837,7 +1979,7 @@ func (x *DropRunner_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DropRunner_Response.ProtoReflect.Descriptor instead.
 func (*DropRunner_Response) Descriptor() ([]byte, []int) {
-	return file_runners_api_proto_rawDescGZIP(), []int{10, 1}
+	return file_runners_api_proto_rawDescGZIP(), []int{11, 1}
 }
 
 func (x *DropRunner_Response) GetEntityId() string {
@@ -1863,7 +2005,7 @@ type ReregisterRunner_Request struct {
 
 func (x *ReregisterRunner_Request) Reset() {
 	*x = ReregisterRunner_Request{}
-	mi := &file_runners_api_proto_msgTypes[27]
+	mi := &file_runners_api_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1875,7 +2017,7 @@ func (x *ReregisterRunner_Request) String() string {
 func (*ReregisterRunner_Request) ProtoMessage() {}
 
 func (x *ReregisterRunner_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[27]
+	mi := &file_runners_api_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1888,7 +2030,7 @@ func (x *ReregisterRunner_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReregisterRunner_Request.ProtoReflect.Descriptor instead.
 func (*ReregisterRunner_Request) Descriptor() ([]byte, []int) {
-	return file_runners_api_proto_rawDescGZIP(), []int{11, 0}
+	return file_runners_api_proto_rawDescGZIP(), []int{12, 0}
 }
 
 func (x *ReregisterRunner_Request) GetName() string {
@@ -1908,7 +2050,7 @@ type ReregisterRunner_Response struct {
 
 func (x *ReregisterRunner_Response) Reset() {
 	*x = ReregisterRunner_Response{}
-	mi := &file_runners_api_proto_msgTypes[28]
+	mi := &file_runners_api_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1920,7 +2062,7 @@ func (x *ReregisterRunner_Response) String() string {
 func (*ReregisterRunner_Response) ProtoMessage() {}
 
 func (x *ReregisterRunner_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[28]
+	mi := &file_runners_api_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1933,7 +2075,7 @@ func (x *ReregisterRunner_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReregisterRunner_Response.ProtoReflect.Descriptor instead.
 func (*ReregisterRunner_Response) Descriptor() ([]byte, []int) {
-	return file_runners_api_proto_rawDescGZIP(), []int{11, 1}
+	return file_runners_api_proto_rawDescGZIP(), []int{12, 1}
 }
 
 func (x *ReregisterRunner_Response) GetEntityId() string {
@@ -1959,7 +2101,7 @@ type GetRunnerCredentials_Request struct {
 
 func (x *GetRunnerCredentials_Request) Reset() {
 	*x = GetRunnerCredentials_Request{}
-	mi := &file_runners_api_proto_msgTypes[29]
+	mi := &file_runners_api_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1971,7 +2113,7 @@ func (x *GetRunnerCredentials_Request) String() string {
 func (*GetRunnerCredentials_Request) ProtoMessage() {}
 
 func (x *GetRunnerCredentials_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[29]
+	mi := &file_runners_api_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1984,7 +2126,7 @@ func (x *GetRunnerCredentials_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRunnerCredentials_Request.ProtoReflect.Descriptor instead.
 func (*GetRunnerCredentials_Request) Descriptor() ([]byte, []int) {
-	return file_runners_api_proto_rawDescGZIP(), []int{12, 0}
+	return file_runners_api_proto_rawDescGZIP(), []int{13, 0}
 }
 
 func (x *GetRunnerCredentials_Request) GetName() string {
@@ -2010,7 +2152,7 @@ type GetRunnerCredentials_Response struct {
 
 func (x *GetRunnerCredentials_Response) Reset() {
 	*x = GetRunnerCredentials_Response{}
-	mi := &file_runners_api_proto_msgTypes[30]
+	mi := &file_runners_api_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2022,7 +2164,7 @@ func (x *GetRunnerCredentials_Response) String() string {
 func (*GetRunnerCredentials_Response) ProtoMessage() {}
 
 func (x *GetRunnerCredentials_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_runners_api_proto_msgTypes[30]
+	mi := &file_runners_api_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2035,7 +2177,7 @@ func (x *GetRunnerCredentials_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRunnerCredentials_Response.ProtoReflect.Descriptor instead.
 func (*GetRunnerCredentials_Response) Descriptor() ([]byte, []int) {
-	return file_runners_api_proto_rawDescGZIP(), []int{12, 1}
+	return file_runners_api_proto_rawDescGZIP(), []int{13, 1}
 }
 
 func (x *GetRunnerCredentials_Response) GetToken() string {
@@ -2087,7 +2229,14 @@ const file_runners_api_proto_rawDesc = "" +
 	"\bResponse\x12+\n" +
 	"\arunners\x18\x01 \x03(\v2\x11.velez_api.RunnerR\arunners\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\x04R\x05total\x12?\n" +
-	"\fprovisioning\x18\x03 \x03(\v2\x1b.velez_api.ProvisioningTaskR\fprovisioning\"\xdb\x04\n" +
+	"\fprovisioning\x18\x03 \x03(\v2\x1b.velez_api.ProvisioningTaskR\fprovisioning\"\xaa\x01\n" +
+	"\x19ValidateRunnerCredentials\x1a\x80\x01\n" +
+	"\aRequest\x12,\n" +
+	"\x05scope\x18\x01 \x01(\x0e2\x16.velez_api.RunnerScopeR\x05scope\x12\x16\n" +
+	"\x06target\x18\x02 \x01(\tR\x06target\x12/\n" +
+	"\x06github\x18\x03 \x01(\v2\x17.velez_api.GithubConfigR\x06github\x1a\n" +
+	"\n" +
+	"\bResponse\"\xdb\x04\n" +
 	"\fCreateRunner\x1a\xde\x03\n" +
 	"\aRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12,\n" +
@@ -2226,11 +2375,13 @@ const file_runners_api_proto_rawDesc = "" +
 	"\x15RUNNER_LOG_LEVEL_WARN\x10\x03\x12\x1a\n" +
 	"\x16RUNNER_LOG_LEVEL_ERROR\x10\x04\x12\x1a\n" +
 	"\x16RUNNER_LOG_LEVEL_FATAL\x10\x05\x12\x1a\n" +
-	"\x16RUNNER_LOG_LEVEL_PANIC\x10\x062\x82\t\n" +
+	"\x16RUNNER_LOG_LEVEL_PANIC\x10\x062\x9f\n" +
+	"\n" +
 	"\n" +
 	"RunnersAPI\x12l\n" +
 	"\vListRunners\x12\x1e.velez_api.ListRunners.Request\x1a\x1f.velez_api.ListRunners.Response\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/api/runners/list\x12q\n" +
-	"\fCreateRunner\x12\x1f.velez_api.CreateRunner.Request\x1a .velez_api.CreateRunner.Response\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/runners/create\x12i\n" +
+	"\fCreateRunner\x12\x1f.velez_api.CreateRunner.Request\x1a .velez_api.CreateRunner.Response\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/runners/create\x12\x9a\x01\n" +
+	"\x19ValidateRunnerCredentials\x12,.velez_api.ValidateRunnerCredentials.Request\x1a-.velez_api.ValidateRunnerCredentials.Response\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/api/runners/validate\x12i\n" +
 	"\n" +
 	"DropRunner\x12\x1d.velez_api.DropRunner.Request\x1a\x1e.velez_api.DropRunner.Response\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/api/runners/drop\x12\x81\x01\n" +
 	"\x10ReregisterRunner\x12#.velez_api.ReregisterRunner.Request\x1a$.velez_api.ReregisterRunner.Response\"\"\x82\xd3\xe4\x93\x02\x1c:\x01*\"\x17/api/runners/reregister\x12\x92\x01\n" +
@@ -2253,90 +2404,97 @@ func file_runners_api_proto_rawDescGZIP() []byte {
 }
 
 var file_runners_api_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_runners_api_proto_msgTypes = make([]protoimpl.MessageInfo, 31)
+var file_runners_api_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
 var file_runners_api_proto_goTypes = []any{
-	(RunnerProvider)(0),                   // 0: velez_api.RunnerProvider
-	(RunnerScope)(0),                      // 1: velez_api.RunnerScope
-	(RunnerPullPolicy)(0),                 // 2: velez_api.RunnerPullPolicy
-	(RunnerLogLevel)(0),                   // 3: velez_api.RunnerLogLevel
-	(*RunnerPullPolicies)(nil),            // 4: velez_api.RunnerPullPolicies
-	(*Runner)(nil),                        // 5: velez_api.Runner
-	(*ListRunners)(nil),                   // 6: velez_api.ListRunners
-	(*CreateRunner)(nil),                  // 7: velez_api.CreateRunner
-	(*GithubConfig)(nil),                  // 8: velez_api.GithubConfig
-	(*GitlabConfig)(nil),                  // 9: velez_api.GitlabConfig
-	(*GetRunnerConfig)(nil),               // 10: velez_api.GetRunnerConfig
-	(*UpdateRunnerConfig)(nil),            // 11: velez_api.UpdateRunnerConfig
-	(*RedeployRunner)(nil),                // 12: velez_api.RedeployRunner
-	(*SetRunnerBuildkit)(nil),             // 13: velez_api.SetRunnerBuildkit
-	(*DropRunner)(nil),                    // 14: velez_api.DropRunner
-	(*ReregisterRunner)(nil),              // 15: velez_api.ReregisterRunner
-	(*GetRunnerCredentials)(nil),          // 16: velez_api.GetRunnerCredentials
-	(*ListRunners_Request)(nil),           // 17: velez_api.ListRunners.Request
-	(*ListRunners_Response)(nil),          // 18: velez_api.ListRunners.Response
-	(*CreateRunner_Request)(nil),          // 19: velez_api.CreateRunner.Request
-	(*CreateRunner_Response)(nil),         // 20: velez_api.CreateRunner.Response
-	(*GetRunnerConfig_Request)(nil),       // 21: velez_api.GetRunnerConfig.Request
-	(*GetRunnerConfig_Response)(nil),      // 22: velez_api.GetRunnerConfig.Response
-	(*UpdateRunnerConfig_Request)(nil),    // 23: velez_api.UpdateRunnerConfig.Request
-	(*UpdateRunnerConfig_Response)(nil),   // 24: velez_api.UpdateRunnerConfig.Response
-	(*RedeployRunner_Request)(nil),        // 25: velez_api.RedeployRunner.Request
-	(*RedeployRunner_Response)(nil),       // 26: velez_api.RedeployRunner.Response
-	(*SetRunnerBuildkit_Request)(nil),     // 27: velez_api.SetRunnerBuildkit.Request
-	(*SetRunnerBuildkit_Response)(nil),    // 28: velez_api.SetRunnerBuildkit.Response
-	(*DropRunner_Request)(nil),            // 29: velez_api.DropRunner.Request
-	(*DropRunner_Response)(nil),           // 30: velez_api.DropRunner.Response
-	(*ReregisterRunner_Request)(nil),      // 31: velez_api.ReregisterRunner.Request
-	(*ReregisterRunner_Response)(nil),     // 32: velez_api.ReregisterRunner.Response
-	(*GetRunnerCredentials_Request)(nil),  // 33: velez_api.GetRunnerCredentials.Request
-	(*GetRunnerCredentials_Response)(nil), // 34: velez_api.GetRunnerCredentials.Response
-	(*timestamppb.Timestamp)(nil),         // 35: google.protobuf.Timestamp
-	(*Paging)(nil),                        // 36: velez_api.Paging
-	(*ProvisioningTask)(nil),              // 37: velez_api.ProvisioningTask
+	(RunnerProvider)(0),                        // 0: velez_api.RunnerProvider
+	(RunnerScope)(0),                           // 1: velez_api.RunnerScope
+	(RunnerPullPolicy)(0),                      // 2: velez_api.RunnerPullPolicy
+	(RunnerLogLevel)(0),                        // 3: velez_api.RunnerLogLevel
+	(*RunnerPullPolicies)(nil),                 // 4: velez_api.RunnerPullPolicies
+	(*Runner)(nil),                             // 5: velez_api.Runner
+	(*ListRunners)(nil),                        // 6: velez_api.ListRunners
+	(*ValidateRunnerCredentials)(nil),          // 7: velez_api.ValidateRunnerCredentials
+	(*CreateRunner)(nil),                       // 8: velez_api.CreateRunner
+	(*GithubConfig)(nil),                       // 9: velez_api.GithubConfig
+	(*GitlabConfig)(nil),                       // 10: velez_api.GitlabConfig
+	(*GetRunnerConfig)(nil),                    // 11: velez_api.GetRunnerConfig
+	(*UpdateRunnerConfig)(nil),                 // 12: velez_api.UpdateRunnerConfig
+	(*RedeployRunner)(nil),                     // 13: velez_api.RedeployRunner
+	(*SetRunnerBuildkit)(nil),                  // 14: velez_api.SetRunnerBuildkit
+	(*DropRunner)(nil),                         // 15: velez_api.DropRunner
+	(*ReregisterRunner)(nil),                   // 16: velez_api.ReregisterRunner
+	(*GetRunnerCredentials)(nil),               // 17: velez_api.GetRunnerCredentials
+	(*ListRunners_Request)(nil),                // 18: velez_api.ListRunners.Request
+	(*ListRunners_Response)(nil),               // 19: velez_api.ListRunners.Response
+	(*ValidateRunnerCredentials_Request)(nil),  // 20: velez_api.ValidateRunnerCredentials.Request
+	(*ValidateRunnerCredentials_Response)(nil), // 21: velez_api.ValidateRunnerCredentials.Response
+	(*CreateRunner_Request)(nil),               // 22: velez_api.CreateRunner.Request
+	(*CreateRunner_Response)(nil),              // 23: velez_api.CreateRunner.Response
+	(*GetRunnerConfig_Request)(nil),            // 24: velez_api.GetRunnerConfig.Request
+	(*GetRunnerConfig_Response)(nil),           // 25: velez_api.GetRunnerConfig.Response
+	(*UpdateRunnerConfig_Request)(nil),         // 26: velez_api.UpdateRunnerConfig.Request
+	(*UpdateRunnerConfig_Response)(nil),        // 27: velez_api.UpdateRunnerConfig.Response
+	(*RedeployRunner_Request)(nil),             // 28: velez_api.RedeployRunner.Request
+	(*RedeployRunner_Response)(nil),            // 29: velez_api.RedeployRunner.Response
+	(*SetRunnerBuildkit_Request)(nil),          // 30: velez_api.SetRunnerBuildkit.Request
+	(*SetRunnerBuildkit_Response)(nil),         // 31: velez_api.SetRunnerBuildkit.Response
+	(*DropRunner_Request)(nil),                 // 32: velez_api.DropRunner.Request
+	(*DropRunner_Response)(nil),                // 33: velez_api.DropRunner.Response
+	(*ReregisterRunner_Request)(nil),           // 34: velez_api.ReregisterRunner.Request
+	(*ReregisterRunner_Response)(nil),          // 35: velez_api.ReregisterRunner.Response
+	(*GetRunnerCredentials_Request)(nil),       // 36: velez_api.GetRunnerCredentials.Request
+	(*GetRunnerCredentials_Response)(nil),      // 37: velez_api.GetRunnerCredentials.Response
+	(*timestamppb.Timestamp)(nil),              // 38: google.protobuf.Timestamp
+	(*Paging)(nil),                             // 39: velez_api.Paging
+	(*ProvisioningTask)(nil),                   // 40: velez_api.ProvisioningTask
 }
 var file_runners_api_proto_depIdxs = []int32{
 	2,  // 0: velez_api.RunnerPullPolicies.values:type_name -> velez_api.RunnerPullPolicy
 	0,  // 1: velez_api.Runner.provider:type_name -> velez_api.RunnerProvider
 	1,  // 2: velez_api.Runner.scope:type_name -> velez_api.RunnerScope
-	35, // 3: velez_api.Runner.created_at:type_name -> google.protobuf.Timestamp
-	35, // 4: velez_api.Runner.updated_at:type_name -> google.protobuf.Timestamp
-	36, // 5: velez_api.ListRunners.Request.paging:type_name -> velez_api.Paging
+	38, // 3: velez_api.Runner.created_at:type_name -> google.protobuf.Timestamp
+	38, // 4: velez_api.Runner.updated_at:type_name -> google.protobuf.Timestamp
+	39, // 5: velez_api.ListRunners.Request.paging:type_name -> velez_api.Paging
 	5,  // 6: velez_api.ListRunners.Response.runners:type_name -> velez_api.Runner
-	37, // 7: velez_api.ListRunners.Response.provisioning:type_name -> velez_api.ProvisioningTask
-	1,  // 8: velez_api.CreateRunner.Request.scope:type_name -> velez_api.RunnerScope
-	8,  // 9: velez_api.CreateRunner.Request.github:type_name -> velez_api.GithubConfig
-	9,  // 10: velez_api.CreateRunner.Request.gitlab:type_name -> velez_api.GitlabConfig
-	5,  // 11: velez_api.CreateRunner.Response.runner:type_name -> velez_api.Runner
-	2,  // 12: velez_api.GetRunnerConfig.Response.pull_policy:type_name -> velez_api.RunnerPullPolicy
-	2,  // 13: velez_api.GetRunnerConfig.Response.allowed_pull_policies:type_name -> velez_api.RunnerPullPolicy
-	3,  // 14: velez_api.GetRunnerConfig.Response.log_level:type_name -> velez_api.RunnerLogLevel
-	4,  // 15: velez_api.UpdateRunnerConfig.Request.pull_policy:type_name -> velez_api.RunnerPullPolicies
-	4,  // 16: velez_api.UpdateRunnerConfig.Request.allowed_pull_policies:type_name -> velez_api.RunnerPullPolicies
-	3,  // 17: velez_api.UpdateRunnerConfig.Request.log_level:type_name -> velez_api.RunnerLogLevel
-	0,  // 18: velez_api.GetRunnerCredentials.Response.provider:type_name -> velez_api.RunnerProvider
-	17, // 19: velez_api.RunnersAPI.ListRunners:input_type -> velez_api.ListRunners.Request
-	19, // 20: velez_api.RunnersAPI.CreateRunner:input_type -> velez_api.CreateRunner.Request
-	29, // 21: velez_api.RunnersAPI.DropRunner:input_type -> velez_api.DropRunner.Request
-	31, // 22: velez_api.RunnersAPI.ReregisterRunner:input_type -> velez_api.ReregisterRunner.Request
-	33, // 23: velez_api.RunnersAPI.GetRunnerCredentials:input_type -> velez_api.GetRunnerCredentials.Request
-	21, // 24: velez_api.RunnersAPI.GetRunnerConfig:input_type -> velez_api.GetRunnerConfig.Request
-	23, // 25: velez_api.RunnersAPI.UpdateRunnerConfig:input_type -> velez_api.UpdateRunnerConfig.Request
-	25, // 26: velez_api.RunnersAPI.RedeployRunner:input_type -> velez_api.RedeployRunner.Request
-	27, // 27: velez_api.RunnersAPI.SetRunnerBuildkit:input_type -> velez_api.SetRunnerBuildkit.Request
-	18, // 28: velez_api.RunnersAPI.ListRunners:output_type -> velez_api.ListRunners.Response
-	20, // 29: velez_api.RunnersAPI.CreateRunner:output_type -> velez_api.CreateRunner.Response
-	30, // 30: velez_api.RunnersAPI.DropRunner:output_type -> velez_api.DropRunner.Response
-	32, // 31: velez_api.RunnersAPI.ReregisterRunner:output_type -> velez_api.ReregisterRunner.Response
-	34, // 32: velez_api.RunnersAPI.GetRunnerCredentials:output_type -> velez_api.GetRunnerCredentials.Response
-	22, // 33: velez_api.RunnersAPI.GetRunnerConfig:output_type -> velez_api.GetRunnerConfig.Response
-	24, // 34: velez_api.RunnersAPI.UpdateRunnerConfig:output_type -> velez_api.UpdateRunnerConfig.Response
-	26, // 35: velez_api.RunnersAPI.RedeployRunner:output_type -> velez_api.RedeployRunner.Response
-	28, // 36: velez_api.RunnersAPI.SetRunnerBuildkit:output_type -> velez_api.SetRunnerBuildkit.Response
-	28, // [28:37] is the sub-list for method output_type
-	19, // [19:28] is the sub-list for method input_type
-	19, // [19:19] is the sub-list for extension type_name
-	19, // [19:19] is the sub-list for extension extendee
-	0,  // [0:19] is the sub-list for field type_name
+	40, // 7: velez_api.ListRunners.Response.provisioning:type_name -> velez_api.ProvisioningTask
+	1,  // 8: velez_api.ValidateRunnerCredentials.Request.scope:type_name -> velez_api.RunnerScope
+	9,  // 9: velez_api.ValidateRunnerCredentials.Request.github:type_name -> velez_api.GithubConfig
+	1,  // 10: velez_api.CreateRunner.Request.scope:type_name -> velez_api.RunnerScope
+	9,  // 11: velez_api.CreateRunner.Request.github:type_name -> velez_api.GithubConfig
+	10, // 12: velez_api.CreateRunner.Request.gitlab:type_name -> velez_api.GitlabConfig
+	5,  // 13: velez_api.CreateRunner.Response.runner:type_name -> velez_api.Runner
+	2,  // 14: velez_api.GetRunnerConfig.Response.pull_policy:type_name -> velez_api.RunnerPullPolicy
+	2,  // 15: velez_api.GetRunnerConfig.Response.allowed_pull_policies:type_name -> velez_api.RunnerPullPolicy
+	3,  // 16: velez_api.GetRunnerConfig.Response.log_level:type_name -> velez_api.RunnerLogLevel
+	4,  // 17: velez_api.UpdateRunnerConfig.Request.pull_policy:type_name -> velez_api.RunnerPullPolicies
+	4,  // 18: velez_api.UpdateRunnerConfig.Request.allowed_pull_policies:type_name -> velez_api.RunnerPullPolicies
+	3,  // 19: velez_api.UpdateRunnerConfig.Request.log_level:type_name -> velez_api.RunnerLogLevel
+	0,  // 20: velez_api.GetRunnerCredentials.Response.provider:type_name -> velez_api.RunnerProvider
+	18, // 21: velez_api.RunnersAPI.ListRunners:input_type -> velez_api.ListRunners.Request
+	22, // 22: velez_api.RunnersAPI.CreateRunner:input_type -> velez_api.CreateRunner.Request
+	20, // 23: velez_api.RunnersAPI.ValidateRunnerCredentials:input_type -> velez_api.ValidateRunnerCredentials.Request
+	32, // 24: velez_api.RunnersAPI.DropRunner:input_type -> velez_api.DropRunner.Request
+	34, // 25: velez_api.RunnersAPI.ReregisterRunner:input_type -> velez_api.ReregisterRunner.Request
+	36, // 26: velez_api.RunnersAPI.GetRunnerCredentials:input_type -> velez_api.GetRunnerCredentials.Request
+	24, // 27: velez_api.RunnersAPI.GetRunnerConfig:input_type -> velez_api.GetRunnerConfig.Request
+	26, // 28: velez_api.RunnersAPI.UpdateRunnerConfig:input_type -> velez_api.UpdateRunnerConfig.Request
+	28, // 29: velez_api.RunnersAPI.RedeployRunner:input_type -> velez_api.RedeployRunner.Request
+	30, // 30: velez_api.RunnersAPI.SetRunnerBuildkit:input_type -> velez_api.SetRunnerBuildkit.Request
+	19, // 31: velez_api.RunnersAPI.ListRunners:output_type -> velez_api.ListRunners.Response
+	23, // 32: velez_api.RunnersAPI.CreateRunner:output_type -> velez_api.CreateRunner.Response
+	21, // 33: velez_api.RunnersAPI.ValidateRunnerCredentials:output_type -> velez_api.ValidateRunnerCredentials.Response
+	33, // 34: velez_api.RunnersAPI.DropRunner:output_type -> velez_api.DropRunner.Response
+	35, // 35: velez_api.RunnersAPI.ReregisterRunner:output_type -> velez_api.ReregisterRunner.Response
+	37, // 36: velez_api.RunnersAPI.GetRunnerCredentials:output_type -> velez_api.GetRunnerCredentials.Response
+	25, // 37: velez_api.RunnersAPI.GetRunnerConfig:output_type -> velez_api.GetRunnerConfig.Response
+	27, // 38: velez_api.RunnersAPI.UpdateRunnerConfig:output_type -> velez_api.UpdateRunnerConfig.Response
+	29, // 39: velez_api.RunnersAPI.RedeployRunner:output_type -> velez_api.RedeployRunner.Response
+	31, // 40: velez_api.RunnersAPI.SetRunnerBuildkit:output_type -> velez_api.SetRunnerBuildkit.Response
+	31, // [31:41] is the sub-list for method output_type
+	21, // [21:31] is the sub-list for method input_type
+	21, // [21:21] is the sub-list for extension type_name
+	21, // [21:21] is the sub-list for extension extendee
+	0,  // [0:21] is the sub-list for field type_name
 }
 
 func init() { file_runners_api_proto_init() }
@@ -2345,19 +2503,19 @@ func file_runners_api_proto_init() {
 		return
 	}
 	file_velez_common_proto_init()
-	file_runners_api_proto_msgTypes[5].OneofWrappers = []any{}
-	file_runners_api_proto_msgTypes[15].OneofWrappers = []any{
+	file_runners_api_proto_msgTypes[6].OneofWrappers = []any{}
+	file_runners_api_proto_msgTypes[18].OneofWrappers = []any{
 		(*CreateRunner_Request_Github)(nil),
 		(*CreateRunner_Request_Gitlab)(nil),
 	}
-	file_runners_api_proto_msgTypes[19].OneofWrappers = []any{}
+	file_runners_api_proto_msgTypes[22].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_runners_api_proto_rawDesc), len(file_runners_api_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   31,
+			NumMessages:   34,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

@@ -155,8 +155,8 @@ func newGithubRunnerReq() domain.CreateRunnerReq {
 		Name:        testRunnerName,
 		Provider:    velez_api.RunnerProvider_GITHUB,
 		Scope:       velez_api.RunnerScope_REPO,
-		Target:      "owner/repo",
-		AccessToken: "ghp-secret",
+		Target:      testRunnerRepoTarget,
+		AccessToken: "ghp_secret",
 
 		DockerSocketAddress: testDockerSocketAddress,
 	}
@@ -239,7 +239,7 @@ func Test_CreateRunner_Github_KeepsPatInPayloadAndSkipsSeeder(t *testing.T) {
 
 	payload, ok := engine.enqueued[0].(*velez_api.CreateRunnerTaskPayload)
 	require.True(t, ok)
-	require.Equal(t, "ghp-secret", payload.GetRequest().GetGithub().GetAccessToken())
+	require.Equal(t, "ghp_secret", payload.GetRequest().GetGithub().GetAccessToken())
 	require.Empty(t, payload.GetRegistrationToken())
 }
 

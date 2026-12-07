@@ -29,6 +29,28 @@ var (
 	// responds with an unexpected status code.
 	ErrGithubRegistrationTokenRequestFailed = rerrors.New("github registration token request failed")
 
+	// ErrGithubAccessTokenEmpty is returned by the runneraas package when a
+	// GitHub request carries no access token at all.
+	ErrGithubAccessTokenEmpty = rerrors.New("github access token is empty", codes.InvalidArgument)
+
+	// ErrGithubAccessTokenRejected is returned by the runneraas package's
+	// github provider when GitHub answers 401/403 to the access token. Almost
+	// always the caller pasted the ephemeral runner registration token from
+	// GitHub's "Add self-hosted runner" page instead of a personal access
+	// token - the message says so explicitly.
+	ErrGithubAccessTokenRejected = rerrors.New(
+		"token rejected by GitHub - use a personal access token "+
+			"(fine-grained: Administration read-write on the target; "+
+			"classic: repo scope for a repository, admin:org for an organization), "+
+			"not the runner registration token from the \"Add self-hosted runner\" page",
+		codes.Unauthenticated)
+
+	// ErrGithubTargetNotFound is returned by the runneraas package's github
+	// provider when the requested repo/org does not exist or the token has
+	// no access to it.
+	ErrGithubTargetNotFound = rerrors.New(
+		"github target repo/org not found or the token has no access to it", codes.NotFound)
+
 	// ErrGithubRegistrationTokenMissing is returned by the runneraas
 	// package's github provider when GitHub's registration-token response
 	// decodes but carries no token.

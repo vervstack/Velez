@@ -4,7 +4,13 @@ import cls from "@/dialogs/CreateServiceDialog/components/RunnerFields/RunnerFie
 import {RunnerProvider, RunnerScope} from "@/app/api/velez"
 import Input from "@/components/base/Input.tsx"
 import type {RunnerForm} from "@/dialogs/CreateServiceDialog/processes/buildRegisterContainerRequest.ts"
-import {parseRunnerProvider, parseRunnerScope} from "@/dialogs/CreateServiceDialog/processes/runnerDefaults.ts"
+import {
+    githubRunnerSettingsLink,
+    gitlabProjectAccessTokensLink,
+    isGithubRegistrationToken,
+    parseRunnerProvider,
+    parseRunnerScope,
+} from "@/dialogs/CreateServiceDialog/processes/runnerDefaults.ts"
 
 const PROVIDER_OPTIONS: DropdownOption[] = [
     {id: RunnerProvider.GITHUB, name: "GitHub"},
@@ -92,11 +98,38 @@ export default function RunnerFields({form, isRegistrationTokenFound, onChange}:
                 label="Access token (optional, only needed to deregister or mint tokens)"
                 inputValue={form.accessToken}
                 onChange={handleAccessTokenChange}
+                type="password"
+                autoComplete="off"
             />
+            {!isGitlab && isGithubRegistrationToken(form.accessToken) && (
+                <span className={cls.Hint}>
+                    This looks like a runner registration token - it expires 1 hour after issue and the runner
+                    must register within that window. A personal access token is recommended.{" "}
+                    <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noreferrer">
+                        Issue a PAT
+                    </a>
+                </span>
+            )}
+            {isGitlab && gitlabProjectAccessTokensLink(form.baseUrl, form.target) && (
+                <a className={cls.Hint}
+                   href={gitlabProjectAccessTokensLink(form.baseUrl, form.target)}
+                   target="_blank" rel="noreferrer">
+                    Project access tokens
+                </a>
+            )}
+            {!isGitlab && githubRunnerSettingsLink(form.scope, form.target) && (
+                <a className={cls.Hint}
+                   href={githubRunnerSettingsLink(form.scope, form.target)}
+                   target="_blank" rel="noreferrer">
+                    Runner settings
+                </a>
+            )}
             <Input
                 label="Registration token (optional)"
                 inputValue={form.registrationToken}
                 onChange={handleRegistrationTokenChange}
+                type="password"
+                autoComplete="off"
             />
             {isRegistrationTokenFound && (
                 <span className={cls.Hint}>

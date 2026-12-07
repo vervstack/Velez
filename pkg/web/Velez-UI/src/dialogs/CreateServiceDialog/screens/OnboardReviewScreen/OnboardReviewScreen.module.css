@@ -4,6 +4,22 @@
     gap: 1.25rem;
     min-width: 0;
 
+    & .CredentialsError {
+        margin: 0;
+        padding: 0.625rem 0.75rem;
+        border: 0.0625rem solid var(--red);
+        border-radius: var(--border-radius);
+        background: var(--red-dim);
+        color: var(--fg);
+        font-size: 0.8125rem;
+    }
+
+    & .CredentialsChecking {
+        margin: 0;
+        color: var(--fg-dim);
+        font-size: 0.75rem;
+    }
+
     & .ResultSection {
         display: flex;
         flex-direction: column;

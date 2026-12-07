@@ -4,6 +4,7 @@ import type {DockerContainer} from "@/app/api/velez"
 import {
     enabledScreensOf,
     initialOnboardContext,
+    isReviewReady,
     isRolesChanged,
     isRootChanged,
     isTypeStepReady,
@@ -114,5 +115,75 @@ describe("networkModeOf", () => {
         const orphan: DockerContainer = {id: "o", name: "o", networkOwnerContainerId: "gone"}
 
         expect(networkModeOf(orphan, newContext())).toBe("container:app")
+    })
+})
+
+describe("isReviewReady", () => {
+    const githubForm = {
+        request: {
+            runner: {
+                provider: "GITHUB",
+                scope: "REPO",
+                target: "owner/repo",
+                accessToken: "ghp_token",
+            },
+        },
+        isRecreating: false,
+        hasPublishedPorts: false,
+    } as never as import("@/dialogs/CreateServiceDialog/processes/onboardContext.ts").OnboardFormState
+
+    it("lets a non-runner form proceed once the request is built", () => {
+        const context = newContext({
+            form: {request: {} as never, isRecreating: false, hasPublishedPorts: false},
+        })
+
+        expect(isReviewReady(context)).toBe(true)
+    })
+
+    it("blocks a github runner form until its credentials were checked", () => {
+        const context = newContext({form: githubForm})
+
+        expect(isReviewReady(context)).toBe(false)
+    })
+
+    it("lets a github runner form proceed once the checked signature matches", () => {
+        const checked = {
+            ...githubForm,
+            credentialsChecked: ["REPO", "owner/repo", "ghp_token"].join("\n"),
+        }
+
+        expect(isReviewReady(newContext({form: checked}))).toBe(true)
+    })
+
+    it("blocks again when the token changes after a successful check", () => {
+        const checked = {
+            ...githubForm,
+            credentialsChecked: ["REPO", "owner/repo", "ghp_token"].join("\n"),
+        }
+        const edited = {
+            ...checked,
+            request: {
+                runner: {...githubForm.request!.runner!, accessToken: "ghp_other"},
+            },
+        } as never as import("@/dialogs/CreateServiceDialog/processes/onboardContext.ts").OnboardFormState
+
+        expect(isReviewReady(newContext({form: edited}))).toBe(false)
+    })
+
+    it("blocks while a credentials error is set", () => {
+        const failed = {...githubForm, credentialsError: "token rejected by GitHub"}
+
+        expect(isReviewReady(newContext({form: failed}))).toBe(false)
+    })
+
+    it("does not gate gitlab runner forms", () => {
+        const gitlabForm = {
+            ...githubForm,
+            request: {
+                runner: {...githubForm.request!.runner!, provider: "GITLAB"},
+            },
+        } as never as import("@/dialogs/CreateServiceDialog/processes/onboardContext.ts").OnboardFormState
+
+        expect(isReviewReady(newContext({form: gitlabForm}))).toBe(true)
     })
 })

@@ -59,3 +59,58 @@ describe("runnerDefaults", () => {
         expect(form.target).toBe("")
     })
 })
+
+describe("isGithubRegistrationToken", () => {
+    it("recognizes every PAT shape as not-a-registration-token", async () => {
+        const {isGithubRegistrationToken} = await import("@/dialogs/CreateServiceDialog/processes/runnerDefaults.ts")
+
+        for (const token of ["ghp_abcdefghijklmnop", "github_pat_11ABCDEFG0abcdEFG", "gho_abcdefghijklmnop",
+            "ghu_abcdefghijklmnop", "ghs_abcdefghijklmnop", "ghr_abcdefghijklmnop"]) {
+            expect(isGithubRegistrationToken(token), token).toBe(false)
+        }
+    })
+
+    it("treats the ephemeral add-runner token as a registration token", async () => {
+        const {isGithubRegistrationToken} = await import("@/dialogs/CreateServiceDialog/processes/runnerDefaults.ts")
+
+        expect(isGithubRegistrationToken("AAD2M2R7abcdefghijklmnopqrstuvw")).toBe(true)
+    })
+
+    it("treats empty and blank as neither", async () => {
+        const {isGithubRegistrationToken} = await import("@/dialogs/CreateServiceDialog/processes/runnerDefaults.ts")
+
+        expect(isGithubRegistrationToken("")).toBe(false)
+        expect(isGithubRegistrationToken("   ")).toBe(false)
+    })
+})
+
+describe("runner settings deep links", () => {
+    it("builds the repo runner settings link once a target is filled", async () => {
+        const {githubRunnerSettingsLink} = await import("@/dialogs/CreateServiceDialog/processes/runnerDefaults.ts")
+
+        expect(githubRunnerSettingsLink(RunnerScope.REPO, "acme/app"))
+            .toBe("https://github.com/acme/app/settings/actions/runners/new")
+    })
+
+    it("builds the org runner settings link for org scope", async () => {
+        const {githubRunnerSettingsLink} = await import("@/dialogs/CreateServiceDialog/processes/runnerDefaults.ts")
+
+        expect(githubRunnerSettingsLink(RunnerScope.ORG, "acme"))
+            .toBe("https://github.com/organizations/acme/settings/actions/runners/new")
+    })
+
+    it("stays empty without a target", async () => {
+        const {githubRunnerSettingsLink} = await import("@/dialogs/CreateServiceDialog/processes/runnerDefaults.ts")
+
+        expect(githubRunnerSettingsLink(RunnerScope.REPO, "  ")).toBe("")
+    })
+
+    it("builds the gitlab project access tokens link from base url and target", async () => {
+        const {gitlabProjectAccessTokensLink} = await import("@/dialogs/CreateServiceDialog/processes/runnerDefaults.ts")
+
+        expect(gitlabProjectAccessTokensLink("https://gitlab.example.com/", "group/project"))
+            .toBe("https://gitlab.example.com/group/project/-/settings/access_tokens")
+        expect(gitlabProjectAccessTokensLink("", "group/project")).toBe("")
+        expect(gitlabProjectAccessTokensLink("https://gitlab.example.com", "")).toBe("")
+    })
+})

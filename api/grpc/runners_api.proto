@@ -32,6 +32,18 @@ service RunnersAPI {
     };
   }
 
+  // ValidateRunnerCredentials pre-flights a runner's credentials before the
+  // create task is enqueued: it calls the provider's registration-token
+  // mint with the submitted token, so a bad token fails here, inline,
+  // instead of minutes later inside the create_runner task. GitHub only
+  // for now; failure is reported via the gRPC error.
+  rpc ValidateRunnerCredentials(ValidateRunnerCredentials.Request) returns (ValidateRunnerCredentials.Response) {
+    option (google.api.http) = {
+      post: "/api/runners/validate"
+      body: "*"
+    };
+  }
+
   rpc DropRunner(DropRunner.Request) returns (DropRunner.Response) {
     option (google.api.http) = {
       post: "/api/runners/drop"
@@ -189,6 +201,17 @@ message ListRunners {
   }
 }
 
+message ValidateRunnerCredentials {
+  message Request {
+    RunnerScope scope = 1;
+    string target = 2;
+    // github-only for now; the token is used for a single mint call and
+    // never stored.
+    GithubConfig github = 3;
+  }
+  message Response {}
+}
+
 message CreateRunner {
   message Request {
     string name = 1;
@@ -229,9 +252,16 @@ message CreateRunner {
 
 // GithubConfig - GitHub Actions-specific CreateRunner body.
 message GithubConfig {
-  // access_token - a GitHub PAT with permission to mint a runner
-  // registration token for target. Never stored as given; see
-  // internal/service/secrets.
+  // access_token - either of two forms:
+  //  - a personal access token (fine-grained: Administration read-write on
+  //    the target; classic: repo scope / admin:org) - Velez mints a runner
+  //    registration token from it at deploy time;
+  //  - the ephemeral runner registration token from the "Add self-hosted
+  //    runner" page - recognized by not looking like a PAT (PATs start with
+  //    ghp_/github_pat_/gho_/ghu_/ghs_/ghr_) and adopted as-is: no mint call,
+  //    but it expires 1 hour after issue, so the runner must register within
+  //    that window. A PAT is recommended.
+  // Never stored as given; see internal/service/secrets.
   string access_token = 1;
 }
 

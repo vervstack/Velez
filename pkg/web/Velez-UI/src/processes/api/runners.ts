@@ -17,6 +17,8 @@ import {
     RedeployRunnerResponse,
     SetRunnerBuildkitRequest,
     SetRunnerBuildkitResponse,
+    ValidateRunnerCredentialsRequest,
+    ValidateRunnerCredentialsResponse,
 } from "@/app/api/velez"
 import {ApiService} from "@/processes/ApiService.ts"
 
@@ -27,6 +29,10 @@ class RunnersService extends ApiService {
 
     async createRunner(req: CreateRunnerRequest): Promise<CreateRunnerResponse> {
         return this.mutate((initReq) => RunnersAPI.CreateRunner(req, initReq))
+    }
+
+    async validateRunnerCredentials(req: ValidateRunnerCredentialsRequest): Promise<ValidateRunnerCredentialsResponse> {
+        return this.mutate((initReq) => RunnersAPI.ValidateRunnerCredentials(req, initReq))
     }
 
     async dropRunner(name: string): Promise<void> {

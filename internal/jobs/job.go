@@ -18,6 +18,11 @@ type RollbackableJob interface {
 	Rollback(ctx context.Context) error
 }
 
+// FailureAwareJob is notified when its own checkpointed execution fails.
+type FailureAwareJob interface {
+	OnFailure()
+}
+
 // NamedJob pairs a Job with the name it's checkpointed under.
 type NamedJob struct {
 	Name string

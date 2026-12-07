@@ -46,6 +46,7 @@ const (
 	stepDropConfigFetcherContainer   = "drop_config_fetcher_container"
 	stepCreateFinalContainer         = "create_final_container"
 	stepStartFinalContainer          = "start_final_container"
+	stepProbeGate                    = "probe_gate"
 	stepRenameOldContainer           = "rename_old_container"
 	stepDropOldContainer             = "drop_old_container"
 	stepRenameNewContainer           = "rename_new_container"
@@ -139,6 +140,7 @@ func (h *upgradeSmerdHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 	}
 
 	dockerAPI := h.nodeClients.Docker().Client()
+	preserveReplacement := false
 
 	namedJobs := []NamedJob{
 		{
@@ -196,6 +198,7 @@ func (h *upgradeSmerdHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 				newName: func(current string) string {
 					return current + configFetcherContainerSuffix
 				},
+				preserveOnRollback: &preserveReplacement,
 			},
 		},
 		{
@@ -235,10 +238,11 @@ func (h *upgradeSmerdHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 		{
 			Name: stepCreateFinalContainer,
 			Job: &renamingCreateContainerJob{
-				nodeClients: h.nodeClients,
-				req:         payload,
-				ctx:         payload,
-				runtimes:    h.runtimes,
+				nodeClients:        h.nodeClients,
+				req:                payload,
+				ctx:                payload,
+				runtimes:           h.runtimes,
+				preserveOnRollback: &preserveReplacement,
 				newName: func(current string) string {
 					return current + newContainerSuffix
 				},
@@ -250,6 +254,10 @@ func (h *upgradeSmerdHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 				dockerAPI: dockerAPI,
 				ctx:       payload,
 			},
+		},
+		{
+			Name: stepProbeGate,
+			Job:  &probeGateJob{dockerAPI: dockerAPI, req: payload, ctx: payload, preserveReplacement: &preserveReplacement},
 		},
 		{
 			Name: stepHealthcheck,
@@ -763,6 +771,30 @@ func (j *pauseOldContainerJob) Rollback(ctx context.Context) error {
 		return nil
 	}
 
+	if j.stateBeforePause == "" {
+		info, err := j.dockerAPI.ContainerInspect(ctx, containerID)
+		if err != nil {
+			return rerrors.Wrap(err, "inspecting old container during rollback")
+		}
+
+		if info.State == nil {
+			return rerrors.New("old container state is missing")
+		}
+
+		if info.State.Status != container.StatePaused && (!j.stopOldFirst || info.State.Status != container.StateExited) {
+			return nil
+		}
+
+		j.stateBeforePause = container.StateRunning
+
+		request := j.req.GetRequest()
+		originalName := request.GetName()
+
+		request.Name = strings.TrimSuffix(request.GetName(), newContainerSuffix)
+		j.disconnectedNets = networkBindingsFor(request)
+		request.Name = originalName
+	}
+
 	if j.stateBeforePause != container.StateRunning {
 		return nil
 	}
@@ -863,7 +895,8 @@ type renamingCreateContainerJob struct {
 
 	runtimes container_runtime.RuntimeResolver
 
-	newName func(current string) string
+	newName            func(current string) string
+	preserveOnRollback *bool
 }
 
 func (j *renamingCreateContainerJob) Do(ctx context.Context) error {
@@ -882,6 +915,10 @@ func (j *renamingCreateContainerJob) Do(ctx context.Context) error {
 }
 
 func (j *renamingCreateContainerJob) Rollback(ctx context.Context) error {
+	if j.preserveOnRollback != nil && *j.preserveOnRollback {
+		return nil
+	}
+
 	inner := &createContainerJob{nodeClients: j.nodeClients, req: j.req, ctx: j.ctx, runtimes: j.runtimes}
 
 	return inner.Rollback(ctx)

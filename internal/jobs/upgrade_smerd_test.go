@@ -89,7 +89,8 @@ func TestUpgradeSmerdHandler_BuildJobs_NamesAndOrder(t *testing.T) {
 		stepPauseOldContainer,
 		stepCreateConfigFetcherContainer, stepGetConfigFromContainer, stepDropConfigFetcherContainer,
 		stepFetchConfig, stepPrepareVervConfig, stepCreateFinalContainer, stepStartFinalContainer,
-		stepHealthcheck, stepSyncRunnerProxy, stepRenameOldContainer, stepDropOldContainer, stepRenameNewContainer,
+		stepProbeGate, stepHealthcheck, stepSyncRunnerProxy, stepRenameOldContainer,
+		stepDropOldContainer, stepRenameNewContainer,
 		stepRecreateSidecars, stepSyncAddresses,
 	}
 	if len(namedJobs) != len(wantNames) {

@@ -3,6 +3,8 @@
 package e2e
 
 import (
+	"fmt"
+	"hash/crc32"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -157,6 +159,47 @@ func (s *UpgradeSmerdSuite) Test_UpgradeSmerd_NonExistentContainer_Fails() {
 
 	_, err := env.VelezApiClient().UpgradeSmerd(t.Context(), upgradeReq)
 	require.Error(t, err)
+}
+
+func (s *UpgradeSmerdSuite) Test_UpgradeSmerd_ReadinessProbe() {
+	t := s.T()
+	t.Parallel()
+	env := s.plane.NewEnvironment(t)
+	tc := upgradeSmerdTestCase{smerdName: fmt.Sprintf("e2e_probe_%08x", crc32.ChecksumIEEE([]byte(t.Name())))}
+	created := env.CreateSmerd(t, newCreateSmerdRequest(tc))
+	require.Equal(t, velez_api.Smerd_running, created.GetStatus())
+	request := newUpgradeSmerdRequest(tc)
+	request.ReadinessProbe = &velez_api.Probe{
+		Type:           velez_api.Probe_EXEC,
+		Target:         &velez_api.Probe_ExecTarget_{ExecTarget: &velez_api.Probe_ExecTarget{Command: "false"}},
+		IntervalSecond: 1, TimeoutSecond: 1, Retries: 1,
+	}
+	_, err := env.VelezApiClient().UpgradeSmerd(t.Context(), request)
+	require.ErrorContains(t, err, "readiness probe")
+	oldContainer, err := env.DockerClient().ContainerInspect(t.Context(), tc.smerdName)
+	require.NoError(t, err)
+	require.True(t, oldContainer.State.Running)
+	newContainer, err := env.DockerClient().ContainerInspect(t.Context(), tc.smerdName+"_new")
+	require.NoError(t, err)
+	require.False(t, newContainer.State.Running)
+}
+
+func (s *UpgradeSmerdSuite) Test_UpgradeSmerd_ReadinessProbePasses() {
+	t := s.T()
+	t.Parallel()
+	env := s.plane.NewEnvironment(t)
+	tc := upgradeSmerdTestCase{smerdName: fmt.Sprintf("e2e_probe_%08x", crc32.ChecksumIEEE([]byte(t.Name())))}
+	env.CreateSmerd(t, newCreateSmerdRequest(tc))
+	request := newUpgradeSmerdRequest(tc)
+	request.ReadinessProbe = &velez_api.Probe{
+		Type:           velez_api.Probe_EXEC,
+		Target:         &velez_api.Probe_ExecTarget_{ExecTarget: &velez_api.Probe_ExecTarget{Command: "true"}},
+		IntervalSecond: 1, TimeoutSecond: 1, Retries: 20,
+	}
+	_, err := env.VelezApiClient().UpgradeSmerd(t.Context(), request)
+	require.NoError(t, err)
+	upgraded := s.awaitUpgraded(t, env, tc)
+	s.assertUpgraded(t, env, tc, upgraded)
 }
 
 func Test_UpgradeSmerd(t *testing.T) {

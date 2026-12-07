@@ -406,6 +406,11 @@ func (w *taskWorker) runJobs(ctx context.Context, taskID int64, taskCtx TaskCont
 		return nil
 	}
 
+	failedJob, isFailureAware := namedJobs[failedIdx].Job.(FailureAwareJob)
+	if isFailureAware {
+		failedJob.OnFailure()
+	}
+
 	rollbackCtx, cancel := context.WithTimeout(context.Background(), rollbackTimeout)
 	defer cancel()
 

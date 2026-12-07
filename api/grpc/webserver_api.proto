@@ -217,6 +217,12 @@ message OnboardPreviewBlock {
   OnboardPreviewStatus status = 4;
   string field_path = 5;
   string target_summary = 6;
+  // Path into the docker inspect JSON this block was derived from, e.g.
+  // Config.Image, HostConfig.PortBindings."80/tcp", Config.Env,
+  // Config.Labels."com.docker.compose.project", Mounts,
+  // HostConfig.RestartPolicy.Name, HostConfig.Resources. Empty when the
+  // block has no single source line (e.g. network sidecars).
+  string container_json_path = 7;
 }
 
 message GetOnboardPreview {
@@ -228,6 +234,9 @@ message GetOnboardPreview {
   }
   message Response {
     repeated OnboardPreviewBlock blocks = 1;
+    // The vervonomicon YAML the onboarding will persist, rendered from the
+    // same descriptor data the register/upsert flow stores.
+    string target_yaml = 2;
   }
 }
 

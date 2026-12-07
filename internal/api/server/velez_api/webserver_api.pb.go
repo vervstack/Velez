@@ -464,8 +464,14 @@ type OnboardPreviewBlock struct {
 	Status        OnboardPreviewStatus   `protobuf:"varint,4,opt,name=status,proto3,enum=velez_api.OnboardPreviewStatus" json:"status,omitempty"`
 	FieldPath     string                 `protobuf:"bytes,5,opt,name=field_path,json=fieldPath,proto3" json:"field_path,omitempty"`
 	TargetSummary string                 `protobuf:"bytes,6,opt,name=target_summary,json=targetSummary,proto3" json:"target_summary,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Path into the docker inspect JSON this block was derived from, e.g.
+	// Config.Image, HostConfig.PortBindings."80/tcp", Config.Env,
+	// Config.Labels."com.docker.compose.project", Mounts,
+	// HostConfig.RestartPolicy.Name, HostConfig.Resources. Empty when the
+	// block has no single source line (e.g. network sidecars).
+	ContainerJsonPath string `protobuf:"bytes,7,opt,name=container_json_path,json=containerJsonPath,proto3" json:"container_json_path,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *OnboardPreviewBlock) Reset() {
@@ -536,6 +542,13 @@ func (x *OnboardPreviewBlock) GetFieldPath() string {
 func (x *OnboardPreviewBlock) GetTargetSummary() string {
 	if x != nil {
 		return x.TargetSummary
+	}
+	return ""
+}
+
+func (x *OnboardPreviewBlock) GetContainerJsonPath() string {
+	if x != nil {
+		return x.ContainerJsonPath
 	}
 	return ""
 }
@@ -1662,8 +1675,11 @@ func (x *GetOnboardPreview_Request) GetReadinessProbe() *Probe {
 }
 
 type GetOnboardPreview_Response struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Blocks        []*OnboardPreviewBlock `protobuf:"bytes,1,rep,name=blocks,proto3" json:"blocks,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Blocks []*OnboardPreviewBlock `protobuf:"bytes,1,rep,name=blocks,proto3" json:"blocks,omitempty"`
+	// The vervonomicon YAML the onboarding will persist, rendered from the
+	// same descriptor data the register/upsert flow stores.
+	TargetYaml    string `protobuf:"bytes,2,opt,name=target_yaml,json=targetYaml,proto3" json:"target_yaml,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1703,6 +1719,13 @@ func (x *GetOnboardPreview_Response) GetBlocks() []*OnboardPreviewBlock {
 		return x.Blocks
 	}
 	return nil
+}
+
+func (x *GetOnboardPreview_Response) GetTargetYaml() string {
+	if x != nil {
+		return x.TargetYaml
+	}
+	return ""
 }
 
 type ApplyWebServerOnboarding_Request struct {
@@ -2599,7 +2622,7 @@ const file_webserver_api_proto_rawDesc = "" +
 	"\bResponse\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1b\n" +
 	"\tentity_id\x18\x02 \x01(\tR\bentityId\x12\x16\n" +
-	"\x06action\x18\x03 \x01(\tR\x06action\"\xd8\x01\n" +
+	"\x06action\x18\x03 \x01(\tR\x06action\"\x88\x02\n" +
 	"\x13OnboardPreviewBlock\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x18\n" +
@@ -2607,7 +2630,8 @@ const file_webserver_api_proto_rawDesc = "" +
 	"\x06status\x18\x04 \x01(\x0e2\x1f.velez_api.OnboardPreviewStatusR\x06status\x12\x1d\n" +
 	"\n" +
 	"field_path\x18\x05 \x01(\tR\tfieldPath\x12%\n" +
-	"\x0etarget_summary\x18\x06 \x01(\tR\rtargetSummary\"\xe6\x02\n" +
+	"\x0etarget_summary\x18\x06 \x01(\tR\rtargetSummary\x12.\n" +
+	"\x13container_json_path\x18\a \x01(\tR\x11containerJsonPath\"\x87\x03\n" +
 	"\x11GetOnboardPreview\x1a\x8c\x02\n" +
 	"\aRequest\x12%\n" +
 	"\x0econtainer_name\x18\x01 \x01(\tR\rcontainerName\x12%\n" +
@@ -2616,9 +2640,11 @@ const file_webserver_api_proto_rawDesc = "" +
 	"\x0freadiness_probe\x18\x04 \x01(\v2\x10.velez_api.ProbeH\x02R\x0ereadinessProbe\x88\x01\x01B\x0e\n" +
 	"\f_environmentB\x11\n" +
 	"\x0f_liveness_probeB\x12\n" +
-	"\x10_readiness_probe\x1aB\n" +
+	"\x10_readiness_probe\x1ac\n" +
 	"\bResponse\x126\n" +
-	"\x06blocks\x18\x01 \x03(\v2\x1e.velez_api.OnboardPreviewBlockR\x06blocks\"z\n" +
+	"\x06blocks\x18\x01 \x03(\v2\x1e.velez_api.OnboardPreviewBlockR\x06blocks\x12\x1f\n" +
+	"\vtarget_yaml\x18\x02 \x01(\tR\n" +
+	"targetYaml\"z\n" +
 	"\x18ApplyWebServerOnboarding\x1a\x1d\n" +
 	"\aRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x1a?\n" +

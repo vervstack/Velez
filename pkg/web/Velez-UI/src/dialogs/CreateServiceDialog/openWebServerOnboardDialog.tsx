@@ -37,6 +37,7 @@ export function openWebServerOnboardDialog(selection?: WebServerOnboardSelection
         initialContext: initialWebServerOnboardContext(selection),
         header: {icon: "⇪", eyebrow: "Onboard WebServer", eyebrowDetail: selection?.containerName},
         railLabel: "Onboarding",
+        size: "large",
         confirmFinish: WebServerOnboardRiskConfirm,
         shouldConfirmFinish: hasUnsupportedPreviewBlocks,
         finalStep: WebServerOnboardProgress,

@@ -145,8 +145,8 @@ describe("AvailableOnboardings", () => {
         fireEvent.click(screen.getByRole("button", {name: "Next"}))
         fireEvent.click(screen.getByRole("button", {name: "Next"}))
 
-        // Review step shows the preview and carries the restart choice.
-        expect(await screen.findByText("Review onboarding")).toBeInTheDocument()
+        // Review step shows the diff panes and carries the restart choice.
+        expect(await screen.findByText("Container JSON")).toBeInTheDocument()
         fireEvent.click(screen.getByRole("switch"))
         // The candidate row behind the dialog also has an "Onboard" button - use the wizard footer one.
         const onboardButtons = screen.getAllByRole("button", {name: "Onboard"})

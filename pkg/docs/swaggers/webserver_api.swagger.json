@@ -735,6 +735,10 @@
             "type": "object",
             "$ref": "#/definitions/velez_apiOnboardPreviewBlock"
           }
+        },
+        "targetYaml": {
+          "type": "string",
+          "description": "The vervonomicon YAML the onboarding will persist, rendered from the\nsame descriptor data the register/upsert flow stores."
         }
       }
     },
@@ -844,6 +848,10 @@
         },
         "targetSummary": {
           "type": "string"
+        },
+        "containerJsonPath": {
+          "type": "string",
+          "description": "Path into the docker inspect JSON this block was derived from, e.g.\nConfig.Image, HostConfig.PortBindings.\"80/tcp\", Config.Env,\nConfig.Labels.\"com.docker.compose.project\", Mounts,\nHostConfig.RestartPolicy.Name, HostConfig.Resources. Empty when the\nblock has no single source line (e.g. network sidecars)."
         }
       }
     },

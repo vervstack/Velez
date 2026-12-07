@@ -1,4 +1,5 @@
 import {ComponentType, useCallback, useEffect, useState} from 'react';
+import cn from 'classnames';
 
 import {useDialog} from '@/app/hooks/dialog/Dialog.tsx';
 import StepsDialogHeader, {StepsDialogHeaderContent} from '@/dialogs/StepsDialog/StepsDialogHeader.tsx';
@@ -21,13 +22,16 @@ export interface StepsDialogProps<TContext> {
     railLabel?: string;
     confirmFinish?: ComponentType<ConfirmFinishProps<TContext>>;
     shouldConfirmFinish?(context: TContext): boolean;
+    // Large dialogs (e.g. the WebServer onboarding review) get 85vw x 85vh
+    // instead of the default 60vw x 72vh.
+    size?: 'default' | 'large';
 }
 
 export default function StepsDialog<TContext extends object>(
     {
         steps, initialContext, header, isLoading = false, loadingHint, resolveContext,
         onFinish, onCancel, finalStep, initialStepIndex = 0, railLabel, confirmFinish,
-        shouldConfirmFinish,
+        shouldConfirmFinish, size = 'default',
     }: StepsDialogProps<TContext>) {
     const {CloseDialog} = useDialog();
 
@@ -137,7 +141,7 @@ export default function StepsDialog<TContext extends object>(
     const ConfirmFinishComponent = confirmFinish;
 
     return (
-        <div className={cls.StepsDialogContainer}>
+        <div className={cn(cls.StepsDialogContainer, size === 'large' && cls.Large)}>
             <StepsDialogHeader
                 header={header}
                 isLoading={effectiveIsLoading}

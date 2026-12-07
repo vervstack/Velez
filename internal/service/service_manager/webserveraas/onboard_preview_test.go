@@ -11,6 +11,12 @@ import (
 	"github.com/stretchr/testify/require"
 
 	pb "go.vervstack.ru/Velez/internal/api/server/velez_api"
+	"go.vervstack.ru/Velez/internal/domain/probes"
+)
+
+const (
+	previewTestImage  = "nginx:latest"
+	previewTestHealth = dockerHealthcheckShell
 )
 
 func TestOnboardPreviewBlocks(t *testing.T) {
@@ -23,7 +29,7 @@ func TestOnboardPreviewBlocks(t *testing.T) {
 			Resources:     container.Resources{Memory: 1024},
 		}},
 		Config: &container.Config{
-			Image: "nginx:latest", Cmd: []string{"start-webserver"}, Entrypoint: []string{"/entry"},
+			Image: previewTestImage, Cmd: []string{"start-webserver"}, Entrypoint: []string{"/entry"},
 			Env: []string{"A=B"}, Labels: map[string]string{"com.docker.compose.project": "site", "tsdproxy.enable": "true"},
 		},
 		Mounts: []container.MountPoint{
@@ -43,18 +49,23 @@ func TestOnboardPreviewBlocks(t *testing.T) {
 		summary  string
 		status   pb.OnboardPreviewStatus
 		path     string
+		jsonPath string
 	}{
-		{"image", false, "image", "nginx:latest", pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_MAPPED, "app.image"},
-		{"port", false, "ports", "8080 -> 80/tcp", pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_MAPPED, "app.ports"},
+		{"image", false, "image", previewTestImage,
+			pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_MAPPED, "app.image", "Config.Image"},
+		{"port", false, "ports", "8080 -> 80/tcp",
+			pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_MAPPED, "app.ports", `HostConfig.PortBindings."80/tcp"`},
 		{"bind", false, "volumes", "/tmp/config:/etc/nginx",
-			pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE, ""},
-		{"volume", false, "volumes", "data:/data", pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_MAPPED, "app.volumes"},
-		{"network", false, "networks", "frontend", pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE, ""},
-		{"sidecar", false, "sidecars", "sidecar", pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE, ""},
+			pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE, "", "Mounts"},
+		{"volume", false, "volumes", "data:/data",
+			pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_MAPPED, "app.volumes", "Mounts"},
+		{"network", false, "networks", "frontend", pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE, "",
+			`NetworkSettings.Networks."frontend"`},
+		{"sidecar", false, "sidecars", "sidecar", pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE, "", ""},
 		{"compose", false, "lifecycle", "Compose orchestration is not managed by onboarding",
-			pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_UNSUPPORTED, ""},
+			pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_UNSUPPORTED, "", `Config.Labels."com.docker.compose.project"`},
 		{"cluster command", true, "command", "start-webserver",
-			pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_UNSUPPORTED, ""},
+			pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_UNSUPPORTED, "", "Config.Cmd"},
 	}
 
 	for _, tt := range tests {
@@ -66,6 +77,7 @@ func TestOnboardPreviewBlocks(t *testing.T) {
 				if block.GetKind() == tt.kind && block.GetSummary() == tt.summary {
 					require.Equal(t, tt.status, block.GetStatus())
 					require.Equal(t, tt.path, block.GetFieldPath())
+					require.Equal(t, tt.jsonPath, block.GetContainerJsonPath())
 
 					return
 				}
@@ -84,8 +96,8 @@ func TestPreviewExtraOptions(t *testing.T) {
 		ContainerJSONBase: &container.ContainerJSONBase{HostConfig: &container.HostConfig{
 			Resources: container.Resources{MemoryReservation: 512, PidsLimit: &pids},
 		}},
-		Config: &container.Config{Image: "nginx", Healthcheck: &container.HealthConfig{
-			Test: []string{"CMD-SHELL", "curl localhost"}, Interval: time.Second * 5,
+		Config: &container.Config{Image: acmeNginx, Healthcheck: &container.HealthConfig{
+			Test: []string{previewTestHealth, "curl localhost"}, Interval: time.Second * 5,
 			Timeout: time.Second * 3, Retries: 2, StartPeriod: time.Second * 10,
 		}},
 		Mounts: []container.MountPoint{{Type: mount.TypeBind, Source: "/other", Destination: "/other", RW: false}},
@@ -121,4 +133,62 @@ func TestPreviewExtraOptions(t *testing.T) {
 			require.Equal(t, "50", byTitle["PidsLimit"].GetSummary())
 		})
 	}
+}
+
+func TestOnboardPreviewTargetYaml(t *testing.T) {
+	t.Parallel()
+
+	info := container.InspectResponse{
+		ContainerJSONBase: &container.ContainerJSONBase{Name: "/web", HostConfig: &container.HostConfig{
+			PortBindings:  nat.PortMap{"80/tcp": {{HostPort: "8080"}}},
+			RestartPolicy: container.RestartPolicy{Name: container.RestartPolicyAlways},
+			Resources:     container.Resources{NanoCPUs: 5e8, Memory: 512 * (1 << 20)},
+		}},
+		Config: &container.Config{
+			Image: previewTestImage, Cmd: []string{"nginx", "-g", "daemon off;"},
+			Env: []string{"A=B"},
+			Labels: map[string]string{
+				"team": "core", "com.docker.compose.project": "site", probes.LivenessLabel: "old",
+			},
+		},
+		Mounts: []container.MountPoint{
+			{Type: mount.TypeBind, Source: "/tmp/config", Destination: "/etc/nginx"},
+			{Type: mount.TypeVolume, Name: "data", Destination: "/data", RW: false},
+		},
+	}
+	target := &pb.Probe_HttpTarget{Path: "/", ExpectedStatus: 200}
+	req := &pb.GetOnboardPreview_Request{
+		LivenessProbe: &pb.Probe{
+			Type: pb.Probe_HTTP, IntervalSecond: 5, TimeoutSecond: 3, Retries: 12,
+			Target: &pb.Probe_HttpTarget_{HttpTarget: target},
+		},
+	}
+
+	yamlText, err := onboardPreviewTargetYaml(info, req, "web", "production")
+	require.NoError(t, err)
+
+	require.Contains(t, yamlText, `version: "1"`)
+	require.Contains(t, yamlText, "name: web")
+	require.Contains(t, yamlText, "environment: production")
+	require.Contains(t, yamlText, "image: "+previewTestImage)
+	require.Contains(t, yamlText, "command: nginx -g daemon off;")
+	require.Contains(t, yamlText, "restart: always")
+	require.Contains(t, yamlText, "A: B")
+	require.Contains(t, yamlText, "team: core")
+	// Declarable only: compose, tsdproxy and probe labels never reach the vervonomicon.
+	require.NotContains(t, yamlText, "compose")
+	require.NotContains(t, yamlText, "velez.probe")
+	require.Contains(t, yamlText, "- port: 80")
+	require.Contains(t, yamlText, "expose_to: 8080")
+	require.Contains(t, yamlText, "- name: data")
+	require.Contains(t, yamlText, "path: /data")
+	require.Contains(t, yamlText, "is_read_only: true")
+	// Bind mounts are kept on the container, not declarable - never in the target yaml.
+	require.NotContains(t, yamlText, "/tmp/config")
+	require.Contains(t, yamlText, "cpu: 0.5")
+	require.Contains(t, yamlText, "ram_mb: 512")
+	require.Contains(t, yamlText, "liveness_probe:")
+	require.Contains(t, yamlText, "type: http")
+	require.Contains(t, yamlText, "path: /")
+	require.NotContains(t, yamlText, "readiness_probe:")
 }

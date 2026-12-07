@@ -9,6 +9,11 @@
     overflow: hidden;
 }
 
+.Large {
+    width: 85vw;
+    height: 85vh;
+}
+
 .StepsDialogBody {
     display: flex;
     flex: 1;

@@ -1,4 +1,4 @@
-import type {CSSProperties} from "react"
+import {useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode} from "react"
 
 import cls from "./WebServerOnboardReview.module.css"
 
@@ -9,50 +9,437 @@ export interface PreviewBlock {
     status?: string
     fieldPath?: string
     targetSummary?: string
+    containerJsonPath?: string
 }
 
 interface Props {
     blocks: PreviewBlock[]
+    targetYaml: string
 }
 
 const mapped = "ONBOARD_PREVIEW_STATUS_MAPPED"
 const kept = "ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE"
 const unsupported = "ONBOARD_PREVIEW_STATUS_UNSUPPORTED"
 
-const colors: Record<string, string> = {
-    image: "blue", command: "violet", ports: "green", env: "violet",
-    volumes: "blue", networks: "blue", restart: "violet", labels: "green",
-    healthcheck: "red", probes: "green", sidecars: "violet", resources: "green",
+const kindColors: Record<string, string> = {
+    image: "#7db8dc", command: "#b48fd1", ports: "#7fc97f", env: "#a68fd1",
+    volumes: "#d1ab6e", networks: "#7db8dc", restart: "#d1ab6e", labels: "#8fb8a3",
+    healthcheck: "#d18fa8", probes: "#d1a97e", sidecars: "#8f96d1", resources: "#a8bd7e",
+    entrypoint: "#b0b8c1", lifecycle: "#d18f8f",
 }
 
-export default function WebServerOnboardReview({blocks}: Props) {
-    const visibleBlocks = blocks.filter((block) => block.status !== "ONBOARD_PREVIEW_STATUS_EPHEMERAL")
+// parseJsonPath splits a docker-inspect JSON path on dots, honouring quoted
+// segments: HostConfig.PortBindings."80/tcp" -> [HostConfig, PortBindings, 80/tcp].
+function parseJsonPath(path: string): string[] {
+    const segments: string[] = []
+    let current = ""
+    let inQuotes = false
 
-    return <div className={cls.Review}>
-        <h3>Review onboarding</h3>
-        <div className={cls.Headings}><strong>Current container</strong><strong>Vervonomicon</strong></div>
-        <div className={cls.Blocks}>
-            {visibleBlocks.map((block, index) => {
-                const isMapped = block.status === mapped
-                const isUnsupported = block.status === unsupported
-                const color = colors[block.kind?.toLowerCase() ?? ""] ?? "blue"
-                const style = {"--block-color": `var(--${color})`, "--block-background": `var(--${color}-dim)`} as CSSProperties
-                return <div className={cls.Row} key={`${block.kind}-${index}`} style={style}>
-                    <div className={`${cls.Block} ${isMapped ? cls.Mapped : cls.Neutral} ${isUnsupported ? cls.Unsupported : ""}`}
-                        title={isUnsupported ? "onboarding not supported" : undefined}>
-                        <strong>{block.title}</strong><span>{block.summary}</span>
-                        {block.status === kept && <small>kept on container, not in vervonomicon</small>}
+    for (const char of path) {
+        if (char === '"') {
+            inQuotes = !inQuotes
+            continue
+        }
+        if (char === "." && !inQuotes) {
+            segments.push(current)
+            current = ""
+            continue
+        }
+        current += char
+    }
+
+    if (current !== "") {
+        segments.push(current)
+    }
+
+    return segments
+}
+
+interface JsonNode {
+    segment: string
+    children: JsonNode[]
+    childMap: Map<string, JsonNode>
+    blockIndexes: number[]
+}
+
+function newNode(segment: string): JsonNode {
+    return {segment, children: [], childMap: new Map(), blockIndexes: []}
+}
+
+function insertBlock(root: JsonNode, segments: string[], blockIndex: number) {
+    let node = root
+
+    for (const segment of segments) {
+        let child = node.childMap.get(segment)
+        if (!child) {
+            child = newNode(segment)
+            node.childMap.set(segment, child)
+            node.children.push(child)
+        }
+        node = child
+    }
+
+    node.blockIndexes.push(blockIndex)
+}
+
+interface JsonLine {
+    text: string
+    blockIndex: number | null
+}
+
+function renderJsonTree(
+    node: JsonNode, depth: number, lines: JsonLine[], source: PreviewBlock[],
+) {
+    const pad = "    ".repeat(depth)
+
+    if (node.children.length === 0) {
+        const value = (index: number) => JSON.stringify(source[index].summary ?? "")
+
+        if (node.blockIndexes.length === 1) {
+            lines.push({
+                text: `${pad}"${node.segment}": ${value(node.blockIndexes[0])}`,
+                blockIndex: node.blockIndexes[0],
+            })
+
+            return
+        }
+
+        lines.push({text: `${pad}"${node.segment}": [`, blockIndex: null})
+        for (const index of node.blockIndexes) {
+            lines.push({text: `${"    ".repeat(depth + 1)}${value(index)}`, blockIndex: index})
+        }
+        lines.push({text: `${pad}]`, blockIndex: null})
+
+        return
+    }
+
+    lines.push({text: `${pad}"${node.segment}": {`, blockIndex: null})
+    for (const child of node.children) {
+        renderJsonTree(child, depth + 1, lines, source)
+    }
+    lines.push({text: `${pad}}`, blockIndex: null})
+}
+
+// computeYamlPaths derives the dotted key path of every YAML line from its
+// indentation; "- key:" list items count as a key at the dash's indent.
+function computeYamlPaths(lines: string[]): string[][] {
+    const paths: string[][] = []
+    const stack: { indent: number, key: string }[] = []
+
+    for (const line of lines) {
+        if (line.trim() === "" || line.trimStart().startsWith("#")) {
+            paths.push([])
+            continue
+        }
+
+        const indent = line.length - line.trimStart().length
+        const content = line.trimStart().replace(/^- /, "")
+
+        while (stack.length > 0 && stack[stack.length - 1].indent >= indent) {
+            stack.pop()
+        }
+
+        const match = content.match(/^([^:]+?):/)
+        if (match) {
+            stack.push({indent, key: match[1].trim().replace(/"/g, "")})
+        }
+
+        paths.push(stack.map((item) => item.key))
+    }
+
+    return paths
+}
+
+// highlightYaml tokenizes one YAML line with a minimal hand-rolled
+// highlighter - no dependencies, colors from theme tokens.
+function highlightYaml(line: string): ReactNode {
+    if (line.trim() === "") return " "
+
+    const indentLength = line.length - line.trimStart().length
+    const indent = line.slice(0, indentLength)
+    let rest = line.slice(indentLength)
+
+    const parts: ReactNode[] = [<span key="indent">{indent}</span>]
+
+    if (rest.trimStart().startsWith("#")) {
+        return <span className={cls.TokComment}>{line}</span>
+    }
+
+    if (rest.startsWith("- ")) {
+        parts.push(<span key="dash" className={cls.TokPunct}>- </span>)
+        rest = rest.slice(2)
+    }
+
+    const keyMatch = rest.match(/^([^:]+?):(.*)$/)
+    if (!keyMatch) {
+        parts.push(<span key="value" className={cls.TokStr}>{rest}</span>)
+        return parts
+    }
+
+    parts.push(<span key="key" className={cls.TokKey}>{keyMatch[1]}</span>)
+    parts.push(<span key="colon" className={cls.TokPunct}>:</span>)
+
+    const value = keyMatch[2]
+    if (value.trim() === "") {
+        parts.push(value)
+    } else {
+        const leading = value.match(/^\s*/)![0]
+        const scalar = value.trim()
+        parts.push(leading)
+        parts.push(
+            <span key="value" className={/^-?\d+(\.\d+)?$/.test(scalar) ? cls.TokNum : cls.TokStr}>{scalar}</span>,
+        )
+    }
+
+    return parts
+}
+
+interface Curve {
+    blockIndex: number
+    x1: number
+    y1: number
+    x2: number
+    y2: number
+    color: string
+}
+
+export default function WebServerOnboardReview({blocks, targetYaml}: Props) {
+    const panesRef = useRef<HTMLDivElement>(null)
+    const jsonPaneRef = useRef<HTMLDivElement>(null)
+    const yamlPaneRef = useRef<HTMLDivElement>(null)
+    const [curves, setCurves] = useState<Curve[]>([])
+    const [hovered, setHovered] = useState<number | null>(null)
+
+    const visibleBlocks = useMemo(
+        () => blocks.filter((block) => block.status !== "ONBOARD_PREVIEW_STATUS_EPHEMERAL"),
+        [blocks],
+    )
+
+    const jsonLines = useMemo(() => {
+        const root = newNode("")
+        visibleBlocks.forEach((block, index) => {
+            if (block.containerJsonPath) {
+                insertBlock(root, parseJsonPath(block.containerJsonPath), index)
+            }
+        })
+
+        const lines: JsonLine[] = [{text: "{", blockIndex: null}]
+        for (const child of root.children) {
+            renderJsonTree(child, 1, lines, visibleBlocks)
+        }
+        lines.push({text: "}", blockIndex: null})
+
+        return lines
+    }, [visibleBlocks])
+
+    const yamlLines = useMemo(() => targetYaml.split("\n"), [targetYaml])
+    const yamlPaths = useMemo(() => computeYamlPaths(yamlLines), [yamlLines])
+
+    const unmappedBlocks = useMemo(
+        () => visibleBlocks.filter((block) => !block.containerJsonPath),
+        [visibleBlocks],
+    )
+
+    // anchorLines: visible block index -> YAML line index, for mapped blocks.
+    // A fieldPath like "app.env" anchors to the entry line under it
+    // ("app.env.PATH"); for repeated entries (env vars, published ports,
+    // volumes) the block's own value picks the exact line.
+    const anchorLines = useMemo(() => {
+        const anchors = new Map<number, number>()
+        const usedLines = new Set<number>()
+
+        visibleBlocks.forEach((block, index) => {
+            if (block.status !== mapped || !block.fieldPath) return
+
+            const candidates: number[] = []
+            yamlPaths.forEach((path, lineIndex) => {
+                const joined = path.join(".")
+                if (joined === block.fieldPath || joined.startsWith(block.fieldPath + ".")) {
+                    candidates.push(lineIndex)
+                }
+            })
+
+            if (candidates.length === 0) return
+
+            const preferred = candidates.find((lineIndex) => {
+                const path = yamlPaths[lineIndex].join(".")
+                const line = yamlLines[lineIndex]
+                const valueMatch = line.match(/:\s*"?([^"\s][^"]*?)"?\s*$/)
+                const value = valueMatch ? valueMatch[1].trim() : ""
+
+                if (block.kind === "env") {
+                    const key = (block.summary ?? "").split("=")[0]
+                    return path === block.fieldPath + "." + key
+                }
+                if (block.kind === "ports") {
+                    // summary: "8080 -> 80/tcp"; the YAML line is "port: 80".
+                    const containerPort = (block.summary ?? "").split("->")[1]?.trim().split("/")[0]
+                    return path === block.fieldPath + ".port" && value === containerPort
+                }
+                if (block.kind === "volumes") {
+                    // summary: "<name>:<path>"; the YAML line is "name: <name>".
+                    const name = (block.summary ?? "").split(":")[0]
+                    return path === block.fieldPath + ".name" && value === name
+                }
+                if (block.kind === "labels") {
+                    const key = (block.summary ?? "").split("=")[0]
+                    return path === block.fieldPath + "." + key
+                }
+
+                return path === block.fieldPath
+            })
+
+            const lineIndex = preferred ?? candidates.find((candidate) => !usedLines.has(candidate))
+            if (lineIndex == null) return
+
+            anchors.set(index, lineIndex)
+            usedLines.add(lineIndex)
+        })
+
+        return anchors
+    }, [visibleBlocks, yamlPaths, yamlLines])
+
+    useLayoutEffect(() => {
+        const container = panesRef.current
+        const jsonPane = jsonPaneRef.current
+        const yamlPane = yamlPaneRef.current
+        if (!container || !jsonPane || !yamlPane) return
+
+        const containerRect = container.getBoundingClientRect()
+
+        const blockLineElements = new Map<number, HTMLElement>()
+        jsonPane.querySelectorAll<HTMLElement>("[data-json-block]").forEach((element) => {
+            blockLineElements.set(Number(element.dataset.jsonBlock), element)
+        })
+
+        const yamlLineElements = Array.from(
+            yamlPane.querySelectorAll<HTMLElement>("[data-yaml-line]"),
+        )
+
+        const x1 = jsonPane.getBoundingClientRect().right - containerRect.left + container.scrollLeft
+        const x2 = yamlPane.getBoundingClientRect().left - containerRect.left + container.scrollLeft
+
+        const next: Curve[] = []
+
+        anchorLines.forEach((yamlIndex, blockIndex) => {
+            const leftEl = blockLineElements.get(blockIndex)
+            const rightEl = yamlLineElements[yamlIndex]
+            if (!leftEl || !rightEl) return
+
+            const y1 = leftEl.getBoundingClientRect().top - containerRect.top +
+                container.scrollTop + leftEl.offsetHeight / 2
+            const y2 = rightEl.getBoundingClientRect().top - containerRect.top +
+                container.scrollTop + rightEl.offsetHeight / 2
+            const color = kindColors[visibleBlocks[blockIndex].kind?.toLowerCase() ?? ""] ?? "#8f96b8"
+
+            next.push({blockIndex, x1, y1, x2, y2, color})
+        })
+
+        setCurves(next)
+    }, [anchorLines, visibleBlocks, jsonLines, yamlLines])
+
+    function renderJsonLine(line: JsonLine, index: number) {
+        if (line.blockIndex == null) {
+            return <div key={index} className={cls.JsonLine}>{line.text}</div>
+        }
+
+        const block = visibleBlocks[line.blockIndex]
+        const color = kindColors[block.kind?.toLowerCase() ?? ""] ?? "#8f96b8"
+        const isUnsupported = block.status === unsupported
+        const isKept = block.status === kept
+        const isMapped = block.status === mapped
+        const chipStyle = {"--chip-color": color} as CSSProperties
+
+        return (
+            <div
+                key={index}
+                className={`${cls.JsonLine} ${cls.GutterLine} ${
+                    isUnsupported ? cls.UnsupportedLine : isKept ? cls.KeptLine : ""} ${
+                    hovered === line.blockIndex ? cls.Highlighted : ""}`}
+                data-json-block={line.blockIndex}
+                title={isUnsupported ? "onboarding not supported" : undefined}
+                onMouseEnter={() => setHovered(line.blockIndex)}
+                onMouseLeave={() => setHovered(null)}
+            >
+                {isMapped && <span className={cls.Chip} style={chipStyle}/>}
+                <span className={cls.LineText}>{line.text}</span>
+                {isKept && <small className={cls.KeptHint}>kept on container, not in vervonomicon</small>}
+            </div>
+        )
+    }
+
+    const anchorByYamlLine = useMemo(() => {
+        const byLine = new Map<number, number>()
+        anchorLines.forEach((yamlIndex, blockIndex) => {
+            if (!byLine.has(yamlIndex)) {
+                byLine.set(yamlIndex, blockIndex)
+            }
+        })
+        return byLine
+    }, [anchorLines])
+
+    return (
+        <div className={cls.Review}>
+            <div className={cls.Panes} ref={panesRef}>
+                <div className={cls.JsonPane} ref={jsonPaneRef}>
+                    <h3 className={cls.PaneTitle}>Container JSON</h3>
+                    <div className={cls.Code}>
+                        {jsonLines.map(renderJsonLine)}
                     </div>
-                    {isMapped && <>
-                        <svg className={cls.Connector} viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
-                            <path d="M 0 20 C 40 4, 60 36, 100 20"/>
-                        </svg>
-                        <div className={`${cls.Block} ${cls.Mapped} ${cls.Target}`}>
-                            <strong>{block.fieldPath}</strong><span>{block.targetSummary ?? block.summary}</span>
-                        </div>
-                    </>}
+                    {unmappedBlocks.length > 0 && (
+                        <details className={cls.EverythingElse}>
+                            <summary className={cls.EverythingElseSummary}>Everything else</summary>
+                            <div className={cls.EverythingElseBody}>
+                                <div className={cls.EverythingElseInner}>
+                                    {unmappedBlocks.map((block, index) => (
+                                        <div key={index} className={cls.PlainLine}>
+                                            <strong>{block.title}</strong>
+                                            <span>{block.summary}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </details>
+                    )}
                 </div>
-            })}
+                <svg className={cls.Overlay} aria-hidden="true">
+                    {curves.map((curve) => {
+                        const midX = (curve.x1 + curve.x2) / 2
+
+                        return (
+                            <path
+                                key={curve.blockIndex}
+                                d={`M ${curve.x1} ${curve.y1} C ${midX} ${curve.y1}, ${midX} ${curve.y2}, ${curve.x2} ${curve.y2}`}
+                                stroke={curve.color}
+                                className={`${cls.Curve} ${hovered === curve.blockIndex ? cls.CurveHovered : ""}`}
+                            />
+                        )
+                    })}
+                </svg>
+                <div className={cls.YamlPane} ref={yamlPaneRef}>
+                    <h3 className={cls.PaneTitle}>Vervonomicon</h3>
+                    <div className={cls.Code}>
+                        {targetYaml.trim() !== ""
+                            ? yamlLines.map((line, index) => {
+                                const anchorBlock = anchorByYamlLine.get(index)
+
+                                return (
+                                    <div
+                                        key={index}
+                                        className={`${cls.YamlLine} ${
+                                            anchorBlock != null && hovered === anchorBlock ? cls.Highlighted : ""}`}
+                                        data-yaml-line
+                                        onMouseEnter={anchorBlock != null ? () => setHovered(anchorBlock) : undefined}
+                                        onMouseLeave={anchorBlock != null ? () => setHovered(null) : undefined}
+                                    >
+                                        {highlightYaml(line)}
+                                    </div>
+                                )
+                            })
+                            : <div className={cls.PlainLine}>No vervonomicon target rendered.</div>}
+                    </div>
+                </div>
+            </div>
         </div>
-    </div>
+    )
 }

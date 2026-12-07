@@ -119,6 +119,7 @@ export type OnboardPreviewBlock = {
   status?: OnboardPreviewStatus;
   fieldPath?: string;
   targetSummary?: string;
+  containerJsonPath?: string;
 };
 
 export type GetOnboardPreviewRequest = {
@@ -130,6 +131,7 @@ export type GetOnboardPreviewRequest = {
 
 export type GetOnboardPreviewResponse = {
   blocks?: OnboardPreviewBlock[];
+  targetYaml?: string;
 };
 
 export type GetOnboardPreview = Record<string, never>;

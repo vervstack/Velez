@@ -87,21 +87,34 @@ func (s *Service) GetOnboardPreview(
 		return nil, rerrors.Wrap(err)
 	}
 
-	response := &pb.GetOnboardPreview_Response{Blocks: blocks}
+	targetYaml, err := onboardPreviewTargetYaml(
+		info, req, strings.TrimPrefix(info.Name, "/"), environment.Name,
+	)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	response := &pb.GetOnboardPreview_Response{Blocks: blocks, TargetYaml: targetYaml}
 
 	return response, nil
 }
 
-type previewAdder func(kind, title, summary, path string, status pb.OnboardPreviewStatus)
+const (
+	// dockerHealthcheckShell is the docker healthcheck Test prefix for shell form.
+	dockerHealthcheckShell = "CMD-SHELL"
+)
+
+type previewAdder func(kind, title, summary, vervPath, jsonPath string, status pb.OnboardPreviewStatus)
 
 func onboardPreviewBlocks(
 	info container.InspectResponse, containers []container.Summary, isStateful bool,
 ) []*pb.OnboardPreviewBlock {
 	var blocks []*pb.OnboardPreviewBlock
 
-	add := func(kind, title, summary, path string, status pb.OnboardPreviewStatus) {
+	add := func(kind, title, summary, vervPath, jsonPath string, status pb.OnboardPreviewStatus) {
 		block := &pb.OnboardPreviewBlock{
-			Kind: kind, Title: title, Summary: summary, Status: status, FieldPath: path,
+			Kind: kind, Title: title, Summary: summary, Status: status, FieldPath: vervPath,
+			ContainerJsonPath: jsonPath,
 		}
 
 		blocks = append(blocks, block)
@@ -119,7 +132,7 @@ func addPreviewCommand(info container.InspectResponse, isStateful bool, add prev
 	kept := pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE
 	unsupported := pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_UNSUPPORTED
 
-	add("image", "Image", info.Config.Image, "app.image", mapped)
+	add("image", "Image", info.Config.Image, "app.image", "Config.Image", mapped)
 
 	if len(info.Config.Cmd) > 0 {
 		status, path := mapped, "app.command"
@@ -127,7 +140,7 @@ func addPreviewCommand(info container.InspectResponse, isStateful bool, add prev
 			status, path = unsupported, ""
 		}
 
-		add("command", "Command", strings.Join(info.Config.Cmd, " "), path, status)
+		add("command", "Command", strings.Join(info.Config.Cmd, " "), path, "Config.Cmd", status)
 	}
 
 	if len(info.Config.Entrypoint) > 0 {
@@ -136,7 +149,7 @@ func addPreviewCommand(info container.InspectResponse, isStateful bool, add prev
 			status = unsupported
 		}
 
-		add("entrypoint", "Entrypoint", strings.Join(info.Config.Entrypoint, " "), "", status)
+		add("entrypoint", "Entrypoint", strings.Join(info.Config.Entrypoint, " "), "", "Config.Entrypoint", status)
 	}
 }
 
@@ -163,12 +176,13 @@ func addPreviewNetworking(info container.InspectResponse, isStateful bool, add p
 				}
 			}
 
-			add("ports", "Published port", summary, path, status)
+			add("ports", "Published port", summary, path,
+				fmt.Sprintf("HostConfig.PortBindings.%q", string(port)), status)
 		}
 	}
 
 	for _, env := range info.Config.Env {
-		add("env", "Environment", env, "app.env", mapped)
+		add("env", "Environment", env, "app.env", "Config.Env", mapped)
 	}
 
 	for _, point := range info.Mounts {
@@ -182,7 +196,7 @@ func addPreviewNetworking(info container.InspectResponse, isStateful bool, add p
 			status, path = mapped, "app.volumes"
 		}
 
-		add("volumes", "Mount", source+":"+point.Destination, path, status)
+		add("volumes", "Mount", source+":"+point.Destination, path, "Mounts", status)
 
 		addPreviewMountOptions(point, isStateful, add)
 	}
@@ -194,7 +208,7 @@ func addPreviewNetworking(info container.InspectResponse, isStateful bool, add p
 				status = unsupported
 			}
 
-			add("networks", "Network", name, "", status)
+			add("networks", "Network", name, "", fmt.Sprintf("NetworkSettings.Networks.%q", name), status)
 		}
 	}
 
@@ -207,7 +221,7 @@ func addPreviewNetworking(info container.InspectResponse, isStateful bool, add p
 		restart += fmt.Sprintf(" (%d retries)", info.HostConfig.RestartPolicy.MaximumRetryCount)
 	}
 
-	add("restart", "Restart policy", restart, "app.restart", mapped)
+	add("restart", "Restart policy", restart, "app.restart", "HostConfig.RestartPolicy.Name", mapped)
 }
 
 func addPreviewLabels(info container.InspectResponse, isStateful bool, add previewAdder) {
@@ -236,7 +250,7 @@ func addPreviewLabels(info container.InspectResponse, isStateful bool, add previ
 				status, path = unsupported, ""
 			}
 
-			add(previewProbeKind, title, value, path, status)
+			add(previewProbeKind, title, value, path, fmt.Sprintf("Config.Labels.%q", key), status)
 
 			continue
 		}
@@ -246,11 +260,12 @@ func addPreviewLabels(info container.InspectResponse, isStateful bool, add previ
 			status, path = kept, ""
 		}
 
-		add("labels", "Label", key+"="+value, path, status)
+		add("labels", "Label", key+"="+value, path, fmt.Sprintf("Config.Labels.%q", key), status)
 	}
 
 	if hasCompose {
-		add("lifecycle", "Compose lifecycle", "Compose orchestration is not managed by onboarding", "", unsupported)
+		add("lifecycle", "Compose lifecycle", "Compose orchestration is not managed by onboarding", "",
+			`Config.Labels."com.docker.compose.project"`, unsupported)
 	}
 
 	if info.Config.Healthcheck != nil && len(info.Config.Healthcheck.Test) > 0 {
@@ -280,7 +295,7 @@ func addPreviewSidecarsAndResources(
 			status = unsupported
 		}
 
-		add("sidecars", "Network sidecar", name, "", status)
+		add("sidecars", "Network sidecar", name, "", "", status)
 	}
 
 	limits := info.HostConfig.Resources
@@ -292,7 +307,7 @@ func addPreviewSidecarsAndResources(
 
 		summary := fmt.Sprintf("cpu=%g, memory=%d, swap=%d",
 			float64(limits.NanoCPUs)/float64(time.Second), limits.Memory, limits.MemorySwap)
-		add("resources", "Resources", summary, path, status)
+		add("resources", "Resources", summary, path, "HostConfig.Resources", status)
 	}
 
 	if limits.CPUQuota != 0 || limits.CPUPeriod != 0 || limits.CPUShares != 0 ||
@@ -304,7 +319,7 @@ func addPreviewSidecarsAndResources(
 
 		summary := fmt.Sprintf("quota=%d, period=%d, shares=%d, cpus=%s, mems=%s",
 			limits.CPUQuota, limits.CPUPeriod, limits.CPUShares, limits.CpusetCpus, limits.CpusetMems)
-		add("resources", "CPU scheduling", summary, "", status)
+		add("resources", "CPU scheduling", summary, "", "HostConfig.Resources", status)
 	}
 
 	addPreviewOtherResources(limits, isStateful, add)
@@ -347,7 +362,7 @@ func addPreviewMountOptions(point container.MountPoint, isStateful bool, add pre
 
 	summary := fmt.Sprintf("%s: writable=%t, mode=%s, propagation=%s, driver=%s",
 		point.Destination, point.RW, point.Mode, point.Propagation, point.Driver)
-	add("volumes", "Mount options", summary, "", previewUnmappedStatus(isStateful))
+	add("volumes", "Mount options", summary, "", "Mounts", previewUnmappedStatus(isStateful))
 }
 
 func addPreviewHealthcheck(hc *container.HealthConfig, isStateful bool, add previewAdder) {
@@ -355,16 +370,16 @@ func addPreviewHealthcheck(hc *container.HealthConfig, isStateful bool, add prev
 		strings.Join(hc.Test, " "), hc.Interval, hc.Timeout, hc.Retries)
 	status, path := pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_MAPPED, "app.healthcheck"
 
-	if hc.Test[0] != "CMD-SHELL" {
+	if hc.Test[0] != dockerHealthcheckShell {
 		status, path = previewUnmappedStatus(isStateful), ""
 	}
 
-	add("healthcheck", "Healthcheck", summary, path, status)
+	add("healthcheck", "Healthcheck", summary, path, "Config.Healthcheck", status)
 
 	if hc.StartPeriod != 0 || hc.StartInterval != 0 || hc.Interval%time.Second != 0 || hc.Timeout%time.Second != 0 {
 		options := fmt.Sprintf("start period=%s, start interval=%s, test=%s, interval=%s, timeout=%s",
 			hc.StartPeriod, hc.StartInterval, strings.Join(hc.Test, " "), hc.Interval, hc.Timeout)
-		add("healthcheck", "Healthcheck options", options, "", previewUnmappedStatus(isStateful))
+		add("healthcheck", "Healthcheck options", options, "", "Config.Healthcheck", previewUnmappedStatus(isStateful))
 	}
 }
 
@@ -389,6 +404,6 @@ func addPreviewOtherResources(limits container.Resources, isStateful bool, add p
 			continue
 		}
 
-		add("resources", name, string(raw), "", previewUnmappedStatus(isStateful))
+		add("resources", name, string(raw), "", "HostConfig.Resources."+name, previewUnmappedStatus(isStateful))
 	}
 }

@@ -1,55 +1,111 @@
-import {readFileSync} from "node:fs"
-import {render, screen} from "@testing-library/react"
+import {fireEvent, render, screen} from "@testing-library/react"
 import {describe, expect, it} from "vitest"
 
 import WebServerOnboardReview, {type PreviewBlock} from "./WebServerOnboardReview.tsx"
 
+const targetYaml = [
+    'version: "1"',
+    "service:",
+    "    name: web",
+    "deployment:",
+    "    app:",
+    "        image: nginx:latest",
+    "        ports:",
+    "            - port: 80",
+    "              expose_to: 8080",
+    "",
+].join("\n")
 
 const blocks: PreviewBlock[] = [
-    {kind: "ports", title: "Port", summary: "80->80/tcp", status: "ONBOARD_PREVIEW_STATUS_MAPPED", fieldPath: "app.ports", targetSummary: "port: 80"},
-    {kind: "volumes", title: "Mount", summary: "/data", status: "ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE"},
+    {
+        kind: "image", title: "Image", summary: "nginx:latest", status: "ONBOARD_PREVIEW_STATUS_MAPPED",
+        fieldPath: "app.image", containerJsonPath: "Config.Image",
+    },
+    {
+        kind: "ports", title: "Published port", summary: "8080 -> 80/tcp", status: "ONBOARD_PREVIEW_STATUS_MAPPED",
+        fieldPath: "app.ports", containerJsonPath: `HostConfig.PortBindings."80/tcp"`,
+    },
+    {
+        kind: "volumes", title: "Mount", summary: "/data:/data", status: "ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE",
+        containerJsonPath: "Mounts",
+    },
 ]
 
-describe("WebServerOnboardReview", () => {
-    it("renders paired blocks and kept settings", () => {
-        render(<WebServerOnboardReview blocks={blocks}/>)
+function renderReview(blocks: PreviewBlock[]) {
+    render(<WebServerOnboardReview blocks={blocks} targetYaml={targetYaml}/>)
+}
 
-        expect(screen.getByText("Port")).toBeInTheDocument()
-        expect(screen.getByText("Port").parentElement?.parentElement).toHaveStyle({"--block-color": "var(--green)"})
-        expect(screen.getByText("app.ports")).toBeInTheDocument()
-        expect(screen.getByText("80->80/tcp")).toBeInTheDocument()
-        expect(screen.getByText("port: 80")).toBeInTheDocument()
+describe("WebServerOnboardReview", () => {
+    it("renders the curated JSON pane and the vervonomicon YAML pane", () => {
+        renderReview(blocks)
+
+        expect(screen.getByText("Container JSON")).toBeInTheDocument()
+        expect(screen.getByText("Vervonomicon")).toBeInTheDocument()
+        expect(screen.getByText(/"Image": "nginx:latest"/)).toBeInTheDocument()
+        expect(screen.getByText('"80/tcp": "8080 -> 80/tcp"')).toBeInTheDocument()
+        expect(screen.getByText('"Mounts": "/data:/data"')).toBeInTheDocument()
+
+        const yamlImageLine = screen.getByText((_, element) =>
+            typeof element?.className === "string" &&
+            element.className.includes("YamlLine") &&
+            element.textContent?.trim() === "image: nginx:latest")
+        expect(yamlImageLine).toBeInTheDocument()
+
+        const yamlServiceLine = screen.getByText((_, element) =>
+            typeof element?.className === "string" &&
+            element.className.includes("YamlLine") &&
+            element.textContent?.trim() === "name: web")
+        expect(yamlServiceLine).toBeInTheDocument()
+    })
+
+    it("keeps the kept-on-container hint on kept lines", () => {
+        renderReview(blocks)
+
         expect(screen.getByText("kept on container, not in vervonomicon")).toBeInTheDocument()
     })
 
-    it("flags unsupported blocks", () => {
-        const riskyBlocks = [...blocks, {kind: "lifecycle", title: "Compose", status: "ONBOARD_PREVIEW_STATUS_UNSUPPORTED"}]
-        render(<WebServerOnboardReview blocks={riskyBlocks}/>)
+    it("flags unsupported curated lines with the tooltip", () => {
+        renderReview([
+            ...blocks,
+            {
+                kind: "networks", title: "Network", summary: "frontend", status: "ONBOARD_PREVIEW_STATUS_UNSUPPORTED",
+                containerJsonPath: `NetworkSettings.Networks."frontend"`,
+            },
+        ])
 
-        expect(screen.getByTitle("onboarding not supported")).toHaveTextContent("Compose")
-        expect(screen.getByTitle("onboarding not supported").className).toContain("Unsupported")
+        expect(screen.getByTitle("onboarding not supported")).toHaveTextContent('"frontend": "frontend"')
     })
 
-    it("hides ephemeral blocks", () => {
-        const ephemeral = [...blocks, {kind: "runtime", title: "Ephemeral", status: "ONBOARD_PREVIEW_STATUS_EPHEMERAL"}]
-        render(<WebServerOnboardReview blocks={ephemeral}/>)
+    it("collects blocks without a JSON path into the everything-else collapsible", () => {
+        renderReview([
+            ...blocks,
+            {kind: "sidecars", title: "Network sidecar", summary: "web-sidecar", status: "ONBOARD_PREVIEW_STATUS_UNSUPPORTED"},
+        ])
 
-        expect(screen.queryByText("Ephemeral")).not.toBeInTheDocument()
-    })
-    it("maps block kinds to theme accents and highlights unsupported blocks in red", () => {
-        const kinds = ["image", "ports", "command", "healthcheck"]
-        render(<WebServerOnboardReview blocks={kinds.map((kind) => ({
-            kind, title: kind, status: "ONBOARD_PREVIEW_STATUS_MAPPED",
-        })).concat([{kind: "ports", title: "Unsupported", status: "ONBOARD_PREVIEW_STATUS_UNSUPPORTED"}])}/>)
-
-        for (const [kind, accent] of [["image", "blue"], ["ports", "green"], ["command", "violet"], ["healthcheck", "red"]]) {
-            const row = screen.getByText(kind).parentElement?.parentElement
-            expect(row).toHaveStyle({"--block-color": `var(--${accent})`, "--block-background": `var(--${accent}-dim)`})
-        }
-        expect(screen.getByTitle("onboarding not supported")).toHaveTextContent("Unsupported")
-        const styles = readFileSync("src/dialogs/CreateServiceDialog/screens/WebServerOnboardReview/WebServerOnboardReview.module.css", "utf8")
-        expect(styles).toMatch(/\.Unsupported\s*\{[^}]*border-color:\s*var\(--red\)/)
-        expect(styles).toMatch(/\.Unsupported\s*\{[^}]*background:\s*var\(--red-dim\)/)
+        expect(screen.getByText("Everything else")).toBeInTheDocument()
+        expect(screen.getByText("Network sidecar")).toBeInTheDocument()
+        expect(screen.getByText("web-sidecar")).toBeInTheDocument()
     })
 
+    it("filters out ephemeral blocks", () => {
+        renderReview([
+            ...blocks,
+            {kind: "runtime", title: "Ephemeral", summary: "hidden", status: "ONBOARD_PREVIEW_STATUS_EPHEMERAL"},
+        ])
+
+        expect(screen.queryByText("hidden")).not.toBeInTheDocument()
+    })
+
+    it("highlights both ends of a mapping on hover", () => {
+        renderReview(blocks)
+
+        const jsonLine = screen.getByText(/"Image": "nginx:latest"/).closest("[data-json-block]")
+        expect(jsonLine).not.toBeNull()
+
+        fireEvent.mouseEnter(jsonLine!)
+
+        expect(jsonLine!.className).toContain("Highlighted")
+
+        fireEvent.mouseLeave(jsonLine!)
+    })
 })

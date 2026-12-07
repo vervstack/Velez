@@ -25,6 +25,7 @@ export interface WebServerOnboardContext {
     readiness: ProbeForm
     restartNow: boolean
     preview: PreviewBlock[] | null
+    targetYaml: string
     isPreviewLoading: boolean
     previewError: string
 }
@@ -39,6 +40,7 @@ export function initialWebServerOnboardContext(selection?: WebServerOnboardSelec
         readiness: defaultProbe,
         restartNow: false,
         preview: null,
+        targetYaml: "",
         isPreviewLoading: false,
         previewError: "",
     }

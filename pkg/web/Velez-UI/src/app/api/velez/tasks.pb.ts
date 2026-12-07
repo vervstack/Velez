@@ -365,6 +365,8 @@ export type OnboardWebServerTaskPayload = {
   containerName?: string;
   containerId?: string;
   environment?: string;
+  livenessProbe?: VelezApiVelezCommon.Probe;
+  readinessProbe?: VelezApiVelezCommon.Probe;
 };
 
 export class TasksApi {

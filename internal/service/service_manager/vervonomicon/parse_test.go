@@ -1,6 +1,7 @@
 package vervonomicon
 
 import (
+	"context"
 	"errors"
 	"testing"
 
@@ -132,4 +133,26 @@ service:
 	require.Equal(t, verv.IsolationSharedPool, descriptor.Resources[0].Isolation)
 	require.Equal(t, "storage", descriptor.Resources[1].Name)
 	require.True(t, descriptor.Resources[1].Sticky)
+}
+
+func TestParseProbeMapping(t *testing.T) {
+	files := map[string][]byte{
+		indexFileName: []byte("version: \"1\"\nservice:\n  name: app\n"),
+		defaultDeploymentFile: []byte(`app:
+  readiness_probe:
+    type: http
+    http_target: {path: /, expected_status: 200}
+    interval_second: 5
+    timeout_second: 3
+    retries: 12
+`),
+	}
+	descriptor, err := Parse(files)
+	require.NoError(t, err)
+
+	resolver := NewBoxResolver(newFakeBoxLookup())
+	request, err := resolver.ResolveRequest(context.Background(), descriptor, "dev", "")
+	require.NoError(t, err)
+	require.Equal(t, "/", request.GetReadinessProbe().GetHttpTarget().GetPath())
+	require.EqualValues(t, 200, request.GetReadinessProbe().GetHttpTarget().GetExpectedStatus())
 }

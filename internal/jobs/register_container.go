@@ -692,12 +692,14 @@ type bindExistingContainerJob struct {
 	dataStorage storage.Storage
 	runtimes    container_runtime.RuntimeResolver
 
-	req         registerRequestAccessor
-	container   registeredContainerAccessor
-	service     registeredServiceAccessor
-	runner      registerRunnerAccessor
-	registry    registerRegistryAccessor
-	extraLabels map[string]string
+	req            registerRequestAccessor
+	container      registeredContainerAccessor
+	service        registeredServiceAccessor
+	runner         registerRunnerAccessor
+	registry       registerRegistryAccessor
+	extraLabels    map[string]string
+	livenessProbe  *velez_api.Probe
+	readinessProbe *velez_api.Probe
 }
 
 func (j *bindExistingContainerJob) Do(ctx context.Context) error {
@@ -755,6 +757,9 @@ func (j *bindExistingContainerJob) Do(ctx context.Context) error {
 
 	maps.Copy(spec.GetLabels(), registeredPatternLabels(j.req.GetPattern()))
 	maps.Copy(spec.GetLabels(), j.extraLabels)
+
+	spec.LivenessProbe = j.livenessProbe
+	spec.ReadinessProbe = j.readinessProbe
 
 	if j.runner != nil {
 		maps.Copy(spec.GetLabels(), registeredRunnerLabels(j.runner))

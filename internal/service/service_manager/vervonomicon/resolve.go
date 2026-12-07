@@ -3,13 +3,16 @@ package vervonomicon
 import (
 	"context"
 	"maps"
+	"strings"
 
 	"go.redsock.ru/rerrors"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/domain/labels"
+	"go.vervstack.ru/Velez/internal/domain/probes"
 	verv "go.vervstack.ru/Velez/internal/domain/vervonomicon"
 	"go.vervstack.ru/Velez/internal/service/public_api_guard"
+	"go.vervstack.ru/Velez/internal/service/user_errors"
 )
 
 // ResolveRequest turns a fully merged Descriptor into the CreateSmerd.Request
@@ -37,6 +40,16 @@ func (r *BoxResolver) ResolveRequest(
 		return nil, rerrors.Wrap(err)
 	}
 
+	liveness, err := resolveProbe(app.LivenessProbe)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	readiness, err := resolveProbe(app.ReadinessProbe)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
 	request := &velez_api.CreateSmerd_Request{
 		Name:                descriptor.Index.Service.Name,
 		Repo:                optionalString(descriptor.Index.Service.Repo),
@@ -45,6 +58,8 @@ func (r *BoxResolver) ResolveRequest(
 		Settings:            resolveSettings(app),
 		Env:                 app.Env,
 		Healthcheck:         resolveHealthcheck(app.Healthcheck),
+		LivenessProbe:       liveness,
+		ReadinessProbe:      readiness,
 		Labels:              resolveLabels(app.Labels, descriptor.Index.Service.Tags),
 		UseImagePorts:       app.UseImagePorts,
 		AutoUpgrade:         app.AutoUpgrade,
@@ -262,4 +277,40 @@ func optionalString(s string) *string {
 	}
 
 	return &s
+}
+
+func resolveProbe(in *verv.Probe) (*velez_api.Probe, error) {
+	if in == nil {
+		return nil, nil
+	}
+
+	out := &velez_api.Probe{IntervalSecond: in.IntervalSecond, TimeoutSecond: in.TimeoutSecond, Retries: in.Retries}
+	switch strings.ToLower(in.Type) {
+	case "http":
+		out.Type = velez_api.Probe_HTTP
+		if in.HttpTarget != nil {
+			out.Target = &velez_api.Probe_HttpTarget_{HttpTarget: &velez_api.Probe_HttpTarget{
+				Path: in.HttpTarget.Path, ExpectedStatus: in.HttpTarget.ExpectedStatus,
+			}}
+		}
+	case "exec":
+		out.Type = velez_api.Probe_EXEC
+		if in.ExecTarget != nil {
+			out.Target = &velez_api.Probe_ExecTarget_{ExecTarget: &velez_api.Probe_ExecTarget{Command: in.ExecTarget.Command}}
+		}
+	case "tcp":
+		out.Type = velez_api.Probe_TCP
+		if in.TcpTarget != nil {
+			out.Target = &velez_api.Probe_TcpTarget_{TcpTarget: &velez_api.Probe_TcpTarget{Port: in.TcpTarget.Port}}
+		}
+	default:
+		return nil, rerrors.Wrap(user_errors.New("invalid probe type"), in.Type)
+	}
+
+	err := probes.Validate(out)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	return out, nil
 }

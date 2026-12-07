@@ -403,6 +403,35 @@
     }
   },
   "definitions": {
+    "ProbeExecTarget": {
+      "type": "object",
+      "properties": {
+        "command": {
+          "type": "string"
+        }
+      }
+    },
+    "ProbeHttpTarget": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "expectedStatus": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
+    "ProbeTcpTarget": {
+      "type": "object",
+      "properties": {
+        "port": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
     "ProvisioningTaskJob": {
       "type": "object",
       "properties": {
@@ -640,6 +669,12 @@
         "restartNow": {
           "type": "boolean",
           "description": "In single-node mode, false defers recreation until ApplyWebServerOnboarding.\nIn cluster mode the container is bound in place regardless of this flag."
+        },
+        "livenessProbe": {
+          "$ref": "#/definitions/velez_apiProbe"
+        },
+        "readinessProbe": {
+          "$ref": "#/definitions/velez_apiProbe"
         }
       }
     },
@@ -669,6 +704,44 @@
           "format": "uint64"
         }
       }
+    },
+    "velez_apiProbe": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/definitions/velez_apiProbeType"
+        },
+        "httpTarget": {
+          "$ref": "#/definitions/ProbeHttpTarget"
+        },
+        "execTarget": {
+          "$ref": "#/definitions/ProbeExecTarget"
+        },
+        "tcpTarget": {
+          "$ref": "#/definitions/ProbeTcpTarget"
+        },
+        "intervalSecond": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "timeoutSecond": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "retries": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
+    "velez_apiProbeType": {
+      "type": "string",
+      "enum": [
+        "HTTP",
+        "EXEC",
+        "TCP"
+      ],
+      "default": "HTTP"
     },
     "velez_apiProvisioningTask": {
       "type": "object",

@@ -341,6 +341,55 @@ func (NodeStatus) EnumDescriptor() ([]byte, []int) {
 	return file_velez_common_proto_rawDescGZIP(), []int{5}
 }
 
+type Probe_Type int32
+
+const (
+	Probe_HTTP Probe_Type = 0
+	Probe_EXEC Probe_Type = 1
+	Probe_TCP  Probe_Type = 2
+)
+
+// Enum value maps for Probe_Type.
+var (
+	Probe_Type_name = map[int32]string{
+		0: "HTTP",
+		1: "EXEC",
+		2: "TCP",
+	}
+	Probe_Type_value = map[string]int32{
+		"HTTP": 0,
+		"EXEC": 1,
+		"TCP":  2,
+	}
+)
+
+func (x Probe_Type) Enum() *Probe_Type {
+	p := new(Probe_Type)
+	*p = x
+	return p
+}
+
+func (x Probe_Type) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (Probe_Type) Descriptor() protoreflect.EnumDescriptor {
+	return file_velez_common_proto_enumTypes[6].Descriptor()
+}
+
+func (Probe_Type) Type() protoreflect.EnumType {
+	return &file_velez_common_proto_enumTypes[6]
+}
+
+func (x Probe_Type) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use Probe_Type.Descriptor instead.
+func (Probe_Type) EnumDescriptor() ([]byte, []int) {
+	return file_velez_common_proto_rawDescGZIP(), []int{0, 0}
+}
+
 type Port_Protocol int32
 
 const (
@@ -374,11 +423,11 @@ func (x Port_Protocol) String() string {
 }
 
 func (Port_Protocol) Descriptor() protoreflect.EnumDescriptor {
-	return file_velez_common_proto_enumTypes[6].Descriptor()
+	return file_velez_common_proto_enumTypes[7].Descriptor()
 }
 
 func (Port_Protocol) Type() protoreflect.EnumType {
-	return &file_velez_common_proto_enumTypes[6]
+	return &file_velez_common_proto_enumTypes[7]
 }
 
 func (x Port_Protocol) Number() protoreflect.EnumNumber {
@@ -387,7 +436,7 @@ func (x Port_Protocol) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Port_Protocol.Descriptor instead.
 func (Port_Protocol) EnumDescriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{1, 0}
+	return file_velez_common_proto_rawDescGZIP(), []int{2, 0}
 }
 
 type Smerd_Status int32
@@ -438,11 +487,11 @@ func (x Smerd_Status) String() string {
 }
 
 func (Smerd_Status) Descriptor() protoreflect.EnumDescriptor {
-	return file_velez_common_proto_enumTypes[7].Descriptor()
+	return file_velez_common_proto_enumTypes[8].Descriptor()
 }
 
 func (Smerd_Status) Type() protoreflect.EnumType {
-	return &file_velez_common_proto_enumTypes[7]
+	return &file_velez_common_proto_enumTypes[8]
 }
 
 func (x Smerd_Status) Number() protoreflect.EnumNumber {
@@ -451,7 +500,7 @@ func (x Smerd_Status) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Smerd_Status.Descriptor instead.
 func (Smerd_Status) EnumDescriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{5, 0}
+	return file_velez_common_proto_rawDescGZIP(), []int{6, 0}
 }
 
 type ProvisioningTask_Status int32
@@ -493,11 +542,11 @@ func (x ProvisioningTask_Status) String() string {
 }
 
 func (ProvisioningTask_Status) Descriptor() protoreflect.EnumDescriptor {
-	return file_velez_common_proto_enumTypes[8].Descriptor()
+	return file_velez_common_proto_enumTypes[9].Descriptor()
 }
 
 func (ProvisioningTask_Status) Type() protoreflect.EnumType {
-	return &file_velez_common_proto_enumTypes[8]
+	return &file_velez_common_proto_enumTypes[9]
 }
 
 func (x ProvisioningTask_Status) Number() protoreflect.EnumNumber {
@@ -506,8 +555,138 @@ func (x ProvisioningTask_Status) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ProvisioningTask_Status.Descriptor instead.
 func (ProvisioningTask_Status) EnumDescriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{21, 0}
+	return file_velez_common_proto_rawDescGZIP(), []int{22, 0}
 }
+
+type Probe struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Type  Probe_Type             `protobuf:"varint,1,opt,name=type,proto3,enum=velez_api.Probe_Type" json:"type,omitempty"`
+	// Types that are valid to be assigned to Target:
+	//
+	//	*Probe_HttpTarget_
+	//	*Probe_ExecTarget_
+	//	*Probe_TcpTarget_
+	Target         isProbe_Target `protobuf_oneof:"target"`
+	IntervalSecond uint32         `protobuf:"varint,5,opt,name=interval_second,json=intervalSecond,proto3" json:"interval_second,omitempty"`
+	TimeoutSecond  uint32         `protobuf:"varint,6,opt,name=timeout_second,json=timeoutSecond,proto3" json:"timeout_second,omitempty"`
+	Retries        uint32         `protobuf:"varint,7,opt,name=retries,proto3" json:"retries,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *Probe) Reset() {
+	*x = Probe{}
+	mi := &file_velez_common_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Probe) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Probe) ProtoMessage() {}
+
+func (x *Probe) ProtoReflect() protoreflect.Message {
+	mi := &file_velez_common_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Probe.ProtoReflect.Descriptor instead.
+func (*Probe) Descriptor() ([]byte, []int) {
+	return file_velez_common_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *Probe) GetType() Probe_Type {
+	if x != nil {
+		return x.Type
+	}
+	return Probe_HTTP
+}
+
+func (x *Probe) GetTarget() isProbe_Target {
+	if x != nil {
+		return x.Target
+	}
+	return nil
+}
+
+func (x *Probe) GetHttpTarget() *Probe_HttpTarget {
+	if x != nil {
+		if x, ok := x.Target.(*Probe_HttpTarget_); ok {
+			return x.HttpTarget
+		}
+	}
+	return nil
+}
+
+func (x *Probe) GetExecTarget() *Probe_ExecTarget {
+	if x != nil {
+		if x, ok := x.Target.(*Probe_ExecTarget_); ok {
+			return x.ExecTarget
+		}
+	}
+	return nil
+}
+
+func (x *Probe) GetTcpTarget() *Probe_TcpTarget {
+	if x != nil {
+		if x, ok := x.Target.(*Probe_TcpTarget_); ok {
+			return x.TcpTarget
+		}
+	}
+	return nil
+}
+
+func (x *Probe) GetIntervalSecond() uint32 {
+	if x != nil {
+		return x.IntervalSecond
+	}
+	return 0
+}
+
+func (x *Probe) GetTimeoutSecond() uint32 {
+	if x != nil {
+		return x.TimeoutSecond
+	}
+	return 0
+}
+
+func (x *Probe) GetRetries() uint32 {
+	if x != nil {
+		return x.Retries
+	}
+	return 0
+}
+
+type isProbe_Target interface {
+	isProbe_Target()
+}
+
+type Probe_HttpTarget_ struct {
+	HttpTarget *Probe_HttpTarget `protobuf:"bytes,2,opt,name=http_target,json=httpTarget,proto3,oneof"`
+}
+
+type Probe_ExecTarget_ struct {
+	ExecTarget *Probe_ExecTarget `protobuf:"bytes,3,opt,name=exec_target,json=execTarget,proto3,oneof"`
+}
+
+type Probe_TcpTarget_ struct {
+	TcpTarget *Probe_TcpTarget `protobuf:"bytes,4,opt,name=tcp_target,json=tcpTarget,proto3,oneof"`
+}
+
+func (*Probe_HttpTarget_) isProbe_Target() {}
+
+func (*Probe_ExecTarget_) isProbe_Target() {}
+
+func (*Probe_TcpTarget_) isProbe_Target() {}
 
 type SearchImageItem struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -520,7 +699,7 @@ type SearchImageItem struct {
 
 func (x *SearchImageItem) Reset() {
 	*x = SearchImageItem{}
-	mi := &file_velez_common_proto_msgTypes[0]
+	mi := &file_velez_common_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -532,7 +711,7 @@ func (x *SearchImageItem) String() string {
 func (*SearchImageItem) ProtoMessage() {}
 
 func (x *SearchImageItem) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_common_proto_msgTypes[0]
+	mi := &file_velez_common_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -545,7 +724,7 @@ func (x *SearchImageItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SearchImageItem.ProtoReflect.Descriptor instead.
 func (*SearchImageItem) Descriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{0}
+	return file_velez_common_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *SearchImageItem) GetName() string {
@@ -580,7 +759,7 @@ type Port struct {
 
 func (x *Port) Reset() {
 	*x = Port{}
-	mi := &file_velez_common_proto_msgTypes[1]
+	mi := &file_velez_common_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -592,7 +771,7 @@ func (x *Port) String() string {
 func (*Port) ProtoMessage() {}
 
 func (x *Port) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_common_proto_msgTypes[1]
+	mi := &file_velez_common_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -605,7 +784,7 @@ func (x *Port) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Port.ProtoReflect.Descriptor instead.
 func (*Port) Descriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{1}
+	return file_velez_common_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *Port) GetServicePortNumber() uint32 {
@@ -642,7 +821,7 @@ type Volume struct {
 
 func (x *Volume) Reset() {
 	*x = Volume{}
-	mi := &file_velez_common_proto_msgTypes[2]
+	mi := &file_velez_common_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -654,7 +833,7 @@ func (x *Volume) String() string {
 func (*Volume) ProtoMessage() {}
 
 func (x *Volume) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_common_proto_msgTypes[2]
+	mi := &file_velez_common_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -667,7 +846,7 @@ func (x *Volume) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Volume.ProtoReflect.Descriptor instead.
 func (*Volume) Descriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{2}
+	return file_velez_common_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *Volume) GetVolumeName() string {
@@ -709,7 +888,7 @@ type NetworkBind struct {
 
 func (x *NetworkBind) Reset() {
 	*x = NetworkBind{}
-	mi := &file_velez_common_proto_msgTypes[3]
+	mi := &file_velez_common_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -721,7 +900,7 @@ func (x *NetworkBind) String() string {
 func (*NetworkBind) ProtoMessage() {}
 
 func (x *NetworkBind) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_common_proto_msgTypes[3]
+	mi := &file_velez_common_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -734,7 +913,7 @@ func (x *NetworkBind) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NetworkBind.ProtoReflect.Descriptor instead.
 func (*NetworkBind) Descriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{3}
+	return file_velez_common_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *NetworkBind) GetNetworkName() string {
@@ -769,7 +948,7 @@ type Image struct {
 
 func (x *Image) Reset() {
 	*x = Image{}
-	mi := &file_velez_common_proto_msgTypes[4]
+	mi := &file_velez_common_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -781,7 +960,7 @@ func (x *Image) String() string {
 func (*Image) ProtoMessage() {}
 
 func (x *Image) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_common_proto_msgTypes[4]
+	mi := &file_velez_common_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -794,7 +973,7 @@ func (x *Image) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Image.ProtoReflect.Descriptor instead.
 func (*Image) Descriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{4}
+	return file_velez_common_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *Image) GetName() string {
@@ -840,7 +1019,7 @@ type Smerd struct {
 
 func (x *Smerd) Reset() {
 	*x = Smerd{}
-	mi := &file_velez_common_proto_msgTypes[5]
+	mi := &file_velez_common_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -852,7 +1031,7 @@ func (x *Smerd) String() string {
 func (*Smerd) ProtoMessage() {}
 
 func (x *Smerd) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_common_proto_msgTypes[5]
+	mi := &file_velez_common_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -865,7 +1044,7 @@ func (x *Smerd) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Smerd.ProtoReflect.Descriptor instead.
 func (*Smerd) Descriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{5}
+	return file_velez_common_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *Smerd) GetUuid() string {
@@ -971,7 +1150,7 @@ type Mount struct {
 
 func (x *Mount) Reset() {
 	*x = Mount{}
-	mi := &file_velez_common_proto_msgTypes[6]
+	mi := &file_velez_common_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -983,7 +1162,7 @@ func (x *Mount) String() string {
 func (*Mount) ProtoMessage() {}
 
 func (x *Mount) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_common_proto_msgTypes[6]
+	mi := &file_velez_common_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -996,7 +1175,7 @@ func (x *Mount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Mount.ProtoReflect.Descriptor instead.
 func (*Mount) Descriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{6}
+	return file_velez_common_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *Mount) GetSource() string {
@@ -1058,7 +1237,7 @@ type DockerContainer struct {
 
 func (x *DockerContainer) Reset() {
 	*x = DockerContainer{}
-	mi := &file_velez_common_proto_msgTypes[7]
+	mi := &file_velez_common_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1070,7 +1249,7 @@ func (x *DockerContainer) String() string {
 func (*DockerContainer) ProtoMessage() {}
 
 func (x *DockerContainer) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_common_proto_msgTypes[7]
+	mi := &file_velez_common_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1083,7 +1262,7 @@ func (x *DockerContainer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DockerContainer.ProtoReflect.Descriptor instead.
 func (*DockerContainer) Descriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{7}
+	return file_velez_common_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *DockerContainer) GetId() string {
@@ -1238,7 +1417,7 @@ type BindMount struct {
 
 func (x *BindMount) Reset() {
 	*x = BindMount{}
-	mi := &file_velez_common_proto_msgTypes[8]
+	mi := &file_velez_common_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1250,7 +1429,7 @@ func (x *BindMount) String() string {
 func (*BindMount) ProtoMessage() {}
 
 func (x *BindMount) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_common_proto_msgTypes[8]
+	mi := &file_velez_common_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1263,7 +1442,7 @@ func (x *BindMount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BindMount.ProtoReflect.Descriptor instead.
 func (*BindMount) Descriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{8}
+	return file_velez_common_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *BindMount) GetSource() string {
@@ -1305,7 +1484,7 @@ type DeviceMapping struct {
 
 func (x *DeviceMapping) Reset() {
 	*x = DeviceMapping{}
-	mi := &file_velez_common_proto_msgTypes[9]
+	mi := &file_velez_common_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1317,7 +1496,7 @@ func (x *DeviceMapping) String() string {
 func (*DeviceMapping) ProtoMessage() {}
 
 func (x *DeviceMapping) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_common_proto_msgTypes[9]
+	mi := &file_velez_common_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1330,7 +1509,7 @@ func (x *DeviceMapping) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeviceMapping.ProtoReflect.Descriptor instead.
 func (*DeviceMapping) Descriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{9}
+	return file_velez_common_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *DeviceMapping) GetHostPath() string {
@@ -1368,7 +1547,7 @@ type ElevatedAccess struct {
 
 func (x *ElevatedAccess) Reset() {
 	*x = ElevatedAccess{}
-	mi := &file_velez_common_proto_msgTypes[10]
+	mi := &file_velez_common_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1380,7 +1559,7 @@ func (x *ElevatedAccess) String() string {
 func (*ElevatedAccess) ProtoMessage() {}
 
 func (x *ElevatedAccess) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_common_proto_msgTypes[10]
+	mi := &file_velez_common_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1393,7 +1572,7 @@ func (x *ElevatedAccess) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ElevatedAccess.ProtoReflect.Descriptor instead.
 func (*ElevatedAccess) Descriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{10}
+	return file_velez_common_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ElevatedAccess) GetIsPrivileged() bool {
@@ -1455,7 +1634,7 @@ type SuggestedRunnerDefaults struct {
 
 func (x *SuggestedRunnerDefaults) Reset() {
 	*x = SuggestedRunnerDefaults{}
-	mi := &file_velez_common_proto_msgTypes[11]
+	mi := &file_velez_common_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1467,7 +1646,7 @@ func (x *SuggestedRunnerDefaults) String() string {
 func (*SuggestedRunnerDefaults) ProtoMessage() {}
 
 func (x *SuggestedRunnerDefaults) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_common_proto_msgTypes[11]
+	mi := &file_velez_common_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1480,7 +1659,7 @@ func (x *SuggestedRunnerDefaults) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SuggestedRunnerDefaults.ProtoReflect.Descriptor instead.
 func (*SuggestedRunnerDefaults) Descriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{11}
+	return file_velez_common_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *SuggestedRunnerDefaults) GetProvider() string {
@@ -1535,7 +1714,7 @@ type ContainerFilter struct {
 
 func (x *ContainerFilter) Reset() {
 	*x = ContainerFilter{}
-	mi := &file_velez_common_proto_msgTypes[12]
+	mi := &file_velez_common_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1547,7 +1726,7 @@ func (x *ContainerFilter) String() string {
 func (*ContainerFilter) ProtoMessage() {}
 
 func (x *ContainerFilter) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_common_proto_msgTypes[12]
+	mi := &file_velez_common_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1560,7 +1739,7 @@ func (x *ContainerFilter) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ContainerFilter.ProtoReflect.Descriptor instead.
 func (*ContainerFilter) Descriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{12}
+	return file_velez_common_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ContainerFilter) GetField() ContainerFilterField {
@@ -1585,7 +1764,7 @@ type Container struct {
 
 func (x *Container) Reset() {
 	*x = Container{}
-	mi := &file_velez_common_proto_msgTypes[13]
+	mi := &file_velez_common_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1597,7 +1776,7 @@ func (x *Container) String() string {
 func (*Container) ProtoMessage() {}
 
 func (x *Container) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_common_proto_msgTypes[13]
+	mi := &file_velez_common_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1610,7 +1789,7 @@ func (x *Container) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Container.ProtoReflect.Descriptor instead.
 func (*Container) Descriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{13}
+	return file_velez_common_proto_rawDescGZIP(), []int{14}
 }
 
 type RestartPolicy struct {
@@ -1623,7 +1802,7 @@ type RestartPolicy struct {
 
 func (x *RestartPolicy) Reset() {
 	*x = RestartPolicy{}
-	mi := &file_velez_common_proto_msgTypes[14]
+	mi := &file_velez_common_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1635,7 +1814,7 @@ func (x *RestartPolicy) String() string {
 func (*RestartPolicy) ProtoMessage() {}
 
 func (x *RestartPolicy) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_common_proto_msgTypes[14]
+	mi := &file_velez_common_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1648,7 +1827,7 @@ func (x *RestartPolicy) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestartPolicy.ProtoReflect.Descriptor instead.
 func (*RestartPolicy) Descriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{14}
+	return file_velez_common_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *RestartPolicy) GetType() RestartPolicyType {
@@ -1678,7 +1857,7 @@ type PlainConfigSpec struct {
 
 func (x *PlainConfigSpec) Reset() {
 	*x = PlainConfigSpec{}
-	mi := &file_velez_common_proto_msgTypes[15]
+	mi := &file_velez_common_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1690,7 +1869,7 @@ func (x *PlainConfigSpec) String() string {
 func (*PlainConfigSpec) ProtoMessage() {}
 
 func (x *PlainConfigSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_common_proto_msgTypes[15]
+	mi := &file_velez_common_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1703,7 +1882,7 @@ func (x *PlainConfigSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PlainConfigSpec.ProtoReflect.Descriptor instead.
 func (*PlainConfigSpec) Descriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{15}
+	return file_velez_common_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *PlainConfigSpec) GetConfigs() map[string][]byte {
@@ -1725,7 +1904,7 @@ type FileConfig struct {
 
 func (x *FileConfig) Reset() {
 	*x = FileConfig{}
-	mi := &file_velez_common_proto_msgTypes[16]
+	mi := &file_velez_common_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1737,7 +1916,7 @@ func (x *FileConfig) String() string {
 func (*FileConfig) ProtoMessage() {}
 
 func (x *FileConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_common_proto_msgTypes[16]
+	mi := &file_velez_common_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1750,7 +1929,7 @@ func (x *FileConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FileConfig.ProtoReflect.Descriptor instead.
 func (*FileConfig) Descriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{16}
+	return file_velez_common_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *FileConfig) GetPath() string {
@@ -1796,7 +1975,7 @@ type MatreshkaConfigSpec struct {
 
 func (x *MatreshkaConfigSpec) Reset() {
 	*x = MatreshkaConfigSpec{}
-	mi := &file_velez_common_proto_msgTypes[17]
+	mi := &file_velez_common_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1808,7 +1987,7 @@ func (x *MatreshkaConfigSpec) String() string {
 func (*MatreshkaConfigSpec) ProtoMessage() {}
 
 func (x *MatreshkaConfigSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_common_proto_msgTypes[17]
+	mi := &file_velez_common_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1821,7 +2000,7 @@ func (x *MatreshkaConfigSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MatreshkaConfigSpec.ProtoReflect.Descriptor instead.
 func (*MatreshkaConfigSpec) Descriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{17}
+	return file_velez_common_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *MatreshkaConfigSpec) GetConfigName() string {
@@ -1867,7 +2046,7 @@ type Connection struct {
 
 func (x *Connection) Reset() {
 	*x = Connection{}
-	mi := &file_velez_common_proto_msgTypes[18]
+	mi := &file_velez_common_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1879,7 +2058,7 @@ func (x *Connection) String() string {
 func (*Connection) ProtoMessage() {}
 
 func (x *Connection) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_common_proto_msgTypes[18]
+	mi := &file_velez_common_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1892,7 +2071,7 @@ func (x *Connection) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Connection.ProtoReflect.Descriptor instead.
 func (*Connection) Descriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{18}
+	return file_velez_common_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *Connection) GetServiceName() string {
@@ -1933,7 +2112,7 @@ type Paging struct {
 
 func (x *Paging) Reset() {
 	*x = Paging{}
-	mi := &file_velez_common_proto_msgTypes[19]
+	mi := &file_velez_common_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1945,7 +2124,7 @@ func (x *Paging) String() string {
 func (*Paging) ProtoMessage() {}
 
 func (x *Paging) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_common_proto_msgTypes[19]
+	mi := &file_velez_common_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1958,7 +2137,7 @@ func (x *Paging) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Paging.ProtoReflect.Descriptor instead.
 func (*Paging) Descriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{19}
+	return file_velez_common_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *Paging) GetLimit() uint64 {
@@ -1993,7 +2172,7 @@ type NodeBaseInfo struct {
 
 func (x *NodeBaseInfo) Reset() {
 	*x = NodeBaseInfo{}
-	mi := &file_velez_common_proto_msgTypes[20]
+	mi := &file_velez_common_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2005,7 +2184,7 @@ func (x *NodeBaseInfo) String() string {
 func (*NodeBaseInfo) ProtoMessage() {}
 
 func (x *NodeBaseInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_common_proto_msgTypes[20]
+	mi := &file_velez_common_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2018,7 +2197,7 @@ func (x *NodeBaseInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeBaseInfo.ProtoReflect.Descriptor instead.
 func (*NodeBaseInfo) Descriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{20}
+	return file_velez_common_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *NodeBaseInfo) GetId() int64 {
@@ -2110,7 +2289,7 @@ type ProvisioningTask struct {
 
 func (x *ProvisioningTask) Reset() {
 	*x = ProvisioningTask{}
-	mi := &file_velez_common_proto_msgTypes[21]
+	mi := &file_velez_common_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2122,7 +2301,7 @@ func (x *ProvisioningTask) String() string {
 func (*ProvisioningTask) ProtoMessage() {}
 
 func (x *ProvisioningTask) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_common_proto_msgTypes[21]
+	mi := &file_velez_common_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2135,7 +2314,7 @@ func (x *ProvisioningTask) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProvisioningTask.ProtoReflect.Descriptor instead.
 func (*ProvisioningTask) Descriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{21}
+	return file_velez_common_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ProvisioningTask) GetTaskId() int64 {
@@ -2187,6 +2366,146 @@ func (x *ProvisioningTask) GetJobs() []*ProvisioningTask_Job {
 	return nil
 }
 
+type Probe_HttpTarget struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Path           string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
+	ExpectedStatus uint32                 `protobuf:"varint,2,opt,name=expected_status,json=expectedStatus,proto3" json:"expected_status,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *Probe_HttpTarget) Reset() {
+	*x = Probe_HttpTarget{}
+	mi := &file_velez_common_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Probe_HttpTarget) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Probe_HttpTarget) ProtoMessage() {}
+
+func (x *Probe_HttpTarget) ProtoReflect() protoreflect.Message {
+	mi := &file_velez_common_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Probe_HttpTarget.ProtoReflect.Descriptor instead.
+func (*Probe_HttpTarget) Descriptor() ([]byte, []int) {
+	return file_velez_common_proto_rawDescGZIP(), []int{0, 0}
+}
+
+func (x *Probe_HttpTarget) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *Probe_HttpTarget) GetExpectedStatus() uint32 {
+	if x != nil {
+		return x.ExpectedStatus
+	}
+	return 0
+}
+
+type Probe_ExecTarget struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Command       string                 `protobuf:"bytes,1,opt,name=command,proto3" json:"command,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Probe_ExecTarget) Reset() {
+	*x = Probe_ExecTarget{}
+	mi := &file_velez_common_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Probe_ExecTarget) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Probe_ExecTarget) ProtoMessage() {}
+
+func (x *Probe_ExecTarget) ProtoReflect() protoreflect.Message {
+	mi := &file_velez_common_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Probe_ExecTarget.ProtoReflect.Descriptor instead.
+func (*Probe_ExecTarget) Descriptor() ([]byte, []int) {
+	return file_velez_common_proto_rawDescGZIP(), []int{0, 1}
+}
+
+func (x *Probe_ExecTarget) GetCommand() string {
+	if x != nil {
+		return x.Command
+	}
+	return ""
+}
+
+type Probe_TcpTarget struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Port          uint32                 `protobuf:"varint,1,opt,name=port,proto3" json:"port,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Probe_TcpTarget) Reset() {
+	*x = Probe_TcpTarget{}
+	mi := &file_velez_common_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Probe_TcpTarget) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Probe_TcpTarget) ProtoMessage() {}
+
+func (x *Probe_TcpTarget) ProtoReflect() protoreflect.Message {
+	mi := &file_velez_common_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Probe_TcpTarget.ProtoReflect.Descriptor instead.
+func (*Probe_TcpTarget) Descriptor() ([]byte, []int) {
+	return file_velez_common_proto_rawDescGZIP(), []int{0, 2}
+}
+
+func (x *Probe_TcpTarget) GetPort() uint32 {
+	if x != nil {
+		return x.Port
+	}
+	return 0
+}
+
 type Container_Hardware struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Top level cpu share amount.
@@ -2202,7 +2521,7 @@ type Container_Hardware struct {
 
 func (x *Container_Hardware) Reset() {
 	*x = Container_Hardware{}
-	mi := &file_velez_common_proto_msgTypes[27]
+	mi := &file_velez_common_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2214,7 +2533,7 @@ func (x *Container_Hardware) String() string {
 func (*Container_Hardware) ProtoMessage() {}
 
 func (x *Container_Hardware) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_common_proto_msgTypes[27]
+	mi := &file_velez_common_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2227,7 +2546,7 @@ func (x *Container_Hardware) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Container_Hardware.ProtoReflect.Descriptor instead.
 func (*Container_Hardware) Descriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{13, 0}
+	return file_velez_common_proto_rawDescGZIP(), []int{14, 0}
 }
 
 func (x *Container_Hardware) GetCpu() float32 {
@@ -2264,7 +2583,7 @@ type Container_Settings struct {
 
 func (x *Container_Settings) Reset() {
 	*x = Container_Settings{}
-	mi := &file_velez_common_proto_msgTypes[28]
+	mi := &file_velez_common_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2276,7 +2595,7 @@ func (x *Container_Settings) String() string {
 func (*Container_Settings) ProtoMessage() {}
 
 func (x *Container_Settings) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_common_proto_msgTypes[28]
+	mi := &file_velez_common_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2289,7 +2608,7 @@ func (x *Container_Settings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Container_Settings.ProtoReflect.Descriptor instead.
 func (*Container_Settings) Descriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{13, 1}
+	return file_velez_common_proto_rawDescGZIP(), []int{14, 1}
 }
 
 func (x *Container_Settings) GetPorts() []*Port {
@@ -2346,7 +2665,7 @@ type Container_Healthcheck struct {
 
 func (x *Container_Healthcheck) Reset() {
 	*x = Container_Healthcheck{}
-	mi := &file_velez_common_proto_msgTypes[29]
+	mi := &file_velez_common_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2358,7 +2677,7 @@ func (x *Container_Healthcheck) String() string {
 func (*Container_Healthcheck) ProtoMessage() {}
 
 func (x *Container_Healthcheck) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_common_proto_msgTypes[29]
+	mi := &file_velez_common_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2371,7 +2690,7 @@ func (x *Container_Healthcheck) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Container_Healthcheck.ProtoReflect.Descriptor instead.
 func (*Container_Healthcheck) Descriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{13, 2}
+	return file_velez_common_proto_rawDescGZIP(), []int{14, 2}
 }
 
 func (x *Container_Healthcheck) GetCommand() string {
@@ -2419,7 +2738,7 @@ type ProvisioningTask_Job struct {
 
 func (x *ProvisioningTask_Job) Reset() {
 	*x = ProvisioningTask_Job{}
-	mi := &file_velez_common_proto_msgTypes[31]
+	mi := &file_velez_common_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2431,7 +2750,7 @@ func (x *ProvisioningTask_Job) String() string {
 func (*ProvisioningTask_Job) ProtoMessage() {}
 
 func (x *ProvisioningTask_Job) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_common_proto_msgTypes[31]
+	mi := &file_velez_common_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2444,7 +2763,7 @@ func (x *ProvisioningTask_Job) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProvisioningTask_Job.ProtoReflect.Descriptor instead.
 func (*ProvisioningTask_Job) Descriptor() ([]byte, []int) {
-	return file_velez_common_proto_rawDescGZIP(), []int{21, 0}
+	return file_velez_common_proto_rawDescGZIP(), []int{22, 0}
 }
 
 func (x *ProvisioningTask_Job) GetName() string {
@@ -2465,7 +2784,32 @@ var File_velez_common_proto protoreflect.FileDescriptor
 
 const file_velez_common_proto_rawDesc = "" +
 	"\n" +
-	"\x12velez_common.proto\x12\tvelez_api\x1a\tnpm.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"t\n" +
+	"\x12velez_common.proto\x12\tvelez_api\x1a\tnpm.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9c\x04\n" +
+	"\x05Probe\x12)\n" +
+	"\x04type\x18\x01 \x01(\x0e2\x15.velez_api.Probe.TypeR\x04type\x12>\n" +
+	"\vhttp_target\x18\x02 \x01(\v2\x1b.velez_api.Probe.HttpTargetH\x00R\n" +
+	"httpTarget\x12>\n" +
+	"\vexec_target\x18\x03 \x01(\v2\x1b.velez_api.Probe.ExecTargetH\x00R\n" +
+	"execTarget\x12;\n" +
+	"\n" +
+	"tcp_target\x18\x04 \x01(\v2\x1a.velez_api.Probe.TcpTargetH\x00R\ttcpTarget\x12'\n" +
+	"\x0finterval_second\x18\x05 \x01(\rR\x0eintervalSecond\x12%\n" +
+	"\x0etimeout_second\x18\x06 \x01(\rR\rtimeoutSecond\x12\x18\n" +
+	"\aretries\x18\a \x01(\rR\aretries\x1aI\n" +
+	"\n" +
+	"HttpTarget\x12\x12\n" +
+	"\x04path\x18\x01 \x01(\tR\x04path\x12'\n" +
+	"\x0fexpected_status\x18\x02 \x01(\rR\x0eexpectedStatus\x1a&\n" +
+	"\n" +
+	"ExecTarget\x12\x18\n" +
+	"\acommand\x18\x01 \x01(\tR\acommand\x1a\x1f\n" +
+	"\tTcpTarget\x12\x12\n" +
+	"\x04port\x18\x01 \x01(\rR\x04port\"#\n" +
+	"\x04Type\x12\b\n" +
+	"\x04HTTP\x10\x00\x12\b\n" +
+	"\x04EXEC\x10\x01\x12\a\n" +
+	"\x03TCP\x10\x02B\b\n" +
+	"\x06target\"t\n" +
 	"\x0fSearchImageItem\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
 	"\timage_url\x18\x02 \x01(\tH\x00R\bimageUrl\x88\x01\x01\x12\x1d\n" +
@@ -2748,8 +3092,8 @@ func file_velez_common_proto_rawDescGZIP() []byte {
 	return file_velez_common_proto_rawDescData
 }
 
-var file_velez_common_proto_enumTypes = make([]protoimpl.EnumInfo, 9)
-var file_velez_common_proto_msgTypes = make([]protoimpl.MessageInfo, 32)
+var file_velez_common_proto_enumTypes = make([]protoimpl.EnumInfo, 10)
+var file_velez_common_proto_msgTypes = make([]protoimpl.MessageInfo, 36)
 var file_velez_common_proto_goTypes = []any{
 	(BindPropagation)(0),            // 0: velez_api.BindPropagation
 	(ServicePattern)(0),             // 1: velez_api.ServicePattern
@@ -2757,86 +3101,95 @@ var file_velez_common_proto_goTypes = []any{
 	(RestartPolicyType)(0),          // 3: velez_api.RestartPolicyType
 	(ConfigFormat)(0),               // 4: velez_api.ConfigFormat
 	(NodeStatus)(0),                 // 5: velez_api.NodeStatus
-	(Port_Protocol)(0),              // 6: velez_api.Port.Protocol
-	(Smerd_Status)(0),               // 7: velez_api.Smerd.Status
-	(ProvisioningTask_Status)(0),    // 8: velez_api.ProvisioningTask.Status
-	(*SearchImageItem)(nil),         // 9: velez_api.SearchImageItem
-	(*Port)(nil),                    // 10: velez_api.Port
-	(*Volume)(nil),                  // 11: velez_api.Volume
-	(*NetworkBind)(nil),             // 12: velez_api.NetworkBind
-	(*Image)(nil),                   // 13: velez_api.Image
-	(*Smerd)(nil),                   // 14: velez_api.Smerd
-	(*Mount)(nil),                   // 15: velez_api.Mount
-	(*DockerContainer)(nil),         // 16: velez_api.DockerContainer
-	(*BindMount)(nil),               // 17: velez_api.BindMount
-	(*DeviceMapping)(nil),           // 18: velez_api.DeviceMapping
-	(*ElevatedAccess)(nil),          // 19: velez_api.ElevatedAccess
-	(*SuggestedRunnerDefaults)(nil), // 20: velez_api.SuggestedRunnerDefaults
-	(*ContainerFilter)(nil),         // 21: velez_api.ContainerFilter
-	(*Container)(nil),               // 22: velez_api.Container
-	(*RestartPolicy)(nil),           // 23: velez_api.RestartPolicy
-	(*PlainConfigSpec)(nil),         // 24: velez_api.PlainConfigSpec
-	(*FileConfig)(nil),              // 25: velez_api.FileConfig
-	(*MatreshkaConfigSpec)(nil),     // 26: velez_api.MatreshkaConfigSpec
-	(*Connection)(nil),              // 27: velez_api.Connection
-	(*Paging)(nil),                  // 28: velez_api.Paging
-	(*NodeBaseInfo)(nil),            // 29: velez_api.NodeBaseInfo
-	(*ProvisioningTask)(nil),        // 30: velez_api.ProvisioningTask
-	nil,                             // 31: velez_api.Image.LabelsEntry
-	nil,                             // 32: velez_api.Smerd.LabelsEntry
-	nil,                             // 33: velez_api.Smerd.EnvEntry
-	nil,                             // 34: velez_api.DockerContainer.LabelsEntry
-	nil,                             // 35: velez_api.DockerContainer.EnvEntry
-	(*Container_Hardware)(nil),      // 36: velez_api.Container.Hardware
-	(*Container_Settings)(nil),      // 37: velez_api.Container.Settings
-	(*Container_Healthcheck)(nil),   // 38: velez_api.Container.Healthcheck
-	nil,                             // 39: velez_api.PlainConfigSpec.ConfigsEntry
-	(*ProvisioningTask_Job)(nil),    // 40: velez_api.ProvisioningTask.Job
-	(*timestamppb.Timestamp)(nil),   // 41: google.protobuf.Timestamp
+	(Probe_Type)(0),                 // 6: velez_api.Probe.Type
+	(Port_Protocol)(0),              // 7: velez_api.Port.Protocol
+	(Smerd_Status)(0),               // 8: velez_api.Smerd.Status
+	(ProvisioningTask_Status)(0),    // 9: velez_api.ProvisioningTask.Status
+	(*Probe)(nil),                   // 10: velez_api.Probe
+	(*SearchImageItem)(nil),         // 11: velez_api.SearchImageItem
+	(*Port)(nil),                    // 12: velez_api.Port
+	(*Volume)(nil),                  // 13: velez_api.Volume
+	(*NetworkBind)(nil),             // 14: velez_api.NetworkBind
+	(*Image)(nil),                   // 15: velez_api.Image
+	(*Smerd)(nil),                   // 16: velez_api.Smerd
+	(*Mount)(nil),                   // 17: velez_api.Mount
+	(*DockerContainer)(nil),         // 18: velez_api.DockerContainer
+	(*BindMount)(nil),               // 19: velez_api.BindMount
+	(*DeviceMapping)(nil),           // 20: velez_api.DeviceMapping
+	(*ElevatedAccess)(nil),          // 21: velez_api.ElevatedAccess
+	(*SuggestedRunnerDefaults)(nil), // 22: velez_api.SuggestedRunnerDefaults
+	(*ContainerFilter)(nil),         // 23: velez_api.ContainerFilter
+	(*Container)(nil),               // 24: velez_api.Container
+	(*RestartPolicy)(nil),           // 25: velez_api.RestartPolicy
+	(*PlainConfigSpec)(nil),         // 26: velez_api.PlainConfigSpec
+	(*FileConfig)(nil),              // 27: velez_api.FileConfig
+	(*MatreshkaConfigSpec)(nil),     // 28: velez_api.MatreshkaConfigSpec
+	(*Connection)(nil),              // 29: velez_api.Connection
+	(*Paging)(nil),                  // 30: velez_api.Paging
+	(*NodeBaseInfo)(nil),            // 31: velez_api.NodeBaseInfo
+	(*ProvisioningTask)(nil),        // 32: velez_api.ProvisioningTask
+	(*Probe_HttpTarget)(nil),        // 33: velez_api.Probe.HttpTarget
+	(*Probe_ExecTarget)(nil),        // 34: velez_api.Probe.ExecTarget
+	(*Probe_TcpTarget)(nil),         // 35: velez_api.Probe.TcpTarget
+	nil,                             // 36: velez_api.Image.LabelsEntry
+	nil,                             // 37: velez_api.Smerd.LabelsEntry
+	nil,                             // 38: velez_api.Smerd.EnvEntry
+	nil,                             // 39: velez_api.DockerContainer.LabelsEntry
+	nil,                             // 40: velez_api.DockerContainer.EnvEntry
+	(*Container_Hardware)(nil),      // 41: velez_api.Container.Hardware
+	(*Container_Settings)(nil),      // 42: velez_api.Container.Settings
+	(*Container_Healthcheck)(nil),   // 43: velez_api.Container.Healthcheck
+	nil,                             // 44: velez_api.PlainConfigSpec.ConfigsEntry
+	(*ProvisioningTask_Job)(nil),    // 45: velez_api.ProvisioningTask.Job
+	(*timestamppb.Timestamp)(nil),   // 46: google.protobuf.Timestamp
 }
 var file_velez_common_proto_depIdxs = []int32{
-	6,  // 0: velez_api.Port.protocol:type_name -> velez_api.Port.Protocol
-	31, // 1: velez_api.Image.labels:type_name -> velez_api.Image.LabelsEntry
-	10, // 2: velez_api.Smerd.ports:type_name -> velez_api.Port
-	11, // 3: velez_api.Smerd.volumes:type_name -> velez_api.Volume
-	7,  // 4: velez_api.Smerd.status:type_name -> velez_api.Smerd.Status
-	41, // 5: velez_api.Smerd.created_at:type_name -> google.protobuf.Timestamp
-	12, // 6: velez_api.Smerd.networks:type_name -> velez_api.NetworkBind
-	32, // 7: velez_api.Smerd.labels:type_name -> velez_api.Smerd.LabelsEntry
-	33, // 8: velez_api.Smerd.env:type_name -> velez_api.Smerd.EnvEntry
-	17, // 9: velez_api.Smerd.bind_mounts:type_name -> velez_api.BindMount
-	19, // 10: velez_api.Smerd.elevated_access:type_name -> velez_api.ElevatedAccess
-	7,  // 11: velez_api.DockerContainer.status:type_name -> velez_api.Smerd.Status
-	41, // 12: velez_api.DockerContainer.created_at:type_name -> google.protobuf.Timestamp
-	34, // 13: velez_api.DockerContainer.labels:type_name -> velez_api.DockerContainer.LabelsEntry
-	35, // 14: velez_api.DockerContainer.env:type_name -> velez_api.DockerContainer.EnvEntry
-	10, // 15: velez_api.DockerContainer.ports:type_name -> velez_api.Port
-	12, // 16: velez_api.DockerContainer.networks:type_name -> velez_api.NetworkBind
-	15, // 17: velez_api.DockerContainer.mounts:type_name -> velez_api.Mount
-	1,  // 18: velez_api.DockerContainer.suggested_pattern:type_name -> velez_api.ServicePattern
-	20, // 19: velez_api.DockerContainer.suggested_runner_defaults:type_name -> velez_api.SuggestedRunnerDefaults
-	19, // 20: velez_api.DockerContainer.elevated_access:type_name -> velez_api.ElevatedAccess
-	0,  // 21: velez_api.BindMount.propagation:type_name -> velez_api.BindPropagation
-	18, // 22: velez_api.ElevatedAccess.devices:type_name -> velez_api.DeviceMapping
-	2,  // 23: velez_api.ContainerFilter.field:type_name -> velez_api.ContainerFilterField
-	3,  // 24: velez_api.RestartPolicy.type:type_name -> velez_api.RestartPolicyType
-	39, // 25: velez_api.PlainConfigSpec.configs:type_name -> velez_api.PlainConfigSpec.ConfigsEntry
-	4,  // 26: velez_api.MatreshkaConfigSpec.config_format:type_name -> velez_api.ConfigFormat
-	5,  // 27: velez_api.NodeBaseInfo.status:type_name -> velez_api.NodeStatus
-	8,  // 28: velez_api.ProvisioningTask.status:type_name -> velez_api.ProvisioningTask.Status
-	41, // 29: velez_api.ProvisioningTask.updated_at:type_name -> google.protobuf.Timestamp
-	40, // 30: velez_api.ProvisioningTask.jobs:type_name -> velez_api.ProvisioningTask.Job
-	10, // 31: velez_api.Container.Settings.ports:type_name -> velez_api.Port
-	12, // 32: velez_api.Container.Settings.network:type_name -> velez_api.NetworkBind
-	11, // 33: velez_api.Container.Settings.volumes:type_name -> velez_api.Volume
-	17, // 34: velez_api.Container.Settings.bind_mounts:type_name -> velez_api.BindMount
-	19, // 35: velez_api.Container.Settings.elevated_access:type_name -> velez_api.ElevatedAccess
-	8,  // 36: velez_api.ProvisioningTask.Job.status:type_name -> velez_api.ProvisioningTask.Status
-	37, // [37:37] is the sub-list for method output_type
-	37, // [37:37] is the sub-list for method input_type
-	37, // [37:37] is the sub-list for extension type_name
-	37, // [37:37] is the sub-list for extension extendee
-	0,  // [0:37] is the sub-list for field type_name
+	6,  // 0: velez_api.Probe.type:type_name -> velez_api.Probe.Type
+	33, // 1: velez_api.Probe.http_target:type_name -> velez_api.Probe.HttpTarget
+	34, // 2: velez_api.Probe.exec_target:type_name -> velez_api.Probe.ExecTarget
+	35, // 3: velez_api.Probe.tcp_target:type_name -> velez_api.Probe.TcpTarget
+	7,  // 4: velez_api.Port.protocol:type_name -> velez_api.Port.Protocol
+	36, // 5: velez_api.Image.labels:type_name -> velez_api.Image.LabelsEntry
+	12, // 6: velez_api.Smerd.ports:type_name -> velez_api.Port
+	13, // 7: velez_api.Smerd.volumes:type_name -> velez_api.Volume
+	8,  // 8: velez_api.Smerd.status:type_name -> velez_api.Smerd.Status
+	46, // 9: velez_api.Smerd.created_at:type_name -> google.protobuf.Timestamp
+	14, // 10: velez_api.Smerd.networks:type_name -> velez_api.NetworkBind
+	37, // 11: velez_api.Smerd.labels:type_name -> velez_api.Smerd.LabelsEntry
+	38, // 12: velez_api.Smerd.env:type_name -> velez_api.Smerd.EnvEntry
+	19, // 13: velez_api.Smerd.bind_mounts:type_name -> velez_api.BindMount
+	21, // 14: velez_api.Smerd.elevated_access:type_name -> velez_api.ElevatedAccess
+	8,  // 15: velez_api.DockerContainer.status:type_name -> velez_api.Smerd.Status
+	46, // 16: velez_api.DockerContainer.created_at:type_name -> google.protobuf.Timestamp
+	39, // 17: velez_api.DockerContainer.labels:type_name -> velez_api.DockerContainer.LabelsEntry
+	40, // 18: velez_api.DockerContainer.env:type_name -> velez_api.DockerContainer.EnvEntry
+	12, // 19: velez_api.DockerContainer.ports:type_name -> velez_api.Port
+	14, // 20: velez_api.DockerContainer.networks:type_name -> velez_api.NetworkBind
+	17, // 21: velez_api.DockerContainer.mounts:type_name -> velez_api.Mount
+	1,  // 22: velez_api.DockerContainer.suggested_pattern:type_name -> velez_api.ServicePattern
+	22, // 23: velez_api.DockerContainer.suggested_runner_defaults:type_name -> velez_api.SuggestedRunnerDefaults
+	21, // 24: velez_api.DockerContainer.elevated_access:type_name -> velez_api.ElevatedAccess
+	0,  // 25: velez_api.BindMount.propagation:type_name -> velez_api.BindPropagation
+	20, // 26: velez_api.ElevatedAccess.devices:type_name -> velez_api.DeviceMapping
+	2,  // 27: velez_api.ContainerFilter.field:type_name -> velez_api.ContainerFilterField
+	3,  // 28: velez_api.RestartPolicy.type:type_name -> velez_api.RestartPolicyType
+	44, // 29: velez_api.PlainConfigSpec.configs:type_name -> velez_api.PlainConfigSpec.ConfigsEntry
+	4,  // 30: velez_api.MatreshkaConfigSpec.config_format:type_name -> velez_api.ConfigFormat
+	5,  // 31: velez_api.NodeBaseInfo.status:type_name -> velez_api.NodeStatus
+	9,  // 32: velez_api.ProvisioningTask.status:type_name -> velez_api.ProvisioningTask.Status
+	46, // 33: velez_api.ProvisioningTask.updated_at:type_name -> google.protobuf.Timestamp
+	45, // 34: velez_api.ProvisioningTask.jobs:type_name -> velez_api.ProvisioningTask.Job
+	12, // 35: velez_api.Container.Settings.ports:type_name -> velez_api.Port
+	14, // 36: velez_api.Container.Settings.network:type_name -> velez_api.NetworkBind
+	13, // 37: velez_api.Container.Settings.volumes:type_name -> velez_api.Volume
+	19, // 38: velez_api.Container.Settings.bind_mounts:type_name -> velez_api.BindMount
+	21, // 39: velez_api.Container.Settings.elevated_access:type_name -> velez_api.ElevatedAccess
+	9,  // 40: velez_api.ProvisioningTask.Job.status:type_name -> velez_api.ProvisioningTask.Status
+	41, // [41:41] is the sub-list for method output_type
+	41, // [41:41] is the sub-list for method input_type
+	41, // [41:41] is the sub-list for extension type_name
+	41, // [41:41] is the sub-list for extension extendee
+	0,  // [0:41] is the sub-list for field type_name
 }
 
 func init() { file_velez_common_proto_init() }
@@ -2844,25 +3197,30 @@ func file_velez_common_proto_init() {
 	if File_velez_common_proto != nil {
 		return
 	}
-	file_velez_common_proto_msgTypes[0].OneofWrappers = []any{}
+	file_velez_common_proto_msgTypes[0].OneofWrappers = []any{
+		(*Probe_HttpTarget_)(nil),
+		(*Probe_ExecTarget_)(nil),
+		(*Probe_TcpTarget_)(nil),
+	}
 	file_velez_common_proto_msgTypes[1].OneofWrappers = []any{}
 	file_velez_common_proto_msgTypes[2].OneofWrappers = []any{}
 	file_velez_common_proto_msgTypes[3].OneofWrappers = []any{}
-	file_velez_common_proto_msgTypes[5].OneofWrappers = []any{}
-	file_velez_common_proto_msgTypes[7].OneofWrappers = []any{}
-	file_velez_common_proto_msgTypes[14].OneofWrappers = []any{}
-	file_velez_common_proto_msgTypes[17].OneofWrappers = []any{}
-	file_velez_common_proto_msgTypes[21].OneofWrappers = []any{}
-	file_velez_common_proto_msgTypes[27].OneofWrappers = []any{}
-	file_velez_common_proto_msgTypes[28].OneofWrappers = []any{}
-	file_velez_common_proto_msgTypes[29].OneofWrappers = []any{}
+	file_velez_common_proto_msgTypes[4].OneofWrappers = []any{}
+	file_velez_common_proto_msgTypes[6].OneofWrappers = []any{}
+	file_velez_common_proto_msgTypes[8].OneofWrappers = []any{}
+	file_velez_common_proto_msgTypes[15].OneofWrappers = []any{}
+	file_velez_common_proto_msgTypes[18].OneofWrappers = []any{}
+	file_velez_common_proto_msgTypes[22].OneofWrappers = []any{}
+	file_velez_common_proto_msgTypes[31].OneofWrappers = []any{}
+	file_velez_common_proto_msgTypes[32].OneofWrappers = []any{}
+	file_velez_common_proto_msgTypes[33].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_velez_common_proto_rawDesc), len(file_velez_common_proto_rawDesc)),
-			NumEnums:      9,
-			NumMessages:   32,
+			NumEnums:      10,
+			NumMessages:   36,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

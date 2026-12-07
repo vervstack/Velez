@@ -8,6 +8,7 @@ import (
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/domain"
+	"go.vervstack.ru/Velez/internal/domain/probes"
 	"go.vervstack.ru/Velez/internal/jobs"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage/environments"
@@ -19,6 +20,16 @@ func (s *Service) OnboardInstance(
 ) (*velez_api.OnboardWebServer_Response, error) {
 	s.adoptionMu.Lock()
 	defer s.adoptionMu.Unlock()
+
+	err := probes.Validate(req.GetLivenessProbe())
+	if err != nil {
+		return nil, rerrors.Wrap(user_errors.New(err.Error()))
+	}
+
+	err = probes.Validate(req.GetReadinessProbe())
+	if err != nil {
+		return nil, rerrors.Wrap(user_errors.New(err.Error()))
+	}
 
 	containerName := req.GetContainerName()
 	name := req.GetName()
@@ -69,6 +80,7 @@ func (s *Service) OnboardInstance(
 
 	payload := &velez_api.OnboardWebServerTaskPayload{
 		Name: name, ContainerName: containerName, ContainerId: info.ID, Environment: environment.Name,
+		LivenessProbe: req.GetLivenessProbe(), ReadinessProbe: req.GetReadinessProbe(),
 	}
 
 	response := &velez_api.OnboardWebServer_Response{Name: name}

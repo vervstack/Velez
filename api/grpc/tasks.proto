@@ -658,4 +658,6 @@ message OnboardWebServerTaskPayload {
   string container_name = 2;
   string container_id = 3;
   string environment = 4;
+  Probe liveness_probe = 5;
+  Probe readiness_probe = 6;
 }

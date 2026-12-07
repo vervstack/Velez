@@ -177,6 +177,8 @@ message OnboardWebServer {
     // In single-node mode, false defers recreation until ApplyWebServerOnboarding.
     // In cluster mode the container is bound in place regardless of this flag.
     bool restart_now = 4;
+    optional Probe liveness_probe = 5;
+    optional Probe readiness_probe = 6;
   }
   message Response {
     string name = 1;

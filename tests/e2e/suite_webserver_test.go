@@ -23,6 +23,7 @@ import (
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/domain/labels"
+	"go.vervstack.ru/Velez/internal/domain/probes"
 )
 
 const (
@@ -215,13 +216,24 @@ func (s *WebServerSuite) Test_OnboardRestartNow() {
 	source, sidecar := startExternalWebServer(t, env, name, false)
 	client := velez_api.NewWebServerAPIClient(env.grpcConn)
 
-	req := &velez_api.OnboardWebServer_Request{ContainerName: name, RestartNow: true}
+	probe := &velez_api.Probe{
+		Type:           velez_api.Probe_HTTP,
+		Target:         &velez_api.Probe_HttpTarget_{HttpTarget: &velez_api.Probe_HttpTarget{Path: "/", ExpectedStatus: 200}},
+		IntervalSecond: 5, TimeoutSecond: 3, Retries: 12,
+	}
+	req := &velez_api.OnboardWebServer_Request{ContainerName: name, RestartNow: true, ReadinessProbe: probe}
 	registered, err := client.OnboardWebServer(t.Context(), req)
 	require.NoError(t, err)
 	require.Equal(t, name, registered.GetName())
 	requireWebServerTask(t, env, registered.GetEntityId(), registered.GetAction())
 
 	adopted := requireAdoptedWebServer(t, env, client, name, source, sidecar)
+	gotProbe, err := probes.Unpack(adopted.Config.Labels, probes.ReadinessLabel)
+	require.NoError(t, err)
+	require.Equal(t, probe.GetHttpTarget().GetPath(), gotProbe.GetHttpTarget().GetPath())
+	require.Equal(t, probe.GetHttpTarget().GetExpectedStatus(), gotProbe.GetHttpTarget().GetExpectedStatus())
+	require.Equal(t, probe.GetIntervalSecond(), gotProbe.GetIntervalSecond())
+
 	dropReq := &velez_api.DropWebServer_Request{Name: name}
 	dropped, err := client.DropWebServer(t.Context(), dropReq)
 	require.NoError(t, err)

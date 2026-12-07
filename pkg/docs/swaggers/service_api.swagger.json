@@ -555,6 +555,35 @@
       ],
       "default": "unknown"
     },
+    "ProbeExecTarget": {
+      "type": "object",
+      "properties": {
+        "command": {
+          "type": "string"
+        }
+      }
+    },
+    "ProbeHttpTarget": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "expectedStatus": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
+    "ProbeTcpTarget": {
+      "type": "object",
+      "properties": {
+        "port": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
     "ProvisioningTaskJob": {
       "type": "object",
       "properties": {
@@ -877,6 +906,12 @@
         "repo": {
           "type": "string",
           "description": "repo - git repository URL this app's source lives in. Optional;\npurely reference metadata today, stamped onto the container as\nlabels.RepoLabel - no build-from-git behavior yet."
+        },
+        "livenessProbe": {
+          "$ref": "#/definitions/velez_apiProbe"
+        },
+        "readinessProbe": {
+          "$ref": "#/definitions/velez_apiProbe"
         }
       }
     },
@@ -1363,6 +1398,44 @@
           "format": "int64"
         }
       }
+    },
+    "velez_apiProbe": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/definitions/velez_apiProbeType"
+        },
+        "httpTarget": {
+          "$ref": "#/definitions/ProbeHttpTarget"
+        },
+        "execTarget": {
+          "$ref": "#/definitions/ProbeExecTarget"
+        },
+        "tcpTarget": {
+          "$ref": "#/definitions/ProbeTcpTarget"
+        },
+        "intervalSecond": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "timeoutSecond": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "retries": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
+    "velez_apiProbeType": {
+      "type": "string",
+      "enum": [
+        "HTTP",
+        "EXEC",
+        "TCP"
+      ],
+      "default": "HTTP"
     },
     "velez_apiProvisioningTask": {
       "type": "object",

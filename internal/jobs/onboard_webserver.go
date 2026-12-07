@@ -12,6 +12,7 @@ import (
 	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/labels"
+	"go.vervstack.ru/Velez/internal/domain/probes"
 	"go.vervstack.ru/Velez/internal/service"
 	"go.vervstack.ru/Velez/internal/service/service_manager/container_manager"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
@@ -127,6 +128,11 @@ func (j *adoptWebServerJob) Do(ctx context.Context) error {
 
 	overlay := registeredServiceLabels(p.GetName())
 
+	err = probes.Pack(overlay, p.GetLivenessProbe(), p.GetReadinessProbe())
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
 	overlay[labels.WebServerInstanceLabel] = p.GetName()
 	overlay[labels.ServiceTypeLabel] = "WebServer"
 
@@ -211,6 +217,7 @@ func (j *adoptWebServerJob) bind(ctx context.Context, info container.InspectResp
 	bind := &bindExistingContainerJob{
 		dataStorage: j.dataStorage, runtimes: j.runtimes, req: register,
 		container: register, service: register, extraLabels: overlay,
+		livenessProbe: p.GetLivenessProbe(), readinessProbe: p.GetReadinessProbe(),
 	}
 
 	err = bind.Do(ctx)

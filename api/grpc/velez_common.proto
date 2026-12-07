@@ -8,6 +8,33 @@ import "google/protobuf/timestamp.proto";
 option go_package = "go.vervstack.ru/velez/pkg/velez_api;velez_api";
 option (npm_package) = "@vervstack/velez";
 
+message Probe {
+  enum Type {
+    HTTP = 0;
+    EXEC = 1;
+    TCP = 2;
+  }
+  message HttpTarget {
+    string path = 1;
+    uint32 expected_status = 2;
+  }
+  message ExecTarget {
+    string command = 1;
+  }
+  message TcpTarget {
+    uint32 port = 1;
+  }
+  Type type = 1;
+  oneof target {
+    HttpTarget http_target = 2;
+    ExecTarget exec_target = 3;
+    TcpTarget tcp_target = 4;
+  }
+  uint32 interval_second = 5;
+  uint32 timeout_second = 6;
+  uint32 retries = 7;
+}
+
 message SearchImageItem {
   string name = 1;
   optional string image_url = 2;

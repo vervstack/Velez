@@ -3,6 +3,7 @@ package jobs
 import (
 	"context"
 	"fmt"
+	"maps"
 	"strconv"
 	"strings"
 	"time"
@@ -28,6 +29,7 @@ import (
 	"go.vervstack.ru/Velez/internal/cluster/env"
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/labels"
+	"go.vervstack.ru/Velez/internal/domain/probes"
 	"go.vervstack.ru/Velez/internal/service"
 	"go.vervstack.ru/Velez/internal/service/service_manager/vervonomicon"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
@@ -734,6 +736,14 @@ func (j *createContainerJob) Do(ctx context.Context) error {
 		return rerrors.Wrap(err, "error resolving container runtime")
 	}
 
+	containerLabels := make(map[string]string, len(req.GetLabels()))
+	maps.Copy(containerLabels, req.GetLabels())
+
+	err = probes.Pack(containerLabels, req.GetLivenessProbe(), req.GetReadinessProbe())
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
 	portBindings := parser.FromPorts(req.GetSettings())
 
 	cfg := &container.Config{
@@ -742,7 +752,7 @@ func (j *createContainerJob) Do(ctx context.Context) error {
 		Cmd:          parser.FromCommand(req.Command),
 		Healthcheck:  parser.FromHealthcheck(req.GetHealthcheck()),
 		Env:          parser.FromDockerEnv(req.GetEnv()),
-		Labels:       req.GetLabels(),
+		Labels:       containerLabels,
 		ExposedPorts: parser.ToExposedPorts(portBindings),
 	}
 

@@ -1207,9 +1207,11 @@ type OnboardWebServer_Request struct {
 	Environment *string `protobuf:"bytes,3,opt,name=environment,proto3,oneof" json:"environment,omitempty"`
 	// In single-node mode, false defers recreation until ApplyWebServerOnboarding.
 	// In cluster mode the container is bound in place regardless of this flag.
-	RestartNow    bool `protobuf:"varint,4,opt,name=restart_now,json=restartNow,proto3" json:"restart_now,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	RestartNow     bool   `protobuf:"varint,4,opt,name=restart_now,json=restartNow,proto3" json:"restart_now,omitempty"`
+	LivenessProbe  *Probe `protobuf:"bytes,5,opt,name=liveness_probe,json=livenessProbe,proto3,oneof" json:"liveness_probe,omitempty"`
+	ReadinessProbe *Probe `protobuf:"bytes,6,opt,name=readiness_probe,json=readinessProbe,proto3,oneof" json:"readiness_probe,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *OnboardWebServer_Request) Reset() {
@@ -1268,6 +1270,20 @@ func (x *OnboardWebServer_Request) GetRestartNow() bool {
 		return x.RestartNow
 	}
 	return false
+}
+
+func (x *OnboardWebServer_Request) GetLivenessProbe() *Probe {
+	if x != nil {
+		return x.LivenessProbe
+	}
+	return nil
+}
+
+func (x *OnboardWebServer_Request) GetReadinessProbe() *Probe {
+	if x != nil {
+		return x.ReadinessProbe
+	}
+	return nil
 }
 
 type OnboardWebServer_Response struct {
@@ -1997,16 +2013,20 @@ const file_webserver_api_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x1a?\n" +
 	"\bResponse\x12\x1b\n" +
 	"\tentity_id\x18\x01 \x01(\tR\bentityId\x12\x16\n" +
-	"\x06action\x18\x02 \x01(\tR\x06action\"\x94\x02\n" +
-	"\x10OnboardWebServer\x1a\xaa\x01\n" +
+	"\x06action\x18\x02 \x01(\tR\x06action\"\xb9\x03\n" +
+	"\x10OnboardWebServer\x1a\xcf\x02\n" +
 	"\aRequest\x12%\n" +
 	"\x0econtainer_name\x18\x01 \x01(\tR\rcontainerName\x12\x17\n" +
 	"\x04name\x18\x02 \x01(\tH\x00R\x04name\x88\x01\x01\x12%\n" +
 	"\venvironment\x18\x03 \x01(\tH\x01R\venvironment\x88\x01\x01\x12\x1f\n" +
 	"\vrestart_now\x18\x04 \x01(\bR\n" +
-	"restartNowB\a\n" +
+	"restartNow\x12<\n" +
+	"\x0eliveness_probe\x18\x05 \x01(\v2\x10.velez_api.ProbeH\x02R\rlivenessProbe\x88\x01\x01\x12>\n" +
+	"\x0freadiness_probe\x18\x06 \x01(\v2\x10.velez_api.ProbeH\x03R\x0ereadinessProbe\x88\x01\x01B\a\n" +
 	"\x05_nameB\x0e\n" +
-	"\f_environment\x1aS\n" +
+	"\f_environmentB\x11\n" +
+	"\x0f_liveness_probeB\x12\n" +
+	"\x10_readiness_probe\x1aS\n" +
 	"\bResponse\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1b\n" +
 	"\tentity_id\x18\x02 \x01(\tR\bentityId\x12\x16\n" +
@@ -2134,6 +2154,7 @@ var file_webserver_api_proto_goTypes = []any{
 	(*timestamppb.Timestamp)(nil),             // 39: google.protobuf.Timestamp
 	(*Paging)(nil),                            // 40: velez_api.Paging
 	(*ProvisioningTask)(nil),                  // 41: velez_api.ProvisioningTask
+	(*Probe)(nil),                             // 42: velez_api.Probe
 }
 var file_webserver_api_proto_depIdxs = []int32{
 	39, // 0: velez_api.WebServer.created_at:type_name -> google.protobuf.Timestamp
@@ -2141,37 +2162,39 @@ var file_webserver_api_proto_depIdxs = []int32{
 	1,  // 2: velez_api.ListWebServers.Response.instances:type_name -> velez_api.WebServer
 	41, // 3: velez_api.ListWebServers.Response.provisioning:type_name -> velez_api.ProvisioningTask
 	1,  // 4: velez_api.GetWebServer.Response.instance:type_name -> velez_api.WebServer
-	9,  // 5: velez_api.ListWebServerConfigs.Response.files:type_name -> velez_api.WebServerConfigFile
-	0,  // 6: velez_api.PutWebServerConfig.Request.save_mode:type_name -> velez_api.WebServerConfigSaveMode
-	15, // 7: velez_api.WebServerAPI.CreateWebServer:input_type -> velez_api.CreateWebServer.Request
-	25, // 8: velez_api.WebServerAPI.OnboardWebServer:input_type -> velez_api.OnboardWebServer.Request
-	27, // 9: velez_api.WebServerAPI.ApplyWebServerOnboarding:input_type -> velez_api.ApplyWebServerOnboarding.Request
-	17, // 10: velez_api.WebServerAPI.ListWebServers:input_type -> velez_api.ListWebServers.Request
-	19, // 11: velez_api.WebServerAPI.GetWebServer:input_type -> velez_api.GetWebServer.Request
-	21, // 12: velez_api.WebServerAPI.ReloadWebServer:input_type -> velez_api.ReloadWebServer.Request
-	23, // 13: velez_api.WebServerAPI.DropWebServer:input_type -> velez_api.DropWebServer.Request
-	29, // 14: velez_api.WebServerAPI.ListWebServerConfigs:input_type -> velez_api.ListWebServerConfigs.Request
-	31, // 15: velez_api.WebServerAPI.GetWebServerConfig:input_type -> velez_api.GetWebServerConfig.Request
-	33, // 16: velez_api.WebServerAPI.PutWebServerConfig:input_type -> velez_api.PutWebServerConfig.Request
-	35, // 17: velez_api.WebServerAPI.CreateWebServerSite:input_type -> velez_api.CreateWebServerSite.Request
-	37, // 18: velez_api.WebServerAPI.SetWebServerSiteEnabled:input_type -> velez_api.SetWebServerSiteEnabled.Request
-	16, // 19: velez_api.WebServerAPI.CreateWebServer:output_type -> velez_api.CreateWebServer.Response
-	26, // 20: velez_api.WebServerAPI.OnboardWebServer:output_type -> velez_api.OnboardWebServer.Response
-	28, // 21: velez_api.WebServerAPI.ApplyWebServerOnboarding:output_type -> velez_api.ApplyWebServerOnboarding.Response
-	18, // 22: velez_api.WebServerAPI.ListWebServers:output_type -> velez_api.ListWebServers.Response
-	20, // 23: velez_api.WebServerAPI.GetWebServer:output_type -> velez_api.GetWebServer.Response
-	22, // 24: velez_api.WebServerAPI.ReloadWebServer:output_type -> velez_api.ReloadWebServer.Response
-	24, // 25: velez_api.WebServerAPI.DropWebServer:output_type -> velez_api.DropWebServer.Response
-	30, // 26: velez_api.WebServerAPI.ListWebServerConfigs:output_type -> velez_api.ListWebServerConfigs.Response
-	32, // 27: velez_api.WebServerAPI.GetWebServerConfig:output_type -> velez_api.GetWebServerConfig.Response
-	34, // 28: velez_api.WebServerAPI.PutWebServerConfig:output_type -> velez_api.PutWebServerConfig.Response
-	36, // 29: velez_api.WebServerAPI.CreateWebServerSite:output_type -> velez_api.CreateWebServerSite.Response
-	38, // 30: velez_api.WebServerAPI.SetWebServerSiteEnabled:output_type -> velez_api.SetWebServerSiteEnabled.Response
-	19, // [19:31] is the sub-list for method output_type
-	7,  // [7:19] is the sub-list for method input_type
-	7,  // [7:7] is the sub-list for extension type_name
-	7,  // [7:7] is the sub-list for extension extendee
-	0,  // [0:7] is the sub-list for field type_name
+	42, // 5: velez_api.OnboardWebServer.Request.liveness_probe:type_name -> velez_api.Probe
+	42, // 6: velez_api.OnboardWebServer.Request.readiness_probe:type_name -> velez_api.Probe
+	9,  // 7: velez_api.ListWebServerConfigs.Response.files:type_name -> velez_api.WebServerConfigFile
+	0,  // 8: velez_api.PutWebServerConfig.Request.save_mode:type_name -> velez_api.WebServerConfigSaveMode
+	15, // 9: velez_api.WebServerAPI.CreateWebServer:input_type -> velez_api.CreateWebServer.Request
+	25, // 10: velez_api.WebServerAPI.OnboardWebServer:input_type -> velez_api.OnboardWebServer.Request
+	27, // 11: velez_api.WebServerAPI.ApplyWebServerOnboarding:input_type -> velez_api.ApplyWebServerOnboarding.Request
+	17, // 12: velez_api.WebServerAPI.ListWebServers:input_type -> velez_api.ListWebServers.Request
+	19, // 13: velez_api.WebServerAPI.GetWebServer:input_type -> velez_api.GetWebServer.Request
+	21, // 14: velez_api.WebServerAPI.ReloadWebServer:input_type -> velez_api.ReloadWebServer.Request
+	23, // 15: velez_api.WebServerAPI.DropWebServer:input_type -> velez_api.DropWebServer.Request
+	29, // 16: velez_api.WebServerAPI.ListWebServerConfigs:input_type -> velez_api.ListWebServerConfigs.Request
+	31, // 17: velez_api.WebServerAPI.GetWebServerConfig:input_type -> velez_api.GetWebServerConfig.Request
+	33, // 18: velez_api.WebServerAPI.PutWebServerConfig:input_type -> velez_api.PutWebServerConfig.Request
+	35, // 19: velez_api.WebServerAPI.CreateWebServerSite:input_type -> velez_api.CreateWebServerSite.Request
+	37, // 20: velez_api.WebServerAPI.SetWebServerSiteEnabled:input_type -> velez_api.SetWebServerSiteEnabled.Request
+	16, // 21: velez_api.WebServerAPI.CreateWebServer:output_type -> velez_api.CreateWebServer.Response
+	26, // 22: velez_api.WebServerAPI.OnboardWebServer:output_type -> velez_api.OnboardWebServer.Response
+	28, // 23: velez_api.WebServerAPI.ApplyWebServerOnboarding:output_type -> velez_api.ApplyWebServerOnboarding.Response
+	18, // 24: velez_api.WebServerAPI.ListWebServers:output_type -> velez_api.ListWebServers.Response
+	20, // 25: velez_api.WebServerAPI.GetWebServer:output_type -> velez_api.GetWebServer.Response
+	22, // 26: velez_api.WebServerAPI.ReloadWebServer:output_type -> velez_api.ReloadWebServer.Response
+	24, // 27: velez_api.WebServerAPI.DropWebServer:output_type -> velez_api.DropWebServer.Response
+	30, // 28: velez_api.WebServerAPI.ListWebServerConfigs:output_type -> velez_api.ListWebServerConfigs.Response
+	32, // 29: velez_api.WebServerAPI.GetWebServerConfig:output_type -> velez_api.GetWebServerConfig.Response
+	34, // 30: velez_api.WebServerAPI.PutWebServerConfig:output_type -> velez_api.PutWebServerConfig.Response
+	36, // 31: velez_api.WebServerAPI.CreateWebServerSite:output_type -> velez_api.CreateWebServerSite.Response
+	38, // 32: velez_api.WebServerAPI.SetWebServerSiteEnabled:output_type -> velez_api.SetWebServerSiteEnabled.Response
+	21, // [21:33] is the sub-list for method output_type
+	9,  // [9:21] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_webserver_api_proto_init() }

@@ -61,6 +61,8 @@ export type CreateSmerdRequest = {
   plain?: VelezApiVelezCommon.FileConfig[];
   environment?: string;
   repo?: string;
+  livenessProbe?: VelezApiVelezCommon.Probe;
+  readinessProbe?: VelezApiVelezCommon.Probe;
 };
 
 export type CreateSmerd = Record<string, never>;
@@ -318,6 +320,8 @@ export type UpgradeSmerdRequest = {
   image?: string;
   environment?: string;
   stopOldFirst?: boolean;
+  livenessProbe?: VelezApiVelezCommon.Probe;
+  readinessProbe?: VelezApiVelezCommon.Probe;
 };
 
 export type UpgradeSmerdResponse = Record<string, never>;

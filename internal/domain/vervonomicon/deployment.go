@@ -39,7 +39,9 @@ type App struct {
 	Env    map[string]string `yaml:"env,omitempty"`
 	Labels map[string]string `yaml:"labels,omitempty"`
 
-	Healthcheck Healthcheck `yaml:"healthcheck,omitempty"`
+	Healthcheck    Healthcheck `yaml:"healthcheck,omitempty"`
+	LivenessProbe  *Probe      `yaml:"liveness_probe,omitempty"`
+	ReadinessProbe *Probe      `yaml:"readiness_probe,omitempty"`
 
 	Restart RestartPolicy `yaml:"restart,omitempty"`
 
@@ -86,4 +88,24 @@ type Sizing struct {
 	Cpu          float64 `yaml:"cpu,omitempty"`
 	RamMb        int64   `yaml:"ram_mb,omitempty"`
 	MemorySwapMb int64   `yaml:"memory_swap_mb,omitempty"`
+}
+
+type Probe struct {
+	Type           string           `yaml:"type"`
+	HttpTarget     *ProbeHttpTarget `yaml:"http_target,omitempty"`
+	ExecTarget     *ProbeExecTarget `yaml:"exec_target,omitempty"`
+	TcpTarget      *ProbeTcpTarget  `yaml:"tcp_target,omitempty"`
+	IntervalSecond uint32           `yaml:"interval_second"`
+	TimeoutSecond  uint32           `yaml:"timeout_second"`
+	Retries        uint32           `yaml:"retries"`
+}
+type ProbeHttpTarget struct {
+	Path           string `yaml:"path"`
+	ExpectedStatus uint32 `yaml:"expected_status"`
+}
+type ProbeExecTarget struct {
+	Command string `yaml:"command"`
+}
+type ProbeTcpTarget struct {
+	Port uint32 `yaml:"port"`
 }

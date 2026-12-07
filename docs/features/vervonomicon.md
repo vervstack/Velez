@@ -112,6 +112,15 @@ app:
     timeout_second: 3
     retries: 12
 
+  liveness_probe:             # optional; readiness_probe uses the same shape
+    type: http                # http | exec | tcp
+    http_target: {path: /, expected_status: 200}
+    # exec_target: {command: "check-health"}
+    # tcp_target: {port: 80}
+    interval_second: 5
+    timeout_second: 3
+    retries: 12
+
   restart: unless_stopped     # unless_stopped | no | always | on_failure
   restart_failure_count: 5    # on_failure only
 
@@ -325,6 +334,8 @@ deploy time, not before.
 | `app.env` | `env` |
 | `app.labels` | `labels` |
 | `app.healthcheck` | `healthcheck` |
+| `app.liveness_probe` | `liveness_probe` |
+| `app.readiness_probe` | `readiness_probe` |
 | `app.restart`, `app.restart_failure_count` | `restart` |
 | `app.auto_upgrade` | `auto_upgrade` |
 | `app.box` / `app.resources` | `hardware` (`cpu`, `ram_mb`, `memory_swap_mb`) |

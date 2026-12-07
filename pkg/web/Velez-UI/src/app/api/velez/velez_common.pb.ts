@@ -7,6 +7,15 @@
 
 import * as GoogleProtobufTimestamp from "./google/protobuf/timestamp.pb";
 
+type Absent<T, K extends keyof T> = { [k in Exclude<keyof T, K>]?: undefined };
+
+type OneOf<T> =
+  | { [k in keyof T]?: undefined }
+  | (keyof T extends infer K
+      ? K extends string & keyof T
+        ? { [k in K]: T[K] } & Absent<T, K>
+        : never
+      : never);
 
 export enum BindPropagation {
   BIND_PROPAGATION_UNSPECIFIED = "BIND_PROPAGATION_UNSPECIFIED",
@@ -50,6 +59,12 @@ export enum NodeStatus {
   NodeStatus_Degraded = "NodeStatus_Degraded",
 }
 
+export enum ProbeType {
+  HTTP = "HTTP",
+  EXEC = "EXEC",
+  TCP = "TCP",
+}
+
 export enum PortProtocol {
   unknown = "unknown",
   tcp = "tcp",
@@ -74,6 +89,33 @@ export enum ProvisioningTaskStatus {
   DONE = "DONE",
   FAILED = "FAILED",
 }
+
+export type ProbeHttpTarget = {
+  path?: string;
+  expectedStatus?: number;
+};
+
+export type ProbeExecTarget = {
+  command?: string;
+};
+
+export type ProbeTcpTarget = {
+  port?: number;
+};
+
+type BaseProbe = {
+  type?: ProbeType;
+  intervalSecond?: number;
+  timeoutSecond?: number;
+  retries?: number;
+};
+
+export type Probe = BaseProbe &
+  OneOf<{
+    httpTarget: ProbeHttpTarget;
+    execTarget: ProbeExecTarget;
+    tcpTarget: ProbeTcpTarget;
+  }>;
 
 export type SearchImageItem = {
   name?: string;

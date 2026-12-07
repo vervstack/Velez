@@ -390,9 +390,11 @@ func (j *captureOldContainerJob) Do(ctx context.Context) error {
 	}
 
 	req := &velez_api.CreateSmerd_Request{
-		Name:        cont.GetName(),
-		ImageName:   j.upgradeReq.GetUpgradeRequest().GetImage(),
-		Environment: environment,
+		Name:           cont.GetName(),
+		ImageName:      j.upgradeReq.GetUpgradeRequest().GetImage(),
+		Environment:    environment,
+		LivenessProbe:  j.upgradeReq.GetUpgradeRequest().GetLivenessProbe(),
+		ReadinessProbe: j.upgradeReq.GetUpgradeRequest().GetReadinessProbe(),
 		Settings: &velez_api.Container_Settings{
 			Ports:   cont.GetPorts(),
 			Network: fromContainerNetwork(cont),

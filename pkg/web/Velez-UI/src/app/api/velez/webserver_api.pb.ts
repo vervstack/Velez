@@ -92,6 +92,8 @@ export type OnboardWebServerRequest = {
   name?: string;
   environment?: string;
   restartNow?: boolean;
+  livenessProbe?: VelezApiVelezCommon.Probe;
+  readinessProbe?: VelezApiVelezCommon.Probe;
 };
 
 export type OnboardWebServerResponse = {

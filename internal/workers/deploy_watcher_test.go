@@ -810,3 +810,14 @@ func Test_UpgradeLabelChanges_Cases(t *testing.T) {
 		})
 	}
 }
+
+func Test_EqualPorts(t *testing.T) {
+	host := uint32(18080)
+	changedHost := uint32(18081)
+	first := &velez_api.Port{ServicePortNumber: 80, Protocol: velez_api.Port_tcp, ExposedTo: &host}
+	same := &velez_api.Port{ServicePortNumber: 80, Protocol: velez_api.Port_tcp, ExposedTo: &host}
+	changed := &velez_api.Port{ServicePortNumber: 80, Protocol: velez_api.Port_tcp, ExposedTo: &changedHost}
+
+	require.True(t, equalPorts(first, same))
+	require.False(t, equalPorts(first, changed))
+}

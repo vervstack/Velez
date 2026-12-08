@@ -616,8 +616,9 @@ func fromContainerNetwork(cont *velez_api.Smerd) []*velez_api.NetworkBind {
 type prepareUpgradeImageJob struct {
 	runtimes container_runtime.RuntimeResolver
 
-	upgradeReq upgradeRequestAccessor
-	ctx        imageMetaAccessor
+	upgradeReq   upgradeRequestAccessor
+	ctx          imageMetaAccessor
+	imageEnvKeys *[]string
 }
 
 func (j *prepareUpgradeImageJob) Do(ctx context.Context) error {
@@ -635,6 +636,17 @@ func (j *prepareUpgradeImageJob) Do(ctx context.Context) error {
 
 	if imageInfo.Config != nil {
 		imageLabels = imageInfo.Config.Labels
+		if j.imageEnvKeys != nil {
+			keys := make([]string, 0, len(imageInfo.Config.Env))
+			for _, entry := range imageInfo.Config.Env {
+				key, _, _ := strings.Cut(entry, "=")
+				if key != "" {
+					keys = append(keys, key)
+				}
+			}
+
+			*j.imageEnvKeys = keys
+		}
 	}
 
 	j.ctx.SetImageLabels(imageLabels)
@@ -907,6 +919,8 @@ type renamingCreateContainerJob struct {
 	newName               func(current string) string
 	preserveOnRollback    *bool
 	preserveMemberNetwork bool
+	imageEnvKeys          *[]string
+	isEnvManaged          *bool
 }
 
 func (j *renamingCreateContainerJob) Do(ctx context.Context) error {
@@ -920,6 +934,8 @@ func (j *renamingCreateContainerJob) Do(ctx context.Context) error {
 		ctx:                   j.ctx,
 		runtimes:              j.runtimes,
 		preserveMemberNetwork: j.preserveMemberNetwork,
+		imageEnvKeys:          j.imageEnvKeys,
+		isEnvManaged:          j.isEnvManaged,
 	}
 
 	return inner.Do(ctx)

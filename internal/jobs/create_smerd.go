@@ -715,6 +715,8 @@ func (j *subscribeSmerdConfigChangesJob) Do(_ context.Context) error {
 }
 
 type createContainerJob struct {
+	imageEnvKeys          *[]string
+	isEnvManaged          *bool
 	preserveMemberNetwork bool
 	nodeClients           node_clients.NodeClients
 
@@ -756,6 +758,8 @@ func (j *createContainerJob) Do(ctx context.Context) error {
 		Labels:       containerLabels,
 		ExposedPorts: parser.ToExposedPorts(portBindings),
 	}
+
+	j.removeUndesiredImageEnv(cfg, req.GetEnv())
 
 	mounts := parser.FromVolume(req.GetSettings())
 
@@ -914,6 +918,18 @@ func (j *createContainerJob) Rollback(ctx context.Context) error {
 	}
 
 	return nil
+}
+
+func (j *createContainerJob) removeUndesiredImageEnv(cfg *container.Config, desired map[string]string) {
+	if j.isEnvManaged == nil || !*j.isEnvManaged || j.imageEnvKeys == nil {
+		return
+	}
+
+	for _, key := range *j.imageEnvKeys {
+		if _, isDesired := desired[key]; !isDesired {
+			cfg.Env = append(cfg.Env, key)
+		}
+	}
 }
 
 func (j *createContainerJob) oldMemberNetworkMode(

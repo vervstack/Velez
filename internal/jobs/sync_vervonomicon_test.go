@@ -3,17 +3,22 @@ package jobs
 import (
 	"context"
 	"encoding/json"
+	"fmt"
+	"net"
 	"path/filepath"
 	"testing"
 	"time"
 
 	"github.com/docker/docker/api/types/container"
+	"github.com/google/uuid"
 
 	"github.com/stretchr/testify/require"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
+	"go.vervstack.ru/Velez/internal/clients/node_clients/ports"
 	"go.vervstack.ru/Velez/internal/config"
+	verv "go.vervstack.ru/Velez/internal/domain/vervonomicon"
 	"go.vervstack.ru/Velez/internal/service/service_manager/vervonomicon"
 	"go.vervstack.ru/Velez/internal/storage"
 	"go.vervstack.ru/Velez/internal/storage/environments"
@@ -112,8 +117,8 @@ func Test_SyncVervonomicon_RealContainer(t *testing.T) {
 
 	store := storage.NewStorageContainer(local_storage.New(nil, nil, cfg))
 	files := map[string][]byte{
-		"vervonomicon.yaml": []byte("version: '1'\nservice:\n  name: " + name + "\n"),
-		"deployment.yaml":   []byte("app:\n  image: " + test_helper.HelloWorldAppImage + "\n"),
+		testSyncIndexFile:      []byte("version: '1'\nservice:\n  name: " + name + "\n"),
+		testSyncDeploymentFile: []byte("app:\n  image: " + test_helper.HelloWorldAppImage + "\n"),
 	}
 
 	err = store.Vervonomicons().Put(t.Context(), name, files)
@@ -141,6 +146,9 @@ func Test_SyncVervonomicon_RealContainer(t *testing.T) {
 	latest, err := engine.Latest(t.Context(), name, SyncVervonomiconAction)
 	require.NoError(t, err)
 	require.Equal(t, tasks_queries.VelezTaskStatusDONE, latest.V.Status)
+
+	files, err = store.Vervonomicons().Get(t.Context(), name)
+	require.NoError(t, err)
 
 	files, err = vervonomicon.WithImage(files, environments.DefaultEnvironmentName, "bad image name")
 	require.NoError(t, err)
@@ -233,8 +241,8 @@ func Test_SyncUpgrade_PreservesSharedNetworkNamespace(t *testing.T) {
 
 	store := storage.NewStorageContainer(local_storage.New(nil, nil, cfg))
 	files := map[string][]byte{
-		"vervonomicon.yaml": []byte("version: '1'\nservice:\n  name: " + hostName + "\n"),
-		"deployment.yaml":   []byte("app:\n  image: another-image\n"),
+		testSyncIndexFile:      []byte("version: '1'\nservice:\n  name: " + hostName + "\n"),
+		testSyncDeploymentFile: []byte("app:\n  image: another-image\n"),
 	}
 
 	err = store.Vervonomicons().Put(t.Context(), hostName, files)
@@ -248,4 +256,224 @@ func Test_SyncUpgrade_PreservesSharedNetworkNamespace(t *testing.T) {
 
 	err = diff.Do(t.Context())
 	require.ErrorIs(t, err, errSyncNetworkHost)
+}
+
+func Test_SyncVervonomicon_EnvDiffRecreates(t *testing.T) {
+	t.Parallel()
+
+	containerService, runtimes, cli := newRealUpgradeFixture(t, environments.DefaultEnvironmentName)
+	test_helper.EnsurePulled(t, cli, test_helper.HelloWorldAppImage)
+
+	runtime, err := runtimes.Runtime(t.Context(), environments.DefaultEnvironmentName)
+	require.NoError(t, err)
+
+	name := "syncenv_" + uuid.NewString()[:8]
+	createReq := container_runtime.ContainerCreateRequest{
+		Config: &container_runtime.ContainerConfig{Config: &container.Config{
+			Image: test_helper.HelloWorldAppImage, Env: []string{"SLICE4_ENV=old"},
+		}},
+		HostConfig: &container_runtime.HostConfig{HostConfig: &container.HostConfig{}}, ContainerName: name,
+	}
+	created, err := runtime.ContainerCreate(t.Context(), createReq)
+	require.NoError(t, err)
+	t.Cleanup(func() {
+		test_helper.RemoveContainer(t, cli, name)
+		test_helper.RemoveContainer(t, cli, name+"_new")
+		test_helper.RemoveContainer(t, cli, name+"_old")
+	})
+
+	err = runtime.Start(t.Context(), created.ID)
+	require.NoError(t, err)
+
+	store := newSyncNetworksTestStorage(t)
+	files := map[string][]byte{
+		testSyncIndexFile: []byte("version: '1'\nservice:\n  name: " + name + "\n"),
+		testSyncDeploymentFile: []byte("app:\n  image: " + test_helper.HelloWorldAppImage +
+			"\nenv:\n  SLICE4_ENV:\n    value: new\n"),
+	}
+
+	err = store.Vervonomicons().Put(t.Context(), name, files)
+	require.NoError(t, err)
+
+	nodeClients := dockerOnlyNodeClients{docker: test_helper.NewRealDocker(t)}
+	upgrade := NewUpgradeSmerdHandler(nodeClients, containerService, nil, runtimes, nil)
+	registry := NewRegistry()
+	registry.Register(NewSyncVervonomiconHandler(store, runtimes, upgrade))
+
+	engine := NewEngine(store.Tasks(), store.Jobs())
+	worker := NewTaskWorker(store.Tasks(), store.Jobs(), registry, "sync-env-test", time.Second, 1)
+
+	t.Cleanup(func() { require.NoError(t, worker.Stop()) })
+
+	req := &velez_api.UpgradeSmerd_Request{Name: name, Environment: environments.DefaultEnvironmentName}
+	payload := &SyncVervonomiconPayload{
+		ServiceName: name, Upgrade: &velez_api.UpgradeSmerdTaskPayload{UpgradeRequest: req},
+	}
+	task, err := engine.Enqueue(t.Context(), name, SyncVervonomiconAction, payload)
+	require.NoError(t, err)
+
+	err = worker.run(t.Context(), task)
+	require.NoError(t, err)
+
+	info, found, err := runtime.Inspect(t.Context(), name)
+	require.NoError(t, err)
+	require.True(t, found)
+	require.NotEqual(t, created.ID, info.ID)
+	require.Contains(t, info.Config.Env, "SLICE4_ENV=new")
+
+	desiredEnv := map[string]verv.EnvEntry{"SLICE4_ENV": {Value: ptrString("new")}}
+	_, isChanged, err := planEnvSync(desiredEnv, info.Config.Env, nil)
+	require.NoError(t, err)
+	require.False(t, isChanged)
+
+	files[testSyncDeploymentFile] = []byte("app:\n  image: " + test_helper.HelloWorldAppImage +
+		"\nenv:\n  TOKEN:\n    verv_variable: missing\n")
+	err = store.Vervonomicons().Put(t.Context(), name, files)
+	require.NoError(t, err)
+
+	req = &velez_api.UpgradeSmerd_Request{Name: name, Environment: environments.DefaultEnvironmentName}
+	payload = &SyncVervonomiconPayload{ServiceName: name, Upgrade: &velez_api.UpgradeSmerdTaskPayload{UpgradeRequest: req}}
+	task, err = engine.Enqueue(t.Context(), name, SyncVervonomiconAction, payload)
+	require.NoError(t, err)
+
+	err = worker.run(t.Context(), task)
+	require.ErrorIs(t, err, errVervVariableMissing)
+
+	latest, err := engine.Latest(t.Context(), name, SyncVervonomiconAction)
+	require.NoError(t, err)
+	require.Equal(t, tasks_queries.VelezTaskStatusFAILED, latest.V.Status)
+
+	stored, err := store.Vervonomicons().Get(t.Context(), name)
+	require.NoError(t, err)
+	require.Equal(t, files, stored)
+}
+
+func ptrString(value string) *string { return &value }
+
+func Test_PrepareVervonomiconSync_StoresPublishedPorts(t *testing.T) {
+	t.Parallel()
+
+	_, runtimes, cli := newRealUpgradeFixture(t, environments.DefaultEnvironmentName)
+	test_helper.EnsurePulled(t, cli, test_helper.HelloWorldAppImage)
+
+	runtime, err := runtimes.Runtime(t.Context(), environments.DefaultEnvironmentName)
+	require.NoError(t, err)
+
+	name := "syncports_" + uuid.NewString()[:8]
+	createReq := container_runtime.ContainerCreateRequest{
+		Config:     &container_runtime.ContainerConfig{Config: &container.Config{Image: test_helper.HelloWorldAppImage}},
+		HostConfig: &container_runtime.HostConfig{HostConfig: &container.HostConfig{}}, ContainerName: name,
+	}
+	created, err := runtime.ContainerCreate(t.Context(), createReq)
+	require.NoError(t, err)
+	t.Cleanup(func() { test_helper.RemoveContainer(t, cli, created.ID) })
+
+	store := newSyncNetworksTestStorage(t)
+	files := map[string][]byte{
+		testSyncIndexFile:      []byte("version: '1'\nservice:\n  name: " + name + "\n"),
+		testSyncDeploymentFile: []byte("app:\n  image: " + test_helper.HelloWorldAppImage + "\n"),
+	}
+
+	err = store.Vervonomicons().Put(t.Context(), name, files)
+	require.NoError(t, err)
+
+	hostPort := uint32(18080)
+	port := &velez_api.Port{ServicePortNumber: 80, Protocol: velez_api.Port_tcp, ExposedTo: &hostPort}
+	req := &velez_api.UpgradeSmerd_Request{Name: name, Environment: environments.DefaultEnvironmentName}
+	upgrade := &velez_api.UpgradeSmerdTaskPayload{
+		UpgradeRequest: req, PortsOverride: &velez_api.UpgradeSmerdTaskPayload_PortsOverride{Ports: []*velez_api.Port{port}},
+	}
+	payload, err := PrepareVervonomiconSync(t.Context(), store, runtimes, upgrade, true, false)
+	require.NoError(t, err)
+	require.NotNil(t, payload)
+
+	files, err = store.Vervonomicons().Get(t.Context(), name)
+	require.NoError(t, err)
+
+	descriptor, err := vervonomicon.MergeEnvironment(files, environments.DefaultEnvironmentName)
+	require.NoError(t, err)
+	require.NotNil(t, descriptor.Deployment.Published)
+
+	want := []verv.PublishedPort{{Host: 18080, Container: 80, Proto: verv.ProtocolTcp}}
+	require.Equal(t, want, *descriptor.Deployment.Published)
+}
+
+func Test_SyncVervonomicon_PortDiffRecreates(t *testing.T) {
+	t.Parallel()
+
+	listenConfig := net.ListenConfig{}
+	listener, err := listenConfig.Listen(t.Context(), "tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+
+	address, ok := listener.Addr().(*net.TCPAddr)
+	require.True(t, ok)
+
+	hostPort := address.Port
+
+	require.NoError(t, listener.Close())
+
+	containerService, runtimes, cli := newRealUpgradeFixture(t, environments.DefaultEnvironmentName)
+	test_helper.EnsurePulled(t, cli, test_helper.HelloWorldAppImage)
+
+	runtime, err := runtimes.Runtime(t.Context(), environments.DefaultEnvironmentName)
+	require.NoError(t, err)
+
+	name := "syncports_" + uuid.NewString()[:8]
+	createReq := container_runtime.ContainerCreateRequest{
+		Config:     &container_runtime.ContainerConfig{Config: &container.Config{Image: test_helper.HelloWorldAppImage}},
+		HostConfig: &container_runtime.HostConfig{HostConfig: &container.HostConfig{}}, ContainerName: name,
+	}
+	created, err := runtime.ContainerCreate(t.Context(), createReq)
+	require.NoError(t, err)
+	t.Cleanup(func() {
+		test_helper.RemoveContainer(t, cli, name)
+		test_helper.RemoveContainer(t, cli, name+"_new")
+		test_helper.RemoveContainer(t, cli, name+"_old")
+	})
+
+	err = runtime.Start(t.Context(), created.ID)
+	require.NoError(t, err)
+
+	store := newSyncNetworksTestStorage(t)
+	deployment := fmt.Sprintf("app:\n  image: %s\npublished:\n  - host: %d\n    container: 18080\n    proto: tcp\n",
+		test_helper.HelloWorldAppImage, hostPort)
+	files := map[string][]byte{
+		testSyncIndexFile:      []byte("version: '1'\nservice:\n  name: " + name + "\n"),
+		testSyncDeploymentFile: []byte(deployment),
+	}
+
+	err = store.Vervonomicons().Put(t.Context(), name, files)
+	require.NoError(t, err)
+
+	portManager := ports.NewPortManager([]int{hostPort}, nil)
+	nodeClients := dockerOnlyNodeClients{docker: test_helper.NewRealDocker(t), portManager: portManager}
+	upgrade := NewUpgradeSmerdHandler(nodeClients, containerService, nil, runtimes, nil)
+	registry := NewRegistry()
+	registry.Register(NewSyncVervonomiconHandler(store, runtimes, upgrade))
+
+	engine := NewEngine(store.Tasks(), store.Jobs())
+	worker := NewTaskWorker(store.Tasks(), store.Jobs(), registry, "sync-ports-test", time.Second, 1)
+
+	t.Cleanup(func() { require.NoError(t, worker.Stop()) })
+
+	req := &velez_api.UpgradeSmerd_Request{Name: name, Environment: environments.DefaultEnvironmentName}
+	payload := &SyncVervonomiconPayload{
+		ServiceName: name, Upgrade: &velez_api.UpgradeSmerdTaskPayload{UpgradeRequest: req},
+	}
+	task, err := engine.Enqueue(t.Context(), name, SyncVervonomiconAction, payload)
+	require.NoError(t, err)
+
+	err = worker.run(t.Context(), task)
+	require.NoError(t, err)
+
+	info, found, err := runtime.Inspect(t.Context(), name)
+	require.NoError(t, err)
+	require.True(t, found)
+	require.NotEqual(t, created.ID, info.ID)
+
+	published, err := vervonomicon.PublishedPortsFromInspect(info)
+	require.NoError(t, err)
+
+	want := []verv.PublishedPort{{Host: hostPort, Container: 18080, Proto: verv.ProtocolTcp}}
+	require.Equal(t, want, published)
 }

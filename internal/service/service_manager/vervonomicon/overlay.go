@@ -68,6 +68,27 @@ func mergeFiles(files map[string][]byte, environment string) (map[string][]byte,
 	merged := make(map[string][]byte, len(base)+len(overlay))
 	maps.Copy(merged, base)
 
+	indexBytes := base[indexFileName]
+	if indexOverlay, ok := overlay[indexFileName]; ok {
+		var err error
+
+		indexBytes, err = mergeFileContent(indexFileName, indexBytes, indexOverlay, false)
+		if err != nil {
+			return nil, rerrors.Wrap(err)
+		}
+	}
+
+	var index verv.Index
+
+	if len(indexBytes) > 0 {
+		err := yaml.Unmarshal(indexBytes, &index)
+		if err != nil {
+			return nil, rerrors.Wrap(err, "error parsing vervonomicon index")
+		}
+	}
+
+	deploymentFile := resolvePath(index.Deployment, defaultDeploymentFile)
+
 	for name, overlayContent := range overlay {
 		baseContent, hasBase := base[name]
 		if !hasBase {
@@ -76,7 +97,7 @@ func mergeFiles(files map[string][]byte, environment string) (map[string][]byte,
 			continue
 		}
 
-		mergedContent, err := mergeFileContent(name, baseContent, overlayContent)
+		mergedContent, err := mergeFileContent(name, baseContent, overlayContent, name == deploymentFile)
 		if err != nil {
 			return nil, rerrors.Wrap(err)
 		}
@@ -101,7 +122,7 @@ func splitTopDir(name string) (dir, rest string) {
 // mergeFileContent merges one overlaid file. Non-YAML files (*.conf and
 // anything else) are replaced wholesale, verbatim - never merged line by
 // line, and never round-tripped through a YAML encoder.
-func mergeFileContent(name string, base, overlay []byte) ([]byte, error) {
+func mergeFileContent(name string, base, overlay []byte, isDeployment bool) ([]byte, error) {
 	if !isYamlFile(name) {
 		return overlay, nil
 	}
@@ -127,7 +148,51 @@ func mergeFileContent(name string, base, overlay []byte) ([]byte, error) {
 		return nil, rerrors.Wrap(err, "error marshalling merged yaml for "+name)
 	}
 
+	if isDeployment {
+		mergedBytes, err = replaceOverlayEnv(mergedBytes, overlay)
+		if err != nil {
+			return nil, rerrors.Wrap(err)
+		}
+	}
+
 	return mergedBytes, nil
+}
+
+func replaceOverlayEnv(merged, overlay []byte) ([]byte, error) {
+	var mergedNode, overlayNode yaml.Node
+
+	err := yaml.Unmarshal(merged, &mergedNode)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	err = yaml.Unmarshal(overlay, &overlayNode)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	if len(mergedNode.Content) == 0 || len(overlayNode.Content) == 0 {
+		return merged, nil
+	}
+
+	env := yamlMappingValue(overlayNode.Content[0], "env")
+	if env == nil {
+		return merged, nil
+	}
+
+	target := yamlMappingValue(mergedNode.Content[0], "env")
+	if target == nil {
+		return merged, nil
+	}
+
+	*target = *env
+
+	result, err := yaml.Marshal(&mergedNode)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	return result, nil
 }
 
 func isYamlFile(name string) bool {

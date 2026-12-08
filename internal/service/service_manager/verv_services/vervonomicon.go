@@ -3,8 +3,10 @@ package verv_services
 import (
 	"context"
 	"errors"
+	"fmt"
 
 	"github.com/docker/docker/api/types/container"
+	"go.redsock.ru/evon"
 
 	"go.redsock.ru/rerrors"
 
@@ -120,6 +122,7 @@ func selectPrimaryServiceContainer(
 	if err != nil {
 		return nil, rerrors.Wrap(err)
 	}
+
 	return selected, nil
 }
 
@@ -173,11 +176,32 @@ func (v *VervServicesServiceImpl) BuildVervonomicon(
 		return domain.VervonomiconResult{}, rerrors.Wrap(err, "error inspecting service container")
 	}
 
-	if !found {
+	if !found || info.Config == nil {
 		return domain.VervonomiconResult{}, rerrors.New("container %q not found", containerId)
 	}
 
-	files, err := vervonomicon.BuildFromInspect(req.ServiceName, info)
+	configName := vervonomicon.MatreshkaConfigName(req.ServiceName, info.Config.Image, info.Config.Labels)
+	meta := domain.ConfigMeta{Name: configName}
+
+	root, err := v.configService.GetEnvFromApi(ctx, meta)
+	if err != nil {
+		return domain.VervonomiconResult{}, rerrors.Wrap(err, "error reading matreshka variables")
+	}
+
+	variables := make(map[string]string)
+
+	if root != nil {
+		nodes := evon.NodeStorage{}
+		nodes.AddNode(root)
+
+		for _, node := range nodes {
+			if node.Value != nil {
+				variables[node.Name] = fmt.Sprint(node.Value)
+			}
+		}
+	}
+
+	files, err := vervonomicon.BuildFromInspect(req.ServiceName, info, variables)
 	if err != nil {
 		return domain.VervonomiconResult{}, rerrors.Wrap(err, "error generating vervonomicon")
 	}

@@ -15,6 +15,7 @@ import (
 	"github.com/sqlc-dev/pqtype"
 	"go.redsock.ru/rerrors"
 	"golang.org/x/sync/errgroup"
+	"google.golang.org/protobuf/proto"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/clients/cluster_clients"
@@ -466,6 +467,12 @@ func (d *deployWatcher) upgrade(ctx context.Context, dep domain.Deployment) erro
 	var taskContext jobs.TaskContext = initialContext
 
 	if d.vervonomicons != nil {
+		if !slices.EqualFunc(appliedReq.GetSettings().GetPorts(), smerdReq.GetSettings().GetPorts(), equalPorts) {
+			initialContext.PortsOverride = &velez_api.UpgradeSmerdTaskPayload_PortsOverride{
+				Ports: smerdReq.GetSettings().GetPorts(),
+			}
+		}
+
 		syncPayload, prepareErr := jobs.PrepareVervonomiconSync(ctx, d.vervonomicons, d.runtimes, initialContext, true, true)
 		if prepareErr != nil {
 			return rerrors.Wrap(prepareErr)
@@ -474,6 +481,8 @@ func (d *deployWatcher) upgrade(ctx context.Context, dep domain.Deployment) erro
 		if syncPayload != nil {
 			action = jobs.SyncVervonomiconAction
 			taskContext = syncPayload
+		} else {
+			initialContext.PortsOverride = nil
 		}
 	}
 
@@ -490,6 +499,10 @@ func (d *deployWatcher) upgrade(ctx context.Context, dep domain.Deployment) erro
 	}
 
 	return nil
+}
+
+func equalPorts(a, b *velez_api.Port) bool {
+	return proto.Equal(a, b)
 }
 
 // appliedRequest is the specification of the service's applied (RUNNING,

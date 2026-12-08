@@ -1,6 +1,7 @@
 package vervonomicon
 
 import (
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -10,8 +11,24 @@ import (
 	"go.redsock.ru/rerrors"
 	"gopkg.in/yaml.v3"
 
+	"go.vervstack.ru/Velez/internal/domain/labels"
 	verv "go.vervstack.ru/Velez/internal/domain/vervonomicon"
 )
+
+func MatreshkaConfigName(serviceName, image string, imageLabels map[string]string) string {
+	prefix := ""
+	if imageLabels[labels.MatreshkaConfigLabel] == strconv.FormatBool(true) {
+		prefix = "verv"
+	} else if strings.Contains(image, "postgres") {
+		prefix = "pg"
+	}
+
+	if prefix != "" && !strings.HasPrefix(serviceName, prefix) {
+		return prefix + "_" + serviceName
+	}
+
+	return serviceName
+}
 
 const (
 	defaultBridgeNetworkName = "bridge"
@@ -19,7 +36,13 @@ const (
 	noneNetworkName          = "none"
 )
 
-func BuildFromInspect(serviceName string, info container.InspectResponse) (map[string][]byte, error) {
+var errUnrepresentablePortBinding = rerrors.New(
+	"published port binding cannot be represented without losing host address or duplicate bindings",
+)
+
+func BuildFromInspect(
+	serviceName string, info container.InspectResponse, variables ...map[string]string,
+) (map[string][]byte, error) {
 	if info.Config == nil {
 		return nil, rerrors.New("container inspect has no config")
 	}
@@ -27,11 +50,23 @@ func BuildFromInspect(serviceName string, info container.InspectResponse) (map[s
 	index := verv.Index{Version: recognisedMajorVersion, Service: verv.Service{Name: serviceName}}
 	app := verv.App{Image: info.Config.Image, Env: inspectEnvKeys(info.Config.Env)}
 
+	published, err := PublishedPortsFromInspect(info)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
 	if info.NetworkSettings != nil {
 		app.Ports = inspectPublishedPorts(info.NetworkSettings.Ports)
 	}
 
-	deployment := verv.Deployment{App: app, Networks: NetworksFromInspect(info)}
+	var knownVariables map[string]string
+
+	if len(variables) > 0 {
+		knownVariables = variables[0]
+	}
+
+	env := EnvFromInspect(info.Config.Env, knownVariables)
+	deployment := verv.Deployment{App: app, Networks: NetworksFromInspect(info), Env: &env, Published: &published}
 
 	indexYaml, err := yaml.Marshal(index)
 	if err != nil {
@@ -44,6 +79,88 @@ func BuildFromInspect(serviceName string, info container.InspectResponse) (map[s
 	}
 
 	return map[string][]byte{indexFileName: indexYaml, defaultDeploymentFile: deploymentYaml}, nil
+}
+
+func PublishedPortsFromInspect(info container.InspectResponse) ([]verv.PublishedPort, error) {
+	err := validateConfiguredPortBindings(info)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	published := make([]verv.PublishedPort, 0)
+	if info.NetworkSettings == nil {
+		return published, nil
+	}
+
+	for _, bindings := range info.NetworkSettings.Ports {
+		for _, binding := range bindings {
+			if binding.HostIP != "" && binding.HostIP != placeholderHostAllZeros {
+				return nil, rerrors.Wrap(errUnrepresentablePortBinding)
+			}
+		}
+	}
+
+	ports := inspectPublishedPorts(info.NetworkSettings.Ports)
+	seen := make(map[string]int)
+
+	for _, port := range ports {
+		key := strconv.Itoa(port.Port) + "/" + string(port.Protocol)
+		if host, ok := seen[key]; ok && host != port.ExposeTo {
+			return nil, rerrors.Wrap(errUnrepresentablePortBinding)
+		}
+
+		seen[key] = port.ExposeTo
+
+		entry := verv.PublishedPort{Host: port.ExposeTo, Container: port.Port, Proto: port.Protocol}
+
+		if !slices.Contains(published, entry) {
+			published = append(published, entry)
+		}
+	}
+
+	return published, nil
+}
+
+func validateConfiguredPortBindings(info container.InspectResponse) error {
+	if info.ContainerJSONBase != nil && info.HostConfig != nil {
+		for port, bindings := range info.HostConfig.PortBindings {
+			if port.Proto() != "tcp" && port.Proto() != "udp" {
+				return rerrors.Wrap(errUnrepresentablePortBinding)
+			}
+
+			if len(bindings) > 1 {
+				return rerrors.Wrap(errUnrepresentablePortBinding)
+			}
+
+			for _, binding := range bindings {
+				if binding.HostIP != "" && binding.HostIP != placeholderHostAllZeros {
+					return rerrors.Wrap(errUnrepresentablePortBinding)
+				}
+			}
+		}
+	}
+
+	return nil
+}
+
+func EnvFromInspect(env []string, variables map[string]string) map[string]verv.EnvEntry {
+	result := make(map[string]verv.EnvEntry, len(env))
+	for _, pair := range env {
+		key, value, isSet := strings.Cut(pair, "=")
+		if key == "" || !isSet {
+			continue
+		}
+
+		if _, ok := variables[key]; ok {
+			name := key
+
+			result[key] = verv.EnvEntry{VervVariable: &name}
+		} else {
+			result[key] = verv.EnvEntry{Value: &value}
+		}
+	}
+
+	return result
 }
 
 // NetworksFromInspect captures the container's user-defined docker networks

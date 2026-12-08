@@ -27,11 +27,25 @@ const (
 type Deployment struct {
 	App App `yaml:"app"`
 
+	Env       *map[string]EnvEntry `yaml:"env,omitempty"`
+	Published *[]PublishedPort     `yaml:"published,omitempty"`
+
 	// Networks - desired network attachments, reconciled both ways by
 	// sync_vervonomicon. A missing key (nil) means the descriptor predates
 	// network tracking and sync leaves attachments untouched; an explicit
 	// empty list means no user-defined networks are desired.
 	Networks []Network `yaml:"networks"`
+}
+
+type EnvEntry struct {
+	Value        *string `yaml:"value,omitempty"`
+	VervVariable *string `yaml:"verv_variable,omitempty"`
+}
+
+type PublishedPort struct {
+	Host      int      `yaml:"host"`
+	Container int      `yaml:"container"`
+	Proto     Protocol `yaml:"proto"`
 }
 
 // Network is one desired network attachment of the app container. Type

@@ -37,7 +37,8 @@ func (p staticEnvironmentsProvider) Environments() storage.EnvironmentsStorage {
 // internal/service/service_manager/container_manager/service.go's New), so
 // the other four methods returning nil/zero values is safe here.
 type dockerOnlyNodeClients struct {
-	docker node_clients.Docker
+	docker      node_clients.Docker
+	portManager node_clients.PortManager
 }
 
 func (n dockerOnlyNodeClients) Docker() node_clients.Docker {
@@ -45,7 +46,7 @@ func (n dockerOnlyNodeClients) Docker() node_clients.Docker {
 }
 
 func (n dockerOnlyNodeClients) PortManager() node_clients.PortManager {
-	return nil
+	return n.portManager
 }
 
 func (n dockerOnlyNodeClients) PortManagerContainer() *ports.Container {

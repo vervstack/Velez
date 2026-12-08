@@ -362,15 +362,16 @@ func (h *registerContainerHandler) buildStandardRegistrationJobs(
 		Job: &unlessRootRegistered{
 			group: payload,
 			inner: &recreateWithLabelsJob{
-				jobsEngine: h.jobsEngine,
-				runtimes:   h.runtimes,
-				secrets:    h.secrets,
-				req:        payload,
-				root:       payload,
-				container:  payload,
-				runner:     runner,
-				registry:   registry,
-				isCluster:  h.dataStorage.IsStatefull(),
+				jobsEngine:    h.jobsEngine,
+				vervonomicons: h.dataStorage,
+				runtimes:      h.runtimes,
+				secrets:       h.secrets,
+				req:           payload,
+				root:          payload,
+				container:     payload,
+				runner:        runner,
+				registry:      registry,
+				isCluster:     h.dataStorage.IsStatefull(),
 			},
 		},
 	}
@@ -941,9 +942,10 @@ func insertAndLinkObservedContainer(
 // recreateWithLabelsJob relies on upgrade_smerd's blue-green swap to
 // recreate the container with the service labels.
 type recreateWithLabelsJob struct {
-	jobsEngine Engine
-	runtimes   container_runtime.RuntimeResolver
-	secrets    secrets.Store
+	jobsEngine    Engine
+	vervonomicons VervonomiconProvider
+	runtimes      container_runtime.RuntimeResolver
+	secrets       secrets.Store
 
 	req       registerRecreateAccessor
 	root      registerRootAccessor
@@ -1055,7 +1057,23 @@ func (j *recreateWithLabelsJob) upgradeAndWait(
 	// container's plain upgrade id would dedupe onto an earlier upgrade task.
 	entityId := SmerdEntityID(j.req.GetEnvironment(), containerName) + "/" + RegisterContainerAction
 
-	_, err := j.jobsEngine.Enqueue(ctx, entityId, UpgradeSmerdAction, payload)
+	action := UpgradeSmerdAction
+
+	var taskCtx TaskContext = payload
+
+	if j.vervonomicons != nil {
+		syncPayload, err := PrepareVervonomiconSync(ctx, j.vervonomicons, j.runtimes, payload, true, true)
+		if err != nil {
+			return rerrors.Wrap(err)
+		}
+
+		if syncPayload != nil {
+			action = SyncVervonomiconAction
+			taskCtx = syncPayload
+		}
+	}
+
+	_, err := j.jobsEngine.Enqueue(ctx, entityId, action, taskCtx)
 	if err != nil {
 		return rerrors.Wrap(err, "error enqueuing upgrade_smerd task")
 	}
@@ -1065,7 +1083,7 @@ func (j *recreateWithLabelsJob) upgradeAndWait(
 
 	var finalTask tasks_queries.VelezTask
 
-	for task := range j.jobsEngine.Watch(watchCtx, entityId, UpgradeSmerdAction) {
+	for task := range j.jobsEngine.Watch(watchCtx, entityId, action) {
 		finalTask = task
 	}
 

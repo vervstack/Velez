@@ -39,6 +39,17 @@ vervonomicon, затем применяется к контейнерам.
 5. Зависимости из vervonomicon → граф и Resources; удаление прямых записей в
    `service_dependencies` вне vervonomicon-пути.
 
+## Решения по схеме (квиз 2026-12-08)
+
+- Сети: список в deployment (`networks: [{name, aliases}]`); attach/detach переписывает список,
+  sync сводит docker network connect. Отдельно учесть представление VCN (tailscale-based)
+  подключения — не просто docker-сеть.
+- Sidecar'ы и владение namespace: deployments остаются списком контейнеров; корневое поле
+  помечает контейнер — сетевой хост (network namespace host). Члены группы — с network mode
+  `container:<host>`. Recreate-логика читает владение отсюда (см. docs/product-rules/service-updates.md).
+- Env: поля oneof — `value` (plain) или `verv_variable` (ссылка на значение matreshka),
+  по образцу helm. Секреты — только через verv_variable.
+
 ## Проверка
 
 - Слайс 1: e2e — build vervonomicon для онбордженного контейнера без `.verv/`, дескриптор

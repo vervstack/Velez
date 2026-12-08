@@ -9,28 +9,44 @@ import (
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/clients/cluster_clients"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
+	verv "go.vervstack.ru/Velez/internal/domain/vervonomicon"
+	"go.vervstack.ru/Velez/internal/jobs"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
+	"go.vervstack.ru/Velez/internal/storage/postgres/generated/tasks_queries"
 )
 
 type ClusterModeProbe interface {
 	IsClusterMode() bool
 }
 
+// TaskEnqueuer is the slice of the jobs engine ConnectContainer and
+// DisconnectContainer need to hand network changes of vervonomicon-backed
+// services over to sync_vervonomicon.
+type TaskEnqueuer interface {
+	Enqueue(ctx context.Context, entityID, action string, initialContext any) (tasks_queries.VelezTask, error)
+}
+
 type NetworkServiceImpl struct {
-	runtimes    container_runtime.RuntimeResolver
-	vcn         cluster_clients.VervClosedNetworkClient
-	clusterMode ClusterModeProbe
+	runtimes      container_runtime.RuntimeResolver
+	vcn           cluster_clients.VervClosedNetworkClient
+	clusterMode   ClusterModeProbe
+	vervonomicons jobs.VervonomiconProvider
+	jobsEngine    TaskEnqueuer
 }
 
 func New(
 	runtimes container_runtime.RuntimeResolver,
 	vcn cluster_clients.VervClosedNetworkClient,
 	clusterMode ClusterModeProbe,
+	vervonomicons jobs.VervonomiconProvider,
+	jobsEngine TaskEnqueuer,
 ) *NetworkServiceImpl {
 	return &NetworkServiceImpl{
-		runtimes:    runtimes,
-		vcn:         vcn,
-		clusterMode: clusterMode,
+		runtimes:      runtimes,
+		vcn:           vcn,
+		clusterMode:   clusterMode,
+		vervonomicons: vervonomicons,
+		jobsEngine:    jobsEngine,
 	}
 }
 
@@ -158,6 +174,20 @@ func (m *NetworkServiceImpl) ConnectContainer(
 		return nil, rerrors.Wrap(err, "error resolving environment")
 	}
 
+	entry, err := m.dockerNetworkEntry(ctx, runtime, req.GetNetworkId(), req.GetAliases())
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	handled, err := m.syncThroughVervonomicon(ctx, req.GetEnvironment(), containerName, entry, true)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	if handled {
+		return &velez_api.ConnectContainer_Response{}, nil
+	}
+
 	attachReq := container_runtime.AttachContainerRequest{
 		ContainerID: containerName,
 		NetworkId:   req.GetNetworkId(),
@@ -185,10 +215,66 @@ func (m *NetworkServiceImpl) DisconnectContainer(
 		return nil, rerrors.Wrap(err, "error resolving environment")
 	}
 
+	entry, err := m.dockerNetworkEntry(ctx, runtime, req.GetNetworkId(), nil)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	handled, err := m.syncThroughVervonomicon(ctx, req.GetEnvironment(), containerName, entry, false)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	if handled {
+		return &velez_api.DisconnectContainer_Response{}, nil
+	}
+
 	err = runtime.DetachContainer(ctx, containerName, req.GetNetworkId())
 	if err != nil {
 		return nil, rerrors.Wrap(err, "error disconnecting container")
 	}
 
 	return &velez_api.DisconnectContainer_Response{}, nil
+}
+
+// dockerNetworkEntry resolves the requested network id to the logical network
+// name the vervonomicon records.
+func (m *NetworkServiceImpl) dockerNetworkEntry(
+	ctx context.Context, runtime container_runtime.ContainerRuntime, networkId string, aliases []string,
+) (verv.Network, error) {
+	info, err := runtime.InspectNetwork(ctx, networkId)
+	if err != nil {
+		return verv.Network{}, rerrors.Wrap(err, "error inspecting network")
+	}
+
+	return verv.Network{Type: verv.NetworkTypeDocker, Name: info.Name, Aliases: aliases}, nil
+}
+
+// syncThroughVervonomicon routes a network change of a vervonomicon-backed
+// service through the stored descriptor: the networks list is updated first,
+// then sync_vervonomicon applies it. false means the container has no stored
+// vervonomicon and the caller must use the direct docker path.
+func (m *NetworkServiceImpl) syncThroughVervonomicon(
+	ctx context.Context, environment, containerName string, entry verv.Network, isAttach bool,
+) (bool, error) {
+	if m.vervonomicons == nil || m.jobsEngine == nil {
+		return false, nil
+	}
+
+	syncPayload, err := jobs.PrepareVervonomiconNetworkSync(
+		ctx, m.vervonomicons, m.runtimes, environment, containerName, entry, isAttach)
+	if err != nil {
+		return false, rerrors.Wrap(err)
+	}
+
+	if syncPayload == nil {
+		return false, nil
+	}
+
+	_, err = m.jobsEngine.Enqueue(ctx, syncPayload.ServiceName, jobs.SyncVervonomiconAction, syncPayload)
+	if err != nil {
+		return false, rerrors.Wrap(err, "error enqueuing sync_vervonomicon task")
+	}
+
+	return true, nil
 }

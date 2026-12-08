@@ -13,6 +13,12 @@ import (
 	verv "go.vervstack.ru/Velez/internal/domain/vervonomicon"
 )
 
+const (
+	defaultBridgeNetworkName = "bridge"
+	hostNetworkName          = "host"
+	noneNetworkName          = "none"
+)
+
 func BuildFromInspect(serviceName string, info container.InspectResponse) (map[string][]byte, error) {
 	if info.Config == nil {
 		return nil, rerrors.New("container inspect has no config")
@@ -25,7 +31,7 @@ func BuildFromInspect(serviceName string, info container.InspectResponse) (map[s
 		app.Ports = inspectPublishedPorts(info.NetworkSettings.Ports)
 	}
 
-	deployment := verv.Deployment{App: app}
+	deployment := verv.Deployment{App: app, Networks: NetworksFromInspect(info)}
 
 	indexYaml, err := yaml.Marshal(index)
 	if err != nil {
@@ -38,6 +44,54 @@ func BuildFromInspect(serviceName string, info container.InspectResponse) (map[s
 	}
 
 	return map[string][]byte{indexFileName: indexYaml, defaultDeploymentFile: deploymentYaml}, nil
+}
+
+// NetworksFromInspect captures the container's user-defined docker networks
+// and their requested aliases as type=docker vervonomicon entries. The
+// default bridge/host/none attachments are never captured. VCN (tailscale)
+// attachments are not derivable from a single container's inspect data and
+// are never generated.
+func NetworksFromInspect(info container.InspectResponse) []verv.Network {
+	if info.NetworkSettings == nil {
+		return nil
+	}
+
+	ownName, ownId := "", ""
+	if info.ContainerJSONBase != nil {
+		ownName = strings.TrimPrefix(info.Name, "/")
+		ownId = info.ID
+	}
+
+	networks := make([]verv.Network, 0, len(info.NetworkSettings.Networks))
+
+	for name, endpoint := range info.NetworkSettings.Networks {
+		if !isUserDefinedDockerNetwork(name) {
+			continue
+		}
+
+		entry := verv.Network{Type: verv.NetworkTypeDocker, Name: name}
+
+		if endpoint != nil {
+			for _, alias := range endpoint.Aliases {
+				isOwnAlias := alias == ownName || (alias != "" && strings.HasPrefix(ownId, alias))
+				if !isOwnAlias {
+					entry.Aliases = append(entry.Aliases, alias)
+				}
+			}
+
+			sort.Strings(entry.Aliases)
+		}
+
+		networks = append(networks, entry)
+	}
+
+	sort.Slice(networks, func(i, j int) bool { return networks[i].Name < networks[j].Name })
+
+	return networks
+}
+
+func isUserDefinedDockerNetwork(name string) bool {
+	return name != defaultBridgeNetworkName && name != hostNetworkName && name != noneNetworkName
 }
 
 func inspectEnvKeys(env []string) map[string]string {

@@ -150,6 +150,24 @@ app:
 There is no `sidecars` key. Anything that runs as its own container is a **resource** (below). The Verv closed-network
 client is attached automatically by Velez and is never declared.
 
+### `networks` — desired network attachments
+
+`deployment.yaml` also carries a typed list of the app container's network attachments. Velez reconciles them both
+ways on `sync_vervonomicon`: listed networks are connected (with aliases), attached user-defined networks missing from
+the list are disconnected. The default `bridge`/`host`/`none` attachments are never touched. A container that shares
+another container's network namespace (`container:<host>`) delegates the reconcile to that host container.
+
+```yaml
+networks:
+  - type: docker              # docker | vcn
+    name: verv
+    aliases: [api]
+```
+
+A **missing** `networks` key means the descriptor predates network tracking and sync leaves attachments untouched; an
+explicit empty list (`networks: []`) means no user-defined networks are desired. `type: vcn` entries are rejected by
+sync with a "vcn network sync not implemented" error until the closed-network apply flow lands.
+
 ---
 
 ## `resources.yaml` — provision or bind

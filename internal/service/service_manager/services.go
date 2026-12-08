@@ -201,9 +201,11 @@ func New(
 			clusterClients.StateManager(), configResolver, jobsEngine, runtimeResolver, nodeClients.Docker(), secretsStore,
 		),
 		webServerService: webserveraas.New(clusterClients.StateManager(), jobsEngine, runtimeResolver, cronService),
-		networkService:   network_manager.New(runtimeResolver, clusterClients.Vpn(), clusterClients.StateManager()),
-		configResolver:   configResolver,
-		addressBook:      addressBook,
+		networkService: network_manager.New(
+			runtimeResolver, clusterClients.Vpn(), clusterClients.StateManager(), storageContainer, jobsEngine,
+		),
+		configResolver: configResolver,
+		addressBook:    addressBook,
 
 		provisioningService: provisioning.New(jobsEngine),
 		autoUpdateService:   autoUpdateService,

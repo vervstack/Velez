@@ -83,13 +83,20 @@ func (h *syncVervonomiconHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 
 	diff := &diffVervonomiconJob{storage: h.storage, runtimes: h.runtimes, payload: p}
 	upgradeJobs := h.upgrade.BuildJobs(p.Upgrade)
-	jobs := make([]NamedJob, 0, len(upgradeJobs)+1)
+
+	extraJobs := 2
+
+	jobs := make([]NamedJob, 0, len(upgradeJobs)+extraJobs)
 
 	jobs = append(jobs, NamedJob{Name: "diff_vervonomicon", Job: diff})
 
 	for _, upgradeJob := range upgradeJobs {
 		jobs = append(jobs, NamedJob{Name: upgradeJob.Name, Job: &syncUpgradeJob{payload: p, inner: upgradeJob.Job}})
 	}
+
+	networks := &syncNetworksJob{storage: h.storage, runtimes: h.runtimes, payload: p}
+
+	jobs = append(jobs, NamedJob{Name: "sync_networks", Job: networks})
 
 	return jobs
 }

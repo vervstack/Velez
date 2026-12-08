@@ -6,9 +6,15 @@ type Protocol string
 // RestartPolicy is the closed vocabulary for a container's restart policy.
 type RestartPolicy string
 
+// NetworkType is the closed vocabulary for a declared network attachment.
+type NetworkType string
+
 const (
 	ProtocolTcp Protocol = "tcp"
 	ProtocolUdp Protocol = "udp"
+
+	NetworkTypeDocker NetworkType = "docker"
+	NetworkTypeVcn    NetworkType = "vcn"
 
 	RestartPolicyUnlessStopped RestartPolicy = "unless_stopped"
 	RestartPolicyNo            RestartPolicy = "no"
@@ -20,6 +26,21 @@ const (
 // container. Every field maps 1:1 onto CreateSmerd.Request.
 type Deployment struct {
 	App App `yaml:"app"`
+
+	// Networks - desired network attachments, reconciled both ways by
+	// sync_vervonomicon. A missing key (nil) means the descriptor predates
+	// network tracking and sync leaves attachments untouched; an explicit
+	// empty list means no user-defined networks are desired.
+	Networks []Network `yaml:"networks"`
+}
+
+// Network is one desired network attachment of the app container. Type
+// docker entries are applied through docker network connect; type vcn
+// entries describe a closed-network (tailscale) attachment.
+type Network struct {
+	Type    NetworkType `yaml:"type"`
+	Name    string      `yaml:"name"`
+	Aliases []string    `yaml:"aliases,omitempty"`
 }
 
 type App struct {

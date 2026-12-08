@@ -10,6 +10,7 @@ import (
 
 const (
 	yamlStringTag = "!!str"
+	yamlMapTag    = "!!map"
 )
 
 // WithImage returns a copy of the descriptor files with the desired app image changed.
@@ -34,7 +35,7 @@ func WithImage(files map[string][]byte, environment, image string) (map[string][
 	}
 
 	if len(document.Content) == 0 {
-		document = yaml.Node{Kind: yaml.DocumentNode, Content: []*yaml.Node{{Kind: yaml.MappingNode, Tag: "!!map"}}}
+		document = yaml.Node{Kind: yaml.DocumentNode, Content: []*yaml.Node{{Kind: yaml.MappingNode, Tag: yamlMapTag}}}
 	}
 
 	root := document.Content[0]
@@ -44,7 +45,7 @@ func WithImage(files map[string][]byte, environment, image string) (map[string][
 
 	app := yamlMappingValue(root, "app")
 	if app == nil {
-		app = &yaml.Node{Kind: yaml.MappingNode, Tag: "!!map"}
+		app = &yaml.Node{Kind: yaml.MappingNode, Tag: yamlMapTag}
 		root.Content = append(root.Content, &yaml.Node{Kind: yaml.ScalarNode, Tag: yamlStringTag, Value: "app"}, app)
 	}
 

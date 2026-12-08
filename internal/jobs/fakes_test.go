@@ -935,16 +935,6 @@ func (f *fakeNodeClients) TransferIO() transfer_io.TransferIO {
 	return nil
 }
 
-// withPortManager attaches a real ports.PortManager (in-memory, no external
-// dependency beyond a local net.Listen availability probe) so jobs like
-// upgrade_smerd.go's pauseOldContainerJob/prepareUpgradeVervConfigJob can be
-// exercised at unit level without a hand-written PortManager fake.
-func (f *fakeNodeClients) withPortManager(pm node_clients.PortManager) *fakeNodeClients {
-	f.portManager = pm
-
-	return f
-}
-
 // fakeStateManager is a minimal in-memory implementation of
 // node_clients.StateManager for exercising enable_statefull's jobs without
 // touching disk - the real local_state.Manager persists to a JSON file on

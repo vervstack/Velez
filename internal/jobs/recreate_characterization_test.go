@@ -2,6 +2,7 @@ package jobs
 
 import (
 	"context"
+	"encoding/json"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -379,8 +380,7 @@ func Test_RecreateCharacterization_UpgradeMemberNamespace(t *testing.T) {
 
 	replacement, err := cli.ContainerInspect(t.Context(), payload.GetContainerId())
 	require.NoError(t, err)
-	// DIVERGENCE: ordinary upgrade does not preserve the member network namespace — see docs/plans/recreate_unification.md
-	require.False(t, replacement.HostConfig.NetworkMode.IsContainer())
+	require.Equal(t, "container:"+root.ID, string(replacement.HostConfig.NetworkMode))
 
 	stillRoot, err := cli.ContainerInspect(t.Context(), name+"-root")
 	require.NoError(t, err)
@@ -407,9 +407,24 @@ func Test_RecreateCharacterization_UpgradeRecreatesSidecar(t *testing.T) {
 	test_helper.EnsurePulled(t, cli, test_helper.HelloWorldAppImage)
 
 	name := characterizationName("character-upgrade-group")
+	networkName := name + "-network"
+	secondNetwork := name + "-second"
+
+	characterizationNetwork(t, cli, networkName)
+	characterizationNetwork(t, cli, secondNetwork)
+
 	rootConfig := &container.Config{Image: test_helper.HelloWorldAppImage,
 		Labels: map[string]string{labels.VervServiceLabel: name}}
-	root := characterizationContainer(t, cli, name, rootConfig, &container.HostConfig{}, nil)
+	rootHost := &container.HostConfig{NetworkMode: container.NetworkMode(networkName)}
+	rootEndpoint := &network.EndpointSettings{Aliases: []string{"root-custom-alias"}}
+	rootNetworking := &network.NetworkingConfig{
+		EndpointsConfig: map[string]*network.EndpointSettings{networkName: rootEndpoint},
+	}
+	root := characterizationContainer(t, cli, name, rootConfig, rootHost, rootNetworking)
+	secondEndpoint := &network.EndpointSettings{Aliases: []string{"root-second-alias"}}
+	err := cli.NetworkConnect(t.Context(), secondNetwork, root.ID, secondEndpoint)
+	require.NoError(t, err)
+
 	memberConfig := &container.Config{Image: test_helper.HelloWorldAppImage, Env: []string{"CHARACTERIZATION=sidecar"}}
 	memberHost := &container.HostConfig{NetworkMode: container.NetworkMode("container:" + root.ID)}
 	memberName := name + "-sidecar"
@@ -448,17 +463,18 @@ func Test_RecreateCharacterization_UpgradeRecreatesSidecar(t *testing.T) {
 
 		require.NotNil(t, selected, step)
 
-		err := selected.Do(t.Context())
+		err = selected.Do(t.Context())
 		require.NoError(t, err, step)
 	}
 
 	newRoot, err := cli.ContainerInspect(t.Context(), name)
 	require.NoError(t, err)
 	require.NotEqual(t, root.ID, newRoot.ID)
+	require.Contains(t, newRoot.NetworkSettings.Networks[networkName].Aliases, "root-custom-alias")
+	require.Contains(t, newRoot.NetworkSettings.Networks[secondNetwork].Aliases, "root-second-alias")
 
 	newMember, err := cli.ContainerInspect(t.Context(), memberName)
 	require.NoError(t, err)
-	// DIVERGENCE: upgrading a network root also recreates its sidecar — see docs/plans/recreate_unification.md
 	require.NotEqual(t, member.ID, newMember.ID)
 	require.Equal(t, "container:"+newRoot.ID, string(newMember.HostConfig.NetworkMode))
 	require.Contains(t, newMember.Config.Env, "CHARACTERIZATION=sidecar")
@@ -606,6 +622,17 @@ func Test_RecreateCharacterization_UpgradePublishedPort(t *testing.T) {
 	require.NoError(t, err)
 	require.NotEmpty(t, payload.GetRequest().GetSettings().GetPorts())
 
+	checkpoint, err := json.Marshal(payload)
+	require.NoError(t, err)
+
+	resumed := &velez_api.UpgradeSmerdTaskPayload{}
+
+	err = json.Unmarshal(checkpoint, resumed)
+	require.NoError(t, err)
+	require.NotEmpty(t, resumed.GetRecreateSource())
+
+	payload = resumed
+
 	manager := nodeClients.PortManager()
 	pause := &pauseOldContainerJob{dockerAPI: cli,
 		runtimes:     runtimes,
@@ -633,8 +660,7 @@ func Test_RecreateCharacterization_UpgradePublishedPort(t *testing.T) {
 	require.NoError(t, err)
 	require.NotEmpty(t, after.NetworkSettings.Ports[port])
 	require.Equal(t, before.NetworkSettings.Ports[port][0].HostPort, after.NetworkSettings.Ports[port][0].HostPort)
-	// DIVERGENCE: upgrade broadens a loopback-only binding to all IPv4 interfaces — see docs/plans/recreate_unification.md
-	require.Equal(t, "0.0.0.0", after.NetworkSettings.Ports[port][0].HostIP)
+	require.Equal(t, s3LoopbackHost, after.NetworkSettings.Ports[port][0].HostIP)
 
 	err = create.Rollback(t.Context())
 	require.NoError(t, err)

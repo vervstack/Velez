@@ -1039,8 +1039,11 @@ type UpgradeSmerdTaskPayload struct {
 	// container, after extra_labels is merged. Set by the deploy watcher with the
 	// labels a scheduled upgrade's spec marked for removal with an empty value.
 	RemovedLabels []string `protobuf:"bytes,19,rep,name=removed_labels,json=removedLabels,proto3" json:"removed_labels,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Docker inspection captured before the old container is stopped or disconnected.
+	// The job needs its exact bindings and endpoints after checkpoint recovery.
+	RecreateSource []byte `protobuf:"bytes,20,opt,name=recreate_source,json=recreateSource,proto3" json:"recreate_source,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *UpgradeSmerdTaskPayload) Reset() {
@@ -1202,6 +1205,13 @@ func (x *UpgradeSmerdTaskPayload) GetRemovedEnv() []string {
 func (x *UpgradeSmerdTaskPayload) GetRemovedLabels() []string {
 	if x != nil {
 		return x.RemovedLabels
+	}
+	return nil
+}
+
+func (x *UpgradeSmerdTaskPayload) GetRecreateSource() []byte {
+	if x != nil {
+		return x.RecreateSource
 	}
 	return nil
 }
@@ -3690,7 +3700,7 @@ const file_tasks_proto_rawDesc = "" +
 	"\x06failed\x18\x02 \x03(\v2#.velez_api.DropSmerd.Response.ErrorR\x06failed\x12\x1e\n" +
 	"\n" +
 	"successful\x18\x03 \x03(\tR\n" +
-	"successful\"\xc3\f\n" +
+	"successful\"\xec\f\n" +
 	"\x17UpgradeSmerdTaskPayload\x12H\n" +
 	"\x0fupgrade_request\x18\x01 \x01(\v2\x1f.velez_api.UpgradeSmerd.RequestR\x0eupgradeRequest\x128\n" +
 	"\arequest\x18\x02 \x01(\v2\x1e.velez_api.CreateSmerd.RequestR\arequest\x12-\n" +
@@ -3713,7 +3723,8 @@ const file_tasks_proto_rawDesc = "" +
 	"\x0eextra_networks\x18\x11 \x03(\v2\x16.velez_api.NetworkBindR\rextraNetworks\x12\x1f\n" +
 	"\vremoved_env\x18\x12 \x03(\tR\n" +
 	"removedEnv\x12%\n" +
-	"\x0eremoved_labels\x18\x13 \x03(\tR\rremovedLabels\x1a>\n" +
+	"\x0eremoved_labels\x18\x13 \x03(\tR\rremovedLabels\x12'\n" +
+	"\x0frecreate_source\x18\x14 \x01(\fR\x0erecreateSource\x1a>\n" +
 	"\x10ImageLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a>\n" +

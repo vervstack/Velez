@@ -321,6 +321,10 @@ message UpgradeSmerdTaskPayload {
   // labels a scheduled upgrade's spec marked for removal with an empty value.
   repeated string removed_labels = 19;
 
+  // Docker inspection captured before the old container is stopped or disconnected.
+  // The job needs its exact bindings and endpoints after checkpoint recovery.
+  bytes recreate_source = 20;
+
   message PortsOverride {
     repeated Port ports = 1;
   }

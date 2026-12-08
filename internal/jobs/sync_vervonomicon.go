@@ -73,8 +73,6 @@ func NewSyncVervonomiconHandler(
 
 	base := *original
 
-	base.preserveMemberNetwork = true
-
 	var vcn *connectServiceToVpnHandler
 
 	if len(connect) > 0 {

@@ -2,18 +2,17 @@ package jobs
 
 import (
 	"context"
-	"database/sql"
 	"encoding/json"
 	"errors"
 	"strconv"
 	"testing"
 	"time"
 
+	"github.com/containerd/errdefs"
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/api/types/image"
 	"github.com/docker/docker/api/types/mount"
 	"github.com/docker/docker/api/types/network"
-	"github.com/docker/docker/errdefs"
 	"github.com/docker/go-connections/nat"
 	dockerspec "github.com/moby/docker-image-spec/specs-go/v1"
 	ocispec "github.com/opencontainers/image-spec/specs-go/v1"
@@ -27,7 +26,6 @@ import (
 	"go.vervstack.ru/Velez/internal/clients/node_clients/ports"
 	"go.vervstack.ru/Velez/internal/cluster/env"
 	"go.vervstack.ru/Velez/internal/domain/labels"
-	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage/environments"
 	"go.vervstack.ru/Velez/internal/storage/postgres/generated/jobs_queries"
 	"go.vervstack.ru/Velez/internal/storage/postgres/generated/tasks_queries"
@@ -50,8 +48,7 @@ const (
 )
 
 var (
-	errNetworkCreate = errors.New("network create failed")
-	errNoSuchImage   = errors.New("no such image")
+	errNoSuchImage = errors.New("no such image")
 )
 
 func TestUpgradeSmerdHandler_Action(t *testing.T) {
@@ -750,50 +747,40 @@ func TestPauseOldContainerJob_Success(t *testing.T) {
 // renamingCreateContainerJob
 
 func TestRenamingCreateContainerJob_Success(t *testing.T) {
-	docker := newFakeDocker()
+	t.Parallel()
 
-	docker.containerCreateResp = container.CreateResponse{ID: testCreatedID}
+	_, runtimes, cli, nodeClients := characterizationFixture(t, environments.DefaultEnvironmentName)
+	test_helper.EnsurePulled(t, cli, test_helper.HelloWorldAppImage)
 
-	containerAPI := newFakeContainerAPI()
-
-	containerAPI.inspectResp = container.InspectResponse{
-		ContainerJSONBase: &container.ContainerJSONBase{ID: testCreatedID},
+	name := characterizationName("upgrade-create")
+	config := &container.Config{Image: test_helper.HelloWorldAppImage}
+	host := &container.HostConfig{}
+	old := characterizationContainer(t, cli, name, config, host, nil)
+	request := &velez_api.CreateSmerd_Request{
+		Name: name, ImageName: test_helper.HelloWorldAppImage,
+		Environment: environments.DefaultEnvironmentName, Settings: &velez_api.Container_Settings{},
 	}
-	docker.withClient(containerAPI)
-
-	nodeClients := newFakeNodeClients(docker)
-
 	payload := &velez_api.UpgradeSmerdTaskPayload{
-		Request: &velez_api.CreateSmerd_Request{Name: testUpgradeSvcName, Settings: &velez_api.Container_Settings{}},
+		Request:        request,
+		OldContainerId: &old.ID,
 	}
-
 	j := &renamingCreateContainerJob{
-		nodeClients: nodeClients,
-		req:         payload,
-		ctx:         payload,
-		runtimes:    newFakeRuntimes(docker, nil),
-		newName:     func(current string) string { return current + configFetcherContainerSuffix },
+		nodeClients: nodeClients, req: payload, ctx: payload,
+		runtimes: runtimes, newName: characterizationUpgradeName,
 	}
 
-	err := j.Do(context.Background())
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
+	t.Cleanup(func() { test_helper.RemoveContainer(t, cli, name+newContainerSuffix) })
 
-	if payload.GetRequest().GetName() != testUpgradeSvcName+configFetcherContainerSuffix {
-		t.Errorf("expected request name renamed, got %q", payload.GetRequest().GetName())
-	}
+	err := j.Do(t.Context())
+	require.NoError(t, err)
+	require.Equal(t, name+newContainerSuffix, payload.GetRequest().GetName())
+	require.NotEmpty(t, payload.GetContainerId())
 
-	if payload.GetContainerId() != testCreatedID {
-		t.Errorf("expected container id 'created123', got %q", payload.GetContainerId())
-	}
+	err = j.Rollback(t.Context())
+	require.NoError(t, err)
 
-	docker.removeErr = errdefs.NotFound(user_errors.ErrNetworkNotFound)
-
-	err = j.Rollback(context.Background())
-	if err != nil {
-		t.Fatalf("expected NotFound rollback error to be swallowed, got: %v", err)
-	}
+	_, err = cli.ContainerInspect(t.Context(), payload.GetContainerId())
+	require.Error(t, err)
 }
 
 // getConfigFromScratchContainerJob
@@ -1254,229 +1241,231 @@ func upgradeSmerdTask(
 	return task
 }
 
-// TestUpgradeSmerdHandler_HappyPath_EndToEnd drives all 15 jobs through the
-// real handler + taskWorker.runJobs. docker.withClient(containerAPI) makes
-// every job that calls nodeClients.Docker().Client() internally (instead of
-// only jobs whose dockerAPI field was patched after BuildJobs, as in
-// connect_service_to_vpn_test.go/enable_statefull_test.go) resolve to the
-// same fake, since fakeDocker.Client() now returns it directly - so this can
-// run via BuildJobs without any post-hoc field patching.
 func TestUpgradeSmerdHandler_HappyPath_EndToEnd(t *testing.T) {
-	tasksStorage := newFakeTasksStorage()
-	jobsStorage := newFakeJobsStorage()
-
-	payload := &velez_api.UpgradeSmerdTaskPayload{
-		UpgradeRequest: &velez_api.UpgradeSmerd_Request{Name: testUpgradeSvcName, Image: testUpgradeImage},
-	}
-	task := upgradeSmerdTask(t, tasksStorage, testUpgradeSvcName, payload)
-
-	containerAPI := newFakeContainerAPI()
-
-	networkSettings := &container.NetworkSettings{
-		Networks: map[string]*network.EndpointSettings{testNetworkName: {Aliases: []string{testNetworkAlias}}},
-	}
-
-	networkSettings.Ports = nat.PortMap{testUpgradePgPort: []nat.PortBinding{{HostPort: "40001"}}}
-
-	containerAPI.inspectResp = container.InspectResponse{
-		ContainerJSONBase: &container.ContainerJSONBase{
-			ID:    testContFixtureID,
-			Name:  testUpgradeContName,
-			State: &container.State{Status: container.StateRunning},
-		},
-		NetworkSettings: networkSettings,
-	}
-	containerAPI.copyFromResp = []byte("KEY=value")
-
-	docker := newFakeDocker()
-
-	docker.pullImageResp = image.InspectResponse{
-		Config: &dockerspec.DockerOCIImageConfig{
-			ImageConfig: ocispec.ImageConfig{Labels: map[string]string{labels.MatreshkaConfigLabel: vervConfigLabelEnabled}},
-		},
-		RepoTags: []string{testUpgradeImage},
-	}
-	docker.containerCreateResp = container.CreateResponse{ID: testContFixtureID}
-	docker.withClient(containerAPI)
-
-	nodeClients := newFakeNodeClients(docker).withPortManager(realPortManager(t))
-
-	containerService := newFakeContainerService()
-
-	containerService.inspectResp = &velez_api.Smerd{
-		Uuid:      testOldContainerID,
-		Name:      testUpgradeSvcName,
-		ImageName: "myimg:old",
-		Ports:     []*velez_api.Port{{ServicePortNumber: 8080}},
-		Networks:  []*velez_api.NetworkBind{{NetworkName: testNetworkName, Aliases: []string{testNetworkAlias}}},
-		Env:       map[string]string{testEnvKeyFoo: testEnvFoo},
-		Labels:    map[string]string{"team": "core"},
-	}
-
-	configService := newFakeConfigurationService()
-
-	handler := NewUpgradeSmerdHandler(
-		nodeClients, containerService, configService, newFakeRuntimes(docker, nil), newFakeAddressBook(),
-	)
-
-	taskCtx := handler.NewContext()
-
-	err := json.Unmarshal(task.Context.RawMessage, taskCtx)
-	if err != nil {
-		t.Fatalf("unexpected error unmarshaling task context: %v", err)
-	}
-
-	namedJobs := handler.BuildJobs(taskCtx)
-
-	registry := NewRegistry()
-	registry.Register(handler)
-
-	w := NewTaskWorker(tasksStorage, jobsStorage, registry, "test-worker", time.Hour, 1)
-
-	runErr := w.runJobs(context.Background(), task.ID, taskCtx, namedJobs)
-	if runErr != nil {
-		t.Fatalf("unexpected error running jobs: %v", runErr)
-	}
-
-	finishedPayload, ok := taskCtx.(*velez_api.UpgradeSmerdTaskPayload)
-	if !ok {
-		t.Fatalf("expected taskCtx to be *velez_api.UpgradeSmerdTaskPayload, got %T", taskCtx)
-	}
-
-	if finishedPayload.GetOldContainerId() != testOldContainerID {
-		t.Errorf("expected old container id 'old123', got %q", finishedPayload.GetOldContainerId())
-	}
-
-	// Nothing resets Request.Name after the final "_new" rename stage - only
-	// the real Docker container gets renamed back to testUpgradeSvcName (rename_new_container),
-	// matching do_smerd_upgrade.go's own newLaunch, which is never touched
-	// again after its last SingleFunc step either.
-	if finishedPayload.GetRequest().GetName() != testUpgradeSvcName+newContainerSuffix {
-		t.Errorf("expected final request name 'mysvc%s', got %q", newContainerSuffix, finishedPayload.GetRequest().GetName())
-	}
-
-	for _, name := range []string{
-		stepCheckSelfUpgrade, stepCaptureOldContainer, stepPrepareCreateImage, stepPauseOldContainer,
-		stepCreateConfigFetcherContainer, stepGetConfigFromContainer, stepDropConfigFetcherContainer,
-		stepFetchConfig, stepPrepareVervConfig, stepCreateFinalContainer, stepStartFinalContainer,
-		stepHealthcheck, stepSyncRunnerProxy, stepRenameOldContainer, stepDropOldContainer, stepRenameNewContainer,
-	} {
-		row, ok := jobsStorage.rows[jobKey(task.ID, name)]
-		if !ok {
-			t.Errorf("expected a checkpoint row for job %q", name)
-
-			continue
-		}
-
-		if row.Status != jobs_queries.VelezJobStatusDONE {
-			t.Errorf("expected job %q checkpoint DONE, got %v", name, row.Status)
-		}
-	}
+	testUpgradeSmerdWorker(t, false)
 }
 
-// TestUpgradeSmerdHandler_FailurePath_NetworkCreateFails is the required
-// failure-path test: prepare_verv_config's network create fails, which must
-// roll back pause_old_container (unpause/reconnect) and
-// create_config_fetcher_container's already-dropped container (a tolerated
-// no-op remove) through the real checkpoint chain.
-func TestUpgradeSmerdHandler_FailurePath_NetworkCreateFails(t *testing.T) {
+func TestUpgradeSmerdHandler_FailurePath_ProbeFails(t *testing.T) {
+	testUpgradeSmerdWorker(t, true)
+}
+
+type setInvalidNetworkJob struct {
+	payload *velez_api.UpgradeSmerdTaskPayload
+}
+
+type setHostExtraNetworkJob struct {
+	payload *velez_api.UpgradeSmerdTaskPayload
+}
+
+func (j *setHostExtraNetworkJob) Do(_ context.Context) error {
+	host := &velez_api.NetworkBind{NetworkName: "host"}
+
+	j.payload.ExtraNetworks = []*velez_api.NetworkBind{host}
+
+	return nil
+}
+
+func TestUpgradeSmerdHandler_FailurePath_ConnectExtraNetwork(t *testing.T) {
+	t.Parallel()
+
+	service, runtimes, cli, nodeClients := characterizationFixture(t, environments.DefaultEnvironmentName)
+	test_helper.EnsurePulled(t, cli, test_helper.HelloWorldAppImage)
+
+	name := characterizationName("upgrade-connect-failure")
+	config := &container.Config{Image: test_helper.HelloWorldAppImage}
+	host := &container.HostConfig{}
+	old := characterizationContainer(t, cli, name, config, host, nil)
+	t.Cleanup(func() { test_helper.RemoveContainer(t, cli, name+newContainerSuffix) })
+
+	request := &velez_api.UpgradeSmerd_Request{
+		Name: name, Image: test_helper.HelloWorldAppImage, Environment: environments.DefaultEnvironmentName,
+	}
+	payload := &velez_api.UpgradeSmerdTaskPayload{UpgradeRequest: request, StopOldFirst: true}
 	tasksStorage := newFakeTasksStorage()
 	jobsStorage := newFakeJobsStorage()
-
-	payload := &velez_api.UpgradeSmerdTaskPayload{
-		UpgradeRequest: &velez_api.UpgradeSmerd_Request{Name: testUpgradeSvcName, Image: testUpgradeImage},
-	}
-	task := upgradeSmerdTask(t, tasksStorage, testUpgradeSvcName, payload)
-
-	containerAPI := newFakeContainerAPI()
-
-	networkSettings := &container.NetworkSettings{
-		Networks: map[string]*network.EndpointSettings{testNetworkName: {Aliases: []string{testNetworkAlias}}},
+	task := upgradeSmerdTask(t, tasksStorage, name, payload)
+	handler := NewUpgradeSmerdHandler(nodeClients, service, nil, runtimes, nil)
+	wanted := map[string]bool{
+		stepCaptureOldContainer: true, stepPauseOldContainer: true, stepCreateFinalContainer: true,
 	}
 
-	networkSettings.Ports = nat.PortMap{testUpgradePgPort: []nat.PortBinding{{HostPort: "40001"}}}
+	var selected []NamedJob
 
-	containerAPI.inspectResp = container.InspectResponse{
-		ContainerJSONBase: &container.ContainerJSONBase{
-			ID:    testContFixtureID,
-			Name:  testUpgradeContName,
-			State: &container.State{Status: container.StateRunning},
-		},
-		NetworkSettings: networkSettings,
+	for _, job := range handler.BuildJobs(payload) {
+		if job.Name == stepCreateFinalContainer {
+			inject := &setHostExtraNetworkJob{payload: payload}
+
+			selected = append(selected, NamedJob{Name: "set_host_extra_network", Job: inject})
+		}
+
+		if wanted[job.Name] {
+			selected = append(selected, job)
+		}
 	}
-	containerAPI.copyFromResp = []byte("KEY=value")
-
-	docker := newFakeDocker()
-
-	docker.pullImageResp = image.InspectResponse{
-		Config: &dockerspec.DockerOCIImageConfig{
-			ImageConfig: ocispec.ImageConfig{Labels: map[string]string{labels.MatreshkaConfigLabel: vervConfigLabelEnabled}},
-		},
-		RepoTags: []string{testUpgradeImage},
-	}
-	docker.containerCreateResp = container.CreateResponse{ID: testContFixtureID}
-	docker.withClient(containerAPI)
-
-	nodeClients := newFakeNodeClients(docker).withPortManager(realPortManager(t))
-
-	containerService := newFakeContainerService()
-
-	containerService.inspectResp = &velez_api.Smerd{
-		Uuid:     testOldContainerID,
-		Name:     testUpgradeSvcName,
-		Ports:    []*velez_api.Port{{ServicePortNumber: 8080}},
-		Networks: []*velez_api.NetworkBind{{NetworkName: testNetworkName, Aliases: []string{testNetworkAlias}}},
-		Env:      map[string]string{},
-		Labels:   map[string]string{},
-	}
-
-	runtimes := newFakeRuntimes(docker, nil)
-
-	runtimes.createNetworkErr = errNetworkCreate
-
-	handler := NewUpgradeSmerdHandler(
-		nodeClients, containerService, newFakeConfigurationService(), runtimes, newFakeAddressBook())
-
-	taskCtx := handler.NewContext()
-
-	err := json.Unmarshal(task.Context.RawMessage, taskCtx)
-	if err != nil {
-		t.Fatalf("unexpected error unmarshaling task context: %v", err)
-	}
-
-	namedJobs := handler.BuildJobs(taskCtx)
 
 	registry := NewRegistry()
 	registry.Register(handler)
 
-	w := NewTaskWorker(tasksStorage, jobsStorage, registry, "test-worker", time.Hour, 1)
+	worker := NewTaskWorker(tasksStorage, jobsStorage, registry, "test-worker", time.Hour, 1)
+	err := worker.runJobs(t.Context(), task.ID, payload, selected)
+	require.Error(t, err)
 
-	runErr := w.runJobs(context.Background(), task.ID, taskCtx, namedJobs)
-	if runErr == nil {
-		t.Fatal("expected an error: network create fails in prepare_verv_config")
+	failed := jobsStorage.rows[jobKey(task.ID, stepCreateFinalContainer)]
+	require.Equal(t, jobs_queries.VelezJobStatusFAILED, failed.Status)
+
+	_, err = cli.ContainerInspect(t.Context(), name+newContainerSuffix)
+	require.True(t, errdefs.IsNotFound(err))
+
+	restored, err := cli.ContainerInspect(t.Context(), old.ID)
+	require.NoError(t, err)
+	require.True(t, restored.State.Running)
+}
+
+func (j *setInvalidNetworkJob) Do(_ context.Context) error {
+	request := j.payload.GetRequest()
+
+	request.Name = j.payload.GetUpgradeRequest().GetName()
+	request.Settings.Network = []*velez_api.NetworkBind{{}}
+
+	return nil
+}
+
+func TestUpgradeSmerdHandler_FailurePath_NetworkCreateFails(t *testing.T) {
+	t.Parallel()
+
+	service, runtimes, cli, nodeClients := characterizationFixture(t, environments.DefaultEnvironmentName)
+	test_helper.EnsurePulled(t, cli, test_helper.HelloWorldAppImage)
+
+	name := characterizationName("upgrade-network-failure")
+	config := &container.Config{Image: test_helper.HelloWorldAppImage,
+		Env: []string{"TEST_UPGRADE=1"}, Labels: map[string]string{testCustomLabel: "upgrade"}}
+	host := &container.HostConfig{}
+	old := characterizationContainer(t, cli, name, config, host, nil)
+	t.Cleanup(func() { test_helper.RemoveContainer(t, cli, name+configFetcherContainerSuffix) })
+
+	request := &velez_api.UpgradeSmerd_Request{
+		Name: name, Image: test_helper.HelloWorldAppImage, Environment: environments.DefaultEnvironmentName,
+	}
+	payload := &velez_api.UpgradeSmerdTaskPayload{UpgradeRequest: request, StopOldFirst: true}
+	tasksStorage := newFakeTasksStorage()
+	jobsStorage := newFakeJobsStorage()
+	task := upgradeSmerdTask(t, tasksStorage, name, payload)
+	handler := NewUpgradeSmerdHandler(nodeClients, service, nil, runtimes, nil)
+	wanted := map[string]bool{
+		stepCaptureOldContainer: true, stepPauseOldContainer: true, stepCreateConfigFetcherContainer: true,
+		stepDropConfigFetcherContainer: true, stepPrepareVervConfig: true,
 	}
 
-	err = tasksStorage.FinishTask(context.Background(), tasks_queries.FinishTaskParams{
-		ID:     task.ID,
-		Status: tasks_queries.VelezTaskStatusFAILED,
-		Error:  sql.NullString{String: runErr.Error(), Valid: true},
+	var selected []NamedJob
+
+	for _, job := range handler.BuildJobs(payload) {
+		if job.Name == stepPrepareVervConfig {
+			inject := &setInvalidNetworkJob{payload: payload}
+
+			selected = append(selected, NamedJob{Name: "set_invalid_network", Job: inject})
+		}
+
+		if wanted[job.Name] {
+			selected = append(selected, job)
+		}
+	}
+
+	registry := NewRegistry()
+	registry.Register(handler)
+
+	worker := NewTaskWorker(tasksStorage, jobsStorage, registry, "test-worker", time.Hour, 1)
+	err := worker.runJobs(t.Context(), task.ID, payload, selected)
+	require.Error(t, err)
+
+	failed := jobsStorage.rows[jobKey(task.ID, stepPrepareVervConfig)]
+	require.Equal(t, jobs_queries.VelezJobStatusFAILED, failed.Status)
+
+	restored, err := cli.ContainerInspect(t.Context(), old.ID)
+	require.NoError(t, err)
+	require.True(t, restored.State.Running)
+}
+
+func testUpgradeSmerdWorker(t *testing.T, isProbeFailure bool) {
+	t.Helper()
+	t.Parallel()
+
+	service, runtimes, cli, nodeClients := characterizationFixture(t, environments.DefaultEnvironmentName)
+	test_helper.EnsurePulled(t, cli, test_helper.HelloWorldAppImage)
+
+	name := characterizationName("upgrade-worker")
+	config := &container.Config{Image: test_helper.HelloWorldAppImage}
+	host := &container.HostConfig{}
+	old := characterizationContainer(t, cli, name, config, host, nil)
+	t.Cleanup(func() {
+		test_helper.RemoveContainer(t, cli, name+newContainerSuffix)
+		test_helper.RemoveContainer(t, cli, name+replacedContainerSuffix)
 	})
-	if err != nil {
-		t.Fatalf("unexpected error finishing task: %v", err)
+
+	request := &velez_api.UpgradeSmerd_Request{
+		Name: name, Image: test_helper.HelloWorldAppImage, Environment: environments.DefaultEnvironmentName,
 	}
 
-	// containerAPI.inspectResp is a single static fixture, so
-	// connectToNetwork's already-connected check sees testNetworkName as still
-	// present during rollback and skips NetworkConnect - see
-	// TestPauseOldContainerJob_Success's comment for why. unpause is the
-	// meaningful, fixture-supportable assertion here.
-	if len(containerAPI.unpauseCalledWith) != 1 {
-		t.Errorf("expected pause_old_container to be rolled back (unpause), got %v", containerAPI.unpauseCalledWith)
+	if isProbeFailure {
+		target := &velez_api.Probe_ExecTarget{Command: "exit 1"}
+
+		request.ReadinessProbe = &velez_api.Probe{
+			Type: velez_api.Probe_EXEC, IntervalSecond: 1, Retries: 1,
+			Target: &velez_api.Probe_ExecTarget_{ExecTarget: target},
+		}
 	}
 
-	finished := tasksStorage.get(task.ID)
-	if finished.Status != tasks_queries.VelezTaskStatusFAILED {
-		t.Errorf("expected task status FAILED, got %v", finished.Status)
+	payload := &velez_api.UpgradeSmerdTaskPayload{UpgradeRequest: request, StopOldFirst: true}
+	tasksStorage := newFakeTasksStorage()
+	jobsStorage := newFakeJobsStorage()
+	task := upgradeSmerdTask(t, tasksStorage, name, payload)
+	handler := NewUpgradeSmerdHandler(nodeClients, service, nil, runtimes, nil)
+	wanted := map[string]bool{
+		stepCaptureOldContainer: true, stepDiscoverSidecars: true, stepPauseOldContainer: true,
+		stepCreateFinalContainer: true, stepStartFinalContainer: true, stepProbeGate: true,
+	}
+
+	if !isProbeFailure {
+		wanted[stepRenameOldContainer] = true
+		wanted[stepDropOldContainer] = true
+		wanted[stepRenameNewContainer] = true
+		wanted[stepRecreateSidecars] = true
+	}
+
+	var selected []NamedJob
+
+	for _, job := range handler.BuildJobs(payload) {
+		if wanted[job.Name] {
+			selected = append(selected, job)
+		}
+	}
+
+	registry := NewRegistry()
+	registry.Register(handler)
+
+	worker := NewTaskWorker(tasksStorage, jobsStorage, registry, "test-worker", time.Hour, 1)
+	err := worker.runJobs(t.Context(), task.ID, payload, selected)
+
+	if isProbeFailure {
+		require.Error(t, err)
+
+		restored, inspectErr := cli.ContainerInspect(t.Context(), old.ID)
+		require.NoError(t, inspectErr)
+		require.True(t, restored.State.Running)
+
+		return
+	}
+
+	require.NoError(t, err)
+
+	updated, err := cli.ContainerInspect(t.Context(), name)
+	require.NoError(t, err)
+	require.NotEqual(t, old.ID, updated.ID)
+	require.True(t, updated.State.Running)
+
+	for _, job := range selected {
+		row, found := jobsStorage.rows[jobKey(task.ID, job.Name)]
+		require.True(t, found)
+		require.Equal(t, jobs_queries.VelezJobStatusDONE, row.Status)
 	}
 }
 

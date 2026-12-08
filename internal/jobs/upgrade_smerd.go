@@ -3,6 +3,7 @@ package jobs
 import (
 	"archive/tar"
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"maps"
@@ -23,9 +24,11 @@ import (
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/clients/node_clients"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
+	"go.vervstack.ru/Velez/internal/clients/node_clients/docker/dockerutils/parser"
 	"go.vervstack.ru/Velez/internal/cluster/env"
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/labels"
+	"go.vervstack.ru/Velez/internal/domain/probes"
 	"go.vervstack.ru/Velez/internal/service"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 )
@@ -105,9 +108,8 @@ type upgradeSmerdHandler struct {
 	// client-construction time. Upgrade reuses create_smerd's
 	// createContainerJob verbatim, so it necessarily shares its runtime
 	// plumbing too; see docs/container_runtimes.
-	runtimes              container_runtime.RuntimeResolver
-	addressBook           service.AddressBook
-	preserveMemberNetwork bool
+	runtimes    container_runtime.RuntimeResolver
+	addressBook service.AddressBook
 }
 
 func NewUpgradeSmerdHandler(
@@ -181,13 +183,12 @@ func (h *upgradeSmerdHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 		{
 			Name: stepPauseOldContainer,
 			Job: &pauseOldContainerJob{
-				dockerAPI:             dockerAPI,
-				portManager:           h.nodeClients.PortManager(),
-				runtimes:              h.runtimes,
-				stopOldFirst:          payload.GetStopOldFirst(),
-				preserveMemberNetwork: h.preserveMemberNetwork,
-				req:                   payload,
-				ctx:                   payload,
+				dockerAPI:    dockerAPI,
+				portManager:  h.nodeClients.PortManager(),
+				runtimes:     h.runtimes,
+				stopOldFirst: payload.GetStopOldFirst(),
+				req:          payload,
+				ctx:          payload,
 			},
 		},
 		{
@@ -200,8 +201,7 @@ func (h *upgradeSmerdHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 				newName: func(current string) string {
 					return current + configFetcherContainerSuffix
 				},
-				preserveOnRollback:    &preserveReplacement,
-				preserveMemberNetwork: h.preserveMemberNetwork,
+				preserveOnRollback: &preserveReplacement,
 			},
 		},
 		{
@@ -241,12 +241,11 @@ func (h *upgradeSmerdHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 		{
 			Name: stepCreateFinalContainer,
 			Job: &renamingCreateContainerJob{
-				nodeClients:           h.nodeClients,
-				req:                   payload,
-				ctx:                   payload,
-				runtimes:              h.runtimes,
-				preserveOnRollback:    &preserveReplacement,
-				preserveMemberNetwork: h.preserveMemberNetwork,
+				nodeClients:        h.nodeClients,
+				req:                payload,
+				ctx:                payload,
+				runtimes:           h.runtimes,
+				preserveOnRollback: &preserveReplacement,
 				newName: func(current string) string {
 					return current + newContainerSuffix
 				},
@@ -399,6 +398,27 @@ func (j *captureOldContainerJob) Do(ctx context.Context) error {
 	cont, err := resolveCurrentContainer(ctx, j.runtimes, j.containerService, environment, name)
 	if err != nil {
 		return rerrors.Wrap(err, "error inspecting container")
+	}
+
+	if payload, ok := j.ctx.(*velez_api.UpgradeSmerdTaskPayload); ok && j.runtimes != nil {
+		runtime, runtimeErr := j.runtimes.Runtime(ctx, environment)
+		if runtimeErr != nil {
+			return rerrors.Wrap(runtimeErr, "error resolving container runtime")
+		}
+
+		source, found, inspectErr := runtime.InspectAny(ctx, cont.GetUuid())
+		if inspectErr != nil {
+			return rerrors.Wrap(inspectErr, "error inspecting recreate source")
+		}
+
+		if !found {
+			return rerrors.Wrap(user_errors.ErrContainerNotFoundInEnvironment)
+		}
+
+		payload.RecreateSource, err = json.Marshal(source)
+		if err != nil {
+			return rerrors.Wrap(err, "error saving recreate source")
+		}
 	}
 
 	req := &velez_api.CreateSmerd_Request{
@@ -710,9 +730,8 @@ func networkBindingsFor(request *velez_api.CreateSmerd_Request) []networkBinding
 }
 
 type pauseOldContainerJob struct {
-	preserveMemberNetwork bool
-	dockerAPI             pauseAPI
-	portManager           node_clients.PortManager
+	dockerAPI   pauseAPI
+	portManager node_clients.PortManager
 	// runtimes resolves the request's environment into the ContainerRuntime
 	// that serves it, so network disconnect/reconnect around the pause is
 	// scoped/suffixed to that environment instead of against the raw Docker
@@ -759,7 +778,7 @@ func (j *pauseOldContainerJob) Do(ctx context.Context) error {
 		return rerrors.Wrap(err, "error resolving container runtime")
 	}
 
-	if !j.preserveMemberNetwork || cont.HostConfig == nil || !cont.HostConfig.NetworkMode.IsContainer() {
+	if cont.HostConfig == nil || !cont.HostConfig.NetworkMode.IsContainer() {
 		j.disconnectedNets = networkBindingsFor(request)
 	}
 
@@ -916,11 +935,10 @@ type renamingCreateContainerJob struct {
 
 	runtimes container_runtime.RuntimeResolver
 
-	newName               func(current string) string
-	preserveOnRollback    *bool
-	preserveMemberNetwork bool
-	imageEnvKeys          *[]string
-	isEnvManaged          *bool
+	newName            func(current string) string
+	preserveOnRollback *bool
+	imageEnvKeys       *[]string
+	isEnvManaged       *bool
 }
 
 func (j *renamingCreateContainerJob) Do(ctx context.Context) error {
@@ -928,17 +946,12 @@ func (j *renamingCreateContainerJob) Do(ctx context.Context) error {
 
 	request.Name = j.newName(request.GetName())
 
-	inner := &createContainerJob{
-		nodeClients:           j.nodeClients,
-		req:                   j.req,
-		ctx:                   j.ctx,
-		runtimes:              j.runtimes,
-		preserveMemberNetwork: j.preserveMemberNetwork,
-		imageEnvKeys:          j.imageEnvKeys,
-		isEnvManaged:          j.isEnvManaged,
+	payload, ok := j.ctx.(*velez_api.UpgradeSmerdTaskPayload)
+	if !ok {
+		return rerrors.Wrap(user_errors.ErrContainerIdRequired)
 	}
 
-	return inner.Do(ctx)
+	return j.createFromSource(ctx, payload)
 }
 
 func (j *renamingCreateContainerJob) Rollback(ctx context.Context) error {
@@ -949,6 +962,201 @@ func (j *renamingCreateContainerJob) Rollback(ctx context.Context) error {
 	inner := &createContainerJob{nodeClients: j.nodeClients, req: j.req, ctx: j.ctx, runtimes: j.runtimes}
 
 	return inner.Rollback(ctx)
+}
+
+func (j *renamingCreateContainerJob) createFromSource(
+	ctx context.Context, payload *velez_api.UpgradeSmerdTaskPayload,
+) error {
+	request := j.req.GetRequest()
+
+	var source container.InspectResponse
+
+	runtime, err := j.runtimes.Runtime(ctx, request.GetEnvironment())
+	if err != nil {
+		return rerrors.Wrap(err, "error resolving container runtime")
+	}
+
+	isLegacy := len(payload.GetRecreateSource()) == 0
+	if isLegacy {
+		var found bool
+
+		source, found, err = runtime.InspectAny(ctx, payload.GetOldContainerId())
+		if err != nil {
+			return rerrors.Wrap(err, "error inspecting recreate source")
+		}
+
+		if !found {
+			return rerrors.Wrap(user_errors.ErrContainerNotFoundInEnvironment)
+		}
+	} else {
+		err = json.Unmarshal(payload.GetRecreateSource(), &source)
+		if err != nil {
+			return rerrors.Wrap(err, "error reading recreate source")
+		}
+	}
+
+	if source.Config == nil || source.HostConfig == nil {
+		return rerrors.Wrap(user_errors.ErrContainerNotFoundInEnvironment)
+	}
+
+	spec, err := j.prepareUpgradeRecreate(source, payload, isLegacy)
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
+	configWrapper := &container_runtime.ContainerConfig{Config: &spec.Config}
+	hostWrapper := &container_runtime.HostConfig{HostConfig: &spec.HostConfig}
+	networkWrapper := &container_runtime.NetworkingConfig{NetworkingConfig: spec.Networking}
+	createReq := container_runtime.ContainerCreateRequest{
+		ContainerName: request.GetName(), Config: configWrapper, HostConfig: hostWrapper,
+		NetworkingConfig: networkWrapper,
+	}
+
+	created, err := runtime.ContainerCreate(ctx, createReq)
+	if err != nil {
+		return rerrors.Wrap(dockerPublishError(err), "error creating container")
+	}
+
+	j.ctx.SetContainerId(created.ID)
+
+	return j.connectRecreateNetworks(ctx, runtime, payload, source, isLegacy)
+}
+
+func (j *renamingCreateContainerJob) prepareUpgradeRecreate(
+	source container.InspectResponse, payload *velez_api.UpgradeSmerdTaskPayload, isLegacy bool,
+) (container_runtime.RecreateSpec, error) {
+	request := j.req.GetRequest()
+	labelsCopy := maps.Clone(request.GetLabels())
+
+	if labelsCopy == nil {
+		labelsCopy = make(map[string]string)
+	}
+
+	err := probes.Pack(labelsCopy, request.GetLivenessProbe(), request.GetReadinessProbe())
+	if err != nil {
+		return container_runtime.RecreateSpec{}, rerrors.Wrap(err)
+	}
+
+	transform := func(config *container.Config, host *container.HostConfig) {
+		config.Image = request.GetImageName()
+		config.Cmd = parser.FromCommand(request.Command)
+		config.Entrypoint = nil
+		config.Healthcheck = parser.FromHealthcheck(request.GetHealthcheck())
+		config.Env = parser.FromDockerEnv(request.GetEnv())
+		config.Labels = labelsCopy
+
+		if j.isEnvManaged != nil && *j.isEnvManaged && j.imageEnvKeys != nil {
+			for _, key := range *j.imageEnvKeys {
+				if _, present := request.GetEnv()[key]; !present {
+					config.Env = append(config.Env, key)
+				}
+			}
+		}
+
+		if payload.GetPortsOverride() != nil {
+			host.PortBindings = parser.FromPorts(request.GetSettings())
+			config.ExposedPorts = parser.ToExposedPorts(host.PortBindings)
+		}
+	}
+	transformMounts := func(host *container.HostConfig) {
+		if payload.GetVolumesOverride() != nil {
+			host.Binds = nil
+			host.Mounts = parser.FromVolume(request.GetSettings())
+			host.Mounts = append(host.Mounts, parser.FromBindMount(request.GetSettings())...)
+		}
+
+		isSocketMounted := false
+
+		for _, point := range source.Mounts {
+			if point.Destination == dockerSocketPath && payload.GetVolumesOverride() == nil {
+				isSocketMounted = true
+
+				break
+			}
+		}
+
+		if payload.GetAllowDockerSocket() && !isSocketMounted {
+			host.Mounts = mountsWithDockerSocket(host.Mounts, true)
+		}
+	}
+	spec := container_runtime.PrepareRecreate(source, transform, transformMounts)
+
+	if payload.GetPortsOverride() != nil && !spec.HostConfig.NetworkMode.IsContainer() {
+		spec.HostConfig.PortBindings = parser.FromPorts(request.GetSettings())
+	}
+
+	restoreLegacyPortBindings(&spec, request, payload, isLegacy)
+
+	return spec, nil
+}
+
+func restoreLegacyPortBindings(
+	spec *container_runtime.RecreateSpec, request *velez_api.CreateSmerd_Request,
+	payload *velez_api.UpgradeSmerdTaskPayload, isLegacy bool,
+) {
+	if isLegacy && payload.GetPortsOverride() == nil && !spec.HostConfig.NetworkMode.IsContainer() {
+		legacyBindings := parser.FromPorts(request.GetSettings())
+
+		for port, bindings := range spec.HostConfig.PortBindings {
+			for i := range bindings {
+				if bindings[i].HostPort == "" && len(legacyBindings[port]) == 1 {
+					bindings[i].HostPort = legacyBindings[port][0].HostPort
+				}
+			}
+		}
+	}
+}
+
+func (j *renamingCreateContainerJob) connectRecreateNetworks(
+	ctx context.Context, runtime container_runtime.ContainerRuntime, payload *velez_api.UpgradeSmerdTaskPayload,
+	source container.InspectResponse, isLegacy bool,
+) error {
+	request := j.req.GetRequest()
+
+	var err error
+
+	extraNetworks := payload.GetExtraNetworks()
+
+	if isLegacy {
+		for _, binding := range networkBindingsFor(request) {
+			entry := &velez_api.NetworkBind{NetworkName: binding.name, Aliases: binding.aliases}
+
+			extraNetworks = append(extraNetworks, entry)
+		}
+	}
+
+	if !source.HostConfig.NetworkMode.IsContainer() && len(extraNetworks) != 0 {
+		networks, listErr := runtime.ListNetworks(ctx, true)
+		if listErr != nil {
+			return rerrors.Wrap(listErr, "error listing networks")
+		}
+
+		for _, extra := range extraNetworks {
+			alreadyAttached := false
+
+			for _, info := range networks {
+				if info.Name == extra.GetNetworkName() && source.NetworkSettings != nil {
+					_, alreadyAttached = source.NetworkSettings.Networks[info.DockerName]
+
+					break
+				}
+			}
+
+			if alreadyAttached {
+				continue
+			}
+
+			connect := container_runtime.ConnectToNetworkRequest{ContainerID: j.ctx.GetContainerId(),
+				NetworkName: extra.GetNetworkName(), Aliases: extra.GetAliases()}
+
+			err = runtime.ConnectToNetwork(ctx, connect)
+			if err != nil {
+				return rerrors.Wrap(err, "error connecting extra network")
+			}
+		}
+	}
+
+	return nil
 }
 
 // copyFromAPI is the narrow slice of client.APIClient

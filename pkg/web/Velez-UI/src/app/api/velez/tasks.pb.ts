@@ -162,6 +162,7 @@ export type UpgradeSmerdTaskPayload = {
   extraNetworks?: VelezApiVelezCommon.NetworkBind[];
   removedEnv?: string[];
   removedLabels?: string[];
+  recreateSource?: Uint8Array;
 };
 
 export type RegisterContainerTaskPayload = {

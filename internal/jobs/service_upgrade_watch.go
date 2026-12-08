@@ -131,6 +131,15 @@ func (r *serviceUpgradeRun) poll(ctx context.Context) (isFinished bool, err erro
 		if err != nil {
 			return false, rerrors.Wrap(err)
 		}
+
+		syncTask, syncErr := r.watcher.tasks.Latest(ctx, r.entityID, SyncVervonomiconAction)
+		if syncErr != nil {
+			return false, rerrors.Wrap(syncErr)
+		}
+
+		if syncTask.Valid && (!latest.Valid || syncTask.V.ID > latest.V.ID) {
+			latest = syncTask
+		}
 	}
 
 	isActive := latest.Valid && isTaskActive(latest.V.Status)

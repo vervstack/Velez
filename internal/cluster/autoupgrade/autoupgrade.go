@@ -19,6 +19,7 @@ import (
 	"golang.org/x/sync/errgroup"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
+	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/docker/dockerutils"
 	"go.vervstack.ru/Velez/internal/cluster/env"
 	"go.vervstack.ru/Velez/internal/domain"
@@ -61,12 +62,19 @@ type AutoUpgrade struct {
 	// upgrade is enqueued as a durable upgrade_smerd task and awaited
 	// synchronously, mirroring velez_api_impl/smerd_upgrade.go's facade.
 	jobsEngine taskRunner
+	storage    jobs.VervonomiconProvider
+	runtimes   container_runtime.RuntimeResolver
 }
 
-func New(api client.APIClient, jobsEngine jobs.Engine) *AutoUpgrade {
+func New(
+	api client.APIClient, jobsEngine jobs.Engine, storage jobs.VervonomiconProvider,
+	runtimes container_runtime.RuntimeResolver,
+) *AutoUpgrade {
 	au := &AutoUpgrade{
 		dockerAPI:     api,
 		jobsEngine:    jobsEngine,
+		storage:       storage,
+		runtimes:      runtimes,
 		periodChanged: make(chan struct{}, 1),
 	}
 	au.checkPeriod.Store(1)
@@ -234,7 +242,23 @@ func (au *AutoUpgrade) upgrade(ctx context.Context, req *velez_api.UpgradeSmerd_
 		UpgradeRequest: req,
 	}
 
-	_, err := au.jobsEngine.Enqueue(ctx, req.GetName(), jobs.UpgradeSmerdAction, initialContext)
+	action := jobs.UpgradeSmerdAction
+
+	var taskContext jobs.TaskContext = initialContext
+
+	if au.storage != nil && au.runtimes != nil {
+		syncPayload, prepareErr := jobs.PrepareVervonomiconSync(ctx, au.storage, au.runtimes, initialContext, false, true)
+		if prepareErr != nil {
+			return rerrors.Wrap(prepareErr)
+		}
+
+		if syncPayload != nil {
+			action = jobs.SyncVervonomiconAction
+			taskContext = syncPayload
+		}
+	}
+
+	_, err := au.jobsEngine.Enqueue(ctx, req.GetName(), action, taskContext)
 	if err != nil {
 		return rerrors.Wrap(err, "error enqueuing upgrade_smerd task")
 	}
@@ -244,7 +268,7 @@ func (au *AutoUpgrade) upgrade(ctx context.Context, req *velez_api.UpgradeSmerd_
 
 	var finalTask tasks_queries.VelezTask
 
-	for task := range au.jobsEngine.Watch(watchCtx, req.GetName(), jobs.UpgradeSmerdAction) {
+	for task := range au.jobsEngine.Watch(watchCtx, req.GetName(), action) {
 		finalTask = task
 	}
 

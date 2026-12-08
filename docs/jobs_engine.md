@@ -52,3 +52,14 @@ See `docs/jobs_migration.md` for per-pipeline migration status/checklist and
    force a live goroutine dump (`kill -QUIT <pid>` a few seconds in) or add temporary
    `println`-based tracing at each `checkpointedJob.Do()` call to see exactly which job step it's
    stuck in before changing any code or timeouts.
+
+## Состояние синхронизации vervonomicon
+
+UI может читать `WatchTask` с действием `sync_vervonomicon` и entity id контейнера.
+`UpgradeSmerd` использует `SmerdEntityID` с суффиксом окружения, deploy watcher —
+`SmerdEntityID` с именем окружения, auto-upgrade и настройки автообновления —
+имя контейнера без суффикса. Статус `FAILED` и поле `error` обозначают
+неуспешную попытку; сохранённый vervonomicon остаётся желаемым состоянием. Следующая
+попытка синхронизации повторно читает его. Статус задачи хранится в Postgres в
+кластерном режиме и в памяти в single-node режиме; после рестарта single-node UI
+может сравнить образ из сохранённого vervonomicon с образом контейнера.

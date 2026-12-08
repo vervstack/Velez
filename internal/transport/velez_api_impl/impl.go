@@ -11,11 +11,13 @@ import (
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/clients/node_clients"
+	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/hardware"
 	"go.vervstack.ru/Velez/internal/config"
 	"go.vervstack.ru/Velez/internal/jobs"
 	"go.vervstack.ru/Velez/internal/service"
 	"go.vervstack.ru/Velez/internal/service/secrets"
+	"go.vervstack.ru/Velez/internal/storage"
 )
 
 type Impl struct {
@@ -30,12 +32,16 @@ type Impl struct {
 	imageVersions   service.ImageVersionsService
 	vervServices    service.VervServicesService
 	jobsEngine      jobs.Engine
+	runtimes        container_runtime.RuntimeResolver
+	storage         *storage.Container
 	secrets         secrets.Store
 
 	dockerAPI client.APIClient
 }
 
-func NewImpl(cfg config.Config, srv service.Services, jobsEngine jobs.Engine) *Impl {
+func NewImpl(
+	cfg config.Config, srv service.Services, jobsEngine jobs.Engine, runtimes container_runtime.RuntimeResolver,
+) *Impl {
 	return &Impl{
 		version:         cfg.AppInfo.Version,
 		availablePorts:  cfg.Environment.AvailablePorts,
@@ -45,6 +51,8 @@ func NewImpl(cfg config.Config, srv service.Services, jobsEngine jobs.Engine) *I
 		vervServices:    srv.VervServices(),
 		hardwareManager: hardware.New(cfg.Environment.NodeRegion),
 		jobsEngine:      jobsEngine,
+		runtimes:        runtimes,
+		storage:         srv.StorageContainer(),
 		secrets:         srv.Secrets(),
 
 		dockerAPI: srv.Docker().Client(),

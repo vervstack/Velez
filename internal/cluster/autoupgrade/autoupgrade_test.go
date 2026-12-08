@@ -205,7 +205,7 @@ func Test_AutoUpgrade_RestartsAndAppliesPeriod(t *testing.T) {
 	require.NoError(t, err)
 	t.Cleanup(func() { require.NoError(t, docker.Close()) })
 
-	worker := New(docker, nil)
+	worker := New(docker, nil, nil, nil)
 
 	t.Cleanup(func() { require.NoError(t, worker.Stop()) })
 

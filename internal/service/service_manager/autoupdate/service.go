@@ -8,6 +8,8 @@ import (
 
 	"github.com/docker/docker/client"
 
+	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
+	"go.vervstack.ru/Velez/internal/jobs"
 	"go.vervstack.ru/Velez/internal/storage/postgres/generated/tasks_queries"
 )
 
@@ -29,6 +31,8 @@ type workerSettings struct {
 type AutoUpdateServiceImpl struct {
 	dockerAPI    client.APIClient
 	jobsEngine   TaskEnqueuer
+	storage      jobs.VervonomiconProvider
+	runtimes     container_runtime.RuntimeResolver
 	worker       Worker
 	lifecycleCtx context.Context
 	settings     atomic.Pointer[workerSettings]
@@ -39,11 +43,15 @@ func New(
 	dockerAPI client.APIClient,
 	jobsEngine TaskEnqueuer,
 	worker Worker,
+	storage jobs.VervonomiconProvider,
+	runtimes container_runtime.RuntimeResolver,
 ) *AutoUpdateServiceImpl {
 	return &AutoUpdateServiceImpl{
 		dockerAPI:    dockerAPI,
 		jobsEngine:   jobsEngine,
 		worker:       worker,
+		storage:      storage,
+		runtimes:     runtimes,
 		lifecycleCtx: ctx,
 	}
 }

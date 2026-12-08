@@ -105,8 +105,9 @@ type upgradeSmerdHandler struct {
 	// client-construction time. Upgrade reuses create_smerd's
 	// createContainerJob verbatim, so it necessarily shares its runtime
 	// plumbing too; see docs/container_runtimes.
-	runtimes    container_runtime.RuntimeResolver
-	addressBook service.AddressBook
+	runtimes              container_runtime.RuntimeResolver
+	addressBook           service.AddressBook
+	preserveMemberNetwork bool
 }
 
 func NewUpgradeSmerdHandler(
@@ -180,12 +181,13 @@ func (h *upgradeSmerdHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 		{
 			Name: stepPauseOldContainer,
 			Job: &pauseOldContainerJob{
-				dockerAPI:    dockerAPI,
-				portManager:  h.nodeClients.PortManager(),
-				runtimes:     h.runtimes,
-				stopOldFirst: payload.GetStopOldFirst(),
-				req:          payload,
-				ctx:          payload,
+				dockerAPI:             dockerAPI,
+				portManager:           h.nodeClients.PortManager(),
+				runtimes:              h.runtimes,
+				stopOldFirst:          payload.GetStopOldFirst(),
+				preserveMemberNetwork: h.preserveMemberNetwork,
+				req:                   payload,
+				ctx:                   payload,
 			},
 		},
 		{
@@ -198,7 +200,8 @@ func (h *upgradeSmerdHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 				newName: func(current string) string {
 					return current + configFetcherContainerSuffix
 				},
-				preserveOnRollback: &preserveReplacement,
+				preserveOnRollback:    &preserveReplacement,
+				preserveMemberNetwork: h.preserveMemberNetwork,
 			},
 		},
 		{
@@ -238,11 +241,12 @@ func (h *upgradeSmerdHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 		{
 			Name: stepCreateFinalContainer,
 			Job: &renamingCreateContainerJob{
-				nodeClients:        h.nodeClients,
-				req:                payload,
-				ctx:                payload,
-				runtimes:           h.runtimes,
-				preserveOnRollback: &preserveReplacement,
+				nodeClients:           h.nodeClients,
+				req:                   payload,
+				ctx:                   payload,
+				runtimes:              h.runtimes,
+				preserveOnRollback:    &preserveReplacement,
+				preserveMemberNetwork: h.preserveMemberNetwork,
 				newName: func(current string) string {
 					return current + newContainerSuffix
 				},
@@ -694,8 +698,9 @@ func networkBindingsFor(request *velez_api.CreateSmerd_Request) []networkBinding
 }
 
 type pauseOldContainerJob struct {
-	dockerAPI   pauseAPI
-	portManager node_clients.PortManager
+	preserveMemberNetwork bool
+	dockerAPI             pauseAPI
+	portManager           node_clients.PortManager
 	// runtimes resolves the request's environment into the ContainerRuntime
 	// that serves it, so network disconnect/reconnect around the pause is
 	// scoped/suffixed to that environment instead of against the raw Docker
@@ -742,7 +747,9 @@ func (j *pauseOldContainerJob) Do(ctx context.Context) error {
 		return rerrors.Wrap(err, "error resolving container runtime")
 	}
 
-	j.disconnectedNets = networkBindingsFor(request)
+	if !j.preserveMemberNetwork || cont.HostConfig == nil || !cont.HostConfig.NetworkMode.IsContainer() {
+		j.disconnectedNets = networkBindingsFor(request)
+	}
 
 	networkNames := make([]string, 0, len(j.disconnectedNets))
 	for _, nb := range j.disconnectedNets {
@@ -897,8 +904,9 @@ type renamingCreateContainerJob struct {
 
 	runtimes container_runtime.RuntimeResolver
 
-	newName            func(current string) string
-	preserveOnRollback *bool
+	newName               func(current string) string
+	preserveOnRollback    *bool
+	preserveMemberNetwork bool
 }
 
 func (j *renamingCreateContainerJob) Do(ctx context.Context) error {
@@ -907,10 +915,11 @@ func (j *renamingCreateContainerJob) Do(ctx context.Context) error {
 	request.Name = j.newName(request.GetName())
 
 	inner := &createContainerJob{
-		nodeClients: j.nodeClients,
-		req:         j.req,
-		ctx:         j.ctx,
-		runtimes:    j.runtimes,
+		nodeClients:           j.nodeClients,
+		req:                   j.req,
+		ctx:                   j.ctx,
+		runtimes:              j.runtimes,
+		preserveMemberNetwork: j.preserveMemberNetwork,
 	}
 
 	return inner.Do(ctx)

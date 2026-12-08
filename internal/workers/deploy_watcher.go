@@ -69,9 +69,10 @@ type deployWatcher struct {
 	// facades. The environment no longer has to be resolved into a Docker
 	// suffix here - create_smerd's own jobs re-resolve it from the persisted
 	// request at run time.
-	jobsEngine  taskRunner
-	dataStorage deploymentsStorageResolver
-	nodes       interface{ Nodes() storage.NodesStorage }
+	jobsEngine    taskRunner
+	vervonomicons jobs.VervonomiconProvider
+	dataStorage   deploymentsStorageResolver
+	nodes         interface{ Nodes() storage.NodesStorage }
 	// runtimes resolves a deployment's environment name into the
 	// ContainerRuntime serving it, so the liveness check and the deletion
 	// below stay scoped to the right environment instead of hitting the
@@ -100,12 +101,13 @@ func NewDeployWatcher(
 	interval time.Duration,
 ) Worker {
 	return &deployWatcher{
-		jobsEngine:   jobsEngine,
-		dataStorage:  clusterClients.StateManager(),
-		nodes:        clusterClients.StateManager(),
-		runtimes:     runtimes,
-		secretsStore: services.Secrets(),
-		reconciler:   jobs.NewDeploymentReconciler(services.StorageContainer(), runtimes),
+		jobsEngine:    jobsEngine,
+		vervonomicons: services.StorageContainer(),
+		dataStorage:   clusterClients.StateManager(),
+		nodes:         clusterClients.StateManager(),
+		runtimes:      runtimes,
+		secretsStore:  services.Secrets(),
+		reconciler:    jobs.NewDeploymentReconciler(services.StorageContainer(), runtimes),
 
 		starter: sync.Once{},
 		ticker:  time.NewTicker(interval),
@@ -459,7 +461,23 @@ func (d *deployWatcher) upgrade(ctx context.Context, dep domain.Deployment) erro
 	// Scope the entity id by environment - see the note in deploy(). TODO(#127).
 	entityId := jobs.SmerdEntityID(upgradeReq.GetEnvironment(), upgradeReq.GetName())
 
-	err = d.runTask(ctx, entityId, jobs.UpgradeSmerdAction, initialContext)
+	action := jobs.UpgradeSmerdAction
+
+	var taskContext jobs.TaskContext = initialContext
+
+	if d.vervonomicons != nil {
+		syncPayload, prepareErr := jobs.PrepareVervonomiconSync(ctx, d.vervonomicons, d.runtimes, initialContext, true, true)
+		if prepareErr != nil {
+			return rerrors.Wrap(prepareErr)
+		}
+
+		if syncPayload != nil {
+			action = jobs.SyncVervonomiconAction
+			taskContext = syncPayload
+		}
+	}
+
+	err = d.runTask(ctx, entityId, action, taskContext)
 	if err != nil {
 		log.Error().Err(err).Msg("error upgrading smerd")
 

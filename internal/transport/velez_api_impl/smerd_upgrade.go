@@ -43,7 +43,24 @@ func (impl *Impl) UpgradeSmerd(ctx context.Context,
 		StopOldFirst:   req.GetStopOldFirst(),
 	}
 
-	_, err = impl.jobsEngine.Enqueue(ctx, entityID, jobs.UpgradeSmerdAction, initialContext)
+	action := jobs.UpgradeSmerdAction
+
+	var taskContext jobs.TaskContext = initialContext
+
+	isForced := req.GetStopOldFirst() || req.GetLivenessProbe() != nil || req.GetReadinessProbe() != nil
+
+	syncPayload, err := jobs.PrepareVervonomiconSync(
+		ctx, impl.storage, impl.runtimes, initialContext, isForced, true)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	if syncPayload != nil {
+		action = jobs.SyncVervonomiconAction
+		taskContext = syncPayload
+	}
+
+	_, err = impl.jobsEngine.Enqueue(ctx, entityID, action, taskContext)
 	if err != nil {
 		return nil, rerrors.Wrap(err, "error enqueuing upgrade_smerd task")
 	}
@@ -53,7 +70,7 @@ func (impl *Impl) UpgradeSmerd(ctx context.Context,
 
 	var finalTask tasks_queries.VelezTask
 
-	for task := range impl.jobsEngine.Watch(watchCtx, entityID, jobs.UpgradeSmerdAction) {
+	for task := range impl.jobsEngine.Watch(watchCtx, entityID, action) {
 		finalTask = task
 	}
 

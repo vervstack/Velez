@@ -54,14 +54,28 @@ func (s *AutoUpdateServiceImpl) SetService(
 		ExtraLabels:    autoUpdateLabels(req),
 	}
 
-	_, err = s.jobsEngine.Enqueue(ctx, name, jobs.UpgradeSmerdAction, payload)
+	action := jobs.UpgradeSmerdAction
+
+	var taskContext jobs.TaskContext = payload
+
+	syncPayload, err := jobs.PrepareVervonomiconSync(ctx, s.storage, s.runtimes, payload, true, false)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	if syncPayload != nil {
+		action = jobs.SyncVervonomiconAction
+		taskContext = syncPayload
+	}
+
+	_, err = s.jobsEngine.Enqueue(ctx, name, action, taskContext)
 	if err != nil {
 		return nil, rerrors.Wrap(err, "error enqueuing upgrade_smerd task")
 	}
 
 	resp := &velez_api.SetServiceAutoUpdate_Response{
 		EntityId: name,
-		Action:   jobs.UpgradeSmerdAction,
+		Action:   action,
 	}
 
 	return resp, nil

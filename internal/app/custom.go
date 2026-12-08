@@ -75,6 +75,7 @@ const (
 var errClientsNotInitialized = rerrors.New("clients not initialized")
 
 type Custom struct {
+	runtimeResolver container_runtime.RuntimeResolver
 	// NodeClients - hardware scanner, docker, and wrappers
 	NodeClients node_clients.NodeClients
 
@@ -189,6 +190,8 @@ func (c *Custom) Init(a *App) (err error) {
 		log.Error().Err(seedErr).Msg("error seeding occupied ports")
 	}
 
+	c.runtimeResolver = runtimeResolver
+
 	err = c.InitServiceLayer(a, runtimeResolver)
 	if err != nil {
 		return rerrors.Wrap(err, "error during service initialization")
@@ -222,9 +225,12 @@ func (c *Custom) Init(a *App) (err error) {
 	registry.Register(jobs.NewEnableStatefullHandler(
 		c.NodeClients, c.ClusterClients.StateManager(), c.Services.StorageContainer(), a.Cfg, runtimeResolver,
 		c.Services.Secrets()))
-	registry.Register(jobs.NewUpgradeSmerdHandler(
+
+	upgradeHandler := jobs.NewUpgradeSmerdHandler(
 		c.NodeClients, c.Services.SmerdManager(), c.Services.ConfigurationService(),
-		runtimeResolver, c.Services.AddressBook()))
+		runtimeResolver, c.Services.AddressBook())
+	registry.Register(upgradeHandler)
+	registry.Register(jobs.NewSyncVervonomiconHandler(c.Services.StorageContainer(), runtimeResolver, upgradeHandler))
 	registry.Register(jobs.NewDropSmerdHandler(runtimeResolver, c.Services.AddressBook()))
 	registry.Register(jobs.NewRegisterContainerHandler(
 		c.ClusterClients.StateManager(), c.JobsEngine, runtimeResolver, c.Services.Secrets(),
@@ -402,7 +408,8 @@ func (c *Custom) InitServiceLayer(a *App, runtimeResolver container_runtime.Runt
 	// Watch don't need it.
 	c.JobsEngine = jobs.NewEngine(c.ClusterClients.StateManager().Tasks(), c.ClusterClients.StateManager().Jobs())
 
-	c.autoupgrader = autoupgrade.New(c.NodeClients.Docker().Client(), c.JobsEngine)
+	c.autoupgrader = autoupgrade.New(
+		c.NodeClients.Docker().Client(), c.JobsEngine, c.ClusterClients.StateManager(), runtimeResolver)
 
 	c.Services, err = service_manager.New(a.Ctx, c.NodeClients, c.ClusterClients, a.Cfg, runtimeResolver, c.JobsEngine,
 		c.autoupgrader)
@@ -436,7 +443,7 @@ func (c *Custom) InitApiServer(a *App) error {
 		return rerrors.Wrap(err, "error initializing server manager")
 	}
 
-	c.ApiGrpcImpl = velez_api_impl.NewImpl(a.Cfg, c.Services, c.JobsEngine)
+	c.ApiGrpcImpl = velez_api_impl.NewImpl(a.Cfg, c.Services, c.JobsEngine, c.runtimeResolver)
 	c.ControlPlaneApiImpl = control_plane_api_impl.New(c.Services, c.JobsEngine, c.VcnNetworks)
 	c.VpnApiImpl = vcn_api_impl.New(c.ClusterClients, c.JobsEngine, c.VcnNetworks, c.VcnNetworks)
 	c.ServiceApiImpl = service_api_impl.New(c.Services, c.JobsEngine, c.onboarding)

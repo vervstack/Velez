@@ -715,7 +715,8 @@ func (j *subscribeSmerdConfigChangesJob) Do(_ context.Context) error {
 }
 
 type createContainerJob struct {
-	nodeClients node_clients.NodeClients
+	preserveMemberNetwork bool
+	nodeClients           node_clients.NodeClients
 
 	req smerdRequestAccessor
 	ctx containerIDAccessor
@@ -841,6 +842,21 @@ func (j *createContainerJob) Do(ctx context.Context) error {
 		netCfg = nil
 	}
 
+	if j.preserveMemberNetwork {
+		mode, modeErr := j.oldMemberNetworkMode(ctx, containerRuntime)
+		if modeErr != nil {
+			return rerrors.Wrap(modeErr)
+		}
+
+		if mode.IsContainer() {
+			hostCfg.NetworkMode = mode
+			hostCfg.PortBindings = nil
+			cfg.Hostname = ""
+			cfg.ExposedPorts = nil
+			netCfg = nil
+		}
+	}
+
 	configWrapper := &container_runtime.ContainerConfig{Config: cfg}
 	hostConfigWrapper := &container_runtime.HostConfig{HostConfig: hostCfg}
 	netConfigWrapper := &container_runtime.NetworkingConfig{NetworkingConfig: netCfg}
@@ -866,7 +882,7 @@ func (j *createContainerJob) Do(ctx context.Context) error {
 
 	j.ctx.SetContainerId(containerInfo.ID)
 
-	if networkOwner == "" {
+	if networkOwner == "" && !hostCfg.NetworkMode.IsContainer() {
 		err = j.connectNetworks(ctx, containerRuntime, req, created.ID)
 		if err != nil {
 			return rerrors.Wrap(err)
@@ -898,6 +914,26 @@ func (j *createContainerJob) Rollback(ctx context.Context) error {
 	}
 
 	return nil
+}
+
+func (j *createContainerJob) oldMemberNetworkMode(
+	ctx context.Context, runtime container_runtime.ContainerRuntime,
+) (container.NetworkMode, error) {
+	old, ok := j.ctx.(oldContainerIDAccessor)
+	if !ok || old.GetOldContainerId() == "" {
+		return "", nil
+	}
+
+	oldInfo, found, err := runtime.Inspect(ctx, old.GetOldContainerId())
+	if err != nil {
+		return "", rerrors.Wrap(err, "error inspecting existing network namespace")
+	}
+
+	if !found || oldInfo.HostConfig == nil {
+		return "", nil
+	}
+
+	return oldInfo.HostConfig.NetworkMode, nil
 }
 
 // dockerSocketMount bind-mounts the host's Docker socket into a

@@ -99,7 +99,8 @@ func New(
 	storageContainer := storage.NewStorageContainer(
 		local_storage.New(nodeClients.Docker(), nodeClients.LocalStateManager(), cfg),
 	)
-	autoUpdateService := autoupdate.New(ctx, nodeClients.Docker().Client(), jobsEngine, autoUpdateWorker)
+	autoUpdateService := autoupdate.New(
+		ctx, nodeClients.Docker().Client(), jobsEngine, autoUpdateWorker, storageContainer, runtimeResolver)
 	defaults := domain.Settings{
 		IsAutoUpdateEnabled:          cfg.Environment.AutoUpdateIsEnabled,
 		AutoUpdateCheckPeriodSeconds: int64(cfg.Environment.AutoUpdateCheckPeriodSeconds),

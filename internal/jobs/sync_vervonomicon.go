@@ -54,6 +54,7 @@ type SyncVervonomiconPayload struct {
 	ConfigName          string                             `json:"config_name,omitempty"`
 	VcnAuthKey          string                             `json:"vcn_auth_key,omitempty"`
 	VcnSidecarName      string                             `json:"vcn_sidecar_name,omitempty"`
+	RemovedNetwork      string                             `json:"removed_network,omitempty"`
 }
 
 type syncVervonomiconHandler struct {
@@ -227,6 +228,11 @@ func (j *diffVervonomiconJob) Do(ctx context.Context) error {
 	}
 
 	err = j.migrateEnv(ctx, files, &descriptor, info.Config.Env)
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
+	err = j.adoptHaproxyNetworks(ctx, runtime, info)
 	if err != nil {
 		return rerrors.Wrap(err)
 	}

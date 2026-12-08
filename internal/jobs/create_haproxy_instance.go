@@ -42,8 +42,8 @@ const (
 	haproxyConfigTemplate   = `defaults
     mode tcp
     timeout connect 5s
-    timeout client 30s
-    timeout server 30s
+    timeout client 0
+    timeout server 0
 
 listen pg
     bind *:{{.Port}}

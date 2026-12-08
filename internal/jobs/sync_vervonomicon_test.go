@@ -18,6 +18,7 @@ import (
 	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/ports"
 	"go.vervstack.ru/Velez/internal/config"
+	"go.vervstack.ru/Velez/internal/domain/labels"
 	verv "go.vervstack.ru/Velez/internal/domain/vervonomicon"
 	"go.vervstack.ru/Velez/internal/service/service_manager/vervonomicon"
 	"go.vervstack.ru/Velez/internal/storage"
@@ -26,6 +27,124 @@ import (
 	"go.vervstack.ru/Velez/internal/storage/postgres/generated/tasks_queries"
 	"go.vervstack.ru/Velez/tests/test_helper"
 )
+
+func Test_SyncVervonomicon_AdoptsHaproxyNetworkBeforeRecreate(t *testing.T) {
+	t.Parallel()
+
+	containerService, runtimes, cli := newRealUpgradeFixture(t, environments.DefaultEnvironmentName)
+	test_helper.EnsurePulled(t, cli, test_helper.HelloWorldAppImage)
+
+	runtime, err := runtimes.Runtime(t.Context(), environments.DefaultEnvironmentName)
+	require.NoError(t, err)
+
+	name := test_helper.UniqueName(t, "sync_haproxy")
+	networkName := test_helper.UniqueName(t, "haproxy_clients")
+
+	err = runtime.CreateNetwork(t.Context(), networkName)
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = cli.NetworkRemove(t.Context(), networkName) })
+
+	createReq := container_runtime.ContainerCreateRequest{
+		Config: &container_runtime.ContainerConfig{Config: &container.Config{
+			Image: test_helper.HelloWorldAppImage, Labels: map[string]string{labels.HaproxyInstanceLabel: name},
+		}},
+		HostConfig: &container_runtime.HostConfig{HostConfig: &container.HostConfig{}}, ContainerName: name,
+	}
+	created, err := runtime.ContainerCreate(t.Context(), createReq)
+	require.NoError(t, err)
+	t.Cleanup(func() {
+		test_helper.RemoveContainer(t, cli, name)
+		test_helper.RemoveContainer(t, cli, name+"_new")
+		test_helper.RemoveContainer(t, cli, name+"_old")
+	})
+
+	err = runtime.Start(t.Context(), created.ID)
+	require.NoError(t, err)
+
+	connectReq := container_runtime.ConnectToNetworkRequest{ContainerID: name, NetworkName: networkName}
+
+	err = runtime.ConnectToNetwork(t.Context(), connectReq)
+	require.NoError(t, err)
+
+	store := newSyncNetworksTestStorage(t)
+	files := map[string][]byte{
+		testSyncIndexFile:      []byte("version: '1'\nservice:\n  name: " + name + "\n"),
+		testSyncDeploymentFile: []byte("app:\n  image: " + test_helper.HelloWorldAppImage + "\n"),
+	}
+
+	err = store.Vervonomicons().Put(t.Context(), name, files)
+	require.NoError(t, err)
+
+	nodeClients := dockerOnlyNodeClients{docker: test_helper.NewRealDocker(t)}
+	upgrade := NewUpgradeSmerdHandler(nodeClients, containerService, nil, runtimes, nil)
+	registry := NewRegistry()
+	registry.Register(NewSyncVervonomiconHandler(store, runtimes, upgrade))
+
+	engine := NewEngine(store.Tasks(), store.Jobs())
+	worker := NewTaskWorker(store.Tasks(), store.Jobs(), registry, "sync-haproxy-test", time.Second, 1)
+
+	t.Cleanup(func() { require.NoError(t, worker.Stop()) })
+
+	req := &velez_api.UpgradeSmerd_Request{Name: name, Environment: environments.DefaultEnvironmentName}
+	payload := &SyncVervonomiconPayload{
+		ServiceName: name, Upgrade: &velez_api.UpgradeSmerdTaskPayload{UpgradeRequest: req}, IsForced: true,
+	}
+	task, err := engine.Enqueue(t.Context(), name, SyncVervonomiconAction, payload)
+	require.NoError(t, err)
+
+	err = worker.run(t.Context(), task)
+	require.NoError(t, err)
+
+	files, err = store.Vervonomicons().Get(t.Context(), name)
+	require.NoError(t, err)
+
+	descriptor, err := vervonomicon.MergeEnvironment(files, environments.DefaultEnvironmentName)
+	require.NoError(t, err)
+	require.Contains(t, descriptor.Deployment.Networks, verv.Network{Type: verv.NetworkTypeDocker, Name: networkName})
+
+	info, found, err := runtime.Inspect(t.Context(), name)
+	require.NoError(t, err)
+	require.True(t, found)
+	require.NotEqual(t, created.ID, info.ID)
+	require.Contains(t, info.NetworkSettings.Networks, networkName)
+
+	err = runtime.DisconnectFromNetworks(t.Context(), name, []string{networkName})
+	require.NoError(t, err)
+
+	req = &velez_api.UpgradeSmerd_Request{Name: name, Environment: environments.DefaultEnvironmentName}
+	payload = &SyncVervonomiconPayload{
+		ServiceName: name, Upgrade: &velez_api.UpgradeSmerdTaskPayload{UpgradeRequest: req},
+	}
+	task, err = engine.Enqueue(t.Context(), name, SyncVervonomiconAction, payload)
+	require.NoError(t, err)
+
+	err = worker.run(t.Context(), task)
+	require.NoError(t, err)
+
+	info, found, err = runtime.Inspect(t.Context(), name)
+	require.NoError(t, err)
+	require.True(t, found)
+	require.Contains(t, info.NetworkSettings.Networks, networkName)
+
+	entry := verv.Network{Type: verv.NetworkTypeDocker, Name: networkName}
+
+	payload, err = PrepareVervonomiconNetworkSync(
+		t.Context(), store, runtimes, environments.DefaultEnvironmentName, name, entry, false,
+	)
+	require.NoError(t, err)
+	require.NotNil(t, payload)
+
+	task, err = engine.Enqueue(t.Context(), name, SyncVervonomiconAction, payload)
+	require.NoError(t, err)
+
+	err = worker.run(t.Context(), task)
+	require.NoError(t, err)
+
+	info, found, err = runtime.Inspect(t.Context(), name)
+	require.NoError(t, err)
+	require.True(t, found)
+	require.NotContains(t, info.NetworkSettings.Networks, networkName)
+}
 
 func Test_ImageSyncNeeded(t *testing.T) {
 	t.Parallel()

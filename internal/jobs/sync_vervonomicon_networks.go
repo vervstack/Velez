@@ -136,6 +136,72 @@ type syncNetworksJob struct {
 	payload  *SyncVervonomiconPayload
 }
 
+func (j *diffVervonomiconJob) adoptHaproxyNetworks(
+	ctx context.Context, runtime container_runtime.ContainerRuntime, info container.InspectResponse,
+) error {
+	if info.Config.Labels[labels.HaproxyInstanceLabel] == "" {
+		return nil
+	}
+
+	target, err := networkSyncTarget(ctx, runtime, info)
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
+	p := j.payload
+	environment := p.Upgrade.GetUpgradeRequest().GetEnvironment()
+
+	files, err := j.storage.Vervonomicons().Get(ctx, p.ServiceName)
+	if err != nil {
+		return rerrors.Wrap(err, "error reading stored vervonomicon")
+	}
+
+	descriptor, err := vervonomicon.MergeEnvironment(files, environment)
+	if err != nil {
+		return rerrors.Wrap(err, "error parsing stored vervonomicon")
+	}
+
+	networks := descriptor.Deployment.Networks
+	isChanged := false
+
+	for _, actual := range vervonomicon.NetworksFromInspect(target) {
+		if actual.Name == p.RemovedNetwork {
+			continue
+		}
+
+		isFound := false
+
+		for _, existing := range networks {
+			if existing.Type == actual.Type && existing.Name == actual.Name {
+				isFound = true
+
+				break
+			}
+		}
+
+		if !isFound {
+			networks = append(networks, actual)
+			isChanged = true
+		}
+	}
+
+	if !isChanged {
+		return nil
+	}
+
+	files, err = vervonomicon.WithNetworks(files, environment, networks)
+	if err != nil {
+		return rerrors.Wrap(err, "error updating adopted networks")
+	}
+
+	err = j.storage.Vervonomicons().Put(ctx, p.ServiceName, files)
+	if err != nil {
+		return rerrors.Wrap(err, "error storing adopted networks")
+	}
+
+	return nil
+}
+
 func (j *syncNetworksJob) Do(ctx context.Context) error {
 	p := j.payload
 
@@ -288,5 +354,10 @@ func PrepareVervonomiconNetworkSync(
 	upgradeReq := &velez_api.UpgradeSmerd_Request{Name: serviceName, Environment: environment}
 	upgrade := &velez_api.UpgradeSmerdTaskPayload{UpgradeRequest: upgradeReq}
 
-	return &SyncVervonomiconPayload{ServiceName: serviceName, Upgrade: upgrade}, nil
+	payload := &SyncVervonomiconPayload{ServiceName: serviceName, Upgrade: upgrade}
+	if !isAttach && entry.Type == verv.NetworkTypeDocker {
+		payload.RemovedNetwork = entry.Name
+	}
+
+	return payload, nil
 }

@@ -41,9 +41,11 @@ vervonomicon, затем применяется к контейнерам.
 
 ## Решения по схеме (квиз 2026-12-08)
 
-- Сети: список в deployment (`networks: [{name, aliases}]`); attach/detach переписывает список,
-  sync сводит docker network connect. Отдельно учесть представление VCN (tailscale-based)
-  подключения — не просто docker-сеть.
+- Сети: список в deployment (`networks: [{type, name, aliases}]`), type = `docker` | `vcn`.
+  VCN-запись (tailscale-based) применяется через VCN-флоу Velez, docker-запись — через
+  network connect. Sync — полная реконсиляция в обе стороны: сети из списка подключаются,
+  сети вне списка отключаются (кроме bridge/default); ручные подключения мимо Velez
+  откатываются синком.
 - Sidecar'ы и владение namespace: deployments остаются списком контейнеров; корневое поле
   помечает контейнер — сетевой хост (network namespace host). Члены группы — с network mode
   `container:<host>`. Recreate-логика читает владение отсюда (см. docs/product-rules/service-updates.md).

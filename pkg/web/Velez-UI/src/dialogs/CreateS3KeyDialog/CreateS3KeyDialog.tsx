@@ -21,6 +21,7 @@ interface Props {
 
 export default function CreateS3KeyDialog({instanceName}: Props) {
     const [keyName, setKeyName] = useState("")
+    const [hasNameBeenTouched, setHasNameBeenTouched] = useState(false)
     const [rows, setRows] = useState<KeyPermissionRow[]>([])
     const [nextRowId, setNextRowId] = useState(1)
 
@@ -77,7 +78,9 @@ export default function CreateS3KeyDialog({instanceName}: Props) {
         <div className={cls.CreateS3KeyDialogContainer}>
             <DialogShell title={`Create key in ${instanceName}`} onClose={CloseDialog}>
                 <div className={cls.FieldsWrapper}>
-                    <Input label="Key name" inputValue={keyName} onChange={setKeyName}/>
+                    <Input label="Key name" inputValue={keyName} onChange={setKeyName}
+                           onLeave={() => setHasNameBeenTouched(true)}
+                           error={hasNameBeenTouched && !keyName.trim() ? "Key name is required." : undefined}/>
                     {rows.map(renderRow)}
                     <Button sm onClick={handleAddRow}>Add bucket permission</Button>
                 </div>

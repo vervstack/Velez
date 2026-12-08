@@ -42,6 +42,7 @@ interface Props {
 
 export default function RunnerScreen({initialProvider = RunnerProvider.GITHUB, onBusyChange}: Props) {
     const [name, setName] = useState("")
+    const [isNameTouched, setIsNameTouched] = useState(false)
     const [provider, setProvider] = useState<RunnerProvider>(initialProvider)
     const [scope, setScope] = useState<RunnerScope>(RunnerScope.REPO)
     const [target, setTarget] = useState("")
@@ -195,9 +196,9 @@ export default function RunnerScreen({initialProvider = RunnerProvider.GITHUB, o
                     <Input
                         label="Name"
                         inputValue={name}
-                        onChange={setName}
+                        onChange={setName} onLeave={() => setIsNameTouched(true)}
                         disabled={createRunner.isPending}
-                        error={nameError}
+                        error={nameError || (isNameTouched && !name.trim() ? "Name is required" : undefined)}
                     />
 
                     <Dropdown

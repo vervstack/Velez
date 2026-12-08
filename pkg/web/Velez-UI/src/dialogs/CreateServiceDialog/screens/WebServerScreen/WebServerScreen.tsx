@@ -7,7 +7,7 @@ import {openWebServerOnboardDialog} from "@/dialogs/CreateServiceDialog/openWebS
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {queryClient} from "@/app/queryClient.ts"
-import {validateInstanceName} from "@/processes/mappings/instanceName.ts"
+import {validateWebServerName} from "@/processes/mappings/instanceName.ts"
 import {ListEnvironmentsQuery} from "@/processes/queries/control_plane.ts"
 import {SERVICES_QUERY_KEY} from "@/processes/queries/services.ts"
 import {useCreateWebServerMutation, WEB_SERVERS_QUERY_KEY} from "@/processes/queries/webserver.ts"
@@ -28,6 +28,7 @@ interface Props {
 
 export default function WebServerScreen({onBusyChange}: Props) {
     const [name, setName] = useState("")
+    const [isNameTouched, setIsNameTouched] = useState(false)
     const [image, setImage] = useState(DEFAULT_IMAGE)
     const [http, setHttp] = useState("80")
     const [https, setHttps] = useState("443")
@@ -49,7 +50,7 @@ export default function WebServerScreen({onBusyChange}: Props) {
         name: env.name ?? "",
     })), [environmentsQuery.data])
 
-    const nameError = validateInstanceName(name)
+    const nameError = validateWebServerName(name)
     const httpPort = parseWebServerPort(http)
     const httpsPort = parseWebServerPort(https)
     const httpError = httpPort === undefined ? INVALID_PORT : undefined
@@ -124,7 +125,9 @@ export default function WebServerScreen({onBusyChange}: Props) {
 
     return (
         <div className={cls.WebServerScreenContainer}>
-            <Input label="Name" inputValue={name} onChange={setName} error={nameError}/>
+            <Input label="Name" inputValue={name} onChange={setName}
+                       onLeave={() => setIsNameTouched(true)}
+                       error={nameError || (isNameTouched && !name.trim() ? "Name is required" : undefined)}/>
             <Input label="Image" inputValue={image} onChange={setImage} placeholder={DEFAULT_IMAGE}/>
             <Input label="HTTP port" inputValue={http} onChange={setHttp} error={httpError}/>
             <Input label="HTTPS port" inputValue={https} onChange={setHttps} error={httpsError}/>

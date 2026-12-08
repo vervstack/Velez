@@ -9,7 +9,7 @@ import {
     type ProbeForm,
 } from "@/dialogs/CreateServiceDialog/components/ProbeFields/ProbeFields.tsx"
 import type {PreviewBlock} from "@/dialogs/CreateServiceDialog/screens/WebServerOnboardReview/WebServerOnboardReview.tsx"
-import {validateInstanceName} from "@/processes/mappings/instanceName.ts"
+import {validateWebServerName} from "@/processes/mappings/instanceName.ts"
 
 export interface WebServerOnboardSelection {
     containerName: string
@@ -59,7 +59,7 @@ export function serviceNameOf(context: WebServerOnboardContext): string {
 }
 
 export function nameErrorOf(context: WebServerOnboardContext): string | undefined {
-    return validateInstanceName(serviceNameOf(context))
+    return validateWebServerName(serviceNameOf(context))
 }
 
 export function isDetailsReady(context: WebServerOnboardContext): boolean {

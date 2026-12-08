@@ -20,10 +20,9 @@ vi.mock("@/processes/queries/s3.ts", () => ({useListS3InstancesQuery: vi.fn()}))
 vi.mock(
     "@/dialogs/CreateServiceDialog/screens/RegistryScreen/components/RegistryDeployProgressScreen/RegistryDeployProgressScreen.tsx",
     () => ({
-        default: vi.fn(({start, onBack}: { start(): Promise<unknown>, onBack(): void }) => (
+        default: vi.fn(({onBack}: {onBack(): void}) => (
             <>
                 <span>progress screen</span>
-                <Button onClick={() => void start()}>start task</Button>
                 <Button onClick={onBack}>back to form</Button>
             </>
         )),
@@ -86,17 +85,17 @@ describe("RegistryScreen", () => {
         expect(enableUiCheckbox).not.toBeChecked()
     })
 
-    it("swaps to the progress screen and starts the create request when Create is clicked", () => {
+    it("swaps to the progress screen and starts the create request when Create is clicked", async () => {
         renderScreen()
 
         fireEvent.change(screen.getByRole("textbox"), {target: {value: "my-registry"}})
         fireEvent.click(screen.getByText("Create"))
 
-        expect(screen.getByText("progress screen")).toBeInTheDocument()
+        expect(await screen.findByText("progress screen")).toBeInTheDocument()
         expect(screen.queryByRole("button", {name: "Create"})).not.toBeInTheDocument()
     })
 
-    it("requests automatic assignment when the exposed port is whitespace", () => {
+    it("requests automatic assignment when the exposed port is whitespace", async () => {
         const {mutateAsync} = renderScreen()
         fireEvent.change(screen.getByRole("textbox"), {target: {value: "my-registry"}})
         fireEvent.click(screen.getByRole("checkbox", {name: "Expose port"}))
@@ -112,7 +111,7 @@ describe("RegistryScreen", () => {
         expect(port).toHaveAccessibleDescription("Automatically assigned")
         expect(create).toBeEnabled()
         fireEvent.click(create)
-        fireEvent.click(screen.getByRole("button", {name: "start task"}))
+        await screen.findByText("progress screen")
 
         expect(mutateAsync).toHaveBeenCalledOnce()
         expect(mutateAsync.mock.calls[0][0].exposeToPort).toBeUndefined()
@@ -127,12 +126,12 @@ describe("RegistryScreen", () => {
         expect(screen.getByRole("button", {name: "Create"})).toBeDisabled()
     })
 
-    it("shows the form again with the name still filled when the progress screen goes back", () => {
+    it("shows the form again with the name still filled when the progress screen goes back", async () => {
         renderScreen()
 
         fireEvent.change(screen.getAllByRole("textbox")[0], {target: {value: "my-registry"}})
         fireEvent.click(screen.getByRole("button", {name: "Create"}))
-        fireEvent.click(screen.getByRole("button", {name: "back to form"}))
+        fireEvent.click(await screen.findByRole("button", {name: "back to form"}))
 
         expect(screen.getAllByRole("textbox")[0]).toHaveValue("my-registry")
         expect(screen.getByRole("button", {name: "Create"})).toBeEnabled()

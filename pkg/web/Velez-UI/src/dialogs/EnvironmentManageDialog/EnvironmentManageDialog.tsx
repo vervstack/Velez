@@ -19,6 +19,7 @@ interface EnvironmentManageDialogProps {
 
 export default function EnvironmentManageDialog({environment, onCancel, onSaved, onDeleted}: EnvironmentManageDialogProps) {
     const [name, setName] = useState(environment.name || '');
+    const [hasNameBeenTouched, setHasNameBeenTouched] = useState(false);
     const [suffix, setSuffix] = useState(environment.suffix || '');
     const toaster = useToaster();
     const {OpenDialog, CloseDialog} = useDialog();
@@ -69,6 +70,8 @@ export default function EnvironmentManageDialog({environment, onCancel, onSaved,
                         label="Name"
                         inputValue={name}
                         onChange={setName}
+                        onLeave={() => setHasNameBeenTouched(true)}
+                        error={hasNameBeenTouched && !name.trim() ? "Name is required." : undefined}
                         disabled={updateEnvironment.isPending}
                     />
                     <Input

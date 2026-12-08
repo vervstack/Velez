@@ -153,6 +153,20 @@ describe("AdoptForm", () => {
         expect(lastForm(onFormChange).request).not.toBeNull()
     })
 
+    it("ignores hidden volume links when another container becomes the service on a single node", () => {
+        const group: AdoptGroup = {
+            containers: [CONTAINER, {...CONTAINER, id: "c2", name: "app"}],
+            originalRootId: "c1",
+            roles: pickService(initialRoles("c1"), "c2"),
+            serviceName: "_foo",
+            onServiceNameChange: vi.fn(),
+        }
+        const {onFormChange} = renderForm({isClusterMode: false, group})
+
+        expect(screen.queryByText("/srv/pg")).not.toBeInTheDocument()
+        expect(lastForm(onFormChange).request).toMatchObject({serviceName: "_foo"})
+    })
+
     it("lists the links of the service container and sends them in cluster mode", () => {
         const group: AdoptGroup = {
             containers: [

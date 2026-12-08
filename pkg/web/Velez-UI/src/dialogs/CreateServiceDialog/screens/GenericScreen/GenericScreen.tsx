@@ -2,6 +2,7 @@ import {useEffect, useState} from "react"
 import {useNavigate} from "react-router-dom"
 import {useQueryClient} from "@tanstack/react-query"
 
+import {validateDockerName} from "@/processes/mappings/instanceName.ts"
 import cls from "@/dialogs/CreateServiceDialog/screens/GenericScreen/GenericScreen.module.css"
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
@@ -25,12 +26,14 @@ interface Props {
 export default function GenericScreen({onBusyChange, onOpenScreen}: Props) {
     const [gitRepo, setGitRepo] = useState("")
     const [name, setName] = useState("")
+    const [isNameTouched, setIsNameTouched] = useState(false)
     const [nameEdited, setNameEdited] = useState(false)
     const [image, setImage] = useState("")
     const [creating, setCreating] = useState(false)
     const [isHintDismissed, setIsHintDismissed] = useState(false)
 
     const hint = aasHintOf(image)
+    const nameError = validateDockerName(name.trim())
 
     const navigate = useNavigate()
     const queryClient = useQueryClient()
@@ -66,7 +69,7 @@ export default function GenericScreen({onBusyChange, onOpenScreen}: Props) {
     function handleCreate() {
         const trimmedName = name.trim()
         const trimmedImage = image.trim()
-        if (!trimmedName || !trimmedImage) return
+        if (!trimmedName || !trimmedImage || nameError) return
 
         const req = new CreateSmerdReq()
         req.name = trimmedName
@@ -114,7 +117,9 @@ export default function GenericScreen({onBusyChange, onOpenScreen}: Props) {
                     onChange={handleGitRepoChange}
                     disabled={creating}
                 />
-                <Input label="Name" inputValue={name} onChange={handleNameChange} disabled={creating}/>
+                <Input label="Name" inputValue={name} onChange={handleNameChange} disabled={creating}
+                       onLeave={() => setIsNameTouched(true)}
+                       error={nameError || (isNameTouched && !name.trim() ? "Name is required" : undefined)}/>
                 <RegistryImagePicker label="Image" value={image} onChange={setImage}/>
             </div>
             <div className={cls.ActionsRow}>
@@ -124,7 +129,7 @@ export default function GenericScreen({onBusyChange, onOpenScreen}: Props) {
                 <Button
                     variant="primary"
                     onClick={handleCreate}
-                    disabled={creating || !name.trim() || !image.trim()}
+                    disabled={creating || !name.trim() || !image.trim() || Boolean(nameError)}
                 >
                     {creating ? "Creating…" : "Create app"}
                 </Button>

@@ -1,3 +1,4 @@
+import {validateDockerName} from "@/processes/mappings/instanceName.ts"
 import {Volume} from "@/model/smerds/Smerds.ts";
 
 import ValuesMapping from "@/components/complex/mapping/ValuesMapping.tsx";
@@ -43,6 +44,7 @@ export default function VolumesWidget({volumes, onChange}: VolumesWidgetProps) {
                     <ValuesPair
                         name={v.containerPath}
                         value={v.virtualVolume}
+                        valueError={validateDockerName(v.virtualVolume)}
                         onChange={onIndexUpdate(i)}
                     />
                 )

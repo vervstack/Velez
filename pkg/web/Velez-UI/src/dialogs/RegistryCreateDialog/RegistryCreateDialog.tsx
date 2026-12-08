@@ -17,6 +17,7 @@ interface RegistryCreateDialogProps {
 
 export default function RegistryCreateDialog({onCancel, onCreated}: RegistryCreateDialogProps) {
     const [name, setName] = useState('');
+    const [hasNameBeenTouched, setHasNameBeenTouched] = useState(false);
     const [type, setType] = useState<RegistryType>(RegistryType.REGISTRY_TYPE_DOCKERHUB);
     const [url, setUrl] = useState('');
     const [username, setUsername] = useState('');
@@ -66,6 +67,8 @@ export default function RegistryCreateDialog({onCancel, onCreated}: RegistryCrea
                         label="Name"
                         inputValue={name}
                         onChange={setName}
+                        onLeave={() => setHasNameBeenTouched(true)}
+                        error={hasNameBeenTouched && !name.trim() ? "Name is required." : undefined}
                         disabled={createRegistry.isPending}
                     />
 

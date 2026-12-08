@@ -49,6 +49,7 @@ interface Props {
 
 export default function PostgresScreen({onBusyChange}: Props) {
     const [name, setName] = useState("")
+    const [isNameTouched, setIsNameTouched] = useState(false)
     const [environment, setEnvironment] = useState("")
     const [box, setBox] = useState<Box>(DEFAULT_BOX)
     const [exposePort, setExposePort] = useState(false)
@@ -133,9 +134,9 @@ export default function PostgresScreen({onBusyChange}: Props) {
                     <Input
                         label="Name"
                         inputValue={name}
-                        onChange={setName}
+                        onChange={setName} onLeave={() => setIsNameTouched(true)}
                         disabled={createPgInstance.isPending}
-                        error={nameError}
+                        error={nameError || (isNameTouched && !name.trim() ? "Name is required" : undefined)}
                     />
 
                     <Dropdown

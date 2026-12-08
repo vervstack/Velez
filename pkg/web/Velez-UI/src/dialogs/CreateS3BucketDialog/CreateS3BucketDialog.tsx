@@ -17,6 +17,7 @@ interface Props {
 
 export default function CreateS3BucketDialog({instanceName}: Props) {
     const [bucketName, setBucketName] = useState("")
+    const [hasNameBeenTouched, setHasNameBeenTouched] = useState(false)
     const [ownerService, setOwnerService] = useState("")
 
     const {CloseDialog} = useDialog()
@@ -54,7 +55,9 @@ export default function CreateS3BucketDialog({instanceName}: Props) {
         <div className={cls.CreateS3BucketDialogContainer}>
             <DialogShell title={`Create bucket in ${instanceName}`} onClose={CloseDialog}>
                 <div className={cls.FieldsWrapper}>
-                    <Input label="Bucket name" inputValue={bucketName} onChange={setBucketName}/>
+                    <Input label="Bucket name" inputValue={bucketName} onChange={setBucketName}
+                           onLeave={() => setHasNameBeenTouched(true)}
+                           error={hasNameBeenTouched && !bucketName.trim() ? "Bucket name is required." : undefined}/>
                     <Dropdown
                         label="Owner service (optional)"
                         placeholder="None"

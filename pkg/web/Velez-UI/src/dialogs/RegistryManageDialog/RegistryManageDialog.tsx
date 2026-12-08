@@ -22,6 +22,7 @@ interface RegistryManageDialogProps {
 
 export default function RegistryManageDialog({registry, onCancel, onSaved, onDeleted}: RegistryManageDialogProps) {
     const [name, setName] = useState(registry.name || '');
+    const [hasNameBeenTouched, setHasNameBeenTouched] = useState(false);
     const [type, setType] = useState<RegistryType>(registry.type || RegistryType.REGISTRY_TYPE_DOCKERHUB);
     const [url, setUrl] = useState(registry.url || '');
     const [username, setUsername] = useState(registry.username || '');
@@ -86,6 +87,8 @@ export default function RegistryManageDialog({registry, onCancel, onSaved, onDel
                         label="Name"
                         inputValue={name}
                         onChange={setName}
+                        onLeave={() => setHasNameBeenTouched(true)}
+                        error={hasNameBeenTouched && !name.trim() ? "Name is required." : undefined}
                         disabled={updateRegistry.isPending}
                     />
 

@@ -1,5 +1,6 @@
 import {Checkbox} from "@vervstack/chures"
 
+import {validateDockerName} from "@/processes/mappings/instanceName.ts"
 import cls from "@/dialogs/CreateServiceDialog/components/BindMountLinks/BindMountLinks.module.css"
 import Input from "@/components/base/Input.tsx"
 import {ResolvedLink} from "@/dialogs/CreateServiceDialog/processes/bindMounts.ts"
@@ -24,6 +25,9 @@ export default function BindMountLinks({links, onVolumeNameChange, onKeptChange}
             onKeptChange(link.destination, isKept)
         }
 
+        const nameError = link.volumeName.trim()
+            ? validateDockerName(link.volumeName.trim()) : "Volume name is required"
+
         return (
             <div key={link.destination} className={cls.LinkRow}>
                 <div className={cls.Mapping}>
@@ -37,7 +41,8 @@ export default function BindMountLinks({links, onVolumeNameChange, onKeptChange}
                     onChange={handleKeptChange}
                 />
                 {!link.isKeptAsBind && (
-                    <Input label="Volume name" inputValue={link.volumeName} onChange={handleChange}/>
+                    <Input label="Volume name" inputValue={link.volumeName} onChange={handleChange}
+                           error={nameError}/>
                 )}
             </div>
         )

@@ -2,9 +2,9 @@ import RegisterProgress from "@/dialogs/CreateServiceDialog/components/RegisterP
 import {OnboardContext} from "@/dialogs/CreateServiceDialog/processes/onboardContext.ts"
 import {FinalStepProps} from "@/dialogs/StepsDialog/Step.ts"
 
-export default function OnboardProgress({context}: FinalStepProps<OnboardContext>) {
+export default function OnboardProgress({context, onBack}: FinalStepProps<OnboardContext>) {
     const request = context.form?.request
     if (!request) return null
 
-    return <RegisterProgress request={request} containerName={context.container.name}/>
+    return <RegisterProgress request={request} containerName={context.container.name} onBack={onBack}/>
 }

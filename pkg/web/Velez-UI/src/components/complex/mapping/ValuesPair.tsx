@@ -6,11 +6,12 @@ import Input from "@/components/base/Input.tsx";
 interface VolumeMappingProps {
     name: string
     value?: string
+    valueError?: string
 
     onChange?: (name: string, value?: string) => void
 }
 
-export default function ValuesPair({name, value, onChange}: VolumeMappingProps) {
+export default function ValuesPair({name, value, valueError, onChange}: VolumeMappingProps) {
     const handleNameChange = onChange ? (newName: string) => onChange(newName, value) : undefined
     const handleValueChange = onChange ? (newValue: string) => onChange(name, newValue) : undefined
 
@@ -44,6 +45,7 @@ export default function ValuesPair({name, value, onChange}: VolumeMappingProps) 
                 <Input
                     inputValue={value ?? null}
                     onChange={handleValueChange}
+                    error={valueError}
                 />
             </div>
         </div>

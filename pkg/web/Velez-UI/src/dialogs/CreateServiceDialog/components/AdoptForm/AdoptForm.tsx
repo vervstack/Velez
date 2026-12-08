@@ -1,5 +1,6 @@
 import {useEffect, useMemo, useState} from "react"
 
+import {validateDockerName} from "@/processes/mappings/instanceName.ts"
 import cls from "@/dialogs/CreateServiceDialog/components/AdoptForm/AdoptForm.module.css"
 import type {DockerContainer} from "@/app/api/velez"
 import {useEnvironmentStore} from "@/app/hooks/environment/Environment.ts"
@@ -57,6 +58,7 @@ export default function AdoptForm({
     onFormChange,
 }: Props) {
     const group = useAdoptGroup()
+    const [isNameTouched, setIsNameTouched] = useState(false)
     const [localServiceName, setLocalServiceName] = useState(container.name ?? "")
     const [linkOverrides, setLinkOverrides] = useState<Record<string, string>>({})
     const [keptOverrides, setKeptOverrides] = useState<Record<string, boolean>>({})
@@ -95,7 +97,8 @@ export default function AdoptForm({
     const isRowsInvalid = isPortsEditable && parsedPorts === null
 
     const request = useMemo(() => {
-        if (isRowsInvalid || elevatedAccess.isBlocked) return null
+        if (isRowsInvalid || elevatedAccess.isBlocked || (isLinkingShown && links.some((link) =>
+            !link.isKeptAsBind && (!link.volumeName.trim() || validateDockerName(link.volumeName.trim()))))) return null
 
         return buildRegisterContainerRequest({
             containerId: container.id ?? "",
@@ -118,7 +121,7 @@ export default function AdoptForm({
     }, [container.id, environment, serviceName, pattern, isPgLoginRequired, superuser, password,
         roleIds.rootContainerId, roleIds.serviceContainerId, isRegistryLoginRequired, registryUsername,
         registryPassword, runner, links, isClusterMode, isPortsEditable, parsedPorts, isRowsInvalid, selectedTag,
-        container.imageName, elevatedAccess.isBlocked, isElevatedAccessSent])
+        container.imageName, elevatedAccess.isBlocked, isElevatedAccessSent, isLinkingShown])
 
     function handleVolumeNameChange(destination: string, volumeName: string) {
         setLinkOverrides({...linkOverrides, [destination]: volumeName})
@@ -151,7 +154,9 @@ export default function AdoptForm({
                         onChange={setIsElevatedAccessAllowed}
                     />
                 )}
-                <Input label="Service name" inputValue={serviceName} onChange={setServiceName}/>
+                <Input label="Service name" inputValue={serviceName} onChange={setServiceName}
+                       onLeave={() => setIsNameTouched(true)}
+                       error={isNameTouched && !serviceName.trim() ? "Service name is required" : undefined}/>
                 {isPgLoginRequired && (
                     <PgLoginFields
                         superuser={superuser}

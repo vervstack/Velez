@@ -13,7 +13,7 @@ import cls from "@/dialogs/CreateVcnNetworkDialog/screens/NetworkCreationScreen/
 
 type Props = FinalStepProps<VcnNetworkWizardContext>
 
-export default function NetworkCreationScreen({context, onClose}: Props) {
+export default function NetworkCreationScreen({context, onClose, onBack}: Props) {
     const createNetwork = useCreateVcnNetworkMutation()
     const hasStarted = useRef(false)
 
@@ -45,6 +45,7 @@ export default function NetworkCreationScreen({context, onClose}: Props) {
             {createNetwork.isError && (
                 <>
                     <p className={cls.Error} role="alert">{createNetwork.error.message}</p>
+                    {onBack && <Button type="button" variant="primary" onClick={onBack}>Back to form</Button>}
                     <Button type="button" variant="secondary" onClick={onClose}>Close</Button>
                 </>
             )}

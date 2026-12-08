@@ -14,6 +14,7 @@ interface EnvironmentCreateDialogProps {
 
 export default function EnvironmentCreateDialog({onCancel, onCreated}: EnvironmentCreateDialogProps) {
     const [name, setName] = useState('');
+    const [hasNameBeenTouched, setHasNameBeenTouched] = useState(false);
     const [suffix, setSuffix] = useState('');
     const toaster = useToaster();
 
@@ -50,6 +51,8 @@ export default function EnvironmentCreateDialog({onCancel, onCreated}: Environme
                         label="Name"
                         inputValue={name}
                         onChange={setName}
+                        onLeave={() => setHasNameBeenTouched(true)}
+                        error={hasNameBeenTouched && !name.trim() ? "Name is required." : undefined}
                         disabled={createEnvironment.isPending}
                     />
                     <Input

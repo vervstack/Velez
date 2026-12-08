@@ -16,6 +16,7 @@ import NetworkClusterBanner from "@/components/NetworkClusterBanner/NetworkClust
 
 export default function CreateNetworkDialog() {
     const [name, setName] = useState("")
+    const [isNameTouched, setIsNameTouched] = useState(false)
     const [isInternal, setIsInternal] = useState(false)
     const [isIsolatingContainers, setIsIsolatingContainers] = useState(false)
 
@@ -49,7 +50,9 @@ export default function CreateNetworkDialog() {
             <DialogShell title="Create network" onClose={CloseDialog}>
                 {shouldShowClusterBanner(statusQuery.data) && <NetworkClusterBanner onOpenVcn={handleOpenVcn}/>}
                 <div className={cls.FieldsWrapper}>
-                    <Input label="Name" inputValue={name} onChange={setName} disabled={createNetwork.isPending}/>
+                    <Input label="Name" inputValue={name} onChange={setName} disabled={createNetwork.isPending}
+                           onLeave={() => setIsNameTouched(true)}
+                           error={isNameTouched && !name.trim() ? "Name is required" : undefined}/>
                     <Checkbox
                         label="Internal (no access outside the network)"
                         checked={isInternal}

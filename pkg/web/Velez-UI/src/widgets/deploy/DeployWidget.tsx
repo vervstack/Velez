@@ -5,6 +5,8 @@ import {useState} from "react";
 import ReactJsonView from '@microlink/react-json-view'
 import {Checkbox} from "@vervstack/chures";
 
+import {validateDockerName} from "@/processes/mappings/instanceName.ts"
+
 import Input from "@/components/base/Input.tsx";
 import RegistryImagePicker from "@/components/RegistryImagePicker/RegistryImagePicker.tsx";
 import PlainMap from "@/components/base/PlainMap.tsx";
@@ -32,6 +34,9 @@ export default function DeployWidget({createSmerdReq, afterDeploy}: DeployWidget
 
     const [streamStatus, setStreamStatus] = useState<TaskStatusStatus | null>(null);
     const [hasInvalidPorts, setHasInvalidPorts] = useState(false);
+    const [isNameTouched, setIsNameTouched] = useState(false);
+    const nameError = validateDockerName(req.name || "");
+    const hasInvalidVolumeName = req.volumes.some((volume) => Boolean(validateDockerName(volume.virtualVolume)));
 
     const updateField = (
         field: keyof CreateSmerdReq,
@@ -59,7 +64,7 @@ export default function DeployWidget({createSmerdReq, afterDeploy}: DeployWidget
     }
 
     function deploy() {
-        if (hasInvalidPorts) {
+        if (hasInvalidPorts || hasInvalidVolumeName || !req.name || nameError) {
             return
         }
 
@@ -103,6 +108,8 @@ export default function DeployWidget({createSmerdReq, afterDeploy}: DeployWidget
                             label="Name"
                             inputValue={req.name}
                             onChange={stringFieldUpdater("name")}
+                            onLeave={() => setIsNameTouched(true)}
+                            error={nameError || (isNameTouched && !req.name ? "Name is required" : undefined)}
                         />
                     </div>
                     <div className={cls.InputWrapper}>
@@ -216,7 +223,7 @@ export default function DeployWidget({createSmerdReq, afterDeploy}: DeployWidget
                 }
                 <button
                     onClick={deploy}
-                    disabled={hasInvalidPorts}
+                    disabled={hasInvalidPorts || hasInvalidVolumeName || !req.name || Boolean(nameError)}
                     className={cls.DeployButton}>Deploy
                 </button>
             </div>

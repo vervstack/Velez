@@ -13,9 +13,10 @@ const SERVICES_QUERY_KEY = ["services"]
 interface Props {
     request: RegisterContainerRequest
     containerName?: string
+    onBack?(): void
 }
 
-export default function RegisterProgress({request, containerName}: Props) {
+export default function RegisterProgress({request, containerName, onBack}: Props) {
     const toaster = useToaster()
     const {LockClosing, UnlockClosing, CloseDialog} = useDialog()
     const registerContainer = RegisterContainerMutation()
@@ -52,6 +53,7 @@ export default function RegisterProgress({request, containerName}: Props) {
             onSuccess={handleSuccess}
             onError={handleOnboardingError}
             onClose={handleClose}
+            onBack={onBack}
         />
     )
 }

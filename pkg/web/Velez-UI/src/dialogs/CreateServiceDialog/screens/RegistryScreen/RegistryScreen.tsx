@@ -40,6 +40,7 @@ interface Props {
 
 export default function RegistryScreen({onBusyChange}: Props) {
     const [name, setName] = useState("")
+    const [isNameTouched, setIsNameTouched] = useState(false)
     const [environment, setEnvironment] = useState("")
     const [box, setBox] = useState<Box>("small")
     const [exposePort, setExposePort] = useState(false)
@@ -144,9 +145,9 @@ export default function RegistryScreen({onBusyChange}: Props) {
                     <Input
                         label="Name"
                         inputValue={name}
-                        onChange={setName}
+                        onChange={setName} onLeave={() => setIsNameTouched(true)}
                         disabled={createRegistryInstance.isPending}
-                        error={nameError}
+                        error={nameError || (isNameTouched && !name.trim() ? "Name is required" : undefined)}
                     />
 
                     <Dropdown

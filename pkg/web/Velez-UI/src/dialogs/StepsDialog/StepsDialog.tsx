@@ -151,16 +151,17 @@ export default function StepsDialog<TContext extends object>(
                 onClose={handleCancel}
             />
 
-            {showFinalStep && FinalStepComponent ? (
+            {showFinalStep && FinalStepComponent && (
                 <FinalStepComponent context={context} onClose={CloseDialog} onBack={handleBack}/>
-            ) : isConfirmingFinish && ConfirmFinishComponent ? (
+            )}
+            {isConfirmingFinish && ConfirmFinishComponent && (
                 <ConfirmFinishComponent
                     context={context}
                     onConfirm={handleConfirmFinish}
                     onCancel={handleCancelFinish}
                 />
-            ) : (
-                <>
+            )}
+                <div className={cls.StepsDialogForm} hidden={showFinalStep || isConfirmingFinish}>
                     <div className={cls.StepsDialogBody}>
                         <StepsDialogStepper
                             steps={steps}
@@ -186,8 +187,7 @@ export default function StepsDialog<TContext extends object>(
                         onBack={handleBack}
                         onNext={handleNext}
                     />
-                </>
-            )}
+                </div>
         </div>
     );
 }

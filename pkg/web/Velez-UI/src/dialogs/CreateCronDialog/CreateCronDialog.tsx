@@ -5,6 +5,7 @@ import {useToaster} from '@/app/hooks/toaster/Toaster.ts'
 import Button from '@/components/base/Button.tsx'
 import DialogShell from '@/components/DialogShell/DialogShell.tsx'
 import {useCronMutations} from '@/processes/queries/crons.ts'
+import {validateCronName} from "@/processes/mappings/instanceName.ts"
 import cls from './CreateCronDialog.module.css'
 
 interface Props {
@@ -26,6 +27,7 @@ function parseCommand(value: string): string[] | undefined {
 
 export default function CreateCronDialog({serviceName, environment}: Props) {
     const [name, setName] = useState('')
+    const [isNameTouched, setIsNameTouched] = useState(false)
     const [schedule, setSchedule] = useState('')
     const [image, setImage] = useState('')
     const [command, setCommand] = useState('[]')
@@ -38,7 +40,8 @@ export default function CreateCronDialog({serviceName, environment}: Props) {
     const parsedCommand = parseCommand(command)
     const parsedHook = parseCommand(hookCommand)
     const hasHook = Boolean(containerName.trim())
-    const canSubmit = Boolean(name.trim() && schedule.trim() && image.trim() && parsedCommand && (!hasHook || parsedHook?.length))
+    const nameError = validateCronName(name)
+    const canSubmit = Boolean(!nameError && name.trim() && schedule.trim() && image.trim() && parsedCommand && (!hasHook || parsedHook?.length))
         && entries.every(entry => entry.key.trim()) && !create.isPending
 
     function updateEntry(index: number, entry: EnvEntry) {
@@ -57,7 +60,8 @@ export default function CreateCronDialog({serviceName, environment}: Props) {
     return <div className={cls.CreateCronDialogContainer}>
         <DialogShell title="Add cron" onClose={CloseDialog}>
             <div className={cls.Fields}>
-                <Input label="Name" value={name} setValue={setName}/>
+                <Input label="Name" value={name} setValue={setName} onBlur={() => setIsNameTouched(true)}
+                       error={nameError || (isNameTouched && !name ? "Name is required" : undefined)}/>
                 <Input label="Schedule (UTC)" value={schedule} setValue={setSchedule} placeholder="0 3 * * *"/>
                 <Input label="Image" value={image} setValue={setImage}/>
                 <Input label="Command (JSON array)" value={command} setValue={setCommand}/>

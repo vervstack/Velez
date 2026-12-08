@@ -6,7 +6,7 @@ import QueryErrorState from "@/components/complex/QueryErrorState/QueryErrorStat
 import type {WebServerOnboardContext} from "@/dialogs/CreateServiceDialog/processes/webServerOnboardContext.ts"
 import cls from "@/dialogs/CreateServiceDialog/screens/WebServerOnboardSteps/WebServerOnboardSteps.module.css"
 import type {StepScreenProps} from "@/dialogs/StepsDialog/Step.ts"
-import {validateInstanceName} from "@/processes/mappings/instanceName.ts"
+import {validateWebServerName} from "@/processes/mappings/instanceName.ts"
 import {ListEnvironmentsQuery} from "@/processes/queries/control_plane.ts"
 
 export default function WebServerDetailsStep({selection, containerNameDraft, nameDraft, environmentDraft, updateContext}: StepScreenProps<WebServerOnboardContext>) {
@@ -19,7 +19,7 @@ export default function WebServerDetailsStep({selection, containerNameDraft, nam
 
     const containerName = selection?.containerName ?? containerNameDraft.trim()
     const environment = selection?.environment ?? environmentDraft
-    const nameError = validateInstanceName(nameDraft.trim() || containerName)
+    const nameError = validateWebServerName(nameDraft.trim() || containerName)
 
     return (
         <div className={cls.StepContainer}>

@@ -1,3 +1,5 @@
+import {useState} from "react"
+import {Input} from "@vervstack/chures"
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {fireEvent, render, screen} from '@testing-library/react';
 
@@ -29,6 +31,11 @@ function SecondScreen({name}: StepScreenProps<TestContext>) {
             <span data-testid="name-value">{name}</span>
         </div>
     );
+}
+
+function LocalStateScreen() {
+    const [value, setValue] = useState("")
+    return <Input aria-label="Local field" value={value} setValue={setValue}/>
 }
 
 function TestFinalStep({context, onClose, onBack}: {context: TestContext; onClose(): void; onBack?(): void}) {
@@ -218,9 +225,9 @@ describe('StepsDialog', () => {
         expect(screen.getByText('Final screen')).toBeInTheDocument();
         expect(screen.getByTestId('final-name-value')).toHaveTextContent('updated-by-step-one');
 
-        expect(screen.queryByText('Second screen')).not.toBeInTheDocument();
-        expect(screen.queryByText('Back')).not.toBeInTheDocument();
-        expect(screen.queryByText('Finish')).not.toBeInTheDocument();
+        expect(screen.getByText('Second screen')).not.toBeVisible();
+        expect(screen.getByText('Back')).not.toBeVisible();
+        expect(screen.getByText('Finish')).not.toBeVisible();
     });
 
     it('returns from finalStep to the completed form with its context intact', () => {
@@ -243,6 +250,22 @@ describe('StepsDialog', () => {
         expect(screen.getByText('Second screen')).toBeInTheDocument();
         expect(screen.getByTestId('name-value')).toHaveTextContent('updated-by-step-one');
         expect(screen.queryByText('Final screen')).not.toBeInTheDocument();
+    });
+
+    it('preserves local fields through confirmation and final screen', () => {
+        render(
+            <StepsDialog<TestContext>
+                steps={[{name: 'first', component: LocalStateScreen}]}
+                initialContext={{name: 'initial'}}
+                confirmFinish={TestConfirmFinish}
+                finalStep={TestFinalStep}
+            />
+        );
+        fireEvent.change(screen.getByLabelText('Local field'), {target: {value: 'draft'}});
+        fireEvent.click(screen.getByText('Finish'));
+        fireEvent.click(screen.getByText('Confirm'));
+        fireEvent.click(screen.getByText('Back to form'));
+        expect(screen.getByLabelText('Local field')).toHaveValue('draft');
     });
 
     it('keeps the header visible while showing finalStep', () => {
@@ -329,7 +352,7 @@ describe('StepsDialog', () => {
         fireEvent.click(screen.getByText('Finish'));
 
         expect(screen.getByText('Confirm screen')).toBeInTheDocument();
-        expect(screen.queryByText('First screen')).not.toBeInTheDocument();
+        expect(screen.getByText('First screen')).not.toBeVisible();
         expect(onFinish).not.toHaveBeenCalled();
     });
 

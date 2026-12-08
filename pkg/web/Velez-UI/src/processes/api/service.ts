@@ -322,7 +322,7 @@ class ServiceService extends ApiService {
                 replicas: `${res.replicasRunning ?? 0} / ${res.replicasDesired ?? 0}`,
                 replicasDesired: res.replicasDesired ?? 0,
                 uptime:   formatUptime(res.uptimeSeconds),
-                cpu:      res.cpuPercent ?? 0,
+                cpu:      (res.replicasRunning ?? 0) > 0 ? (res.cpuPercent ?? 0) : undefined,
                 mem:      Number(res.memMi ?? 0),
                 memMax:   Number(res.memMaxMi ?? 0),
             }

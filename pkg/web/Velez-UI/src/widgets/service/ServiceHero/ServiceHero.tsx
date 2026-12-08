@@ -70,7 +70,7 @@ export default function ServiceHero({serviceName, serviceStatus}: ServiceHeroPro
 
     const replicas = metrics?.replicas ?? '—'
     const uptime = metrics?.uptime ?? '—'
-    const cpu = metrics?.cpu ?? 0
+    const cpu = metrics?.cpu
     const mem = metrics?.mem ?? 0
     const memMax = metrics?.memMax ?? 0
 
@@ -78,7 +78,7 @@ export default function ServiceHero({serviceName, serviceStatus}: ServiceHeroPro
     const hasContainers = (metrics?.replicasDesired ?? 0) > 0
     const showBinaryNotice = isBinary && metrics !== undefined && !hasContainers
 
-    const cpuLabel = cpu > 0 ? `${cpu.toFixed(1)}%` : '—'
+    const cpuLabel = cpu !== undefined ? `${cpu.toFixed(1)}%` : '—'
     const memLabel = mem > 0 ? `${mem} MiB` : '—'
     const memSub = memMax > 0 ? `of ${memMax} MiB` : 'no limit'
     const cpuPct = cpu

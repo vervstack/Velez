@@ -38,7 +38,7 @@ export interface ServiceMetrics {
     replicas: string
     replicasDesired: number
     uptime: string
-    cpu: number
+    cpu?: number
     mem: number
     memMax: number
 }

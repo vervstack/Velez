@@ -14,7 +14,6 @@ vi.mock("@/processes/queries/services.ts", () => ({
     useGetServiceAboutQuery: vi.fn(),
 }))
 vi.mock("@/processes/queries/networks.ts", () => ({useNetworkStatusQuery: () => ({data: {isClusterMode: false}})}))
-vi.mock("@/pages/service/widgets/ServiceInstancesTab/ServiceInstancesTab.tsx", () => ({default: () => null}))
 vi.mock("@/widgets/service/PgConnectionSection/PgConnectionSection.tsx", () => ({default: () => null}))
 vi.mock("@/widgets/service/ServiceHero/ServiceHero.tsx", () => ({default: () => null}))
 vi.mock("@/widgets/service/ObservabilityTools/ObservabilityTools.tsx", () => ({default: () => null}))
@@ -46,10 +45,10 @@ afterEach(() => {
 })
 
 describe("ServiceOverviewTab", () => {
-    it("shows metrics and access placeholders", () => {
+    it("does not show metrics and access placeholders", () => {
         renderTab("postgres_main")
-        expect(screen.getByText("Metrics — coming soon")).toBeTruthy()
-        expect(screen.getByText("Access — coming soon")).toBeTruthy()
+        expect(screen.queryByText("Metrics — coming soon")).toBeNull()
+        expect(screen.queryByText("Access — coming soon")).toBeNull()
     })
 
     it("shows history availability outside cluster mode", () => {

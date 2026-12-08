@@ -37,3 +37,38 @@
     font-size: 0.8125rem;
     color: var(--fg-dim, #888aaa);
 }
+
+.Card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--accent-bg-color);
+    border-radius: var(--border-radius);
+    background: var(--accent-bg-color);
+    color: var(--fg);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    &:hover {
+        border-color: var(--info-color);
+    }
+}
+
+.Name {
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.Detail {
+    color: var(--fg-dim);
+    font-size: 0.75rem;
+}
+
+.Chip {
+    padding: 0.0625rem 0.375rem;
+    border-radius: var(--border-radius);
+    background: var(--bg2);
+    color: var(--fg-dim);
+    font-size: 0.625rem;
+}

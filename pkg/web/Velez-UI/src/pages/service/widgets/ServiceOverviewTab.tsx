@@ -1,4 +1,3 @@
-import ServiceComingSoon from "@/pages/service/widgets/ServiceComingSoon.tsx";
 import cls from "@/pages/service/widgets/ServiceOverviewTab.module.css";
 import {
     GetServiceByNameQuery,
@@ -17,7 +16,6 @@ import Vervonomicon from "@/widgets/service/Vervonomicon/Vervonomicon.tsx";
 import S3Credentials from "@/widgets/S3Credentials/S3Credentials.tsx";
 
 import {useNetworkStatusQuery} from "@/processes/queries/networks.ts";
-import ServiceInstancesTab from "@/pages/service/widgets/ServiceInstancesTab/ServiceInstancesTab.tsx";
 
 interface Props {
     serviceName: string;
@@ -48,16 +46,7 @@ export default function ServiceOverviewTab({serviceName}: Props) {
 
             <ResourcesSection serviceName={serviceName}/>
             <CronsSection serviceName={serviceName}/>
-            <ServiceInstancesTab serviceName={serviceName}/>
             {s3InstanceName && <S3Credentials key={s3InstanceName} instanceName={s3InstanceName}/>}
-            <section aria-label="Metrics">
-                <h2 className={cls.SectionTitle}>Metrics</h2>
-                <ServiceComingSoon label="Metrics"/>
-            </section>
-            <section aria-label="Access">
-                <h2 className={cls.SectionTitle}>Access</h2>
-                <ServiceComingSoon label="Access"/>
-            </section>
             <ServiceGraph serviceName={serviceName} sidecars={aboutQuery.data?.sidecars}/>
             <Vervonomicon serviceName={serviceName}/>
             {networkStatusQuery.data?.isClusterMode === false ? (

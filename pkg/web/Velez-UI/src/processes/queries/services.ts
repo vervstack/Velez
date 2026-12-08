@@ -1,4 +1,4 @@
-import {useQuery, keepPreviousData} from '@tanstack/react-query'
+import {useMutation, useQuery, useQueryClient, keepPreviousData} from '@tanstack/react-query'
 import {serviceService} from '@/processes/api/service'
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts";
 import {provisioningRefetchInterval} from '@/processes/mappings/provisioning'
@@ -108,5 +108,14 @@ export function useGetVervonomiconQuery(serviceName: string, environment?: strin
         queryKey: ['vervonomicon', serviceName, environment] as const,
         queryFn: () => serviceService.fetchVervonomicon(serviceName, environment),
         enabled: !!serviceName,
+    })
+}
+
+export function useBuildVervonomiconMutation(serviceName: string, environment?: string) {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: () => serviceService.buildVervonomicon(serviceName, environment),
+        onSuccess: () => queryClient.invalidateQueries({queryKey: ["vervonomicon", serviceName, environment]}),
     })
 }

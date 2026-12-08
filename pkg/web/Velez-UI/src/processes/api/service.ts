@@ -21,6 +21,7 @@ import {
     GetServiceResourcesRequest,
     BoundResource,
     GetVervonomiconRequest,
+    BuildVervonomiconRequest,
     DescriptorFile,
     ResourceReconciliation,
     ResourceAddress as ProtoResourceAddress,
@@ -363,6 +364,13 @@ class ServiceService extends ApiService {
             const payload: GetServiceEnvironmentsRequest = {serviceName}
             const res = await ServiceApi.GetServiceEnvironments(payload, req)
             return (res.environments ?? []).map(toServiceEnvironment)
+        })
+    }
+
+    async buildVervonomicon(serviceName: string, environment?: string) {
+        return this.mutate((req) => {
+            const payload: BuildVervonomiconRequest = {serviceName, environment}
+            return ServiceApi.BuildVervonomicon(payload, req)
         })
     }
 

@@ -1,8 +1,10 @@
 import {useState, useMemo} from "react"
 import cn from "classnames"
+import {Button} from "@vervstack/chures"
 
-import {useGetVervonomiconQuery} from "@/processes/queries/services"
+import {useBuildVervonomiconMutation, useGetVervonomiconQuery} from "@/processes/queries/services"
 import {buildVervonomiconTabs, findDefaultTab, shouldHighlightYaml} from "@/processes/vervonomicon"
+import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {useEnvironmentStore} from "@/app/hooks/environment/Environment"
 import cls from "@/widgets/service/Vervonomicon/Vervonomicon.module.css"
 
@@ -53,6 +55,8 @@ function highlightLines(src: string, isYaml: boolean): React.ReactNode[] {
 export default function Vervonomicon({serviceName}: VervonomiconProps) {
     const selectedEnvironment = useEnvironmentStore(state => state.selectedEnvironment)
     const {data: docs, isLoading} = useGetVervonomiconQuery(serviceName, selectedEnvironment)
+    const build = useBuildVervonomiconMutation(serviceName, selectedEnvironment)
+    const toaster = useToaster()
     const [activeTabId, setActiveTabId] = useState<string>("")
 
     const tabs: Tab[] = useMemo(() => {
@@ -73,6 +77,10 @@ export default function Vervonomicon({serviceName}: VervonomiconProps) {
     }, [activeTabId, tabs])
 
     const allEmpty = !isLoading && !!docs && docs.files.length === 0 && !docs.resolvedYaml
+
+    function handleBuild() {
+        build.mutateAsync().catch(toaster.catchGrpc)
+    }
 
     function handleTabClick(tabId: string) {
         return function onClick() {
@@ -113,7 +121,12 @@ export default function Vervonomicon({serviceName}: VervonomiconProps) {
             </div>
 
             {allEmpty ? (
-                <p className={cls.Empty}>this service doesn't have a .verv/ descriptor</p>
+                <div className={cls.Empty}>
+                    <p>this service doesn't have a .verv/ descriptor</p>
+                    <Button onClick={handleBuild} disabled={build.isPending}>
+                        {build.isPending ? "Building…" : "Build vervonomicon"}
+                    </Button>
+                </div>
             ) : (
                 <div className={cls.Panel}>
                     <div className={cls.PanelHeader}>

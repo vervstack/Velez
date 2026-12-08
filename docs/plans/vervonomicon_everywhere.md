@@ -49,8 +49,17 @@ vervonomicon, затем применяется к контейнерам.
 - Sidecar'ы и владение namespace: deployments остаются списком контейнеров; корневое поле
   помечает контейнер — сетевой хост (network namespace host). Члены группы — с network mode
   `container:<host>`. Recreate-логика читает владение отсюда (см. docs/product-rules/service-updates.md).
-- Env: поля oneof — `value` (plain) или `verv_variable` (ссылка на значение matreshka),
-  по образцу helm. Секреты — только через verv_variable.
+- Env: vervonomicon — единственный писатель env. Поля oneof: `value` (plain, не-секрет) или
+  `verv_variable` (ссылка на matreshka, резолвится при sync). Текущий overlay matreshka в
+  upgrade заменяется резолвом через дескриптор; миграция мапит существующие переменные.
+  Секреты — только verv_variable.
+- Порты: `published: [{host, container, proto}]` в deployment. Diff портов при sync =
+  recreate app-контейнера через guarded upgrade-машинерию (хост namespace не трогаем,
+  sidecar'ы сохраняются), как и смена образа.
+- Sidecar'ы: полное провижионирование из дескриптора — sync может создавать отсутствующие
+  sidecar'ы (включая tailscale-attach через флоу connect_service_to_vpn), пересоздавать
+  member-sidecar'ы при изменении их записи; сетевой хост не пересоздаётся никогда.
+  Слайс 4 делится: 4a — env + порты, 4b — провижионирование sidecar'ов.
 
 ## Проверка
 

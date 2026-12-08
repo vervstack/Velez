@@ -68,6 +68,8 @@ func NewNodeClients(ctx context.Context, cfg config.Config) (NodeClients, error)
 		_ = pong
 	}
 
+	checkStateMount(ctx, cls.docker.Client(), cfg.Environment.LocalStatePath)
+
 	// Security access layer
 	{
 		if !cfg.Environment.DisableAPISecurity {

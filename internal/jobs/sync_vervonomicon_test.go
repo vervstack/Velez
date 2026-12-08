@@ -177,7 +177,7 @@ func Test_SyncVervonomicon_RealContainer(t *testing.T) {
 	require.Equal(t, "bad image name", after.Upgrade.GetUpgradeRequest().GetImage())
 }
 
-func Test_SyncUpgrade_PreservesSharedNetworkNamespace(t *testing.T) {
+func Test_SyncUpgrade_RejectsNetworkHost(t *testing.T) {
 	t.Parallel()
 
 	_, runtimes, cli := newRealUpgradeFixture(t, environments.DefaultEnvironmentName)
@@ -210,30 +210,6 @@ func Test_SyncUpgrade_PreservesSharedNetworkNamespace(t *testing.T) {
 	old, err := runtime.ContainerCreate(t.Context(), oldReq)
 	require.NoError(t, err)
 	t.Cleanup(func() { test_helper.RemoveContainer(t, cli, old.ID) })
-
-	newName := appName + "_replacement"
-	createReq := &velez_api.CreateSmerd_Request{
-		Name: newName, ImageName: test_helper.HelloWorldAppImage,
-		Environment: environments.DefaultEnvironmentName, Settings: &velez_api.Container_Settings{},
-	}
-	payload := &velez_api.UpgradeSmerdTaskPayload{Request: createReq, OldContainerId: &old.ID}
-	nodeClients := dockerOnlyNodeClients{docker: test_helper.NewRealDocker(t)}
-	job := &createContainerJob{
-		nodeClients: nodeClients, runtimes: runtimes, req: payload, ctx: payload, preserveMemberNetwork: true,
-	}
-
-	err = job.Do(t.Context())
-	require.NoError(t, err)
-	t.Cleanup(func() { test_helper.RemoveContainer(t, cli, payload.GetContainerId()) })
-
-	replacement, found, err := runtime.Inspect(t.Context(), payload.GetContainerId())
-	require.NoError(t, err)
-	require.True(t, found)
-	require.Equal(t, "container:"+host.ID, string(replacement.HostConfig.NetworkMode))
-
-	_, found, err = runtime.Inspect(t.Context(), host.ID)
-	require.NoError(t, err)
-	require.True(t, found)
 
 	cfg := config.Config{}
 

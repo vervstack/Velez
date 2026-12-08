@@ -715,10 +715,7 @@ func (j *subscribeSmerdConfigChangesJob) Do(_ context.Context) error {
 }
 
 type createContainerJob struct {
-	imageEnvKeys          *[]string
-	isEnvManaged          *bool
-	preserveMemberNetwork bool
-	nodeClients           node_clients.NodeClients
+	nodeClients node_clients.NodeClients
 
 	req smerdRequestAccessor
 	ctx containerIDAccessor
@@ -759,8 +756,6 @@ func (j *createContainerJob) Do(ctx context.Context) error {
 		ExposedPorts: parser.ToExposedPorts(portBindings),
 	}
 
-	j.removeUndesiredImageEnv(cfg, req.GetEnv())
-
 	mounts := parser.FromVolume(req.GetSettings())
 
 	mounts = append(mounts, parser.FromBindMount(req.GetSettings())...)
@@ -771,10 +766,7 @@ func (j *createContainerJob) Do(ctx context.Context) error {
 	// internal/workers/deploy_watcher.go after it finds a server-written
 	// secrets.Store marker for this exact deploy - see dockerSocketAccessor.
 	// No public API (CreateSmerd, CreateDeploy, vervonomicon) can set this
-	// for an arbitrary image. This job is also reused, via
-	// renamingCreateContainerJob, by upgrade_smerd.go's blue-green swap, so a
-	// github_runner (or any future grantee) upgrade keeps its docker-socket
-	// bind-mount too - both payload types satisfy dockerSocketAccessor.
+	// for an arbitrary image.
 	withSocketGrant, isSocketAccessor := j.ctx.(dockerSocketAccessor)
 	isSocketGranted := isSocketAccessor && withSocketGrant.GetAllowDockerSocket()
 
@@ -846,21 +838,6 @@ func (j *createContainerJob) Do(ctx context.Context) error {
 		netCfg = nil
 	}
 
-	if j.preserveMemberNetwork {
-		mode, modeErr := j.oldMemberNetworkMode(ctx, containerRuntime)
-		if modeErr != nil {
-			return rerrors.Wrap(modeErr)
-		}
-
-		if mode.IsContainer() {
-			hostCfg.NetworkMode = mode
-			hostCfg.PortBindings = nil
-			cfg.Hostname = ""
-			cfg.ExposedPorts = nil
-			netCfg = nil
-		}
-	}
-
 	configWrapper := &container_runtime.ContainerConfig{Config: cfg}
 	hostConfigWrapper := &container_runtime.HostConfig{HostConfig: hostCfg}
 	netConfigWrapper := &container_runtime.NetworkingConfig{NetworkingConfig: netCfg}
@@ -918,38 +895,6 @@ func (j *createContainerJob) Rollback(ctx context.Context) error {
 	}
 
 	return nil
-}
-
-func (j *createContainerJob) removeUndesiredImageEnv(cfg *container.Config, desired map[string]string) {
-	if j.isEnvManaged == nil || !*j.isEnvManaged || j.imageEnvKeys == nil {
-		return
-	}
-
-	for _, key := range *j.imageEnvKeys {
-		if _, isDesired := desired[key]; !isDesired {
-			cfg.Env = append(cfg.Env, key)
-		}
-	}
-}
-
-func (j *createContainerJob) oldMemberNetworkMode(
-	ctx context.Context, runtime container_runtime.ContainerRuntime,
-) (container.NetworkMode, error) {
-	old, ok := j.ctx.(oldContainerIDAccessor)
-	if !ok || old.GetOldContainerId() == "" {
-		return "", nil
-	}
-
-	oldInfo, found, err := runtime.Inspect(ctx, old.GetOldContainerId())
-	if err != nil {
-		return "", rerrors.Wrap(err, "error inspecting existing network namespace")
-	}
-
-	if !found || oldInfo.HostConfig == nil {
-		return "", nil
-	}
-
-	return oldInfo.HostConfig.NetworkMode, nil
 }
 
 // dockerSocketMount bind-mounts the host's Docker socket into a

@@ -105,9 +105,7 @@ type upgradeSmerdHandler struct {
 	// runtimes resolves the request's environment into the ContainerRuntime
 	// that serves it - and therefore into the Docker suffix the recreated
 	// containers must carry, the value Docker used to bake in at
-	// client-construction time. Upgrade reuses create_smerd's
-	// createContainerJob verbatim, so it necessarily shares its runtime
-	// plumbing too; see docs/container_runtimes.
+	// client-construction time; see docs/container_runtimes.
 	runtimes    container_runtime.RuntimeResolver
 	addressBook service.AddressBook
 }

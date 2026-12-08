@@ -1015,6 +1015,7 @@ type fakeClusterStorage struct {
 func (f *fakeClusterStorage) IsStatefull() bool                                       { return true }
 func (f *fakeClusterStorage) Nodes() storage.NodesStorage                             { return f.nodes }
 func (f *fakeClusterStorage) Services() storage.ServicesStorage                       { return f.services }
+func (f *fakeClusterStorage) Vervonomicons() storage.VervonomiconStorage              { return nil }
 func (f *fakeClusterStorage) Deployments() storage.DeploymentsStorage                 { return f.deployments }
 func (f *fakeClusterStorage) Plugins() storage.PluginsStorage                         { return f.plugins }
 func (f *fakeClusterStorage) ServiceDependencies() storage.ServiceDependenciesStorage { return nil }

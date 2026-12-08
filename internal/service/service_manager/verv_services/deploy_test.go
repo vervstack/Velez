@@ -44,6 +44,7 @@ func (s *testStorage) ServiceResources() storage.ServiceResourcesStorage {
 
 func (s *testStorage) Environments() storage.EnvironmentsStorage           { return s.environments }
 func (s *testStorage) Registries() storage.RegistriesStorage               { return s.registries }
+func (s *testStorage) Vervonomicons() storage.VervonomiconStorage          { return nil }
 func (s *testStorage) ResourceBoxes() storage.ResourceBoxesStorage         { return s.resourceBoxes }
 func (s *testStorage) Secrets() storage.SecretsStorage                     { return nil }
 func (s *testStorage) PgInstances() storage.PgInstancesStorage             { return nil }

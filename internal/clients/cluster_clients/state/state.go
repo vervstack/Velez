@@ -56,6 +56,15 @@ func (s *stateManager) Services() storage.ServicesStorage {
 	return (*l).Services()
 }
 
+func (s *stateManager) Vervonomicons() storage.VervonomiconStorage {
+	l := s.state.Load()
+	if l == nil {
+		return nil
+	}
+
+	return (*l).Vervonomicons()
+}
+
 func (s *stateManager) Deployments() storage.DeploymentsStorage {
 	l := s.state.Load()
 	if l == nil {

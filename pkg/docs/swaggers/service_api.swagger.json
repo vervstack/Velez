@@ -497,6 +497,38 @@
           "ServiceApi"
         ]
       }
+    },
+    "/api/service/vervonomicon/build": {
+      "post": {
+        "operationId": "ServiceApi_BuildVervonomicon",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiGetVervonomiconResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiBuildVervonomiconRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ServiceApi"
+        ]
+      }
     }
   },
   "definitions": {
@@ -748,6 +780,17 @@
         "containerId": {
           "type": "string",
           "title": "container_id - Docker id of that container; unset when not onboarded"
+        }
+      }
+    },
+    "velez_apiBuildVervonomiconRequest": {
+      "type": "object",
+      "properties": {
+        "serviceName": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
         }
       }
     },

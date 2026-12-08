@@ -33,6 +33,7 @@ const (
 	ServiceApi_GetServiceGraph_FullMethodName          = "/velez_api.ServiceApi/GetServiceGraph"
 	ServiceApi_GetServiceEnvironments_FullMethodName   = "/velez_api.ServiceApi/GetServiceEnvironments"
 	ServiceApi_SetServiceProxy_FullMethodName          = "/velez_api.ServiceApi/SetServiceProxy"
+	ServiceApi_BuildVervonomicon_FullMethodName        = "/velez_api.ServiceApi/BuildVervonomicon"
 	ServiceApi_GetVervonomicon_FullMethodName          = "/velez_api.ServiceApi/GetVervonomicon"
 )
 
@@ -65,6 +66,7 @@ type ServiceApiClient interface {
 	// proxy env vars; for a runner it also mirrors the proxy into the job
 	// containers' environment.
 	SetServiceProxy(ctx context.Context, in *SetServiceProxy_Request, opts ...grpc.CallOption) (*SetServiceProxy_Response, error)
+	BuildVervonomicon(ctx context.Context, in *BuildVervonomicon_Request, opts ...grpc.CallOption) (*GetVervonomicon_Response, error)
 	GetVervonomicon(ctx context.Context, in *GetVervonomicon_Request, opts ...grpc.CallOption) (*GetVervonomicon_Response, error)
 }
 
@@ -216,6 +218,16 @@ func (c *serviceApiClient) SetServiceProxy(ctx context.Context, in *SetServicePr
 	return out, nil
 }
 
+func (c *serviceApiClient) BuildVervonomicon(ctx context.Context, in *BuildVervonomicon_Request, opts ...grpc.CallOption) (*GetVervonomicon_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetVervonomicon_Response)
+	err := c.cc.Invoke(ctx, ServiceApi_BuildVervonomicon_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *serviceApiClient) GetVervonomicon(ctx context.Context, in *GetVervonomicon_Request, opts ...grpc.CallOption) (*GetVervonomicon_Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetVervonomicon_Response)
@@ -255,6 +267,7 @@ type ServiceApiServer interface {
 	// proxy env vars; for a runner it also mirrors the proxy into the job
 	// containers' environment.
 	SetServiceProxy(context.Context, *SetServiceProxy_Request) (*SetServiceProxy_Response, error)
+	BuildVervonomicon(context.Context, *BuildVervonomicon_Request) (*GetVervonomicon_Response, error)
 	GetVervonomicon(context.Context, *GetVervonomicon_Request) (*GetVervonomicon_Response, error)
 	mustEmbedUnimplementedServiceApiServer()
 }
@@ -307,6 +320,9 @@ func (UnimplementedServiceApiServer) GetServiceEnvironments(context.Context, *Ge
 }
 func (UnimplementedServiceApiServer) SetServiceProxy(context.Context, *SetServiceProxy_Request) (*SetServiceProxy_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method SetServiceProxy not implemented")
+}
+func (UnimplementedServiceApiServer) BuildVervonomicon(context.Context, *BuildVervonomicon_Request) (*GetVervonomicon_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method BuildVervonomicon not implemented")
 }
 func (UnimplementedServiceApiServer) GetVervonomicon(context.Context, *GetVervonomicon_Request) (*GetVervonomicon_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetVervonomicon not implemented")
@@ -584,6 +600,24 @@ func _ServiceApi_SetServiceProxy_Handler(srv interface{}, ctx context.Context, d
 	return interceptor(ctx, in, info, handler)
 }
 
+func _ServiceApi_BuildVervonomicon_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(BuildVervonomicon_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(ServiceApiServer).BuildVervonomicon(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: ServiceApi_BuildVervonomicon_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(ServiceApiServer).BuildVervonomicon(ctx, req.(*BuildVervonomicon_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _ServiceApi_GetVervonomicon_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(GetVervonomicon_Request)
 	if err := dec(in); err != nil {
@@ -664,6 +698,10 @@ var ServiceApi_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SetServiceProxy",
 			Handler:    _ServiceApi_SetServiceProxy_Handler,
+		},
+		{
+			MethodName: "BuildVervonomicon",
+			Handler:    _ServiceApi_BuildVervonomicon_Handler,
 		},
 		{
 			MethodName: "GetVervonomicon",

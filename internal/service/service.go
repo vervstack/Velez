@@ -184,6 +184,7 @@ type VervServicesService interface {
 
 	// Vervonomicon declarative deployment (docs/features/vervonomicon.md).
 	GetVervonomicon(ctx context.Context, req domain.GetVervonomiconReq) (domain.VervonomiconResult, error)
+	BuildVervonomicon(ctx context.Context, req domain.GetVervonomiconReq) (domain.VervonomiconResult, error)
 	CreateDeployFromVervonomicon(ctx context.Context, req domain.CreateDeployFromVervonomiconReq) error
 }
 

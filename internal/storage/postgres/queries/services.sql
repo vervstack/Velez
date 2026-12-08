@@ -16,9 +16,16 @@ WHERE name = $1
     FETCH FIRST 1 ROWS ONLY;
 
 -- name: DeleteByName :exec
+WITH removed_vervonomicon AS (
+    DELETE FROM velez.vervonomicons WHERE service_name = $1
+)
 DELETE FROM velez.services
 WHERE name = $1;
 
--- name: DeleteAdoptedService :execrows
-DELETE FROM velez.services
-WHERE id = $1 AND name = $2;
+-- name: DeleteAdoptedService :one
+WITH removed_service AS (
+    DELETE FROM velez.services WHERE id = $1 AND name = $2 RETURNING name
+), removed_vervonomicon AS (
+    DELETE FROM velez.vervonomicons WHERE service_name IN (SELECT name FROM removed_service)
+)
+SELECT count(*) FROM removed_service;

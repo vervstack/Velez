@@ -27,9 +27,13 @@ func (q *Queries) CreateAdoptedService(ctx context.Context, arg CreateAdoptedSer
 	return id, err
 }
 
-const deleteAdoptedService = `-- name: DeleteAdoptedService :execrows
-DELETE FROM velez.services
-WHERE id = $1 AND name = $2
+const deleteAdoptedService = `-- name: DeleteAdoptedService :one
+WITH removed_service AS (
+    DELETE FROM velez.services WHERE id = $1 AND name = $2 RETURNING name
+), removed_vervonomicon AS (
+    DELETE FROM velez.vervonomicons WHERE service_name IN (SELECT name FROM removed_service)
+)
+SELECT count(*) FROM removed_service
 `
 
 type DeleteAdoptedServiceParams struct {
@@ -38,14 +42,16 @@ type DeleteAdoptedServiceParams struct {
 }
 
 func (q *Queries) DeleteAdoptedService(ctx context.Context, arg DeleteAdoptedServiceParams) (int64, error) {
-	result, err := q.db.ExecContext(ctx, deleteAdoptedService, arg.ID, arg.Name)
-	if err != nil {
-		return 0, err
-	}
-	return result.RowsAffected()
+	row := q.db.QueryRowContext(ctx, deleteAdoptedService, arg.ID, arg.Name)
+	var count int64
+	err := row.Scan(&count)
+	return count, err
 }
 
 const deleteByName = `-- name: DeleteByName :exec
+WITH removed_vervonomicon AS (
+    DELETE FROM velez.vervonomicons WHERE service_name = $1
+)
 DELETE FROM velez.services
 WHERE name = $1
 `

@@ -306,3 +306,16 @@ sql:
         emit_interface: true
         emit_empty_slices: true
         omit_unused_structs: true
+  - engine: "postgresql"
+    queries:
+      - "internal/storage/postgres/queries/vervonomicons.sql"
+    schema:
+      - "migrations/*.sql"
+    gen:
+      go:
+        package: "vervonomicons_queries"
+        out: "internal/storage/postgres/generated/vervonomicons_queries"
+        sql_package: "database/sql"
+        emit_interface: true
+        emit_empty_slices: true
+        omit_unused_structs: true

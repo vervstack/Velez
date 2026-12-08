@@ -27,6 +27,7 @@ const (
 type localStorage struct {
 	nodes             *nodes
 	services          *dockerServices
+	vervonomicons     storage.VervonomiconStorage
 	deployments       *deployments
 	plugins           *dockerPluginsStorage
 	serviceDeps       *dockerServiceDepsStorage
@@ -55,9 +56,15 @@ func New(containerAPI node_clients.Docker, stateManager node_clients.StateManage
 		}
 	}
 
+	vervonomicons := newVervonomiconStorage(cfg.Environment.LocalStatePath)
+	services := newServicesStorage(containerAPI)
+
+	services.vervonomicons = vervonomicons
+
 	return &localStorage{
+		vervonomicons:    vervonomicons,
 		nodes:            newNodesStorage(containerAPI, region),
-		services:         newServicesStorage(containerAPI),
+		services:         services,
 		deployments:      newDeploymentsStorage(containerAPI),
 		plugins:          newPluginsStorage(containerAPI),
 		serviceDeps:      newServiceDepsStorage(containerAPI),
@@ -115,6 +122,10 @@ func (l *localStorage) Nodes() storage.NodesStorage {
 
 func (l *localStorage) Services() storage.ServicesStorage {
 	return l.services
+}
+
+func (l *localStorage) Vervonomicons() storage.VervonomiconStorage {
+	return l.vervonomicons
 }
 
 func (l *localStorage) Deployments() storage.DeploymentsStorage {

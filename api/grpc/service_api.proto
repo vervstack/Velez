@@ -122,6 +122,13 @@ service ServiceApi {
     };
   }
 
+  rpc BuildVervonomicon(BuildVervonomicon.Request) returns (GetVervonomicon.Response) {
+    option (google.api.http) = {
+      post: "/api/service/vervonomicon/build"
+      body: "*"
+    };
+  }
+
   rpc GetVervonomicon(GetVervonomicon.Request) returns (GetVervonomicon.Response) {
     option (google.api.http) = {
       post: "/api/service/vervonomicon"
@@ -481,6 +488,13 @@ message ResourceReconciliation {
   string name = 1;
   string resource_type = 2;
   ResourceConnectionStatus status = 3;
+}
+
+message BuildVervonomicon {
+  message Request {
+    string service_name = 1;
+    string environment = 2;
+  }
 }
 
 message GetVervonomicon {

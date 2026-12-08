@@ -31,6 +31,10 @@ func (c *Container) Services() ServicesStorage {
 	return (*c.impl.Load()).Services()
 }
 
+func (c *Container) Vervonomicons() VervonomiconStorage {
+	return (*c.impl.Load()).Vervonomicons()
+}
+
 func (c *Container) Deployments() DeploymentsStorage {
 	return (*c.impl.Load()).Deployments()
 }

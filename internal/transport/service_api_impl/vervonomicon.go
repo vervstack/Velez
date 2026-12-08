@@ -33,19 +33,38 @@ func (impl *Impl) GetVervonomicon(
 		return nil, rerrors.Wrap(err, "error getting vervonomicon")
 	}
 
-	if result.NoDescriptor {
-		return &pb.GetVervonomicon_Response{}, nil
+	return encodeVervonomicon(result), nil
+}
+
+func (impl *Impl) BuildVervonomicon(
+	ctx context.Context,
+	pbReq *pb.BuildVervonomicon_Request,
+) (*pb.GetVervonomicon_Response, error) {
+	req := domain.GetVervonomiconReq{
+		ServiceName: pbReq.GetServiceName(),
+		Environment: pbReq.GetEnvironment(),
 	}
 
-	resp := &pb.GetVervonomicon_Response{
+	result, err := impl.servicesService.BuildVervonomicon(ctx, req)
+	if err != nil {
+		return nil, rerrors.Wrap(err, "error building vervonomicon")
+	}
+
+	return encodeVervonomicon(result), nil
+}
+
+func encodeVervonomicon(result domain.VervonomiconResult) *pb.GetVervonomicon_Response {
+	if result.NoDescriptor {
+		return &pb.GetVervonomicon_Response{}
+	}
+
+	return &pb.GetVervonomicon_Response{
 		Raw:              toDescriptorFiles(result.Raw),
 		ResolvedYaml:     result.ResolvedYaml,
 		Source:           toVervonomiconSource(result.Source),
 		Environment:      result.Environment,
 		ResourceStatuses: toResourceReconciliations(result.ResourceStatuses),
 	}
-
-	return resp, nil
 }
 
 // toDescriptorFiles sorts by path for a deterministic response - the source

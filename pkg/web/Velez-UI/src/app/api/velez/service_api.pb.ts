@@ -310,6 +310,13 @@ export type ResourceReconciliation = {
   status?: ResourceConnectionStatus;
 };
 
+export type BuildVervonomiconRequest = {
+  serviceName?: string;
+  environment?: string;
+};
+
+export type BuildVervonomicon = Record<string, never>;
+
 export type GetVervonomiconRequest = {
   serviceName?: string;
   environment?: string;
@@ -384,6 +391,9 @@ export class ServiceApi {
   }
   static SetServiceProxy(this:void, req: SetServiceProxyRequest, initReq?: fm.InitReq): Promise<SetServiceProxyResponse> {
     return fm.fetchRequest<SetServiceProxyResponse>(`/api/service/proxy/set`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static BuildVervonomicon(this:void, req: BuildVervonomiconRequest, initReq?: fm.InitReq): Promise<GetVervonomiconResponse> {
+    return fm.fetchRequest<GetVervonomiconResponse>(`/api/service/vervonomicon/build`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
   }
   static GetVervonomicon(this:void, req: GetVervonomiconRequest, initReq?: fm.InitReq): Promise<GetVervonomiconResponse> {
     return fm.fetchRequest<GetVervonomiconResponse>(`/api/service/vervonomicon`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});

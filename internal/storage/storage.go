@@ -21,6 +21,7 @@ import (
 type Storage interface {
 	Nodes() NodesStorage
 	Services() ServicesStorage
+	Vervonomicons() VervonomiconStorage
 	Deployments() DeploymentsStorage
 	Plugins() PluginsStorage
 	ServiceDependencies() ServiceDependenciesStorage
@@ -56,6 +57,11 @@ type Storage interface {
 // special-case a nil TxManager().
 type Transactor interface {
 	Execute(fn func(tx *sql.Tx) error) error
+}
+
+type VervonomiconStorage interface {
+	Get(ctx context.Context, serviceName string) (map[string][]byte, error)
+	Put(ctx context.Context, serviceName string, files map[string][]byte) error
 }
 
 type ServicesStorage interface {

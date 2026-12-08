@@ -29,6 +29,7 @@ type Storage struct {
 	cronJobsStorage            storage.CronJobsStorage
 	nodeStorage                *nodeStorage
 	servicesStorage            *servicesStorage
+	vervonomiconStorage        storage.VervonomiconStorage
 	deploymentsStorage         *deploymentsStorage
 	pluginsStorage             *pluginsStorage
 	serviceDependenciesStorage *serviceDependenciesStorage
@@ -54,8 +55,9 @@ type Storage struct {
 
 func New(db *sql.DB, dsn string) *Storage {
 	return &Storage{
-		cronJobsStorage: newCronJobsStorage(db),
-		nodeStorage:     newNodeStorage(db),
+		vervonomiconStorage: newVervonomiconStorage(db),
+		cronJobsStorage:     newCronJobsStorage(db),
+		nodeStorage:         newNodeStorage(db),
 		servicesStorage: &servicesStorage{
 			conn:            db,
 			querier:         services_queries.New(db),
@@ -96,6 +98,10 @@ func (s *Storage) Nodes() storage.NodesStorage {
 
 func (s *Storage) Services() storage.ServicesStorage {
 	return s.servicesStorage
+}
+
+func (s *Storage) Vervonomicons() storage.VervonomiconStorage {
+	return s.vervonomiconStorage
 }
 
 func (s *Storage) Deployments() storage.DeploymentsStorage {

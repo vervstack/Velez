@@ -472,6 +472,12 @@ type VelezTransferToken struct {
 	CreatedAt time.Time
 }
 
+type VelezVervonomicon struct {
+	ServiceName string
+	// Opaque descriptor files; storage does not query their contents.
+	Files json.RawMessage
+}
+
 type VelezWhitelistedImage struct {
 	ID         uuid.UUID
 	Repository string

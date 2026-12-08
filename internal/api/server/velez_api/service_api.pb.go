@@ -1643,6 +1643,42 @@ func (x *ResourceReconciliation) GetStatus() ResourceConnectionStatus {
 	return ResourceConnectionStatus_RESOURCE_CONNECTION_STATUS_UNSPECIFIED
 }
 
+type BuildVervonomicon struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BuildVervonomicon) Reset() {
+	*x = BuildVervonomicon{}
+	mi := &file_service_api_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BuildVervonomicon) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BuildVervonomicon) ProtoMessage() {}
+
+func (x *BuildVervonomicon) ProtoReflect() protoreflect.Message {
+	mi := &file_service_api_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BuildVervonomicon.ProtoReflect.Descriptor instead.
+func (*BuildVervonomicon) Descriptor() ([]byte, []int) {
+	return file_service_api_proto_rawDescGZIP(), []int{24}
+}
+
 type GetVervonomicon struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -1651,7 +1687,7 @@ type GetVervonomicon struct {
 
 func (x *GetVervonomicon) Reset() {
 	*x = GetVervonomicon{}
-	mi := &file_service_api_proto_msgTypes[24]
+	mi := &file_service_api_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1663,7 +1699,7 @@ func (x *GetVervonomicon) String() string {
 func (*GetVervonomicon) ProtoMessage() {}
 
 func (x *GetVervonomicon) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[24]
+	mi := &file_service_api_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1676,7 +1712,7 @@ func (x *GetVervonomicon) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetVervonomicon.ProtoReflect.Descriptor instead.
 func (*GetVervonomicon) Descriptor() ([]byte, []int) {
-	return file_service_api_proto_rawDescGZIP(), []int{24}
+	return file_service_api_proto_rawDescGZIP(), []int{25}
 }
 
 type ListOnboardingCandidates struct {
@@ -1687,7 +1723,7 @@ type ListOnboardingCandidates struct {
 
 func (x *ListOnboardingCandidates) Reset() {
 	*x = ListOnboardingCandidates{}
-	mi := &file_service_api_proto_msgTypes[25]
+	mi := &file_service_api_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1699,7 +1735,7 @@ func (x *ListOnboardingCandidates) String() string {
 func (*ListOnboardingCandidates) ProtoMessage() {}
 
 func (x *ListOnboardingCandidates) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[25]
+	mi := &file_service_api_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1712,7 +1748,7 @@ func (x *ListOnboardingCandidates) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOnboardingCandidates.ProtoReflect.Descriptor instead.
 func (*ListOnboardingCandidates) Descriptor() ([]byte, []int) {
-	return file_service_api_proto_rawDescGZIP(), []int{25}
+	return file_service_api_proto_rawDescGZIP(), []int{26}
 }
 
 type OnboardingCandidate struct {
@@ -1730,7 +1766,7 @@ type OnboardingCandidate struct {
 
 func (x *OnboardingCandidate) Reset() {
 	*x = OnboardingCandidate{}
-	mi := &file_service_api_proto_msgTypes[26]
+	mi := &file_service_api_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1742,7 +1778,7 @@ func (x *OnboardingCandidate) String() string {
 func (*OnboardingCandidate) ProtoMessage() {}
 
 func (x *OnboardingCandidate) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[26]
+	mi := &file_service_api_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1755,7 +1791,7 @@ func (x *OnboardingCandidate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OnboardingCandidate.ProtoReflect.Descriptor instead.
 func (*OnboardingCandidate) Descriptor() ([]byte, []int) {
-	return file_service_api_proto_rawDescGZIP(), []int{26}
+	return file_service_api_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *OnboardingCandidate) GetContainerId() string {
@@ -1813,7 +1849,7 @@ type CreateService_Request struct {
 
 func (x *CreateService_Request) Reset() {
 	*x = CreateService_Request{}
-	mi := &file_service_api_proto_msgTypes[27]
+	mi := &file_service_api_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1825,7 +1861,7 @@ func (x *CreateService_Request) String() string {
 func (*CreateService_Request) ProtoMessage() {}
 
 func (x *CreateService_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[27]
+	mi := &file_service_api_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1863,7 +1899,7 @@ type CreateService_Response struct {
 
 func (x *CreateService_Response) Reset() {
 	*x = CreateService_Response{}
-	mi := &file_service_api_proto_msgTypes[28]
+	mi := &file_service_api_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1875,7 +1911,7 @@ func (x *CreateService_Response) String() string {
 func (*CreateService_Response) ProtoMessage() {}
 
 func (x *CreateService_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[28]
+	mi := &file_service_api_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1900,7 +1936,7 @@ type GetService_Request struct {
 
 func (x *GetService_Request) Reset() {
 	*x = GetService_Request{}
-	mi := &file_service_api_proto_msgTypes[29]
+	mi := &file_service_api_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1912,7 +1948,7 @@ func (x *GetService_Request) String() string {
 func (*GetService_Request) ProtoMessage() {}
 
 func (x *GetService_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[29]
+	mi := &file_service_api_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1953,7 +1989,7 @@ type GetService_Response struct {
 
 func (x *GetService_Response) Reset() {
 	*x = GetService_Response{}
-	mi := &file_service_api_proto_msgTypes[30]
+	mi := &file_service_api_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1965,7 +2001,7 @@ func (x *GetService_Response) String() string {
 func (*GetService_Response) ProtoMessage() {}
 
 func (x *GetService_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[30]
+	mi := &file_service_api_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2049,7 +2085,7 @@ type SetServiceProxy_Request struct {
 
 func (x *SetServiceProxy_Request) Reset() {
 	*x = SetServiceProxy_Request{}
-	mi := &file_service_api_proto_msgTypes[31]
+	mi := &file_service_api_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2061,7 +2097,7 @@ func (x *SetServiceProxy_Request) String() string {
 func (*SetServiceProxy_Request) ProtoMessage() {}
 
 func (x *SetServiceProxy_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[31]
+	mi := &file_service_api_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2113,7 +2149,7 @@ type SetServiceProxy_Response struct {
 
 func (x *SetServiceProxy_Response) Reset() {
 	*x = SetServiceProxy_Response{}
-	mi := &file_service_api_proto_msgTypes[32]
+	mi := &file_service_api_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2125,7 +2161,7 @@ func (x *SetServiceProxy_Response) String() string {
 func (*SetServiceProxy_Response) ProtoMessage() {}
 
 func (x *SetServiceProxy_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[32]
+	mi := &file_service_api_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2160,7 +2196,7 @@ type CreateDeploy_Request struct {
 
 func (x *CreateDeploy_Request) Reset() {
 	*x = CreateDeploy_Request{}
-	mi := &file_service_api_proto_msgTypes[33]
+	mi := &file_service_api_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2172,7 +2208,7 @@ func (x *CreateDeploy_Request) String() string {
 func (*CreateDeploy_Request) ProtoMessage() {}
 
 func (x *CreateDeploy_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[33]
+	mi := &file_service_api_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2270,7 +2306,7 @@ type CreateDeploy_Response struct {
 
 func (x *CreateDeploy_Response) Reset() {
 	*x = CreateDeploy_Response{}
-	mi := &file_service_api_proto_msgTypes[34]
+	mi := &file_service_api_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2282,7 +2318,7 @@ func (x *CreateDeploy_Response) String() string {
 func (*CreateDeploy_Response) ProtoMessage() {}
 
 func (x *CreateDeploy_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[34]
+	mi := &file_service_api_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2312,7 +2348,7 @@ type CreateDeploy_Request_Upgrade struct {
 
 func (x *CreateDeploy_Request_Upgrade) Reset() {
 	*x = CreateDeploy_Request_Upgrade{}
-	mi := &file_service_api_proto_msgTypes[35]
+	mi := &file_service_api_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2324,7 +2360,7 @@ func (x *CreateDeploy_Request_Upgrade) String() string {
 func (*CreateDeploy_Request_Upgrade) ProtoMessage() {}
 
 func (x *CreateDeploy_Request_Upgrade) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[35]
+	mi := &file_service_api_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2365,7 +2401,7 @@ type CreateDeploy_Request_FromVervonomicon struct {
 
 func (x *CreateDeploy_Request_FromVervonomicon) Reset() {
 	*x = CreateDeploy_Request_FromVervonomicon{}
-	mi := &file_service_api_proto_msgTypes[36]
+	mi := &file_service_api_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2377,7 +2413,7 @@ func (x *CreateDeploy_Request_FromVervonomicon) String() string {
 func (*CreateDeploy_Request_FromVervonomicon) ProtoMessage() {}
 
 func (x *CreateDeploy_Request_FromVervonomicon) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[36]
+	mi := &file_service_api_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2410,7 +2446,7 @@ type ListDeployments_Request struct {
 
 func (x *ListDeployments_Request) Reset() {
 	*x = ListDeployments_Request{}
-	mi := &file_service_api_proto_msgTypes[37]
+	mi := &file_service_api_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2422,7 +2458,7 @@ func (x *ListDeployments_Request) String() string {
 func (*ListDeployments_Request) ProtoMessage() {}
 
 func (x *ListDeployments_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[37]
+	mi := &file_service_api_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2462,7 +2498,7 @@ type ListDeployments_Response struct {
 
 func (x *ListDeployments_Response) Reset() {
 	*x = ListDeployments_Response{}
-	mi := &file_service_api_proto_msgTypes[38]
+	mi := &file_service_api_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2474,7 +2510,7 @@ func (x *ListDeployments_Response) String() string {
 func (*ListDeployments_Response) ProtoMessage() {}
 
 func (x *ListDeployments_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[38]
+	mi := &file_service_api_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2517,7 +2553,7 @@ type ListServices_Request struct {
 
 func (x *ListServices_Request) Reset() {
 	*x = ListServices_Request{}
-	mi := &file_service_api_proto_msgTypes[39]
+	mi := &file_service_api_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2529,7 +2565,7 @@ func (x *ListServices_Request) String() string {
 func (*ListServices_Request) ProtoMessage() {}
 
 func (x *ListServices_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[39]
+	mi := &file_service_api_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2579,7 +2615,7 @@ type ListServices_Response struct {
 
 func (x *ListServices_Response) Reset() {
 	*x = ListServices_Response{}
-	mi := &file_service_api_proto_msgTypes[40]
+	mi := &file_service_api_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2591,7 +2627,7 @@ func (x *ListServices_Response) String() string {
 func (*ListServices_Response) ProtoMessage() {}
 
 func (x *ListServices_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[40]
+	mi := &file_service_api_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2641,7 +2677,7 @@ type StopService_Request struct {
 
 func (x *StopService_Request) Reset() {
 	*x = StopService_Request{}
-	mi := &file_service_api_proto_msgTypes[41]
+	mi := &file_service_api_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2653,7 +2689,7 @@ func (x *StopService_Request) String() string {
 func (*StopService_Request) ProtoMessage() {}
 
 func (x *StopService_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[41]
+	mi := &file_service_api_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2691,7 +2727,7 @@ type StopService_Response struct {
 
 func (x *StopService_Response) Reset() {
 	*x = StopService_Response{}
-	mi := &file_service_api_proto_msgTypes[42]
+	mi := &file_service_api_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2703,7 +2739,7 @@ func (x *StopService_Response) String() string {
 func (*StopService_Response) ProtoMessage() {}
 
 func (x *StopService_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[42]
+	mi := &file_service_api_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2732,7 +2768,7 @@ type RestartService_Request struct {
 
 func (x *RestartService_Request) Reset() {
 	*x = RestartService_Request{}
-	mi := &file_service_api_proto_msgTypes[43]
+	mi := &file_service_api_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2744,7 +2780,7 @@ func (x *RestartService_Request) String() string {
 func (*RestartService_Request) ProtoMessage() {}
 
 func (x *RestartService_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[43]
+	mi := &file_service_api_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2782,7 +2818,7 @@ type RestartService_Response struct {
 
 func (x *RestartService_Response) Reset() {
 	*x = RestartService_Response{}
-	mi := &file_service_api_proto_msgTypes[44]
+	mi := &file_service_api_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2794,7 +2830,7 @@ func (x *RestartService_Response) String() string {
 func (*RestartService_Response) ProtoMessage() {}
 
 func (x *RestartService_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[44]
+	mi := &file_service_api_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2826,7 +2862,7 @@ type RemoveService_Request struct {
 
 func (x *RemoveService_Request) Reset() {
 	*x = RemoveService_Request{}
-	mi := &file_service_api_proto_msgTypes[45]
+	mi := &file_service_api_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2838,7 +2874,7 @@ func (x *RemoveService_Request) String() string {
 func (*RemoveService_Request) ProtoMessage() {}
 
 func (x *RemoveService_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[45]
+	mi := &file_service_api_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2883,7 +2919,7 @@ type RemoveService_Response struct {
 
 func (x *RemoveService_Response) Reset() {
 	*x = RemoveService_Response{}
-	mi := &file_service_api_proto_msgTypes[46]
+	mi := &file_service_api_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2895,7 +2931,7 @@ func (x *RemoveService_Response) String() string {
 func (*RemoveService_Response) ProtoMessage() {}
 
 func (x *RemoveService_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[46]
+	mi := &file_service_api_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2924,7 +2960,7 @@ type GetServiceMetrics_Request struct {
 
 func (x *GetServiceMetrics_Request) Reset() {
 	*x = GetServiceMetrics_Request{}
-	mi := &file_service_api_proto_msgTypes[47]
+	mi := &file_service_api_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2936,7 +2972,7 @@ func (x *GetServiceMetrics_Request) String() string {
 func (*GetServiceMetrics_Request) ProtoMessage() {}
 
 func (x *GetServiceMetrics_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[47]
+	mi := &file_service_api_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2980,7 +3016,7 @@ type GetServiceMetrics_Response struct {
 
 func (x *GetServiceMetrics_Response) Reset() {
 	*x = GetServiceMetrics_Response{}
-	mi := &file_service_api_proto_msgTypes[48]
+	mi := &file_service_api_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2992,7 +3028,7 @@ func (x *GetServiceMetrics_Response) String() string {
 func (*GetServiceMetrics_Response) ProtoMessage() {}
 
 func (x *GetServiceMetrics_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[48]
+	mi := &file_service_api_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3059,7 +3095,7 @@ type GetServiceResources_Request struct {
 
 func (x *GetServiceResources_Request) Reset() {
 	*x = GetServiceResources_Request{}
-	mi := &file_service_api_proto_msgTypes[49]
+	mi := &file_service_api_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3071,7 +3107,7 @@ func (x *GetServiceResources_Request) String() string {
 func (*GetServiceResources_Request) ProtoMessage() {}
 
 func (x *GetServiceResources_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[49]
+	mi := &file_service_api_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3103,7 +3139,7 @@ type GetServiceResources_Response struct {
 
 func (x *GetServiceResources_Response) Reset() {
 	*x = GetServiceResources_Response{}
-	mi := &file_service_api_proto_msgTypes[50]
+	mi := &file_service_api_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3115,7 +3151,7 @@ func (x *GetServiceResources_Response) String() string {
 func (*GetServiceResources_Response) ProtoMessage() {}
 
 func (x *GetServiceResources_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[50]
+	mi := &file_service_api_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3147,7 +3183,7 @@ type GetServiceGraph_Request struct {
 
 func (x *GetServiceGraph_Request) Reset() {
 	*x = GetServiceGraph_Request{}
-	mi := &file_service_api_proto_msgTypes[51]
+	mi := &file_service_api_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3159,7 +3195,7 @@ func (x *GetServiceGraph_Request) String() string {
 func (*GetServiceGraph_Request) ProtoMessage() {}
 
 func (x *GetServiceGraph_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[51]
+	mi := &file_service_api_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3192,7 +3228,7 @@ type GetServiceGraph_Response struct {
 
 func (x *GetServiceGraph_Response) Reset() {
 	*x = GetServiceGraph_Response{}
-	mi := &file_service_api_proto_msgTypes[52]
+	mi := &file_service_api_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3204,7 +3240,7 @@ func (x *GetServiceGraph_Response) String() string {
 func (*GetServiceGraph_Response) ProtoMessage() {}
 
 func (x *GetServiceGraph_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[52]
+	mi := &file_service_api_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3243,7 +3279,7 @@ type GetServiceEnvironments_Request struct {
 
 func (x *GetServiceEnvironments_Request) Reset() {
 	*x = GetServiceEnvironments_Request{}
-	mi := &file_service_api_proto_msgTypes[53]
+	mi := &file_service_api_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3255,7 +3291,7 @@ func (x *GetServiceEnvironments_Request) String() string {
 func (*GetServiceEnvironments_Request) ProtoMessage() {}
 
 func (x *GetServiceEnvironments_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[53]
+	mi := &file_service_api_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3287,7 +3323,7 @@ type GetServiceEnvironments_Response struct {
 
 func (x *GetServiceEnvironments_Response) Reset() {
 	*x = GetServiceEnvironments_Response{}
-	mi := &file_service_api_proto_msgTypes[54]
+	mi := &file_service_api_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3299,7 +3335,7 @@ func (x *GetServiceEnvironments_Response) String() string {
 func (*GetServiceEnvironments_Response) ProtoMessage() {}
 
 func (x *GetServiceEnvironments_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[54]
+	mi := &file_service_api_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3322,6 +3358,58 @@ func (x *GetServiceEnvironments_Response) GetEnvironments() []*ServiceEnvironmen
 	return nil
 }
 
+type BuildVervonomicon_Request struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ServiceName   string                 `protobuf:"bytes,1,opt,name=service_name,json=serviceName,proto3" json:"service_name,omitempty"`
+	Environment   string                 `protobuf:"bytes,2,opt,name=environment,proto3" json:"environment,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BuildVervonomicon_Request) Reset() {
+	*x = BuildVervonomicon_Request{}
+	mi := &file_service_api_proto_msgTypes[56]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BuildVervonomicon_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BuildVervonomicon_Request) ProtoMessage() {}
+
+func (x *BuildVervonomicon_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_service_api_proto_msgTypes[56]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BuildVervonomicon_Request.ProtoReflect.Descriptor instead.
+func (*BuildVervonomicon_Request) Descriptor() ([]byte, []int) {
+	return file_service_api_proto_rawDescGZIP(), []int{24, 0}
+}
+
+func (x *BuildVervonomicon_Request) GetServiceName() string {
+	if x != nil {
+		return x.ServiceName
+	}
+	return ""
+}
+
+func (x *BuildVervonomicon_Request) GetEnvironment() string {
+	if x != nil {
+		return x.Environment
+	}
+	return ""
+}
+
 type GetVervonomicon_Request struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
 	ServiceName string                 `protobuf:"bytes,1,opt,name=service_name,json=serviceName,proto3" json:"service_name,omitempty"`
@@ -3333,7 +3421,7 @@ type GetVervonomicon_Request struct {
 
 func (x *GetVervonomicon_Request) Reset() {
 	*x = GetVervonomicon_Request{}
-	mi := &file_service_api_proto_msgTypes[55]
+	mi := &file_service_api_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3345,7 +3433,7 @@ func (x *GetVervonomicon_Request) String() string {
 func (*GetVervonomicon_Request) ProtoMessage() {}
 
 func (x *GetVervonomicon_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[55]
+	mi := &file_service_api_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3358,7 +3446,7 @@ func (x *GetVervonomicon_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetVervonomicon_Request.ProtoReflect.Descriptor instead.
 func (*GetVervonomicon_Request) Descriptor() ([]byte, []int) {
-	return file_service_api_proto_rawDescGZIP(), []int{24, 0}
+	return file_service_api_proto_rawDescGZIP(), []int{25, 0}
 }
 
 func (x *GetVervonomicon_Request) GetServiceName() string {
@@ -3392,7 +3480,7 @@ type GetVervonomicon_Response struct {
 
 func (x *GetVervonomicon_Response) Reset() {
 	*x = GetVervonomicon_Response{}
-	mi := &file_service_api_proto_msgTypes[56]
+	mi := &file_service_api_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3404,7 +3492,7 @@ func (x *GetVervonomicon_Response) String() string {
 func (*GetVervonomicon_Response) ProtoMessage() {}
 
 func (x *GetVervonomicon_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[56]
+	mi := &file_service_api_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3417,7 +3505,7 @@ func (x *GetVervonomicon_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetVervonomicon_Response.ProtoReflect.Descriptor instead.
 func (*GetVervonomicon_Response) Descriptor() ([]byte, []int) {
-	return file_service_api_proto_rawDescGZIP(), []int{24, 1}
+	return file_service_api_proto_rawDescGZIP(), []int{25, 1}
 }
 
 func (x *GetVervonomicon_Response) GetRaw() []*DescriptorFile {
@@ -3463,7 +3551,7 @@ type ListOnboardingCandidates_Request struct {
 
 func (x *ListOnboardingCandidates_Request) Reset() {
 	*x = ListOnboardingCandidates_Request{}
-	mi := &file_service_api_proto_msgTypes[57]
+	mi := &file_service_api_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3475,7 +3563,7 @@ func (x *ListOnboardingCandidates_Request) String() string {
 func (*ListOnboardingCandidates_Request) ProtoMessage() {}
 
 func (x *ListOnboardingCandidates_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[57]
+	mi := &file_service_api_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3488,7 +3576,7 @@ func (x *ListOnboardingCandidates_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOnboardingCandidates_Request.ProtoReflect.Descriptor instead.
 func (*ListOnboardingCandidates_Request) Descriptor() ([]byte, []int) {
-	return file_service_api_proto_rawDescGZIP(), []int{25, 0}
+	return file_service_api_proto_rawDescGZIP(), []int{26, 0}
 }
 
 type ListOnboardingCandidates_Response struct {
@@ -3500,7 +3588,7 @@ type ListOnboardingCandidates_Response struct {
 
 func (x *ListOnboardingCandidates_Response) Reset() {
 	*x = ListOnboardingCandidates_Response{}
-	mi := &file_service_api_proto_msgTypes[58]
+	mi := &file_service_api_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3512,7 +3600,7 @@ func (x *ListOnboardingCandidates_Response) String() string {
 func (*ListOnboardingCandidates_Response) ProtoMessage() {}
 
 func (x *ListOnboardingCandidates_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_service_api_proto_msgTypes[58]
+	mi := &file_service_api_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3525,7 +3613,7 @@ func (x *ListOnboardingCandidates_Response) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use ListOnboardingCandidates_Response.ProtoReflect.Descriptor instead.
 func (*ListOnboardingCandidates_Response) Descriptor() ([]byte, []int) {
-	return file_service_api_proto_rawDescGZIP(), []int{25, 1}
+	return file_service_api_proto_rawDescGZIP(), []int{26, 1}
 }
 
 func (x *ListOnboardingCandidates_Response) GetCandidates() []*OnboardingCandidate {
@@ -3731,7 +3819,11 @@ const file_service_api_proto_rawDesc = "" +
 	"\x16ResourceReconciliation\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12#\n" +
 	"\rresource_type\x18\x02 \x01(\tR\fresourceType\x12;\n" +
-	"\x06status\x18\x03 \x01(\x0e2#.velez_api.ResourceConnectionStatusR\x06status\"\xe9\x02\n" +
+	"\x06status\x18\x03 \x01(\x0e2#.velez_api.ResourceConnectionStatusR\x06status\"c\n" +
+	"\x11BuildVervonomicon\x1aN\n" +
+	"\aRequest\x12!\n" +
+	"\fservice_name\x18\x01 \x01(\tR\vserviceName\x12 \n" +
+	"\venvironment\x18\x02 \x01(\tR\venvironment\"\xe9\x02\n" +
 	"\x0fGetVervonomicon\x1aN\n" +
 	"\aRequest\x12!\n" +
 	"\fservice_name\x18\x01 \x01(\tR\vserviceName\x12 \n" +
@@ -3781,7 +3873,7 @@ const file_service_api_proto_rawDesc = "" +
 	"\x18ResourceConnectionStatus\x12*\n" +
 	"&RESOURCE_CONNECTION_STATUS_UNSPECIFIED\x10\x00\x120\n" +
 	",RESOURCE_CONNECTION_STATUS_ALREADY_CONNECTED\x10\x01\x12-\n" +
-	")RESOURCE_CONNECTION_STATUS_MUST_PROVISION\x10\x022\x87\x0f\n" +
+	")RESOURCE_CONNECTION_STATUS_MUST_PROVISION\x10\x022\x94\x10\n" +
 	"\n" +
 	"ServiceApi\x12t\n" +
 	"\rCreateService\x12 .velez_api.CreateService.Request\x1a!.velez_api.CreateService.Response\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/service/create\x12h\n" +
@@ -3798,7 +3890,8 @@ const file_service_api_proto_rawDesc = "" +
 	"\x13GetServiceResources\x12&.velez_api.GetServiceResources.Request\x1a'.velez_api.GetServiceResources.Response\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/api/service/resources\x12y\n" +
 	"\x0fGetServiceGraph\x12\".velez_api.GetServiceGraph.Request\x1a#.velez_api.GetServiceGraph.Response\"\x1d\x82\xd3\xe4\x93\x02\x17:\x01*\"\x12/api/service/graph\x12\x95\x01\n" +
 	"\x16GetServiceEnvironments\x12).velez_api.GetServiceEnvironments.Request\x1a*.velez_api.GetServiceEnvironments.Response\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/api/service/environments\x12}\n" +
-	"\x0fSetServiceProxy\x12\".velez_api.SetServiceProxy.Request\x1a#.velez_api.SetServiceProxy.Response\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/api/service/proxy/set\x12\x80\x01\n" +
+	"\x0fSetServiceProxy\x12\".velez_api.SetServiceProxy.Request\x1a#.velez_api.SetServiceProxy.Response\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/api/service/proxy/set\x12\x8a\x01\n" +
+	"\x11BuildVervonomicon\x12$.velez_api.BuildVervonomicon.Request\x1a#.velez_api.GetVervonomicon.Response\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/api/service/vervonomicon/build\x12\x80\x01\n" +
 	"\x0fGetVervonomicon\x12\".velez_api.GetVervonomicon.Request\x1a#.velez_api.GetVervonomicon.Response\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/api/service/vervonomiconBC\x92\x82\x19\x10@vervstack/velezZ-go.vervstack.ru/velez/pkg/velez_api;velez_apib\x06proto3"
 
 var (
@@ -3814,7 +3907,7 @@ func file_service_api_proto_rawDescGZIP() []byte {
 }
 
 var file_service_api_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
-var file_service_api_proto_msgTypes = make([]protoimpl.MessageInfo, 59)
+var file_service_api_proto_msgTypes = make([]protoimpl.MessageInfo, 61)
 var file_service_api_proto_goTypes = []any{
 	(DeploymentStatus)(0),                         // 0: velez_api.DeploymentStatus
 	(AddressScope)(0),                             // 1: velez_api.AddressScope
@@ -3845,69 +3938,71 @@ var file_service_api_proto_goTypes = []any{
 	(*GetServiceEnvironments)(nil),                // 26: velez_api.GetServiceEnvironments
 	(*DescriptorFile)(nil),                        // 27: velez_api.DescriptorFile
 	(*ResourceReconciliation)(nil),                // 28: velez_api.ResourceReconciliation
-	(*GetVervonomicon)(nil),                       // 29: velez_api.GetVervonomicon
-	(*ListOnboardingCandidates)(nil),              // 30: velez_api.ListOnboardingCandidates
-	(*OnboardingCandidate)(nil),                   // 31: velez_api.OnboardingCandidate
-	(*CreateService_Request)(nil),                 // 32: velez_api.CreateService.Request
-	(*CreateService_Response)(nil),                // 33: velez_api.CreateService.Response
-	(*GetService_Request)(nil),                    // 34: velez_api.GetService.Request
-	(*GetService_Response)(nil),                   // 35: velez_api.GetService.Response
-	(*SetServiceProxy_Request)(nil),               // 36: velez_api.SetServiceProxy.Request
-	(*SetServiceProxy_Response)(nil),              // 37: velez_api.SetServiceProxy.Response
-	(*CreateDeploy_Request)(nil),                  // 38: velez_api.CreateDeploy.Request
-	(*CreateDeploy_Response)(nil),                 // 39: velez_api.CreateDeploy.Response
-	(*CreateDeploy_Request_Upgrade)(nil),          // 40: velez_api.CreateDeploy.Request.Upgrade
-	(*CreateDeploy_Request_FromVervonomicon)(nil), // 41: velez_api.CreateDeploy.Request.FromVervonomicon
-	(*ListDeployments_Request)(nil),               // 42: velez_api.ListDeployments.Request
-	(*ListDeployments_Response)(nil),              // 43: velez_api.ListDeployments.Response
-	(*ListServices_Request)(nil),                  // 44: velez_api.ListServices.Request
-	(*ListServices_Response)(nil),                 // 45: velez_api.ListServices.Response
-	(*StopService_Request)(nil),                   // 46: velez_api.StopService.Request
-	(*StopService_Response)(nil),                  // 47: velez_api.StopService.Response
-	(*RestartService_Request)(nil),                // 48: velez_api.RestartService.Request
-	(*RestartService_Response)(nil),               // 49: velez_api.RestartService.Response
-	(*RemoveService_Request)(nil),                 // 50: velez_api.RemoveService.Request
-	(*RemoveService_Response)(nil),                // 51: velez_api.RemoveService.Response
-	(*GetServiceMetrics_Request)(nil),             // 52: velez_api.GetServiceMetrics.Request
-	(*GetServiceMetrics_Response)(nil),            // 53: velez_api.GetServiceMetrics.Response
-	(*GetServiceResources_Request)(nil),           // 54: velez_api.GetServiceResources.Request
-	(*GetServiceResources_Response)(nil),          // 55: velez_api.GetServiceResources.Response
-	(*GetServiceGraph_Request)(nil),               // 56: velez_api.GetServiceGraph.Request
-	(*GetServiceGraph_Response)(nil),              // 57: velez_api.GetServiceGraph.Response
-	(*GetServiceEnvironments_Request)(nil),        // 58: velez_api.GetServiceEnvironments.Request
-	(*GetServiceEnvironments_Response)(nil),       // 59: velez_api.GetServiceEnvironments.Response
-	(*GetVervonomicon_Request)(nil),               // 60: velez_api.GetVervonomicon.Request
-	(*GetVervonomicon_Response)(nil),              // 61: velez_api.GetVervonomicon.Response
-	(*ListOnboardingCandidates_Request)(nil),      // 62: velez_api.ListOnboardingCandidates.Request
-	(*ListOnboardingCandidates_Response)(nil),     // 63: velez_api.ListOnboardingCandidates.Response
-	(Smerd_Status)(0),                             // 64: velez_api.Smerd.Status
-	(*timestamppb.Timestamp)(nil),                 // 65: google.protobuf.Timestamp
-	(*CreateSmerd_Request)(nil),                   // 66: velez_api.CreateSmerd.Request
-	(*Paging)(nil),                                // 67: velez_api.Paging
-	(*ProvisioningTask)(nil),                      // 68: velez_api.ProvisioningTask
+	(*BuildVervonomicon)(nil),                     // 29: velez_api.BuildVervonomicon
+	(*GetVervonomicon)(nil),                       // 30: velez_api.GetVervonomicon
+	(*ListOnboardingCandidates)(nil),              // 31: velez_api.ListOnboardingCandidates
+	(*OnboardingCandidate)(nil),                   // 32: velez_api.OnboardingCandidate
+	(*CreateService_Request)(nil),                 // 33: velez_api.CreateService.Request
+	(*CreateService_Response)(nil),                // 34: velez_api.CreateService.Response
+	(*GetService_Request)(nil),                    // 35: velez_api.GetService.Request
+	(*GetService_Response)(nil),                   // 36: velez_api.GetService.Response
+	(*SetServiceProxy_Request)(nil),               // 37: velez_api.SetServiceProxy.Request
+	(*SetServiceProxy_Response)(nil),              // 38: velez_api.SetServiceProxy.Response
+	(*CreateDeploy_Request)(nil),                  // 39: velez_api.CreateDeploy.Request
+	(*CreateDeploy_Response)(nil),                 // 40: velez_api.CreateDeploy.Response
+	(*CreateDeploy_Request_Upgrade)(nil),          // 41: velez_api.CreateDeploy.Request.Upgrade
+	(*CreateDeploy_Request_FromVervonomicon)(nil), // 42: velez_api.CreateDeploy.Request.FromVervonomicon
+	(*ListDeployments_Request)(nil),               // 43: velez_api.ListDeployments.Request
+	(*ListDeployments_Response)(nil),              // 44: velez_api.ListDeployments.Response
+	(*ListServices_Request)(nil),                  // 45: velez_api.ListServices.Request
+	(*ListServices_Response)(nil),                 // 46: velez_api.ListServices.Response
+	(*StopService_Request)(nil),                   // 47: velez_api.StopService.Request
+	(*StopService_Response)(nil),                  // 48: velez_api.StopService.Response
+	(*RestartService_Request)(nil),                // 49: velez_api.RestartService.Request
+	(*RestartService_Response)(nil),               // 50: velez_api.RestartService.Response
+	(*RemoveService_Request)(nil),                 // 51: velez_api.RemoveService.Request
+	(*RemoveService_Response)(nil),                // 52: velez_api.RemoveService.Response
+	(*GetServiceMetrics_Request)(nil),             // 53: velez_api.GetServiceMetrics.Request
+	(*GetServiceMetrics_Response)(nil),            // 54: velez_api.GetServiceMetrics.Response
+	(*GetServiceResources_Request)(nil),           // 55: velez_api.GetServiceResources.Request
+	(*GetServiceResources_Response)(nil),          // 56: velez_api.GetServiceResources.Response
+	(*GetServiceGraph_Request)(nil),               // 57: velez_api.GetServiceGraph.Request
+	(*GetServiceGraph_Response)(nil),              // 58: velez_api.GetServiceGraph.Response
+	(*GetServiceEnvironments_Request)(nil),        // 59: velez_api.GetServiceEnvironments.Request
+	(*GetServiceEnvironments_Response)(nil),       // 60: velez_api.GetServiceEnvironments.Response
+	(*BuildVervonomicon_Request)(nil),             // 61: velez_api.BuildVervonomicon.Request
+	(*GetVervonomicon_Request)(nil),               // 62: velez_api.GetVervonomicon.Request
+	(*GetVervonomicon_Response)(nil),              // 63: velez_api.GetVervonomicon.Response
+	(*ListOnboardingCandidates_Request)(nil),      // 64: velez_api.ListOnboardingCandidates.Request
+	(*ListOnboardingCandidates_Response)(nil),     // 65: velez_api.ListOnboardingCandidates.Response
+	(Smerd_Status)(0),                             // 66: velez_api.Smerd.Status
+	(*timestamppb.Timestamp)(nil),                 // 67: google.protobuf.Timestamp
+	(*CreateSmerd_Request)(nil),                   // 68: velez_api.CreateSmerd.Request
+	(*Paging)(nil),                                // 69: velez_api.Paging
+	(*ProvisioningTask)(nil),                      // 70: velez_api.ProvisioningTask
 }
 var file_service_api_proto_depIdxs = []int32{
-	64, // 0: velez_api.ServiceSidecar.status:type_name -> velez_api.Smerd.Status
+	66, // 0: velez_api.ServiceSidecar.status:type_name -> velez_api.Smerd.Status
 	0,  // 1: velez_api.VervAppService.status:type_name -> velez_api.DeploymentStatus
 	0,  // 2: velez_api.DeploymentInfo.status:type_name -> velez_api.DeploymentStatus
-	65, // 3: velez_api.DeploymentInfo.created_at:type_name -> google.protobuf.Timestamp
-	65, // 4: velez_api.ServiceBaseInfo.last_deployed_at:type_name -> google.protobuf.Timestamp
+	67, // 3: velez_api.DeploymentInfo.created_at:type_name -> google.protobuf.Timestamp
+	67, // 4: velez_api.ServiceBaseInfo.last_deployed_at:type_name -> google.protobuf.Timestamp
 	1,  // 5: velez_api.ResourceAddress.scope:type_name -> velez_api.AddressScope
 	20, // 6: velez_api.BoundResource.addresses:type_name -> velez_api.ResourceAddress
 	2,  // 7: velez_api.ServiceDependencyInfo.node_type:type_name -> velez_api.NodeType
-	65, // 8: velez_api.ServiceEnvironmentInfo.deployed_at:type_name -> google.protobuf.Timestamp
+	67, // 8: velez_api.ServiceEnvironmentInfo.deployed_at:type_name -> google.protobuf.Timestamp
 	4,  // 9: velez_api.ResourceReconciliation.status:type_name -> velez_api.ResourceConnectionStatus
 	10, // 10: velez_api.GetService.Response.verv_service:type_name -> velez_api.VervAppService
 	6,  // 11: velez_api.GetService.Response.about:type_name -> velez_api.AboutService
 	9,  // 12: velez_api.GetService.Response.sidecars:type_name -> velez_api.ServiceSidecar
-	66, // 13: velez_api.CreateDeploy.Request.new:type_name -> velez_api.CreateSmerd.Request
-	40, // 14: velez_api.CreateDeploy.Request.upgrade:type_name -> velez_api.CreateDeploy.Request.Upgrade
-	41, // 15: velez_api.CreateDeploy.Request.vervonomicon:type_name -> velez_api.CreateDeploy.Request.FromVervonomicon
-	67, // 16: velez_api.ListDeployments.Request.paging:type_name -> velez_api.Paging
+	68, // 13: velez_api.CreateDeploy.Request.new:type_name -> velez_api.CreateSmerd.Request
+	41, // 14: velez_api.CreateDeploy.Request.upgrade:type_name -> velez_api.CreateDeploy.Request.Upgrade
+	42, // 15: velez_api.CreateDeploy.Request.vervonomicon:type_name -> velez_api.CreateDeploy.Request.FromVervonomicon
+	69, // 16: velez_api.ListDeployments.Request.paging:type_name -> velez_api.Paging
 	12, // 17: velez_api.ListDeployments.Response.deployments:type_name -> velez_api.DeploymentInfo
-	67, // 18: velez_api.ListServices.Request.paging:type_name -> velez_api.Paging
+	69, // 18: velez_api.ListServices.Request.paging:type_name -> velez_api.Paging
 	15, // 19: velez_api.ListServices.Response.services:type_name -> velez_api.ServiceBaseInfo
-	68, // 20: velez_api.ListServices.Response.provisioning:type_name -> velez_api.ProvisioningTask
+	70, // 20: velez_api.ListServices.Response.provisioning:type_name -> velez_api.ProvisioningTask
 	21, // 21: velez_api.GetServiceResources.Response.resources:type_name -> velez_api.BoundResource
 	23, // 22: velez_api.GetServiceGraph.Response.callers:type_name -> velez_api.ServiceDependencyInfo
 	23, // 23: velez_api.GetServiceGraph.Response.dependencies:type_name -> velez_api.ServiceDependencyInfo
@@ -3915,39 +4010,41 @@ var file_service_api_proto_depIdxs = []int32{
 	27, // 25: velez_api.GetVervonomicon.Response.raw:type_name -> velez_api.DescriptorFile
 	3,  // 26: velez_api.GetVervonomicon.Response.source:type_name -> velez_api.VervonomiconSource
 	28, // 27: velez_api.GetVervonomicon.Response.resource_statuses:type_name -> velez_api.ResourceReconciliation
-	31, // 28: velez_api.ListOnboardingCandidates.Response.candidates:type_name -> velez_api.OnboardingCandidate
-	32, // 29: velez_api.ServiceApi.CreateService:input_type -> velez_api.CreateService.Request
-	34, // 30: velez_api.ServiceApi.GetService:input_type -> velez_api.GetService.Request
-	38, // 31: velez_api.ServiceApi.CreateDeploy:input_type -> velez_api.CreateDeploy.Request
-	42, // 32: velez_api.ServiceApi.ListDeployments:input_type -> velez_api.ListDeployments.Request
-	44, // 33: velez_api.ServiceApi.ListServices:input_type -> velez_api.ListServices.Request
-	62, // 34: velez_api.ServiceApi.ListOnboardingCandidates:input_type -> velez_api.ListOnboardingCandidates.Request
-	46, // 35: velez_api.ServiceApi.StopService:input_type -> velez_api.StopService.Request
-	48, // 36: velez_api.ServiceApi.RestartService:input_type -> velez_api.RestartService.Request
-	50, // 37: velez_api.ServiceApi.RemoveService:input_type -> velez_api.RemoveService.Request
-	52, // 38: velez_api.ServiceApi.GetServiceMetrics:input_type -> velez_api.GetServiceMetrics.Request
-	54, // 39: velez_api.ServiceApi.GetServiceResources:input_type -> velez_api.GetServiceResources.Request
-	56, // 40: velez_api.ServiceApi.GetServiceGraph:input_type -> velez_api.GetServiceGraph.Request
-	58, // 41: velez_api.ServiceApi.GetServiceEnvironments:input_type -> velez_api.GetServiceEnvironments.Request
-	36, // 42: velez_api.ServiceApi.SetServiceProxy:input_type -> velez_api.SetServiceProxy.Request
-	60, // 43: velez_api.ServiceApi.GetVervonomicon:input_type -> velez_api.GetVervonomicon.Request
-	33, // 44: velez_api.ServiceApi.CreateService:output_type -> velez_api.CreateService.Response
-	35, // 45: velez_api.ServiceApi.GetService:output_type -> velez_api.GetService.Response
-	39, // 46: velez_api.ServiceApi.CreateDeploy:output_type -> velez_api.CreateDeploy.Response
-	43, // 47: velez_api.ServiceApi.ListDeployments:output_type -> velez_api.ListDeployments.Response
-	45, // 48: velez_api.ServiceApi.ListServices:output_type -> velez_api.ListServices.Response
-	63, // 49: velez_api.ServiceApi.ListOnboardingCandidates:output_type -> velez_api.ListOnboardingCandidates.Response
-	47, // 50: velez_api.ServiceApi.StopService:output_type -> velez_api.StopService.Response
-	49, // 51: velez_api.ServiceApi.RestartService:output_type -> velez_api.RestartService.Response
-	51, // 52: velez_api.ServiceApi.RemoveService:output_type -> velez_api.RemoveService.Response
-	53, // 53: velez_api.ServiceApi.GetServiceMetrics:output_type -> velez_api.GetServiceMetrics.Response
-	55, // 54: velez_api.ServiceApi.GetServiceResources:output_type -> velez_api.GetServiceResources.Response
-	57, // 55: velez_api.ServiceApi.GetServiceGraph:output_type -> velez_api.GetServiceGraph.Response
-	59, // 56: velez_api.ServiceApi.GetServiceEnvironments:output_type -> velez_api.GetServiceEnvironments.Response
-	37, // 57: velez_api.ServiceApi.SetServiceProxy:output_type -> velez_api.SetServiceProxy.Response
-	61, // 58: velez_api.ServiceApi.GetVervonomicon:output_type -> velez_api.GetVervonomicon.Response
-	44, // [44:59] is the sub-list for method output_type
-	29, // [29:44] is the sub-list for method input_type
+	32, // 28: velez_api.ListOnboardingCandidates.Response.candidates:type_name -> velez_api.OnboardingCandidate
+	33, // 29: velez_api.ServiceApi.CreateService:input_type -> velez_api.CreateService.Request
+	35, // 30: velez_api.ServiceApi.GetService:input_type -> velez_api.GetService.Request
+	39, // 31: velez_api.ServiceApi.CreateDeploy:input_type -> velez_api.CreateDeploy.Request
+	43, // 32: velez_api.ServiceApi.ListDeployments:input_type -> velez_api.ListDeployments.Request
+	45, // 33: velez_api.ServiceApi.ListServices:input_type -> velez_api.ListServices.Request
+	64, // 34: velez_api.ServiceApi.ListOnboardingCandidates:input_type -> velez_api.ListOnboardingCandidates.Request
+	47, // 35: velez_api.ServiceApi.StopService:input_type -> velez_api.StopService.Request
+	49, // 36: velez_api.ServiceApi.RestartService:input_type -> velez_api.RestartService.Request
+	51, // 37: velez_api.ServiceApi.RemoveService:input_type -> velez_api.RemoveService.Request
+	53, // 38: velez_api.ServiceApi.GetServiceMetrics:input_type -> velez_api.GetServiceMetrics.Request
+	55, // 39: velez_api.ServiceApi.GetServiceResources:input_type -> velez_api.GetServiceResources.Request
+	57, // 40: velez_api.ServiceApi.GetServiceGraph:input_type -> velez_api.GetServiceGraph.Request
+	59, // 41: velez_api.ServiceApi.GetServiceEnvironments:input_type -> velez_api.GetServiceEnvironments.Request
+	37, // 42: velez_api.ServiceApi.SetServiceProxy:input_type -> velez_api.SetServiceProxy.Request
+	61, // 43: velez_api.ServiceApi.BuildVervonomicon:input_type -> velez_api.BuildVervonomicon.Request
+	62, // 44: velez_api.ServiceApi.GetVervonomicon:input_type -> velez_api.GetVervonomicon.Request
+	34, // 45: velez_api.ServiceApi.CreateService:output_type -> velez_api.CreateService.Response
+	36, // 46: velez_api.ServiceApi.GetService:output_type -> velez_api.GetService.Response
+	40, // 47: velez_api.ServiceApi.CreateDeploy:output_type -> velez_api.CreateDeploy.Response
+	44, // 48: velez_api.ServiceApi.ListDeployments:output_type -> velez_api.ListDeployments.Response
+	46, // 49: velez_api.ServiceApi.ListServices:output_type -> velez_api.ListServices.Response
+	65, // 50: velez_api.ServiceApi.ListOnboardingCandidates:output_type -> velez_api.ListOnboardingCandidates.Response
+	48, // 51: velez_api.ServiceApi.StopService:output_type -> velez_api.StopService.Response
+	50, // 52: velez_api.ServiceApi.RestartService:output_type -> velez_api.RestartService.Response
+	52, // 53: velez_api.ServiceApi.RemoveService:output_type -> velez_api.RemoveService.Response
+	54, // 54: velez_api.ServiceApi.GetServiceMetrics:output_type -> velez_api.GetServiceMetrics.Response
+	56, // 55: velez_api.ServiceApi.GetServiceResources:output_type -> velez_api.GetServiceResources.Response
+	58, // 56: velez_api.ServiceApi.GetServiceGraph:output_type -> velez_api.GetServiceGraph.Response
+	60, // 57: velez_api.ServiceApi.GetServiceEnvironments:output_type -> velez_api.GetServiceEnvironments.Response
+	38, // 58: velez_api.ServiceApi.SetServiceProxy:output_type -> velez_api.SetServiceProxy.Response
+	63, // 59: velez_api.ServiceApi.BuildVervonomicon:output_type -> velez_api.GetVervonomicon.Response
+	63, // 60: velez_api.ServiceApi.GetVervonomicon:output_type -> velez_api.GetVervonomicon.Response
+	45, // [45:61] is the sub-list for method output_type
+	29, // [29:45] is the sub-list for method input_type
 	29, // [29:29] is the sub-list for extension type_name
 	29, // [29:29] is the sub-list for extension extendee
 	0,  // [0:29] is the sub-list for field type_name
@@ -3963,24 +4060,24 @@ func file_service_api_proto_init() {
 	file_service_api_proto_msgTypes[5].OneofWrappers = []any{}
 	file_service_api_proto_msgTypes[7].OneofWrappers = []any{}
 	file_service_api_proto_msgTypes[16].OneofWrappers = []any{}
-	file_service_api_proto_msgTypes[30].OneofWrappers = []any{
+	file_service_api_proto_msgTypes[31].OneofWrappers = []any{
 		(*GetService_Response_VervService)(nil),
 	}
-	file_service_api_proto_msgTypes[33].OneofWrappers = []any{
+	file_service_api_proto_msgTypes[34].OneofWrappers = []any{
 		(*CreateDeploy_Request_New)(nil),
 		(*CreateDeploy_Request_Upgrade_)(nil),
 		(*CreateDeploy_Request_Vervonomicon)(nil),
 	}
-	file_service_api_proto_msgTypes[35].OneofWrappers = []any{}
-	file_service_api_proto_msgTypes[37].OneofWrappers = []any{}
-	file_service_api_proto_msgTypes[39].OneofWrappers = []any{}
+	file_service_api_proto_msgTypes[36].OneofWrappers = []any{}
+	file_service_api_proto_msgTypes[38].OneofWrappers = []any{}
+	file_service_api_proto_msgTypes[40].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_service_api_proto_rawDesc), len(file_service_api_proto_rawDesc)),
 			NumEnums:      5,
-			NumMessages:   59,
+			NumMessages:   61,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

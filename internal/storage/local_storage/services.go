@@ -17,7 +17,8 @@ import (
 )
 
 type dockerServices struct {
-	docker node_clients.Docker
+	docker        node_clients.Docker
+	vervonomicons *vervonomiconStorage
 
 	mu sync.Mutex
 	// upserted tracks names UpsertService has recorded that GetByName can't
@@ -194,7 +195,14 @@ func displayNameOrFallback(containerLabels map[string]string, name string) strin
 // dropping the containers is what actually makes a service disappear; this
 // only prevents a deleted-and-never-redeployed name from resolving stale via
 // the overlay above.
-func (s *dockerServices) Delete(_ context.Context, name string) error {
+func (s *dockerServices) Delete(ctx context.Context, name string) error {
+	if s.vervonomicons != nil {
+		err := s.vervonomicons.delete(ctx, name)
+		if err != nil {
+			return rerrors.Wrap(err, "error deleting service vervonomicon")
+		}
+	}
+
 	s.mu.Lock()
 	delete(s.upserted, name)
 	s.mu.Unlock()

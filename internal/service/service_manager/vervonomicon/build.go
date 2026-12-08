@@ -66,7 +66,10 @@ func BuildFromInspect(
 	}
 
 	env := EnvFromInspect(info.Config.Env, knownVariables)
-	deployment := verv.Deployment{App: app, Networks: NetworksFromInspect(info), Env: &env, Published: &published}
+	dependencies := DependenciesFromLabel(info.Config.Labels[labels.DependsOnLabel])
+	deployment := verv.Deployment{
+		App: app, Networks: NetworksFromInspect(info), Env: &env, Published: &published, Dependencies: dependencies,
+	}
 
 	indexYaml, err := yaml.Marshal(index)
 	if err != nil {
@@ -260,4 +263,19 @@ func inspectPublishedPorts(bindings nat.PortMap) []verv.Port {
 	})
 
 	return ports
+}
+
+func DependenciesFromLabel(value string) []string {
+	result := make([]string, 0)
+
+	for name := range strings.SplitSeq(value, ",") {
+		name = strings.TrimSpace(name)
+		if name != "" && !slices.Contains(result, name) {
+			result = append(result, name)
+		}
+	}
+
+	sort.Strings(result)
+
+	return result
 }

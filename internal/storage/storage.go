@@ -97,6 +97,7 @@ type ServiceDependenciesStorage interface {
 	GetDependencies(ctx context.Context, serviceName string) ([]domain.ServiceDependency, error)
 	GetCallers(ctx context.Context, serviceName string) ([]domain.ServiceDependency, error)
 	DeleteDependenciesOf(ctx context.Context, source string) error
+	DeleteDependency(ctx context.Context, source, target string) error
 }
 
 type ServiceResourcesStorage interface {

@@ -30,7 +30,8 @@ const (
 // Deployment is the parsed content of deployment.yaml — the primary
 // container. Every field maps 1:1 onto CreateSmerd.Request.
 type Deployment struct {
-	App App `yaml:"app"`
+	App          App      `yaml:"app"`
+	Dependencies []string `yaml:"dependencies"`
 
 	NetworkHost string     `yaml:"network_host,omitempty"`
 	Sidecars    *[]Sidecar `yaml:"sidecars,omitempty"`

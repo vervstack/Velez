@@ -20,6 +20,21 @@ func (q *Queries) DeleteServiceDependenciesBySource(ctx context.Context, sourceS
 	return err
 }
 
+const deleteServiceDependency = `-- name: DeleteServiceDependency :exec
+DELETE FROM velez.service_dependencies
+WHERE source_service = $1 AND target_service = $2
+`
+
+type DeleteServiceDependencyParams struct {
+	SourceService string
+	TargetService string
+}
+
+func (q *Queries) DeleteServiceDependency(ctx context.Context, arg DeleteServiceDependencyParams) error {
+	_, err := q.db.ExecContext(ctx, deleteServiceDependency, arg.SourceService, arg.TargetService)
+	return err
+}
+
 const getServiceCallers = `-- name: GetServiceCallers :many
 SELECT source_service, proto
 FROM velez.service_dependencies

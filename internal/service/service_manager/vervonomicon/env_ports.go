@@ -83,3 +83,18 @@ func withDeploymentNode(files map[string][]byte, environment, key string, value 
 
 	return result, nil
 }
+
+func WithDependencies(files map[string][]byte, environment string, dependencies []string) (map[string][]byte, error) {
+	if dependencies == nil {
+		dependencies = []string{}
+	}
+
+	var node yaml.Node
+
+	err := node.Encode(dependencies)
+	if err != nil {
+		return nil, rerrors.Wrap(err, "error encoding dependencies")
+	}
+
+	return withDeploymentNode(files, environment, "dependencies", &node)
+}

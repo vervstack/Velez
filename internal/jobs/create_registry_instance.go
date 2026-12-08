@@ -291,6 +291,7 @@ func (h *createRegistryInstanceHandler) BuildJobs(taskCtx TaskContext) []NamedJo
 		secrets:        h.secretsStore,
 		s3:             payload,
 		jobsEngine:     h.jobsEngine,
+		dataStorage:    h.storageContainer,
 		req:            payload,
 		ctx:            payload,
 		instanceName:   instanceName,
@@ -354,6 +355,9 @@ func (h *createRegistryInstanceHandler) BuildJobs(taskCtx TaskContext) []NamedJo
 	if payload.GetRequest().GetS3Storage() != nil {
 		dependencyJob := &registerRegistryS3DependencyJob{
 			dependencies: h.storageContainer.ServiceDependencies(),
+			storage:      h.storageContainer,
+			engine:       h.jobsEngine,
+			environment:  payload.GetRequest().GetEnvironment(),
 			source:       instanceName,
 			target:       domain.S3ServiceName(payload.GetRequest().GetS3Storage().GetInstanceName()),
 		}
@@ -606,6 +610,7 @@ type deployRegistryInstanceJob struct {
 	secrets        secrets.Store
 	s3             registryS3Accessor
 	jobsEngine     taskWatcher
+	dataStorage    VervonomiconProvider
 
 	req createRegistryInstanceRequestAccessor
 	ctx interface {

@@ -207,6 +207,11 @@ func (v *VervServicesServiceImpl) BuildVervonomicon(
 		return domain.VervonomiconResult{}, rerrors.Wrap(err, "error generating vervonomicon")
 	}
 
+	files, err = v.captureClusterDependencies(ctx, req.ServiceName, files)
+	if err != nil {
+		return domain.VervonomiconResult{}, rerrors.Wrap(err)
+	}
+
 	all, err := runtime.ListAllContainers(ctx, 0)
 	if err != nil {
 		return domain.VervonomiconResult{}, rerrors.Wrap(err, "error listing network group")
@@ -242,4 +247,29 @@ func (v *VervServicesServiceImpl) BuildVervonomicon(
 	}
 
 	return v.GetVervonomicon(ctx, req)
+}
+
+func (v *VervServicesServiceImpl) captureClusterDependencies(
+	ctx context.Context, serviceName string, files map[string][]byte,
+) (map[string][]byte, error) {
+	if !v.dataStorage.IsStatefull() {
+		return files, nil
+	}
+
+	dependencies, err := v.dataStorage.ServiceDependencies().GetDependencies(ctx, serviceName)
+	if err != nil {
+		return nil, rerrors.Wrap(err, "error reading service dependencies")
+	}
+
+	names := make([]string, 0, len(dependencies))
+	for _, dependency := range dependencies {
+		names = append(names, dependency.TargetService)
+	}
+
+	files, err = vervonomicon.WithDependencies(files, "", names)
+	if err != nil {
+		return nil, rerrors.Wrap(err, "error generating service dependencies")
+	}
+
+	return files, nil
 }

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"maps"
 	"strconv"
+	"strings"
 
 	"github.com/docker/docker/api/types/container"
 	"go.redsock.ru/evon"
@@ -43,15 +44,16 @@ type VervonomiconProvider interface {
 }
 
 type SyncVervonomiconPayload struct {
-	ServiceName    string                             `json:"service_name"`
-	Upgrade        *velez_api.UpgradeSmerdTaskPayload `json:"upgrade"`
-	IsForced       bool                               `json:"is_forced,omitempty"`
-	IsNoop         bool                               `json:"is_noop,omitempty"`
-	IsEnvManaged   bool                               `json:"is_env_managed,omitempty"`
-	ImageEnvKeys   []string                           `json:"image_env_keys,omitempty"`
-	ConfigName     string                             `json:"config_name,omitempty"`
-	VcnAuthKey     string                             `json:"vcn_auth_key,omitempty"`
-	VcnSidecarName string                             `json:"vcn_sidecar_name,omitempty"`
+	ServiceName         string                             `json:"service_name"`
+	DependencyProtocols map[string]string                  `json:"dependency_protocols,omitempty"`
+	Upgrade             *velez_api.UpgradeSmerdTaskPayload `json:"upgrade"`
+	IsForced            bool                               `json:"is_forced,omitempty"`
+	IsNoop              bool                               `json:"is_noop,omitempty"`
+	IsEnvManaged        bool                               `json:"is_env_managed,omitempty"`
+	ImageEnvKeys        []string                           `json:"image_env_keys,omitempty"`
+	ConfigName          string                             `json:"config_name,omitempty"`
+	VcnAuthKey          string                             `json:"vcn_auth_key,omitempty"`
+	VcnSidecarName      string                             `json:"vcn_sidecar_name,omitempty"`
 }
 
 type syncVervonomiconHandler struct {
@@ -115,7 +117,7 @@ func (h *syncVervonomiconHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 	}
 	upgradeJobs := h.upgrade.BuildJobs(p.Upgrade)
 
-	extraJobs := 3
+	extraJobs := 4
 
 	jobs := make([]NamedJob, 0, len(upgradeJobs)+extraJobs)
 
@@ -162,6 +164,10 @@ func (h *syncVervonomiconHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 		configService: h.upgrade.configService, payload: p, connect: h.connect}
 
 	jobs = append(jobs, NamedJob{Name: "sync_sidecars", Job: sidecars})
+
+	dependencies := &syncDependenciesJob{storage: h.storage, payload: p}
+
+	jobs = append(jobs, NamedJob{Name: "sync_dependencies", Job: dependencies})
 
 	return jobs
 }
@@ -240,7 +246,28 @@ func (j *diffVervonomiconJob) Do(ctx context.Context) error {
 		return rerrors.Wrap(err)
 	}
 
-	p.IsNoop = !imageSyncNeeded(image, info.Config.Image, p.IsForced) && !isEnvChanged && !isPortsChanged
+	isLabelsChanged := false
+	provider, ok := j.storage.(dependencyStorageProvider)
+
+	if ok && !provider.IsStatefull() {
+		actual := vervonomicon.DependenciesFromLabel(info.Config.Labels[labels.DependsOnLabel])
+		plan := planDependencySync(descriptor.Deployment.Dependencies, actual)
+
+		isLabelsChanged = len(plan.toAdd) != 0 || len(plan.toRemove) != 0
+
+		if isLabelsChanged {
+			if p.Upgrade.ExtraLabels == nil {
+				p.Upgrade.ExtraLabels = make(map[string]string)
+			}
+
+			names := normalizedDependencies(descriptor.Deployment.Dependencies)
+
+			p.Upgrade.ExtraLabels[labels.DependsOnLabel] = strings.Join(names, ",")
+		}
+	}
+
+	p.IsNoop = !imageSyncNeeded(image, info.Config.Image, p.IsForced) &&
+		!isEnvChanged && !isPortsChanged && !isLabelsChanged
 
 	if p.IsNoop {
 		return nil
@@ -380,6 +407,12 @@ func (j *syncUpgradeJob) Do(ctx context.Context) error {
 	err := j.inner.Do(ctx)
 	if err != nil {
 		return rerrors.Wrap(err)
+	}
+
+	if _, ok := j.inner.(*prepareUpgradeVervConfigJob); ok {
+		if value, found := j.payload.Upgrade.GetExtraLabels()[labels.DependsOnLabel]; found {
+			j.payload.Upgrade.GetRequest().Labels[labels.DependsOnLabel] = value
+		}
 	}
 
 	return nil

@@ -150,6 +150,16 @@ app:
 There is no `sidecars` key. Anything that runs as its own container is a **resource** (below). The Verv closed-network
 client is attached automatically by Velez and is never declared.
 
+### `dependencies` — service dependencies
+
+`deployment.yaml` содержит имена сервисов, от которых зависит этот сервис. Синхронизация приводит сохранённые зависимости к этому списку; удаление имени удаляет и зависимость. Пустой или отсутствующий список означает отсутствие зависимостей. Данные не определяются по переменным окружения.
+
+```yaml
+dependencies:
+  - haproxy_haproxy_artel
+  - pgaas_artel
+```
+
 ### `networks` — desired network attachments
 
 `deployment.yaml` also carries a typed list of the app container's network attachments. Velez reconciles them both

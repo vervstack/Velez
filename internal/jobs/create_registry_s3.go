@@ -16,6 +16,7 @@ import (
 	"go.vervstack.ru/Velez/internal/domain/labels"
 	"go.vervstack.ru/Velez/internal/service"
 	"go.vervstack.ru/Velez/internal/service/secrets"
+	"go.vervstack.ru/Velez/internal/service/service_manager/vervonomicon"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
 )
@@ -227,18 +228,102 @@ func (j *deployRegistryInstanceJob) overlayS3Storage(
 
 	setRequestEnv(smerdRequest, secretEnv)
 	attachS3Network(smerdRequest, instance)
-	appendDependsOnLabel(smerdRequest, domain.S3ServiceName(instance))
+
+	target := domain.S3ServiceName(instance)
+
+	names, isStored, err := j.storeRegistryDependency(ctx, request.GetEnvironment(), target)
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
+	if !isStored {
+		appendDependsOnLabel(smerdRequest, target)
+
+		return nil
+	}
+
+	if smerdRequest.Labels == nil {
+		smerdRequest.Labels = make(map[string]string)
+	}
+
+	smerdRequest.Labels[labels.DependsOnLabel] = strings.Join(names, ",")
 
 	return nil
 }
 
+func (j *deployRegistryInstanceJob) storeRegistryDependency(
+	ctx context.Context, environment, target string,
+) ([]string, bool, error) {
+	if j.dataStorage == nil {
+		return nil, false, nil
+	}
+
+	files, err := j.dataStorage.Vervonomicons().Get(ctx, j.instanceName)
+	if err != nil {
+		return nil, false, rerrors.Wrap(err, "error reading stored vervonomicon")
+	}
+
+	if files == nil {
+		return nil, false, nil
+	}
+
+	descriptor, err := vervonomicon.MergeEnvironment(files, environment)
+	if err != nil {
+		return nil, false, rerrors.Wrap(err, "error parsing stored vervonomicon")
+	}
+
+	names := append([]string{}, descriptor.Deployment.Dependencies...)
+	if !slices.Contains(names, target) {
+		names = append(names, target)
+	}
+
+	names = normalizedDependencies(names)
+
+	files, err = vervonomicon.WithDependencies(files, environment, names)
+	if err != nil {
+		return nil, false, rerrors.Wrap(err, "error updating desired dependencies")
+	}
+
+	err = j.dataStorage.Vervonomicons().Put(ctx, j.instanceName, files)
+	if err != nil {
+		return nil, false, rerrors.Wrap(err, "error storing desired dependencies")
+	}
+
+	return names, true, nil
+}
+
 type registerRegistryS3DependencyJob struct {
 	dependencies storage.ServiceDependenciesStorage
+	storage      VervonomiconProvider
+	engine       Engine
+	environment  string
 	source       string
 	target       string
 }
 
 func (j *registerRegistryS3DependencyJob) Do(ctx context.Context) error {
+	if j.storage != nil {
+		files, err := j.storage.Vervonomicons().Get(ctx, j.source)
+		if err != nil {
+			return rerrors.Wrap(err, "error reading stored vervonomicon")
+		}
+
+		if files != nil {
+			req := &velez_api.UpgradeSmerd_Request{Name: j.source, Environment: j.environment}
+			payload := &SyncVervonomiconPayload{
+				ServiceName: j.source, Upgrade: &velez_api.UpgradeSmerdTaskPayload{UpgradeRequest: req},
+				DependencyProtocols: map[string]string{j.target: registryS3Protocol},
+			}
+
+			_, err = j.engine.Enqueue(WithInternalEnqueue(ctx), j.source, SyncVervonomiconAction, payload)
+			if err != nil {
+				return rerrors.Wrap(err, "error enqueueing dependency sync")
+			}
+
+			return nil
+		}
+	}
+
 	err := j.dependencies.UpsertDependency(ctx, j.source, j.target, registryS3Protocol)
 	if err != nil {
 		return rerrors.Wrap(err, "error registering registry s3 dependency")

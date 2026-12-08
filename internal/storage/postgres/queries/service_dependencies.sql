@@ -19,3 +19,7 @@ WHERE target_service = $1;
 DELETE
 FROM velez.service_dependencies
 WHERE source_service = $1;
+
+-- name: DeleteServiceDependency :exec
+DELETE FROM velez.service_dependencies
+WHERE source_service = $1 AND target_service = $2;

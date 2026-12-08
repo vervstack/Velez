@@ -155,3 +155,33 @@ func newVervonomiconTestPostgres(t *testing.T) *sql.DB {
 
 	return db
 }
+
+func Test_ServiceDependenciesStorage_Reconcile(t *testing.T) {
+	t.Parallel()
+
+	db := newVervonomiconTestPostgres(t)
+	store := New(db, "").ServiceDependencies()
+	ctx := t.Context()
+	err := store.UpsertDependency(ctx, "app", "old", "http")
+	require.NoError(t, err)
+
+	err = store.UpsertDependency(ctx, "app", "kept", "tcp")
+	require.NoError(t, err)
+
+	err = store.UpsertDependency(ctx, "app", "new", "")
+	require.NoError(t, err)
+
+	err = store.DeleteDependency(ctx, "app", "old")
+	require.NoError(t, err)
+
+	dependencies, err := store.GetDependencies(ctx, "app")
+	require.NoError(t, err)
+	require.Len(t, dependencies, 2)
+
+	protocols := make(map[string]string, len(dependencies))
+	for _, dependency := range dependencies {
+		protocols[dependency.TargetService] = dependency.Proto
+	}
+
+	require.Equal(t, map[string]string{"kept": "tcp", "new": ""}, protocols)
+}

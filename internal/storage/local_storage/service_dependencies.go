@@ -150,3 +150,7 @@ func (d *dockerServiceDepsStorage) GetCallers(ctx context.Context,
 func (d *dockerServiceDepsStorage) DeleteDependenciesOf(_ context.Context, _ string) error {
 	return nil
 }
+
+func (d *dockerServiceDepsStorage) DeleteDependency(_ context.Context, _, _ string) error {
+	return nil
+}

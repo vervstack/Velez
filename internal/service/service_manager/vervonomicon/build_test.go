@@ -141,3 +141,17 @@ func Test_PublishedPortsFromInspectRejectsUnrepresentableBindings(t *testing.T) 
 		})
 	}
 }
+
+func TestBuildFromInspectDependencies(t *testing.T) {
+	t.Parallel()
+
+	info := container.InspectResponse{Config: &container.Config{
+		Image: testAppImage, Labels: map[string]string{"VERV_DEPENDS_ON": "pgaas_artel, haproxy_haproxy_artel,pgaas_artel"},
+	}}
+	files, err := BuildFromInspect("app", info)
+	require.NoError(t, err)
+
+	descriptor, err := Parse(files)
+	require.NoError(t, err)
+	require.Equal(t, []string{"haproxy_haproxy_artel", "pgaas_artel"}, descriptor.Deployment.Dependencies)
+}

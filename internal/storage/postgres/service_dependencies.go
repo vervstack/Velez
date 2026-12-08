@@ -81,3 +81,14 @@ func (s *serviceDependenciesStorage) DeleteDependenciesOf(ctx context.Context, s
 
 	return nil
 }
+
+func (s *serviceDependenciesStorage) DeleteDependency(ctx context.Context, source, target string) error {
+	params := service_dependencies_queries.DeleteServiceDependencyParams{SourceService: source, TargetService: target}
+
+	err := s.DeleteServiceDependency(ctx, params)
+	if err != nil {
+		return wrapPgErr(err)
+	}
+
+	return nil
+}

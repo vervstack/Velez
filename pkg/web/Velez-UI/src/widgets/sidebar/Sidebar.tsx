@@ -1,6 +1,6 @@
 import cn from 'classnames';
 import {ReactNode, useMemo, useState} from 'react';
-import {Button, Input} from '@vervstack/chures';
+import {Input} from '@vervstack/chures';
 
 import cls from '@/widgets/sidebar/Sidebar.module.css';
 import SectionLabel from '@/components/base/SectionLabel';
@@ -18,19 +18,22 @@ interface SidebarProps {
     onToolNav?: (id: ToolId) => void;
 }
 
-const NAV_ITEMS: Array<{ id: NavId; label: string; icon: ReactNode }> = [
+const VELEZ_ITEMS: Array<{ id: NavId; label: string; icon: ReactNode }> = [
     {id: 'controlplane', label: 'Control Plane', icon: '⬡'},
-    {id: 'vcn', label: 'VCN', icon: '◎'},
     {id: 'networks', label: 'Networks', icon: '⇄'},
     {id: 'deployments', label: 'Deployments', icon: '⬕'},
+];
+
+const NAV_ITEMS: typeof VELEZ_ITEMS = [
     {id: 'services', label: 'Services', icon: '⬡'},
+    {id: 'vcn', label: 'VCN', icon: '◎'},
     {id: 'postgres', label: 'Postgres', icon: '⛁'},
-    {id: 'registries', label: 'Registries', icon: '▣'},
-    {id: 'runners', label: 'Runners', icon: '⚙'},
-    {id: 'dinds', label: 'Docker daemons', icon: '▤'},
-    {id: 'haproxy', label: 'HAProxy', icon: '⇉'},
-    {id: 'webservers', label: 'WebServers', icon: '⛨'},
     {id: 's3', label: 'S3 storage', icon: <S3Icon className={cls.navSvgIcon}/>},
+    {id: 'webservers', label: 'WebServers', icon: '⛨'},
+    {id: 'haproxy', label: 'HAProxy', icon: '⇉'},
+    {id: 'dinds', label: 'Docker daemons', icon: '▤'},
+    {id: 'runners', label: 'Runners', icon: '⚙'},
+    {id: 'registries', label: 'Registries', icon: '▣'},
     {id: 'transfer', label: 'Transfer', icon: '⇆'},
 ];
 
@@ -47,8 +50,8 @@ export default function Sidebar({activeNav, onNavChange, onToolNav}: SidebarProp
     const filteredItems = useMemo(() => NAV_ITEMS.filter((item) =>
         item.label.toLowerCase().includes(search.trim().toLowerCase())), [search]);
     const isFiltering = search.trim().length > 0;
-    const firstItems = isFiltering ? filteredItems : filteredItems.slice(0, 10);
-    const remainingItems = isFiltering ? [] : filteredItems.slice(10);
+    const firstItems = isFiltering ? filteredItems : filteredItems.slice(0, 7);
+    const remainingItems = isFiltering ? [] : filteredItems.slice(7);
 
     function renderNavItem(n: typeof NAV_ITEMS[number]) {
         return <NavItem key={n.id} id={n.id} label={n.label} icon={n.icon}
@@ -62,6 +65,11 @@ export default function Sidebar({activeNav, onNavChange, onToolNav}: SidebarProp
             {/* Main nav */}
             <nav className={cls.nav}>
                 <div className={cn(cls.sectionHeader, cls.navSectionHeader)}>
+                    <SectionLabel>Velez</SectionLabel>
+                </div>
+                {VELEZ_ITEMS.map(renderNavItem)}
+                <div className={cls.divider}/>
+                <div className={cn(cls.sectionHeader, cls.navSectionHeader)}>
                     <SectionLabel>Services</SectionLabel>
                 </div>
                 <div className={cls.Search}>
@@ -73,10 +81,9 @@ export default function Sidebar({activeNav, onNavChange, onToolNav}: SidebarProp
                      aria-hidden={!isExpanded || isFiltering}>
                     <div className={cls.CollapseInner}>{remainingItems.map(renderNavItem)}</div>
                 </div>
-                {remainingItems.length > 0 && <Button variant="ghost" onClick={() => setIsExpanded(!isExpanded)}>
+                {remainingItems.length > 0 && <button type="button" className={cls.Toggle} onClick={() => setIsExpanded(!isExpanded)}>
                     {isExpanded ? "Show less" : `Show more (${remainingItems.length})`}
-                    <span className={cn(cls.Chevron, {[cls.ChevronOpen]: isExpanded})} aria-hidden="true">⌄</span>
-                </Button>}
+                </button>}
 
                 <div className={cls.divider}/>
                 <div className={cn(cls.sectionHeader, cls.navSectionHeader)}>

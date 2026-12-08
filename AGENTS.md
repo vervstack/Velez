@@ -177,6 +177,10 @@ list/filter paths:
 - Docker's `name` filter is an unanchored substring match — always select a service's containers by
   the exact `VERV_SERVICE` label, never by name.
 
+## Product rules
+
+Service page rules: [docs/product-rules/ui-pages.md](docs/product-rules/ui-pages.md).
+
 ## Code Style
 
 - **Error handling**: never assign and check an error in the same `if` statement. Always use two separate lines:

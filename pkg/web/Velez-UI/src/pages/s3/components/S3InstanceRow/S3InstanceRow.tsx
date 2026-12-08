@@ -1,14 +1,10 @@
 import {Link} from "react-router-dom"
-import {ConfirmDialog} from "@vervstack/chures"
 import cn from "classnames"
 
 import cls from "@/pages/s3/components/S3InstanceRow/S3InstanceRow.module.css"
 import type {S3Instance} from "@/app/api/velez/s3_api.pb"
-import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
-import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {Routes} from "@/app/router/Routes.ts"
 import {mapS3InstanceStatus, s3ServiceName, s3WebUiLink} from "@/processes/mappings/s3.ts"
-import {DropS3InstanceMutation} from "@/processes/queries/s3.ts"
 import Button from "@/components/base/Button.tsx"
 import StatusDot from "@/components/base/StatusDot.tsx"
 
@@ -20,9 +16,6 @@ interface Props {
 }
 
 export default function S3InstanceRow({instance, isSelected, onSelect}: Props) {
-    const {OpenDialog, CloseDialog} = useDialog()
-    const toaster = useToaster()
-    const dropInstance = DropS3InstanceMutation()
 
     const name = instance.name ?? ""
     const displayName = instance.displayName || name
@@ -30,25 +23,6 @@ export default function S3InstanceRow({instance, isSelected, onSelect}: Props) {
 
     function handleSelect() {
         onSelect(name)
-    }
-
-    function handleConfirmDrop() {
-        dropInstance.mutateAsync(name)
-            .then(CloseDialog)
-            .catch(toaster.catchGrpc)
-    }
-
-    function handleDrop() {
-        OpenDialog(
-            <ConfirmDialog
-                danger
-                title="Drop S3 instance?"
-                message={`${name} and every bucket and key in it will be removed. This cannot be undone.`}
-                confirmLabel="Drop"
-                onConfirm={handleConfirmDrop}
-                onClose={CloseDialog}
-            />
-        )
     }
 
     return (
@@ -67,9 +41,6 @@ export default function S3InstanceRow({instance, isSelected, onSelect}: Props) {
                 <div className={cls.Actions}>
                     <Button sm variant={isSelected ? "primary" : "secondary"} onClick={handleSelect}>
                         Manage
-                    </Button>
-                    <Button sm variant="danger" onClick={handleDrop} disabled={dropInstance.isPending}>
-                        Drop
                     </Button>
                 </div>
             </div>

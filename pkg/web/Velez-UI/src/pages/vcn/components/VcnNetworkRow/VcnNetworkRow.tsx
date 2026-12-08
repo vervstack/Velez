@@ -86,14 +86,14 @@ export default function VcnNetworkRow({network, onOpen}: Props) {
                     <Button onClick={handleRetry} disabled={detailsQuery.isFetching}>Retry</Button>
                 )}
                 <Button onClick={() => network.serviceName ? navigate(`${Routes.Service}/${encodeURIComponent(network.serviceName)}`) : onOpen(networkId)} disabled={!networkId} aria-label={`View details for ${name}`}>Details</Button>
-                <Button
+                {network.source !== "deployed" && <Button
                     variant="danger"
                     onClick={handleDrop}
                     disabled={!networkId || dropNetwork.isPending}
                     aria-label={`Drop ${name}`}
                 >
                     Drop
-                </Button>
+                </Button>}
             </div>
         )
     }

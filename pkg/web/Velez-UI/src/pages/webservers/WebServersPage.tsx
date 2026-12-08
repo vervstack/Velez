@@ -86,7 +86,7 @@ export default function WebServersPage() {
                 <InstanceCount count={instances.length} label="instances" isLoading={instancesQuery.isLoading}/>
                 <div className={cls.ToolbarRight}>
                     <Button variant="primary" onClick={() => openWebServerOnboardDialog()}>
-                        Onboard WebServer
+                        Create webserver
                     </Button>
                 </div>
             </div>

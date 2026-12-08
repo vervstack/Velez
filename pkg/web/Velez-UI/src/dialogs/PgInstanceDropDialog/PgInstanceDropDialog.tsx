@@ -6,9 +6,10 @@ import Button from "@/components/base/Button.tsx"
 
 interface Props {
     name: string
+    onDropped?(): void
 }
 
-export default function PgInstanceDropDialog({name}: Props) {
+export default function PgInstanceDropDialog({name, onDropped}: Props) {
     const toaster = useToaster()
     const {CloseDialog} = useDialog()
 
@@ -17,6 +18,7 @@ export default function PgInstanceDropDialog({name}: Props) {
     function handleConfirm() {
         dropPgInstance.mutateAsync(name)
             .then(CloseDialog)
+            .then(onDropped)
             .catch(toaster.catchGrpc)
     }
 

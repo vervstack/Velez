@@ -17,7 +17,7 @@ export default function VervClosedNetworkPage() {
         <div className={cls.VervClosedNetworkPageContainer}>
             <header className={cls.Toolbar}>
                 <h1 className={cls.PageTitle}>Verv Closed Networks</h1>
-                <Button variant="primary" onClick={openCreateVcnNetworkDialog}>Create network</Button>
+                <Button variant="primary" onClick={openCreateVcnNetworkDialog}>Create VCN</Button>
             </header>
             <VcnNetworkList onOpen={handleOpen}/>
             <AvailableOnboardings serviceType="headscale"/>

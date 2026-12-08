@@ -32,13 +32,13 @@ describe('Sidebar', () => {
     it("filters all navigation items and expands the remainder", () => {
         const Wrapper = createWrapper();
         render(createElement(Wrapper, null, createElement(Sidebar, {activeNav: 'services', onNavChange: vi.fn()})));
-        expect(screen.getByText('WebServers').closest('[aria-hidden]')).toHaveAttribute('aria-hidden', 'true');
+        expect(screen.getByText('Transfer').closest('[aria-hidden]')).toHaveAttribute('aria-hidden', 'true');
         fireEvent.click(screen.getByRole('button', {name: /Show more/}));
-        expect(screen.getByText('WebServers').closest('[aria-hidden]')).toHaveAttribute('aria-hidden', 'false');
+        expect(screen.getByText('Transfer').closest('[aria-hidden]')).toHaveAttribute('aria-hidden', 'false');
         fireEvent.click(screen.getByRole('button', {name: /Show less/}));
         fireEvent.change(screen.getByRole('textbox', {name: 'Search services'}), {target: {value: 'WEBSERVERS'}});
         expect(screen.getByText('WebServers')).toBeInTheDocument();
-        expect(screen.queryByText('Control Plane')).not.toBeInTheDocument();
+        expect(screen.queryByText('Transfer')).not.toBeInTheDocument();
         expect(screen.queryByRole('button', {name: /Show more/})).not.toBeInTheDocument();
     });
 

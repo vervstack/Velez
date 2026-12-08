@@ -93,7 +93,7 @@ export default function PostgresPage() {
                         Replicate
                     </Button>
                     <Button variant="primary" onClick={handleCreate}>
-                        Create database
+                        Create postgres
                     </Button>
                 </div>
             </div>

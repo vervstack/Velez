@@ -193,7 +193,7 @@
 .Collapse { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows 0.25s ease-out, opacity 0.25s ease-out, visibility 0s 0.25s; }
 .CollapseOpen { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition: grid-template-rows 0.25s ease-out, opacity 0.25s ease-out, visibility 0s; }
 .CollapseInner { min-height: 0; overflow: hidden; }
-.Chevron { display: inline-block; margin-left: 0.4rem; transition: transform 0.25s ease-out; }
-.ChevronOpen { transform: rotate(180deg); }
+.Toggle { border: 0; background: transparent; color: var(--fg-dim); padding: 0.5rem 0.625rem; text-align: left; cursor: pointer; }
+.Toggle:hover { color: var(--fg); }
 
-@media (prefers-reduced-motion: reduce) { .Collapse, .Chevron { transition-duration: 0s; } }
+@media (prefers-reduced-motion: reduce) { .Collapse { transition-duration: 0s; } }

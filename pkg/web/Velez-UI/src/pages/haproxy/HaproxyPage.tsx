@@ -67,7 +67,7 @@ export default function HaproxyPage() {
                 <h1 className={cls.PageTitle}>HAProxy</h1>
                 <InstanceCount count={instances.length} label="instances" isLoading={instancesQuery.isLoading}/>
                 <div className={cls.ToolbarRight}>
-                    <Button variant="primary" onClick={openCreateHaproxyInstanceDialog}>Create HAProxy instance</Button>
+                    <Button variant="primary" onClick={openCreateHaproxyInstanceDialog}>Create HAProxy</Button>
                 </div>
             </div>
             {renderContent()}

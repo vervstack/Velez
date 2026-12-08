@@ -98,7 +98,7 @@ export default function S3Page() {
                 <InstanceCount count={instances.length} label="instances" isLoading={instancesQuery.isLoading}/>
                 <div className={cls.ToolbarRight}>
                     <Button variant="primary" onClick={handleCreate}>
-                        Create S3 instance
+                        Create s3
                     </Button>
                 </div>
             </div>

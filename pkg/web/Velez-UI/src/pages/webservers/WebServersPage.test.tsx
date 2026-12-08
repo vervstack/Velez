@@ -95,7 +95,7 @@ describe("WebServersPage", () => {
     it("opens the onboard wizard from the toolbar button", () => {
         renderPage(loaded([]))
 
-        fireEvent.click(screen.getByRole("button", {name: "Onboard WebServer"}))
+        fireEvent.click(screen.getByRole("button", {name: "Create webserver"}))
 
         expect(openWebServerOnboardDialog).toHaveBeenCalledOnce()
     })

@@ -218,19 +218,14 @@ func (c *Custom) Init(a *App) (err error) {
 	registry.Register(jobs.NewCreateServiceHandler(c.ClusterClients.StateManager()))
 	registry.Register(jobs.NewAssembleConfigHandler(c.NodeClients, runtimeResolver))
 	registry.Register(jobs.NewCopyToVolumeHandler(c.NodeClients, runtimeResolver))
-	registry.Register(jobs.NewConnectServiceToVpnHandler(
-		c.NodeClients, c.ClusterClients.Vpn(), c.ClusterClients.ServiceDiscovery(), runtimeResolver,
-		c.Services.AddressBook(), c.VcnNetworks))
+
 	registry.Register(jobs.NewDropVcnNetworkHandler(c.VcnNetworks))
 	registry.Register(jobs.NewEnableStatefullHandler(
 		c.NodeClients, c.ClusterClients.StateManager(), c.Services.StorageContainer(), a.Cfg, runtimeResolver,
 		c.Services.Secrets()))
 
-	upgradeHandler := jobs.NewUpgradeSmerdHandler(
-		c.NodeClients, c.Services.SmerdManager(), c.Services.ConfigurationService(),
-		runtimeResolver, c.Services.AddressBook())
-	registry.Register(upgradeHandler)
-	registry.Register(jobs.NewSyncVervonomiconHandler(c.Services.StorageContainer(), runtimeResolver, upgradeHandler))
+	c.registerVervonomiconSync(registry, runtimeResolver)
+
 	registry.Register(jobs.NewDropSmerdHandler(runtimeResolver, c.Services.AddressBook()))
 	registry.Register(jobs.NewRegisterContainerHandler(
 		c.ClusterClients.StateManager(), c.JobsEngine, runtimeResolver, c.Services.Secrets(),
@@ -445,7 +440,8 @@ func (c *Custom) InitApiServer(a *App) error {
 
 	c.ApiGrpcImpl = velez_api_impl.NewImpl(a.Cfg, c.Services, c.JobsEngine, c.runtimeResolver)
 	c.ControlPlaneApiImpl = control_plane_api_impl.New(c.Services, c.JobsEngine, c.VcnNetworks)
-	c.VpnApiImpl = vcn_api_impl.New(c.ClusterClients, c.JobsEngine, c.VcnNetworks, c.VcnNetworks)
+	c.VpnApiImpl = vcn_api_impl.New(c.ClusterClients, c.JobsEngine, c.VcnNetworks, c.VcnNetworks,
+		vcn_api_impl.VervonomiconDependencies{Storage: c.Services.StorageContainer(), Runtimes: c.runtimeResolver})
 	c.ServiceApiImpl = service_api_impl.New(c.Services, c.JobsEngine, c.onboarding)
 
 	upgradeWatcher := jobs.NewServiceUpgradeWatcher(c.ClusterClients.StateManager(), c.JobsEngine)
@@ -646,4 +642,18 @@ func (c *Custom) rebuildAddressBook(ctx context.Context, makoshIsEnabled bool) {
 	if err != nil {
 		log.Ctx(ctx).Warn().Err(err).Msg("error rebuilding addresses")
 	}
+}
+
+func (c *Custom) registerVervonomiconSync(registry *jobs.Registry, runtimes container_runtime.RuntimeResolver) {
+	connect := jobs.NewConnectServiceToVpnHandler(
+		c.NodeClients, c.ClusterClients.Vpn(), c.ClusterClients.ServiceDiscovery(), runtimes,
+		c.Services.AddressBook(), c.VcnNetworks,
+	)
+	registry.Register(connect)
+
+	upgrade := jobs.NewUpgradeSmerdHandler(
+		c.NodeClients, c.Services.SmerdManager(), c.Services.ConfigurationService(), runtimes, c.Services.AddressBook(),
+	)
+	registry.Register(upgrade)
+	registry.Register(jobs.NewSyncVervonomiconHandler(c.Services.StorageContainer(), runtimes, upgrade, connect))
 }

@@ -43,23 +43,26 @@ type VervonomiconProvider interface {
 }
 
 type SyncVervonomiconPayload struct {
-	ServiceName  string                             `json:"service_name"`
-	Upgrade      *velez_api.UpgradeSmerdTaskPayload `json:"upgrade"`
-	IsForced     bool                               `json:"is_forced,omitempty"`
-	IsNoop       bool                               `json:"is_noop,omitempty"`
-	IsEnvManaged bool                               `json:"is_env_managed,omitempty"`
-	ImageEnvKeys []string                           `json:"image_env_keys,omitempty"`
-	ConfigName   string                             `json:"config_name,omitempty"`
+	ServiceName    string                             `json:"service_name"`
+	Upgrade        *velez_api.UpgradeSmerdTaskPayload `json:"upgrade"`
+	IsForced       bool                               `json:"is_forced,omitempty"`
+	IsNoop         bool                               `json:"is_noop,omitempty"`
+	IsEnvManaged   bool                               `json:"is_env_managed,omitempty"`
+	ImageEnvKeys   []string                           `json:"image_env_keys,omitempty"`
+	ConfigName     string                             `json:"config_name,omitempty"`
+	VcnAuthKey     string                             `json:"vcn_auth_key,omitempty"`
+	VcnSidecarName string                             `json:"vcn_sidecar_name,omitempty"`
 }
 
 type syncVervonomiconHandler struct {
 	storage  VervonomiconProvider
 	runtimes container_runtime.RuntimeResolver
 	upgrade  *upgradeSmerdHandler
+	connect  *connectServiceToVpnHandler
 }
 
 func NewSyncVervonomiconHandler(
-	storage VervonomiconProvider, runtimes container_runtime.RuntimeResolver, upgrade TaskHandler,
+	storage VervonomiconProvider, runtimes container_runtime.RuntimeResolver, upgrade TaskHandler, connect ...TaskHandler,
 ) TaskHandler {
 	original, ok := upgrade.(*upgradeSmerdHandler)
 	if !ok {
@@ -70,7 +73,19 @@ func NewSyncVervonomiconHandler(
 
 	base.preserveMemberNetwork = true
 
-	return &syncVervonomiconHandler{storage: storage, runtimes: runtimes, upgrade: &base}
+	var vcn *connectServiceToVpnHandler
+
+	if len(connect) > 0 {
+		var valid bool
+
+		vcn, valid = connect[0].(*connectServiceToVpnHandler)
+
+		if !valid {
+			panic("sync_vervonomicon: invalid connect handler")
+		}
+	}
+
+	return &syncVervonomiconHandler{storage: storage, runtimes: runtimes, upgrade: &base, connect: vcn}
 }
 
 func (h *syncVervonomiconHandler) Action() string { return SyncVervonomiconAction }
@@ -104,6 +119,10 @@ func (h *syncVervonomiconHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 
 	jobs := make([]NamedJob, 0, len(upgradeJobs)+extraJobs)
 
+	validateSidecars := &syncSidecarsJob{storage: h.storage, runtimes: h.runtimes,
+		configService: h.upgrade.configService, payload: p, connect: h.connect, isValidateOnly: true}
+
+	jobs = append(jobs, NamedJob{Name: "validate_sidecars", Job: validateSidecars})
 	jobs = append(jobs, NamedJob{Name: "diff_vervonomicon", Job: diff})
 
 	for _, upgradeJob := range upgradeJobs {
@@ -138,6 +157,11 @@ func (h *syncVervonomiconHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 	networks := &syncNetworksJob{storage: h.storage, runtimes: h.runtimes, payload: p}
 
 	jobs = append(jobs, NamedJob{Name: "sync_networks", Job: networks})
+
+	sidecars := &syncSidecarsJob{storage: h.storage, runtimes: h.runtimes,
+		configService: h.upgrade.configService, payload: p, connect: h.connect}
+
+	jobs = append(jobs, NamedJob{Name: "sync_sidecars", Job: sidecars})
 
 	return jobs
 }

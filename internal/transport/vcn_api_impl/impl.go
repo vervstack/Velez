@@ -10,6 +10,7 @@ import (
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/clients/cluster_clients"
+	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
 	"go.vervstack.ru/Velez/internal/jobs"
 	"go.vervstack.ru/Velez/internal/service"
 )
@@ -17,10 +18,16 @@ import (
 type Impl struct {
 	velez_api.UnimplementedVcnApiServer
 
-	vpnService cluster_clients.VervClosedNetworkClient
-	jobsEngine jobs.Engine
-	networks   service.VcnService
-	management service.VcnManagementService
+	vpnService   cluster_clients.VervClosedNetworkClient
+	jobsEngine   jobs.Engine
+	networks     service.VcnService
+	management   service.VcnManagementService
+	vervonomicon VervonomiconDependencies
+}
+
+type VervonomiconDependencies struct {
+	Storage  jobs.VervonomiconProvider
+	Runtimes container_runtime.RuntimeResolver
 }
 
 func New(
@@ -28,13 +35,19 @@ func New(
 	jobsEngine jobs.Engine,
 	networks service.VcnService,
 	management service.VcnManagementService,
+	dependencies ...VervonomiconDependencies,
 ) *Impl {
-	return &Impl{
+	result := &Impl{
 		vpnService: cluster.Vpn(),
 		jobsEngine: jobsEngine,
 		networks:   networks,
 		management: management,
 	}
+	if len(dependencies) > 0 {
+		result.vervonomicon = dependencies[0]
+	}
+
+	return result
 }
 
 func (impl *Impl) Register(server grpc.ServiceRegistrar) {

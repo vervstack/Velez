@@ -47,12 +47,30 @@ func (impl *Impl) ConnectService(ctx context.Context, req *velez_api.ConnectServ
 		initialContext.NodeName = nodeName
 	}
 
-	enqueued, err := impl.jobsEngine.Enqueue(ctx, req.GetServiceName(), jobs.ConnectServiceToVpnAction, initialContext)
+	action := jobs.ConnectServiceToVpnAction
+
+	var payload jobs.TaskContext = initialContext
+
+	if impl.vervonomicon.Storage != nil && impl.vervonomicon.Runtimes != nil {
+		syncPayload, prepareErr := jobs.PrepareVervonomiconVcnSync(
+			ctx, impl.vervonomicon.Storage, impl.vervonomicon.Runtimes, req,
+		)
+		if prepareErr != nil {
+			return nil, rerrors.Wrap(prepareErr, "error preparing VPN sidecar sync")
+		}
+
+		if syncPayload != nil {
+			action = jobs.SyncVervonomiconAction
+			payload = syncPayload
+		}
+	}
+
+	enqueued, err := impl.jobsEngine.Enqueue(ctx, req.GetServiceName(), action, payload)
 	if err != nil {
 		return nil, rerrors.Wrap(err, "error enqueuing connect_service_to_vpn task")
 	}
 
-	if initialContext.GetNetworkId() != "" {
+	if action == jobs.ConnectServiceToVpnAction && initialContext.GetNetworkId() != "" {
 		var queued velez_api.ConnectServiceToVpnTaskPayload
 
 		err = json.Unmarshal(enqueued.Context.RawMessage, &queued)
@@ -70,7 +88,7 @@ func (impl *Impl) ConnectService(ctx context.Context, req *velez_api.ConnectServ
 
 	var finalTask tasks_queries.VelezTask
 
-	for task := range impl.jobsEngine.Watch(watchCtx, req.GetServiceName(), jobs.ConnectServiceToVpnAction) {
+	for task := range impl.jobsEngine.Watch(watchCtx, req.GetServiceName(), action) {
 		finalTask = task
 	}
 

@@ -9,12 +9,17 @@ type RestartPolicy string
 // NetworkType is the closed vocabulary for a declared network attachment.
 type NetworkType string
 
+type SidecarRole string
+
 const (
 	ProtocolTcp Protocol = "tcp"
 	ProtocolUdp Protocol = "udp"
 
 	NetworkTypeDocker NetworkType = "docker"
 	NetworkTypeVcn    NetworkType = "vcn"
+
+	SidecarRoleHost   SidecarRole = "host"
+	SidecarRoleMember SidecarRole = "member"
 
 	RestartPolicyUnlessStopped RestartPolicy = "unless_stopped"
 	RestartPolicyNo            RestartPolicy = "no"
@@ -27,6 +32,9 @@ const (
 type Deployment struct {
 	App App `yaml:"app"`
 
+	NetworkHost string     `yaml:"network_host,omitempty"`
+	Sidecars    *[]Sidecar `yaml:"sidecars,omitempty"`
+
 	Env       *map[string]EnvEntry `yaml:"env,omitempty"`
 	Published *[]PublishedPort     `yaml:"published,omitempty"`
 
@@ -35,6 +43,21 @@ type Deployment struct {
 	// network tracking and sync leaves attachments untouched; an explicit
 	// empty list means no user-defined networks are desired.
 	Networks []Network `yaml:"networks"`
+}
+
+type Sidecar struct {
+	Name  string              `yaml:"name"`
+	Image string              `yaml:"image"`
+	Role  SidecarRole         `yaml:"role"`
+	Env   map[string]EnvEntry `yaml:"env,omitempty"`
+	Vcn   *SidecarVcn         `yaml:"vcn,omitempty"`
+}
+
+type SidecarVcn struct {
+	Hostname          string `yaml:"hostname,omitempty"`
+	LoginServer       string `yaml:"login_server,omitempty"`
+	NetworkId         string `yaml:"network_id,omitempty"`
+	IsAuthKeyRequired bool   `yaml:"is_auth_key_required,omitempty"`
 }
 
 type EnvEntry struct {

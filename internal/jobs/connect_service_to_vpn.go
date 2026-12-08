@@ -2,6 +2,7 @@ package jobs
 
 import (
 	"context"
+	"slices"
 	"strings"
 
 	"github.com/containerd/errdefs"
@@ -17,6 +18,7 @@ import (
 	"go.vervstack.ru/Velez/internal/clients/node_clients/local_state"
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/labels"
+	verv "go.vervstack.ru/Velez/internal/domain/vervonomicon"
 	"go.vervstack.ru/Velez/internal/patterns"
 	"go.vervstack.ru/Velez/internal/service"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
@@ -190,6 +192,134 @@ func (h *connectServiceToVpnHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 	}
 
 	return append(jobs, remaining...)
+}
+
+func (h *connectServiceToVpnHandler) provisionSidecar(
+	ctx context.Context, serviceName, hostId string, sidecar verv.Sidecar, env []string, authKey string,
+) error {
+	payload, err := vcnSidecarPayload(serviceName, sidecar, authKey)
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
+	jobs := h.BuildJobs(payload)
+
+	var completed []NamedJob
+
+	for _, entry := range jobs {
+		switch job := entry.Job.(type) {
+		case *checkSidecarExistJob:
+			job.sidecarName = sidecar.Name
+			job.isExact = true
+		case *createSidecarContainerJob:
+			job.containerName = sidecar.Name
+			job.rootService = ""
+			job.launchContainer.Image = sidecar.Image
+			job.launchContainer.HostConfig.NetworkMode = container.NetworkMode("container:" + hostId)
+			job.launchContainer.Labels[labels.VervServiceLabel] = serviceName
+			job.launchContainer.Env = mergeSidecarEnv(job.launchContainer.Env, env)
+		}
+
+		err := entry.Job.Do(ctx)
+		if err != nil {
+			for _, v := range slices.Backward(completed) {
+				rollback, ok := v.Job.(RollbackableJob)
+				if ok {
+					err = rerrors.Join(err, rollback.Rollback(ctx))
+				}
+			}
+
+			return rerrors.Wrap(err, "error provisioning VCN sidecar at "+entry.Name)
+		}
+
+		completed = append(completed, entry)
+	}
+
+	return nil
+}
+
+func vcnSidecarPayload(
+	serviceName string, sidecar verv.Sidecar, authKey string,
+) (*velez_api.ConnectServiceToVpnTaskPayload, error) {
+	if sidecar.Vcn == nil {
+		return nil, rerrors.New("VCN sidecar configuration is missing")
+	}
+
+	if sidecar.Vcn.IsAuthKeyRequired && authKey == "" {
+		return nil, rerrors.New("VCN sidecar requires a supplied auth key; reconnect the service with its auth key")
+	}
+
+	payload := &velez_api.ConnectServiceToVpnTaskPayload{
+		ServiceName:    serviceName,
+		Hostname:       &sidecar.Vcn.Hostname,
+		NetworkId:      &sidecar.Vcn.NetworkId,
+		LoginServerUrl: &sidecar.Vcn.LoginServer,
+		ClientKey:      &authKey,
+	}
+
+	return payload, nil
+}
+
+func (h *connectServiceToVpnHandler) resumeSidecar(
+	ctx context.Context, runtime container_runtime.ContainerRuntime, serviceName string, sidecar verv.Sidecar,
+) error {
+	if sidecar.Vcn == nil {
+		return rerrors.New("VCN sidecar configuration is missing")
+	}
+
+	isRunning, exists, err := runtime.IsContainerRunning(ctx, sidecar.Name)
+	if err != nil {
+		return rerrors.Wrap(err, "error inspecting VCN sidecar")
+	}
+
+	if !exists {
+		return rerrors.New("VCN sidecar disappeared before resuming")
+	}
+
+	if !isRunning {
+		err = runtime.Start(ctx, sidecar.Name)
+		if err != nil {
+			return rerrors.Wrap(err, "error starting VCN sidecar")
+		}
+	}
+
+	hostname := sidecar.Vcn.Hostname
+	if hostname == "" {
+		hostname = strings.ReplaceAll(serviceName+"-"+patterns.TailscaleSidecarSuffix, "_", "-")
+	}
+
+	register := &addMakoshRecordJob{sd: h.serviceDiscovery, serviceName: serviceName, hostname: hostname}
+
+	err = register.Do(ctx)
+	if err != nil {
+		return rerrors.Wrap(err, "error registering VCN sidecar")
+	}
+
+	addresses := &syncAddressesJob{addressBook: h.addressBook, root: staticRootService(serviceName)}
+
+	err = addresses.Do(ctx)
+	if err != nil {
+		return rerrors.Wrap(err, "error syncing VCN sidecar addresses")
+	}
+
+	return nil
+}
+
+func mergeSidecarEnv(base, override []string) []string {
+	values := make(map[string]string, len(base)+len(override))
+	for _, entry := range append(base, override...) {
+		key, _, ok := strings.Cut(entry, "=")
+		if ok && key != "TS_AUTHKEY" && key != "TS_HOSTNAME" && key != "TS_EXTRA_ARGS" {
+			values[key] = entry
+		}
+	}
+
+	result := make([]string, 0, len(values))
+	for _, entry := range values {
+		result = append(result, entry)
+	}
+
+	return result
 }
 
 func (h *connectServiceToVpnHandler) connectionJobs(payload *velez_api.ConnectServiceToVpnTaskPayload) []NamedJob {

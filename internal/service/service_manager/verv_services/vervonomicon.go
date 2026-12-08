@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 
 	"github.com/docker/docker/api/types/container"
 	"go.redsock.ru/evon"
@@ -204,6 +205,35 @@ func (v *VervServicesServiceImpl) BuildVervonomicon(
 	files, err := vervonomicon.BuildFromInspect(req.ServiceName, info, variables)
 	if err != nil {
 		return domain.VervonomiconResult{}, rerrors.Wrap(err, "error generating vervonomicon")
+	}
+
+	all, err := runtime.ListAllContainers(ctx, 0)
+	if err != nil {
+		return domain.VervonomiconResult{}, rerrors.Wrap(err, "error listing network group")
+	}
+
+	host, members, err := vervonomicon.NetworkGroup(all, containerId)
+	if err != nil {
+		return domain.VervonomiconResult{}, rerrors.Wrap(err, "error discovering network group")
+	}
+
+	inspected := make([]container.InspectResponse, 0, len(members))
+	for _, member := range members {
+		memberInfo, isFound, inspectErr := runtime.InspectAny(ctx, member.ID)
+		if inspectErr != nil {
+			return domain.VervonomiconResult{}, rerrors.Wrap(inspectErr, "error inspecting network group member")
+		}
+
+		if !isFound {
+			return domain.VervonomiconResult{}, rerrors.New("network group member %q disappeared", member.ID)
+		}
+
+		inspected = append(inspected, memberInfo)
+	}
+
+	files, err = vervonomicon.WithSidecarGroup(files, strings.TrimPrefix(host.Names[0], "/"), inspected, variables)
+	if err != nil {
+		return domain.VervonomiconResult{}, rerrors.Wrap(err, "error generating sidecars")
 	}
 
 	err = v.dataStorage.Vervonomicons().Put(ctx, req.ServiceName, files)

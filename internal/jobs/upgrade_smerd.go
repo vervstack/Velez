@@ -586,6 +586,10 @@ func fromContainerNetwork(cont *velez_api.Smerd) []*velez_api.NetworkBind {
 	out := make([]*velez_api.NetworkBind, 0, len(cont.GetNetworks()))
 
 	for _, n := range cont.GetNetworks() {
+		if !isUserDefinedNetwork(n.GetNetworkName()) {
+			continue
+		}
+
 		net := &velez_api.NetworkBind{NetworkName: n.GetNetworkName()}
 		for _, a := range n.GetAliases() {
 			isOwnAlias := strings.HasPrefix(cont.GetUuid(), a) || a == cont.GetName()
@@ -599,9 +603,7 @@ func fromContainerNetwork(cont *velez_api.Smerd) []*velez_api.NetworkBind {
 			net.Aliases = append(net.Aliases, a)
 		}
 
-		if len(net.GetAliases()) != 0 {
-			out = append(out, net)
-		}
+		out = append(out, net)
 	}
 
 	return out

@@ -1495,22 +1495,28 @@ func realPortManager(t *testing.T) node_clients.PortManager {
 func TestFromContainerNetwork_DropsCreationAliasOfReplacedContainer(t *testing.T) {
 	t.Parallel()
 
+	const name = "runner"
+
 	cont := &velez_api.Smerd{
 		Uuid: "0123456789abcdef",
-		Name: "runner",
+		Name: name,
 		Networks: []*velez_api.NetworkBind{
-			{NetworkName: "creation-only", Aliases: []string{"0123456789ab", "runner" + newContainerSuffix}},
-			{NetworkName: "aliased", Aliases: []string{"runner", "db", "runner" + newContainerSuffix}},
+			{NetworkName: "creation-only", Aliases: []string{"0123456789ab", name, name + newContainerSuffix}},
+			{NetworkName: "aliased", Aliases: []string{name, "db", name + newContainerSuffix}},
+			{NetworkName: defaultBridgeNetwork, Aliases: []string{"db"}},
+			{NetworkName: hostNetwork, Aliases: []string{"db"}},
+			{NetworkName: noneNetwork, Aliases: []string{"db"}},
+			{NetworkName: "no-aliases"},
 		},
 	}
 
 	got := fromContainerNetwork(cont)
 
-	if len(got) != 1 || got[0].GetNetworkName() != "aliased" {
-		t.Fatalf("expected only the network with a custom alias, got %v", got)
-	}
-
-	if len(got[0].GetAliases()) != 1 || got[0].GetAliases()[0] != "db" {
-		t.Errorf("expected only the custom alias kept, got %v", got[0].GetAliases())
-	}
+	require.Len(t, got, 3)
+	require.Equal(t, "creation-only", got[0].GetNetworkName())
+	require.Empty(t, got[0].GetAliases())
+	require.Equal(t, "aliased", got[1].GetNetworkName())
+	require.Equal(t, []string{"db"}, got[1].GetAliases())
+	require.Equal(t, "no-aliases", got[2].GetNetworkName())
+	require.Empty(t, got[2].GetAliases())
 }

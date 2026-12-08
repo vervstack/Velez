@@ -13,7 +13,6 @@ import (
 	"github.com/docker/docker/api/types/image"
 	"github.com/docker/docker/api/types/mount"
 	"github.com/docker/docker/api/types/network"
-	"github.com/docker/go-connections/nat"
 	"github.com/rs/zerolog/log"
 	"go.redsock.ru/rerrors"
 
@@ -395,42 +394,16 @@ func (r *dockerRuntime) swapContainer(
 		return user_errors.New("container is paused or restarting: " + swap.name)
 	}
 
-	config := *source.Config
-
-	config.Labels = targetLabels
-	if len(swap.extraEnv) != 0 {
-		config.Env = append(slices.Clone(config.Env), swap.extraEnv...)
-	}
-
-	hostConfig := *source.HostConfig
-
-	hostConfig.NetworkMode = mode
-
-	if mode.IsContainer() {
-		config.Hostname = ""
-		config.Domainname = ""
-		config.ExposedPorts = nil
-		hostConfig.PortBindings = nil
-		hostConfig.PublishAllPorts = false
-	}
-
-	preserveResolvedMounts(&hostConfig, source.Mounts)
-
-	hostConfig.Mounts = append(hostConfig.Mounts, swap.extraMounts...)
-
-	endpoints := replacementEndpoints(source)
-	if source.State.Running && !mode.IsContainer() && source.NetworkSettings != nil {
-		hostConfig.PortBindings = maps.Clone(hostConfig.PortBindings)
-		if hostConfig.PortBindings == nil {
-			hostConfig.PortBindings = make(nat.PortMap)
+	recreate := PrepareRecreate(source, func(config *container.Config, host *container.HostConfig) {
+		config.Labels = targetLabels
+		if len(swap.extraEnv) != 0 {
+			config.Env = append(slices.Clone(config.Env), swap.extraEnv...)
 		}
 
-		for port, bindings := range source.NetworkSettings.Ports {
-			if len(bindings) > 0 {
-				hostConfig.PortBindings[port] = bindings
-			}
-		}
-	}
+		host.NetworkMode = mode
+	}, func(host *container.HostConfig) {
+		host.Mounts = append(host.Mounts, swap.extraMounts...)
+	})
 
 	err := r.cli.ContainerRename(ctx, source.ID, backupContainerName(source.ID))
 	if err != nil {
@@ -450,12 +423,12 @@ func (r *dockerRuntime) swapContainer(
 		return r.startOriginal(ctx, swap)
 	}
 
-	err = r.prepareSwapImage(ctx, swap, &config, keepWritableLayer)
+	err = r.prepareSwapImage(ctx, swap, &recreate.Config, keepWritableLayer)
 	if err != nil {
 		return rerrors.Wrap(err)
 	}
 
-	created, err := r.cli.ContainerCreate(ctx, &config, &hostConfig, endpoints, nil, swap.name)
+	created, err := recreate.Create(ctx, r.cli, swap.name)
 	if err != nil {
 		return fmt.Errorf("recreate %s: %w", swap.name, err)
 	}

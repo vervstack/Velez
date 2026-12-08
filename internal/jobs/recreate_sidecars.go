@@ -268,7 +268,33 @@ func (j *recreateSidecarsJob) recreate(
 		return rerrors.Wrap(user_errors.ErrRegisterContainerNotFound, name)
 	}
 
-	createReq := memberCreateRequest(name, memberLabelsFor(j.group, name), networkMode, source)
+	stampedLabels := memberLabelsFor(j.group, name)
+	transform := func(config *container.Config, host *container.HostConfig) {
+		config.Labels = maps.Clone(config.Labels)
+		if config.Labels == nil {
+			config.Labels = make(map[string]string)
+		}
+
+		maps.Copy(config.Labels, stampedLabels)
+
+		_, isNamed := stampedLabels[labels.DisplayNameLabel]
+		if !isNamed {
+			delete(config.Labels, labels.DisplayNameLabel)
+		}
+
+		host.NetworkMode = networkMode
+		host.DNS = nil
+		host.DNSOptions = nil
+		host.DNSSearch = nil
+		host.ExtraHosts = nil
+		host.Links = nil
+	}
+	spec := container_runtime.PrepareRecreate(source, transform, nil)
+	createReq := container_runtime.ContainerCreateRequest{
+		Config:        &container_runtime.ContainerConfig{Config: &spec.Config},
+		HostConfig:    &container_runtime.HostConfig{HostConfig: &spec.HostConfig},
+		ContainerName: name,
+	}
 
 	created, err := runtime.ContainerCreate(ctx, createReq)
 	if err != nil {

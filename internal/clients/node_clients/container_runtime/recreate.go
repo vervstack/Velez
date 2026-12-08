@@ -44,7 +44,12 @@ func PrepareRecreate(
 		transformMounts(&hostConfig)
 	}
 
-	endpoints := replacementEndpoints(source)
+	var endpoints *network.NetworkingConfig
+
+	if !hostConfig.NetworkMode.IsContainer() {
+		endpoints = replacementEndpoints(source)
+	}
+
 	if source.State.Running && !hostConfig.NetworkMode.IsContainer() && source.NetworkSettings != nil {
 		hostConfig.PortBindings = maps.Clone(hostConfig.PortBindings)
 		if hostConfig.PortBindings == nil {

@@ -398,22 +398,41 @@ func newRootCreateRequest(
 	stamped map[string]string,
 	oldRoot, source container.InspectResponse,
 ) container_runtime.ContainerCreateRequest {
-	createReq := memberCreateRequest(name, stamped, oldRoot.HostConfig.NetworkMode, source)
+	transform := func(config *container.Config, host *container.HostConfig) {
+		config.Hostname = ""
+		config.Domainname = ""
+		config.Labels = maps.Clone(config.Labels)
 
-	createReq.Config.ExposedPorts = maps.Clone(oldRoot.Config.ExposedPorts)
+		if config.Labels == nil {
+			config.Labels = make(map[string]string)
+		}
 
-	hostConfig := createReq.HostConfig.HostConfig
+		maps.Copy(config.Labels, stamped)
 
-	hostConfig.PortBindings = movedPortBindings(oldRoot)
-	hostConfig.PublishAllPorts = oldRoot.HostConfig.PublishAllPorts
-	hostConfig.DNS = oldRoot.HostConfig.DNS
-	hostConfig.DNSOptions = oldRoot.HostConfig.DNSOptions
-	hostConfig.DNSSearch = oldRoot.HostConfig.DNSSearch
-	hostConfig.ExtraHosts = oldRoot.HostConfig.ExtraHosts
+		_, isNamed := stamped[labels.DisplayNameLabel]
+		if !isNamed {
+			delete(config.Labels, labels.DisplayNameLabel)
+		}
 
-	createReq.NetworkingConfig = movedNetworkingConfig(oldRoot)
+		host.NetworkMode = oldRoot.HostConfig.NetworkMode
+		host.DNS = oldRoot.HostConfig.DNS
+		host.DNSOptions = oldRoot.HostConfig.DNSOptions
+		host.DNSSearch = oldRoot.HostConfig.DNSSearch
+		host.ExtraHosts = oldRoot.HostConfig.ExtraHosts
+		host.Links = nil
+	}
+	spec := container_runtime.PrepareRecreate(source, transform, nil)
 
-	return createReq
+	spec.Config.ExposedPorts = maps.Clone(oldRoot.Config.ExposedPorts)
+	spec.HostConfig.PortBindings = movedPortBindings(oldRoot)
+	spec.HostConfig.PublishAllPorts = oldRoot.HostConfig.PublishAllPorts
+
+	return container_runtime.ContainerCreateRequest{
+		ContainerName:    name,
+		Config:           &container_runtime.ContainerConfig{Config: &spec.Config},
+		HostConfig:       &container_runtime.HostConfig{HostConfig: &spec.HostConfig},
+		NetworkingConfig: movedNetworkingConfig(oldRoot),
+	}
 }
 
 // movedPortBindings are the host ports the old root actually holds, so a random mapping keeps its port.

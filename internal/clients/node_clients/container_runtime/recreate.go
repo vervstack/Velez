@@ -50,7 +50,8 @@ func PrepareRecreate(
 		endpoints = replacementEndpoints(source)
 	}
 
-	if source.State.Running && !hostConfig.NetworkMode.IsContainer() && source.NetworkSettings != nil {
+	if source.State != nil && source.State.Running &&
+		!hostConfig.NetworkMode.IsContainer() && source.NetworkSettings != nil {
 		hostConfig.PortBindings = maps.Clone(hostConfig.PortBindings)
 		if hostConfig.PortBindings == nil {
 			hostConfig.PortBindings = make(nat.PortMap)

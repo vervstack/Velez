@@ -8,6 +8,7 @@ import (
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/api/types/mount"
 	"github.com/docker/docker/api/types/network"
+	"github.com/docker/docker/client"
 	"github.com/docker/go-connections/nat"
 	"github.com/stretchr/testify/require"
 
@@ -44,6 +45,49 @@ func characterizationRuntimeMount(t *testing.T,
 	}
 
 	t.Fatalf("mount %s (%s) at %s missing from %+v", source, mountType, target, info.Mounts)
+}
+
+const (
+	recreatePortBindMaxAttempts = 5
+)
+
+// createAndStartWithPortRetry creates and starts a container whose empty
+// HostPort makes Docker pick an ephemeral port; on a busy CI runner that pick
+// can race with another listener, so an "address already in use" start failure
+// removes the container and retries with a fresh ephemeral pick.
+func createAndStartWithPortRetry(t *testing.T,
+	ctx context.Context,
+	api client.APIClient,
+	config *container.Config,
+	hostConfig *container.HostConfig,
+	networking *network.NetworkingConfig,
+	name string,
+	startOptions container.StartOptions) string {
+	t.Helper()
+
+	var lastErr error
+
+	for range recreatePortBindMaxAttempts {
+		created, err := api.ContainerCreate(ctx, config, hostConfig, networking, nil, name)
+		require.NoError(t, err)
+
+		err = api.ContainerStart(ctx, created.ID, startOptions)
+		if err == nil {
+			return created.ID
+		}
+
+		lastErr = err
+
+		if !strings.Contains(err.Error(), "address already in use") {
+			require.NoError(t, err)
+		}
+
+		test_helper.RemoveContainer(t, api, created.ID)
+	}
+
+	require.NoError(t, lastErr)
+
+	return ""
 }
 
 func Test_RecreateCharacterization_Replacement(t *testing.T) {
@@ -97,23 +141,18 @@ func Test_RecreateCharacterization_Replacement(t *testing.T) {
 	}
 	endpoint := &network.EndpointSettings{Aliases: []string{"characterization-alias"}}
 	networking := &network.NetworkingConfig{EndpointsConfig: map[string]*network.EndpointSettings{networkName: endpoint}}
-	created, err := api.ContainerCreate(ctx, config, hostConfig, networking, nil, name)
-	require.NoError(t, err)
-
-	originalId = created.ID
 
 	startOptions := container.StartOptions{}
 
-	err = api.ContainerStart(ctx, created.ID, startOptions)
-	require.NoError(t, err)
+	originalId = createAndStartWithPortRetry(t, ctx, api, config, hostConfig, networking, name, startOptions)
 
 	secondEndpoint := &network.EndpointSettings{}
 
-	err = api.NetworkConnect(ctx, secondNetwork, created.ID, secondEndpoint)
+	err = api.NetworkConnect(ctx, secondNetwork, originalId, secondEndpoint)
 	require.NoError(t, err)
 
 	memberConfig := &container.Config{Image: test_helper.HelloWorldAppImage, Env: []string{"MEMBER=value"}}
-	memberHost := &container.HostConfig{NetworkMode: container.NetworkMode("container:" + created.ID)}
+	memberHost := &container.HostConfig{NetworkMode: container.NetworkMode("container:" + originalId)}
 	member, err := api.ContainerCreate(ctx, memberConfig, memberHost, nil, nil, name+"-member")
 	require.NoError(t, err)
 	t.Cleanup(func() { test_helper.RemoveContainer(t, api, backupContainerName(member.ID)) })

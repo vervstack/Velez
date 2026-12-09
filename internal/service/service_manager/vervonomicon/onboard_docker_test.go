@@ -12,6 +12,7 @@ import (
 
 	pb "go.vervstack.ru/Velez/internal/api/server/velez_api"
 	verv "go.vervstack.ru/Velez/internal/domain/vervonomicon"
+	"go.vervstack.ru/Velez/tests/test_helper"
 )
 
 const (
@@ -25,6 +26,8 @@ func TestOnboardFilesWithRealDocker(t *testing.T) {
 	cli, err := client.NewClientWithOpts(client.FromEnv, client.WithAPIVersionNegotiation())
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = cli.Close() })
+
+	test_helper.EnsurePulled(t, cli, onboardTestImage)
 
 	name := "onboard-diff-" + uuid.NewString()[:8]
 	config := &container.Config{
@@ -72,6 +75,8 @@ func TestOnboardUnsupportedHostSettingsWithRealDocker(t *testing.T) {
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = cli.Close() })
 
+	test_helper.EnsurePulled(t, cli, onboardTestImage)
+
 	name := "onboard-settings-" + uuid.NewString()[:8]
 	config := &container.Config{Image: onboardTestImage, Cmd: []string{onboardTestCommand, "300"}}
 	host := &container.HostConfig{
@@ -118,6 +123,8 @@ func TestOnboardUnsupportedNamespacesWithRealDocker(t *testing.T) {
 	cli, err := client.NewClientWithOpts(client.FromEnv, client.WithAPIVersionNegotiation())
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = cli.Close() })
+
+	test_helper.EnsurePulled(t, cli, onboardTestImage)
 
 	name := "onboard-namespaces-" + uuid.NewString()[:8]
 	config := &container.Config{Image: onboardTestImage, Cmd: []string{onboardTestCommand, "300"}}

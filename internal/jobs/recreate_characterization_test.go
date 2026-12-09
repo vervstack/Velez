@@ -137,8 +137,10 @@ func Test_RecreateCharacterization_Sidecars(t *testing.T) {
 	root := characterizationContainer(t, cli, rootName, config, &container.HostConfig{}, nil)
 	oldRoot := characterizationContainer(t, cli, oldRootName, config, &container.HostConfig{}, nil)
 	sideConfig := &container.Config{Image: test_helper.HelloWorldAppImage,
-		Env:    []string{"CHARACTERIZATION=sidecar"},
-		Labels: map[string]string{testCustomLabel: "sidecar"}}
+		Entrypoint: []string{containerSleepCommand},
+		Cmd:        []string{containerSleepDuration},
+		Env:        []string{"CHARACTERIZATION=sidecar"},
+		Labels:     map[string]string{testCustomLabel: "sidecar"}}
 	sideHost := &container.HostConfig{NetworkMode: container.NetworkMode("container:" + oldRoot.ID),
 		Binds: []string{volume + ":/data",
 			bindPath + ":/bind"}}
@@ -202,8 +204,10 @@ func Test_RecreateCharacterization_SwitchRoot(t *testing.T) {
 	require.Empty(t, characterizationCustomAliases(oldRoot, secondNetwork))
 
 	memberConfig := &container.Config{Image: test_helper.HelloWorldAppImage,
-		Env:    []string{"CHARACTERIZATION=member"},
-		Labels: map[string]string{testCustomLabel: "member"}}
+		Entrypoint: []string{containerSleepCommand},
+		Cmd:        []string{containerSleepDuration},
+		Env:        []string{"CHARACTERIZATION=member"},
+		Labels:     map[string]string{testCustomLabel: "member"}}
 	memberHost := &container.HostConfig{NetworkMode: container.NetworkMode("container:" + oldRoot.ID),
 		Binds: []string{volume + ":/data",
 			bindPath + ":/bind"}}
@@ -347,7 +351,9 @@ func Test_RecreateCharacterization_UpgradeMemberNamespace(t *testing.T) {
 	name := characterizationName("character-upgrade-member")
 	rootConfig := &container.Config{Image: test_helper.HelloWorldAppImage}
 	root := characterizationContainer(t, cli, name+"-root", rootConfig, &container.HostConfig{}, nil)
-	memberConfig := &container.Config{Image: test_helper.HelloWorldAppImage}
+	memberConfig := &container.Config{Image: test_helper.HelloWorldAppImage,
+		Entrypoint: []string{containerSleepCommand},
+		Cmd:        []string{containerSleepDuration}}
 	memberHost := &container.HostConfig{NetworkMode: container.NetworkMode("container:" + root.ID)}
 	member := characterizationContainer(t, cli, name, memberConfig, memberHost, nil)
 	payload := &velez_api.UpgradeSmerdTaskPayload{UpgradeRequest: &velez_api.UpgradeSmerd_Request{Name: name,
@@ -425,7 +431,10 @@ func Test_RecreateCharacterization_UpgradeRecreatesSidecar(t *testing.T) {
 	err := cli.NetworkConnect(t.Context(), secondNetwork, root.ID, secondEndpoint)
 	require.NoError(t, err)
 
-	memberConfig := &container.Config{Image: test_helper.HelloWorldAppImage, Env: []string{"CHARACTERIZATION=sidecar"}}
+	memberConfig := &container.Config{Image: test_helper.HelloWorldAppImage,
+		Entrypoint: []string{containerSleepCommand},
+		Cmd:        []string{containerSleepDuration},
+		Env:        []string{"CHARACTERIZATION=sidecar"}}
 	memberHost := &container.HostConfig{NetworkMode: container.NetworkMode("container:" + root.ID)}
 	memberName := name + "-sidecar"
 	member := characterizationContainer(t, cli, memberName, memberConfig, memberHost, nil)
@@ -491,7 +500,10 @@ func Test_RecreateCharacterization_SidecarFailureRollback(t *testing.T) {
 	root := characterizationContainer(t, cli, name+"-root", config, &container.HostConfig{}, nil)
 	oldRoot := characterizationContainer(t, cli, name+"-old-root", config, &container.HostConfig{}, nil)
 	host := &container.HostConfig{NetworkMode: container.NetworkMode("container:" + oldRoot.ID)}
-	original := characterizationContainer(t, cli, name, config, host, nil)
+	sidecarConfig := &container.Config{Image: test_helper.HelloWorldAppImage,
+		Entrypoint: []string{containerSleepCommand},
+		Cmd:        []string{containerSleepDuration}}
+	original := characterizationContainer(t, cli, name, sidecarConfig, host, nil)
 	payload := &velez_api.RegisterContainerTaskPayload{Environment: environments.DefaultEnvironmentName,
 		ServiceName:   name,
 		ContainerName: name + "-root",

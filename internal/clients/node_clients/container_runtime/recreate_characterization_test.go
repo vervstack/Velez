@@ -151,7 +151,10 @@ func Test_RecreateCharacterization_Replacement(t *testing.T) {
 	err = api.NetworkConnect(ctx, secondNetwork, originalId, secondEndpoint)
 	require.NoError(t, err)
 
-	memberConfig := &container.Config{Image: test_helper.HelloWorldAppImage, Env: []string{"MEMBER=value"}}
+	memberConfig := &container.Config{Image: test_helper.HelloWorldAppImage,
+		Entrypoint: []string{"sleep"},
+		Cmd:        []string{"300"},
+		Env:        []string{"MEMBER=value"}}
 	memberHost := &container.HostConfig{NetworkMode: container.NetworkMode("container:" + originalId)}
 	member, err := api.ContainerCreate(ctx, memberConfig, memberHost, nil, nil, name+"-member")
 	require.NoError(t, err)
@@ -210,8 +213,10 @@ func Test_RecreateCharacterization_ReplaceSharedMember(t *testing.T) {
 	require.NoError(t, err)
 
 	memberConfig := &container.Config{Image: test_helper.HelloWorldAppImage,
-		Env:    []string{"MEMBER=value"},
-		Labels: map[string]string{"member": "value"}}
+		Entrypoint: []string{"sleep"},
+		Cmd:        []string{"300"},
+		Env:        []string{"MEMBER=value"},
+		Labels:     map[string]string{"member": "value"}}
 	memberHost := &container.HostConfig{NetworkMode: container.NetworkMode("container:" + root.ID)}
 	member, err := api.ContainerCreate(ctx, memberConfig, memberHost, nil, nil, name)
 	require.NoError(t, err)

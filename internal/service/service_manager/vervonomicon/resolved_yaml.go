@@ -72,6 +72,10 @@ func MarshalResolvedYaml(descriptor verv.Descriptor) ([]byte, error) {
 	return redactSensitiveValues(raw, descriptor.Index.Config.Sensitive)
 }
 
+func RedactResolvedYaml(raw []byte, sensitive []string) ([]byte, error) {
+	return redactSensitiveValues(raw, sensitive)
+}
+
 func redactSensitiveValues(raw []byte, sensitive []string) ([]byte, error) {
 	if len(sensitive) == 0 {
 		return raw, nil

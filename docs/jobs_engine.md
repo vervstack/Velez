@@ -55,6 +55,11 @@ See `docs/jobs_migration.md` for per-pipeline migration status/checklist and
 
 ## Состояние синхронизации vervonomicon
 
+Задачи `register_container`, созданные до сохранения признака `is_onboard_options_recorded`,
+без снимка предпросмотра завершаются ошибкой с предложением повторить онбординг. Их параметры
+построения дескриптора нельзя надёжно восстановить после изменения версии. Новые задачи
+сохраняют параметры портов, окружение, режим кластера, режим сохранения и привязки томов в плоском payload.
+
 UI может читать `WatchTask` с действием `sync_vervonomicon` и entity id контейнера.
 `UpgradeSmerd` использует `SmerdEntityID` с суффиксом окружения, deploy watcher —
 `SmerdEntityID` с именем окружения, auto-upgrade и настройки автообновления —

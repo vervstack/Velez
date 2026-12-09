@@ -4,6 +4,7 @@ import cls from '@/dialogs/StepsDialog/StepsDialogFooter.module.css';
 interface StepsDialogFooterProps {
     isLastStep: boolean;
     nextLabel?: string;
+    nextTooltip?: string;
     isNextHidden?: boolean;
     isBackDisabled?: boolean;
     canProceed: boolean;
@@ -14,7 +15,7 @@ interface StepsDialogFooterProps {
 }
 
 export default function StepsDialogFooter(
-    {isLastStep, nextLabel, canProceed, isLoading, loadingHint, isNextHidden, isBackDisabled, onBack, onNext}: StepsDialogFooterProps) {
+    {isLastStep, nextLabel, nextTooltip, canProceed, isLoading, loadingHint, isNextHidden, isBackDisabled, onBack, onNext}: StepsDialogFooterProps) {
     return (
         <div className={cls.StepsDialogFooterContainer}>
             <div className={cls.StepsDialogFooterWrapper}>
@@ -27,7 +28,7 @@ export default function StepsDialogFooter(
                 </Button>
 
                 {!isNextHidden && (
-                    <Button variant="primary" onClick={onNext} disabled={!canProceed}>
+                    <Button variant="primary" onClick={onNext} disabled={!canProceed} tooltipContent={nextTooltip}>
                         {nextLabel ?? (isLastStep ? 'Finish' : 'Next')}
                     </Button>
                 )}

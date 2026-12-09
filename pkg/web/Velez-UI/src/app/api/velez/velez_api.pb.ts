@@ -9,6 +9,7 @@ import * as fm from "./fetch.pb";
 import * as GoogleProtobufTimestamp from "./google/protobuf/timestamp.pb";
 import * as VelezApiRunnersApi from "./runners_api.pb";
 import * as VelezApiVelezCommon from "./velez_common.pb";
+import * as VelezApiWebserverApi from "./webserver_api.pb";
 
 type Absent<T, K extends keyof T> = { [k in Exclude<keyof T, K>]?: undefined };
 
@@ -157,7 +158,8 @@ type BaseRegisterContainerRequest = {
   ports?: VelezApiVelezCommon.Port[];
   serviceContainerId?: string;
   rootContainerId?: string;
-  isElevatedAccessAllowed?: boolean;imageTag?: string;
+  isElevatedAccessAllowed?: boolean;
+  previewToken?: string;imageTag?: string;
 };
 
 export type RegisterContainerRequest = BaseRegisterContainerRequest &
@@ -182,6 +184,7 @@ type BasePreviewRegisterContainerRequest = {
   serviceName?: string;
   rootContainerId?: string;
   serviceContainerId?: string;
+  registerRequest?: RegisterContainerRequest;
 };
 
 export type PreviewRegisterContainerRequest = BasePreviewRegisterContainerRequest &
@@ -194,6 +197,9 @@ export type PreviewRegisterContainerRequest = BasePreviewRegisterContainerReques
 
 export type PreviewRegisterContainerResponse = {
   containers?: ContainerPreview[];
+  blocks?: VelezApiWebserverApi.OnboardPreviewBlock[];
+  targetYaml?: string;
+  previewToken?: string;
 };
 
 export type PreviewRegisterContainer = Record<string, never>;

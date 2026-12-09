@@ -7,6 +7,8 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -19,6 +21,72 @@ import (
 
 	"go.vervstack.ru/Velez/internal/storage/postgres/generated/services_queries"
 )
+
+func TestVervonomiconCompareAndSetPostgres(t *testing.T) {
+	t.Parallel()
+
+	db := newVervonomiconTestPostgres(t)
+	store := New(db, "").Vervonomicons()
+	ctx := t.Context()
+	original := map[string][]byte{"index": []byte("original")}
+	updated := map[string][]byte{"index": []byte("updated")}
+	changed, err := store.CompareAndSet(ctx, "service", nil, original)
+	require.NoError(t, err)
+	require.True(t, changed)
+
+	changed, err = store.CompareAndSet(ctx, "service", nil, updated)
+	require.NoError(t, err)
+	require.False(t, changed)
+
+	var (
+		successes atomic.Int32
+		group     sync.WaitGroup
+	)
+
+	for range 2 {
+		group.Add(1)
+
+		go func() {
+			defer group.Done()
+
+			success, compareErr := store.CompareAndSet(ctx, "service", original, updated)
+			if compareErr != nil {
+				t.Errorf("compare and set: %v", compareErr)
+			}
+
+			if success {
+				successes.Add(1)
+			}
+		}()
+	}
+
+	group.Wait()
+	require.EqualValues(t, 1, successes.Load())
+
+	got, err := store.Get(ctx, "service")
+	require.NoError(t, err)
+	require.Equal(t, updated, got)
+
+	changed, err = store.CompareAndSet(ctx, "service", original, nil)
+	require.NoError(t, err)
+	require.False(t, changed)
+
+	changed, err = store.CompareAndSet(ctx, "service", nil, nil)
+	require.NoError(t, err)
+	require.False(t, changed)
+
+	changed, err = store.CompareAndSet(ctx, "service", updated, nil)
+	require.NoError(t, err)
+	require.True(t, changed)
+
+	changed, err = store.CompareAndSet(ctx, "service", nil, nil)
+	require.NoError(t, err)
+	require.True(t, changed)
+
+	changed, err = store.CompareAndSet(ctx, "service", nil, original)
+	require.NoError(t, err)
+	require.True(t, changed)
+}
 
 func Test_VervonomiconStorage_Postgres(t *testing.T) {
 	t.Parallel()

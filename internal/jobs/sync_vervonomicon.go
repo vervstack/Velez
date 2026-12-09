@@ -31,10 +31,8 @@ var (
 	errVervonomiconImageMissing = rerrors.New("stored vervonomicon has no app image")
 	errSyncContainerMissing     = rerrors.New("app container not found")
 	errSyncNotPrimary           = rerrors.New("sync target is not the primary app container")
-	errSyncNetworkHost          = rerrors.New("cannot recreate an app container that hosts another container's " +
-		"network namespace")
-	errSyncSharedNetworkPorts = rerrors.New("cannot change published ports on a shared network namespace member")
-	errSyncVervVariableUpdate = rerrors.New(
+	errSyncSharedNetworkPorts   = rerrors.New("cannot change published ports on a shared network namespace member")
+	errSyncVervVariableUpdate   = rerrors.New(
 		"requested env value differs from its matreshka variable; update matreshka first",
 	)
 )
@@ -108,8 +106,6 @@ func (h *syncVervonomiconHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 	if p.Upgrade.GetUpgradeRequest() == nil {
 		p.Upgrade.UpgradeRequest = &velez_api.UpgradeSmerd_Request{}
 	}
-
-	p.Upgrade.IsSidecarsSkipped = true
 
 	diff := &diffVervonomiconJob{
 		storage: h.storage, runtimes: h.runtimes, configService: h.upgrade.configService, payload: p,
@@ -191,6 +187,8 @@ func (j *diffVervonomiconJob) Do(ctx context.Context) error {
 	}
 
 	req := p.Upgrade.GetUpgradeRequest()
+
+	p.Upgrade.IsSidecarsSkipped = true
 
 	descriptor, err := vervonomicon.MergeEnvironment(files, req.GetEnvironment())
 	if err != nil {
@@ -290,7 +288,7 @@ func (j *diffVervonomiconJob) Do(ctx context.Context) error {
 	}
 
 	if len(network_owner.SidecarsOf(containers, info.ID)) != 0 {
-		return rerrors.Wrap(errSyncNetworkHost)
+		p.Upgrade.IsSidecarsSkipped = false
 	}
 
 	return nil

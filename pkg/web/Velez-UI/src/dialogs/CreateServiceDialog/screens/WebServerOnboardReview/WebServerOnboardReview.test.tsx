@@ -182,3 +182,59 @@ describe("WebServerOnboardReview", () => {
         fireEvent.mouseLeave(jsonLine!)
     })
 })
+
+describe("current descriptor mappings", () => {
+    it("anchors environment, networks and published ports to their entries", () => {
+        const yaml = [
+            "deployment:",
+            "    env:",
+            "        PATH:",
+            "            value: /usr/bin",
+            "    networks:",
+            "        - type: docker",
+            "          name: frontend",
+            "    published:",
+            "        - host: 8080",
+            "          container: 80",
+            "          proto: tcp",
+        ].join("\n")
+        const entries: PreviewBlock[] = [
+            {kind: "env", summary: "PATH=/usr/bin", status: "ONBOARD_PREVIEW_STATUS_MAPPED", fieldPath: "env", containerJsonPath: "Config.Env"},
+            {kind: "networks", summary: "frontend", status: "ONBOARD_PREVIEW_STATUS_MAPPED", fieldPath: "networks", containerJsonPath: "NetworkSettings.Networks.frontend"},
+            {kind: "ports", summary: "8080 -> 80/tcp", status: "ONBOARD_PREVIEW_STATUS_MAPPED", fieldPath: "published", containerJsonPath: "HostConfig.PortBindings"},
+        ]
+        render(<WebServerOnboardReview blocks={entries} targetYaml={yaml}/>)
+
+        expect(yamlAnchorLine(0)?.textContent?.trim()).toBe("PATH:")
+        expect(yamlAnchorLine(1)?.textContent?.trim()).toBe("name: frontend")
+        expect(yamlAnchorLine(2)?.textContent?.trim()).toBe("container: 80")
+    })
+})
+
+
+describe("individual list entries", () => {
+    it("anchors identical container ports by protocol and converted bind mounts by target name", () => {
+        const yaml = ["deployment:", "    published:", "        - host: 8080", "          container: 80", "          proto: tcp", "        - host: 8081", "          container: 80", "          proto: udp", "    app:", "        volumes:", "            - name: app-data", "              path: /data"].join("\n")
+        const entries: PreviewBlock[] = [
+            {kind: "ports", summary: "8081 -> 80/udp", status: "ONBOARD_PREVIEW_STATUS_MAPPED", fieldPath: "published", containerJsonPath: "Ports.udp"},
+            {kind: "ports", summary: "8080 -> 80/tcp", status: "ONBOARD_PREVIEW_STATUS_MAPPED", fieldPath: "published", containerJsonPath: "Ports.tcp"},
+            {kind: "volumes", summary: "/host/data:/data", targetSummary: "app-data:/data", status: "ONBOARD_PREVIEW_STATUS_MAPPED", fieldPath: "app.volumes", containerJsonPath: "Mounts"},
+        ]
+        render(<WebServerOnboardReview blocks={entries} targetYaml={yaml}/>)
+        const lines = document.querySelectorAll("[data-yaml-line]")
+        expect(lines[6]).toHaveAttribute("data-yaml-anchor", "0")
+        expect(lines[3]).toHaveAttribute("data-yaml-anchor", "1")
+        expect(lines[10]).toHaveAttribute("data-yaml-anchor", "2")
+    })
+})
+
+
+describe("missing descriptor entries", () => {
+    it("does not connect a removed port to the published section header", () => {
+        const entries: PreviewBlock[] = [
+            {kind: "ports", summary: "8080 -> 80/tcp", status: "ONBOARD_PREVIEW_STATUS_MAPPED", fieldPath: "published", containerJsonPath: "Ports.tcp"},
+        ]
+        render(<WebServerOnboardReview blocks={entries} targetYaml={"deployment:\n    published: []"}/>)
+        expect(yamlAnchorLine(0)).toBeNull()
+    })
+})

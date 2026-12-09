@@ -67,6 +67,11 @@ type ContainerServiceImpl struct {
 	jobsEngine JobsDrainer
 	// jobsDrainTimeout bounds the drain wait; non-positive skips the wait.
 	jobsDrainTimeout time.Duration
+	vervonomicons    storage.Storage
+}
+
+func (c *ContainerServiceImpl) SetVervonomiconStorage(store storage.Storage) {
+	c.vervonomicons = store
 }
 
 func New(

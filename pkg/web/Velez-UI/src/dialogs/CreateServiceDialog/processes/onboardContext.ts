@@ -1,4 +1,5 @@
 import type {DockerContainer, RegisterContainerRequest, RegisterContainerRequestRunnerPattern} from "@/app/api/velez"
+import type {PreviewBlock} from "@/dialogs/CreateServiceDialog/screens/WebServerOnboardReview/WebServerOnboardReview.tsx"
 import {RunnerProvider} from "@/app/api/velez"
 import {
     initialRoles,
@@ -29,6 +30,12 @@ export interface OnboardContext {
     serviceNameDraft?: string
     screen?: ProductScreen
     form?: OnboardFormState
+    preview?: PreviewBlock[] | null
+    previewRequest?: RegisterContainerRequest
+    previewToken?: string
+    targetYaml?: string
+    isPreviewLoading?: boolean
+    previewError?: string
 }
 
 export function initialOnboardContext(container: DockerContainer, networkMembers: DockerContainer[]): OnboardContext {
@@ -115,4 +122,17 @@ export function networkModeOf(container: DockerContainer, context: OnboardContex
 
     const names = (container.networks ?? []).map((network) => network.networkName).filter(Boolean)
     return names.length > 0 ? names.join(", ") : "default"
+}
+
+export function hasOnboardRisks(context: OnboardContext): boolean {
+    return (context.preview ?? []).some((block) => block.status === "ONBOARD_PREVIEW_STATUS_UNSUPPORTED")
+}
+
+export function isDiffReady(context: OnboardContext): boolean {
+    return context.preview != null && !!context.previewToken && context.previewRequest === context.form?.request &&
+        !context.isPreviewLoading && !context.previewError
+}
+
+export function isDiffBusy(context: OnboardContext): boolean {
+    return context.isPreviewLoading ?? false
 }

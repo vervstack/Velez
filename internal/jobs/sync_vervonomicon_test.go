@@ -296,7 +296,7 @@ func Test_SyncVervonomicon_RealContainer(t *testing.T) {
 	require.Equal(t, "bad image name", after.Upgrade.GetUpgradeRequest().GetImage())
 }
 
-func Test_SyncUpgrade_RejectsNetworkHost(t *testing.T) {
+func Test_SyncUpgrade_PlansNetworkHostMembers(t *testing.T) {
 	t.Parallel()
 
 	_, runtimes, cli := newRealUpgradeFixture(t, environments.DefaultEnvironmentName)
@@ -350,7 +350,8 @@ func Test_SyncUpgrade_RejectsNetworkHost(t *testing.T) {
 	diff := &diffVervonomiconJob{storage: store, runtimes: runtimes, payload: hostPayload}
 
 	err = diff.Do(t.Context())
-	require.ErrorIs(t, err, errSyncNetworkHost)
+	require.NoError(t, err)
+	require.False(t, hostPayload.Upgrade.GetIsSidecarsSkipped())
 }
 
 func Test_SyncVervonomicon_EnvDiffRecreates(t *testing.T) {

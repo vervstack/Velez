@@ -127,7 +127,7 @@ func PublishedPortsFromInspect(info container.InspectResponse) ([]verv.Published
 func validateConfiguredPortBindings(info container.InspectResponse) error {
 	if info.ContainerJSONBase != nil && info.HostConfig != nil {
 		for port, bindings := range info.HostConfig.PortBindings {
-			if port.Proto() != "tcp" && port.Proto() != "udp" {
+			if port.Proto() != onboardTcpProtocol && port.Proto() != "udp" {
 				return rerrors.Wrap(errUnrepresentablePortBinding)
 			}
 
@@ -211,7 +211,11 @@ func NetworksFromInspect(info container.InspectResponse) []verv.Network {
 }
 
 func isUserDefinedDockerNetwork(name string) bool {
-	return name != defaultBridgeNetworkName && name != hostNetworkName && name != noneNetworkName
+	return !IsEphemeralOnboardNetwork(name)
+}
+
+func IsEphemeralOnboardNetwork(name string) bool {
+	return name == defaultBridgeNetworkName || name == hostNetworkName || name == noneNetworkName
 }
 
 func inspectEnvKeys(env []string) map[string]string {

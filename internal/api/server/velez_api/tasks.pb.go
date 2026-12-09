@@ -1282,6 +1282,10 @@ type RegisterContainerTaskPayload struct {
 	IsElevatedAccessAllowed    bool   `protobuf:"varint,32,opt,name=is_elevated_access_allowed,json=isElevatedAccessAllowed,proto3" json:"is_elevated_access_allowed,omitempty"`
 	S3InstanceName             string `protobuf:"bytes,33,opt,name=s3_instance_name,json=s3InstanceName,proto3" json:"s3_instance_name,omitempty"`
 	GaragePendingSecretOwner   string `protobuf:"bytes,34,opt,name=garage_pending_secret_owner,json=garagePendingSecretOwner,proto3" json:"garage_pending_secret_owner,omitempty"`
+	OnboardPreviewSecretOwner  string `protobuf:"bytes,36,opt,name=onboard_preview_secret_owner,json=onboardPreviewSecretOwner,proto3" json:"onboard_preview_secret_owner,omitempty"`
+	IsOnboardOptionsRecorded   bool   `protobuf:"varint,37,opt,name=is_onboard_options_recorded,json=isOnboardOptionsRecorded,proto3" json:"is_onboard_options_recorded,omitempty"`
+	IsOnboardCluster           bool   `protobuf:"varint,38,opt,name=is_onboard_cluster,json=isOnboardCluster,proto3" json:"is_onboard_cluster,omitempty"`
+	IsOnboardKeepingPorts      bool   `protobuf:"varint,39,opt,name=is_onboard_keeping_ports,json=isOnboardKeepingPorts,proto3" json:"is_onboard_keeping_ports,omitempty"`
 	unknownFields              protoimpl.UnknownFields
 	sizeCache                  protoimpl.SizeCache
 }
@@ -1552,6 +1556,34 @@ func (x *RegisterContainerTaskPayload) GetGaragePendingSecretOwner() string {
 		return x.GaragePendingSecretOwner
 	}
 	return ""
+}
+
+func (x *RegisterContainerTaskPayload) GetOnboardPreviewSecretOwner() string {
+	if x != nil {
+		return x.OnboardPreviewSecretOwner
+	}
+	return ""
+}
+
+func (x *RegisterContainerTaskPayload) GetIsOnboardOptionsRecorded() bool {
+	if x != nil {
+		return x.IsOnboardOptionsRecorded
+	}
+	return false
+}
+
+func (x *RegisterContainerTaskPayload) GetIsOnboardCluster() bool {
+	if x != nil {
+		return x.IsOnboardCluster
+	}
+	return false
+}
+
+func (x *RegisterContainerTaskPayload) GetIsOnboardKeepingPorts() bool {
+	if x != nil {
+		return x.IsOnboardKeepingPorts
+	}
+	return false
 }
 
 // CreateRegistryInstanceTaskPayload is the task context for the
@@ -3743,7 +3775,7 @@ const file_tasks_proto_rawDesc = "" +
 	"\x11_old_container_idB\x0f\n" +
 	"\r_container_idB\x11\n" +
 	"\x0f_ports_overrideB\x13\n" +
-	"\x11_volumes_override\"\xb3\r\n" +
+	"\x11_volumes_override\"\x9a\x0f\n" +
 	"\x1cRegisterContainerTaskPayload\x12!\n" +
 	"\fcontainer_id\x18\x01 \x01(\tR\vcontainerId\x12 \n" +
 	"\venvironment\x18\x02 \x01(\tR\venvironment\x12!\n" +
@@ -3782,7 +3814,11 @@ const file_tasks_proto_rawDesc = "" +
 	"\x1dswitched_service_container_id\x18\x1f \x01(\tR\x1aswitchedServiceContainerId\x12;\n" +
 	"\x1ais_elevated_access_allowed\x18  \x01(\bR\x17isElevatedAccessAllowed\x12(\n" +
 	"\x10s3_instance_name\x18! \x01(\tR\x0es3InstanceName\x12=\n" +
-	"\x1bgarage_pending_secret_owner\x18\" \x01(\tR\x18garagePendingSecretOwnerB\f\n" +
+	"\x1bgarage_pending_secret_owner\x18\" \x01(\tR\x18garagePendingSecretOwner\x12?\n" +
+	"\x1conboard_preview_secret_owner\x18$ \x01(\tR\x19onboardPreviewSecretOwner\x12=\n" +
+	"\x1bis_onboard_options_recorded\x18% \x01(\bR\x18isOnboardOptionsRecorded\x12,\n" +
+	"\x12is_onboard_cluster\x18& \x01(\bR\x10isOnboardCluster\x127\n" +
+	"\x18is_onboard_keeping_ports\x18' \x01(\bR\x15isOnboardKeepingPortsB\f\n" +
 	"\n" +
 	"_image_tagJ\x04\b\f\x10\rR\vpg_password\"\xfa\x04\n" +
 	"!CreateRegistryInstanceTaskPayload\x12C\n" +

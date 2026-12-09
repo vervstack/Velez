@@ -151,20 +151,9 @@ func (h *registerContainerHandler) buildStandardRegistrationJobs(
 		registry = payload
 	}
 
-	jobs := []NamedJob{
-		{
-			Name: stepInspectContainer,
-			Job: &inspectContainerToRegisterJob{
-				dataStorage: h.dataStorage,
-				runtimes:    h.runtimes,
-				secrets:     h.secrets,
-				req:         payload,
-				root:        payload,
-				pending:     payload,
-				ctx:         payload,
-				group:       payload,
-			},
-		},
+	jobs := h.initialRegisterJobs(payload)
+	if payload.GetOnboardPreviewSecretOwner() != "" {
+		jobs = append(jobs, h.newOnboardDescriptorJob(payload))
 	}
 
 	jobs = h.appendWhitelistJob(jobs, payload)
@@ -350,11 +339,13 @@ func (h *registerContainerHandler) buildStandardRegistrationJobs(
 			jobs = append(jobs, pgInstanceJob)
 		}
 
-		return append(jobs, syncJob)
+		return h.appendOnboardDescriptor(jobs, payload, syncJob)
 	}
 
 	if isRootSwitched {
-		return append(jobs, switchJob, syncJob)
+		jobs = append(jobs, switchJob)
+
+		return h.appendOnboardDescriptor(jobs, payload, syncJob)
 	}
 
 	recreateJob := NamedJob{
@@ -362,16 +353,17 @@ func (h *registerContainerHandler) buildStandardRegistrationJobs(
 		Job: &unlessRootRegistered{
 			group: payload,
 			inner: &recreateWithLabelsJob{
-				jobsEngine:    h.jobsEngine,
-				vervonomicons: h.dataStorage,
-				runtimes:      h.runtimes,
-				secrets:       h.secrets,
-				req:           payload,
-				root:          payload,
-				container:     payload,
-				runner:        runner,
-				registry:      registry,
-				isCluster:     h.dataStorage.IsStatefull(),
+				jobsEngine:            h.jobsEngine,
+				vervonomicons:         h.dataStorage,
+				runtimes:              h.runtimes,
+				secrets:               h.secrets,
+				req:                   payload,
+				root:                  payload,
+				container:             payload,
+				runner:                runner,
+				registry:              registry,
+				isCluster:             h.dataStorage.IsStatefull(),
+				isOnboardPreviewBound: payload.GetOnboardPreviewSecretOwner() != "",
 			},
 		},
 	}
@@ -381,7 +373,55 @@ func (h *registerContainerHandler) buildStandardRegistrationJobs(
 		Job:  newRecreateSidecarsJob(h.runtimes, registerSidecarGroup{payload: payload}),
 	}
 
-	return append(jobs, recreateJob, sidecarsJob, syncJob)
+	jobs = append(jobs, recreateJob, sidecarsJob)
+
+	return h.appendOnboardDescriptor(jobs, payload, syncJob)
+}
+
+func (h *registerContainerHandler) initialRegisterJobs(payload *velez_api.RegisterContainerTaskPayload) []NamedJob {
+	return []NamedJob{
+		{Name: "check_onboard_preview", Job: &checkOnboardPreviewJob{
+			payload: payload, runtimes: h.runtimes, storage: h.dataStorage, secrets: h.secrets,
+		}},
+		{
+			Name: stepInspectContainer,
+			Job: &inspectContainerToRegisterJob{
+				dataStorage: h.dataStorage,
+				runtimes:    h.runtimes,
+				secrets:     h.secrets,
+				req:         payload,
+				root:        payload,
+				pending:     payload,
+				ctx:         payload,
+				group:       payload,
+			},
+		},
+	}
+}
+
+func (h *registerContainerHandler) appendOnboardDescriptor(
+	jobs []NamedJob, payload *velez_api.RegisterContainerTaskPayload, syncJob NamedJob,
+) []NamedJob {
+	if payload.GetOnboardPreviewSecretOwner() == "" {
+		jobs = append(jobs, h.newOnboardDescriptorJob(payload))
+	}
+
+	jobs = append(jobs, syncJob)
+	if payload.GetOnboardPreviewSecretOwner() == "" {
+		return jobs
+	}
+
+	cleanup := NamedJob{Name: "delete_onboard_preview", Job: &deleteOnboardPreviewJob{
+		payload: payload, secrets: h.secrets,
+	}}
+
+	return append(jobs, cleanup)
+}
+
+func (h *registerContainerHandler) newOnboardDescriptorJob(payload *velez_api.RegisterContainerTaskPayload) NamedJob {
+	return NamedJob{Name: "store_onboard_vervonomicon", Job: &registerVervonomiconJob{
+		payload: payload, runtimes: h.runtimes, storage: h.dataStorage, secrets: h.secrets,
+	}}
 }
 
 // appendWhitelistJob adds the elevated-access check for every register that recreates the container or, in cluster
@@ -953,7 +993,8 @@ type recreateWithLabelsJob struct {
 	runner    registerRunnerAccessor
 	registry  registerRegistryAccessor
 
-	isCluster bool
+	isCluster             bool
+	isOnboardPreviewBound bool
 }
 
 func (j *recreateWithLabelsJob) Do(ctx context.Context) error {
@@ -1061,7 +1102,7 @@ func (j *recreateWithLabelsJob) upgradeAndWait(
 
 	var taskCtx TaskContext = payload
 
-	if j.vervonomicons != nil {
+	if j.vervonomicons != nil && !j.isOnboardPreviewBound {
 		syncPayload, err := PrepareVervonomiconSync(ctx, j.vervonomicons, j.runtimes, payload, true, true)
 		if err != nil {
 			return rerrors.Wrap(err)

@@ -178,7 +178,8 @@ export default function StepsDialog<TContext extends object>(
 
                     <StepsDialogFooter
                         isLastStep={isLastStep}
-                        nextLabel={currentStep.nextLabel}
+                        nextLabel={currentStep.nextLabelFor?.(context) ?? currentStep.nextLabel}
+                        nextTooltip={currentStep.nextTooltipFor?.(context)}
                         isNextHidden={currentStep.isNextHidden}
                         isBackDisabled={isStepBusy}
                         canProceed={canProceed}

@@ -53,3 +53,59 @@ func (s *vervonomiconStorage) Put(ctx context.Context, serviceName string, files
 
 	return nil
 }
+
+func (s *vervonomiconStorage) CompareAndSet(
+	ctx context.Context, serviceName string, expected, replacement map[string][]byte,
+) (bool, error) {
+	if expected == nil && replacement == nil {
+		exists, err := s.querier.VervonomiconExists(ctx, serviceName)
+		if err != nil {
+			return false, rerrors.Wrap(err, "error checking stored vervonomicon")
+		}
+
+		return !exists, nil
+	}
+
+	contents, err := json.Marshal(replacement)
+	if err != nil {
+		return false, rerrors.Wrap(err, "error encoding vervonomicon")
+	}
+
+	var count int64
+
+	if expected == nil {
+		params := vervonomicons_queries.InsertVervonomiconIfAbsentParams{ServiceName: serviceName, Files: contents}
+
+		count, err = s.querier.InsertVervonomiconIfAbsent(ctx, params)
+	} else {
+		var previous []byte
+
+		previous, err = json.Marshal(expected)
+		if err != nil {
+			return false, rerrors.Wrap(err, "error encoding expected vervonomicon")
+		}
+
+		if replacement == nil {
+			params := vervonomicons_queries.DeleteVervonomiconIfMatchesParams{
+				ServiceName: serviceName,
+				Files:       previous,
+			}
+
+			count, err = s.querier.DeleteVervonomiconIfMatches(ctx, params)
+		} else {
+			params := vervonomicons_queries.UpdateVervonomiconIfMatchesParams{
+				ServiceName: serviceName,
+				Files:       contents,
+				Files_2:     previous,
+			}
+
+			count, err = s.querier.UpdateVervonomiconIfMatches(ctx, params)
+		}
+	}
+
+	if err != nil {
+		return false, rerrors.Wrap(err, "error comparing and storing vervonomicon")
+	}
+
+	return count == 1, nil
+}

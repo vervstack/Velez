@@ -6,5 +6,5 @@ export default function OnboardProgress({context, onBack}: FinalStepProps<Onboar
     const request = context.form?.request
     if (!request) return null
 
-    return <RegisterProgress request={request} containerName={context.container.name} onBack={onBack}/>
+    return <RegisterProgress request={{...request, previewToken: context.previewToken}} containerName={context.container.name} onBack={onBack}/>
 }

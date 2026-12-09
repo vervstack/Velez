@@ -302,6 +302,29 @@ func Test_RegisterContainer_UnknownContainer_TaskFails(t *testing.T) {
 	require.Equal(t, velez_api.TaskStatus_FAILED, task.GetStatus())
 }
 
+func Test_RegisterContainer_UpgradeSameImageRecreates(t *testing.T) {
+	t.Parallel()
+
+	containerName, serviceName := registerContainerNames("same_image_upgrade")
+	env := Planes[0].NewEnvironment(t)
+	foreign := startForeignContainer(t, env, containerName, false)
+
+	response := registerContainer(t, env, newRegisterContainerRequest(foreign.id, serviceName))
+	task := awaitRegisterTask(t, env, response)
+	require.Equal(t, velez_api.TaskStatus_DONE, task.GetStatus(), "register task error: %s", task.GetError())
+
+	before, err := env.DockerClient().ContainerInspect(t.Context(), containerName)
+	require.NoError(t, err)
+
+	request := &velez_api.UpgradeSmerd_Request{Name: containerName, Image: before.Config.Image}
+	_, err = env.VelezApiClient().UpgradeSmerd(t.Context(), request)
+	require.NoError(t, err)
+
+	after, err := env.DockerClient().ContainerInspect(t.Context(), containerName)
+	require.NoError(t, err)
+	require.NotEqual(t, before.ID, after.ID)
+}
+
 func Test_RegisterContainer_AlreadyRegistered_TaskFails(t *testing.T) {
 	t.Parallel()
 

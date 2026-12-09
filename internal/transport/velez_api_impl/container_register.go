@@ -1,7 +1,9 @@
 package velez_api_impl
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"strings"
 
 	"github.com/google/uuid"
@@ -11,6 +13,7 @@ import (
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/jobs"
+	"go.vervstack.ru/Velez/internal/service/service_manager/vervonomicon"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage/environments"
 )
@@ -54,18 +57,9 @@ func (impl *Impl) RegisterContainer(
 	isRunner := req.GetRunner() != nil
 	isRegistry := req.GetRegistry() != nil
 
-	if isRunner {
-		err = validateRunnerPattern(req.GetRunner())
-		if err != nil {
-			return nil, rerrors.Wrap(err)
-		}
-	}
-
-	if isRegistry {
-		err = validateRegistryPattern(req.GetRegistry())
-		if err != nil {
-			return nil, rerrors.Wrap(err)
-		}
+	err = validateRegisterPatterns(req)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
 	}
 
 	payload := &velez_api.RegisterContainerTaskPayload{
@@ -80,7 +74,11 @@ func (impl *Impl) RegisterContainer(
 		KeepPortMapping: req.GetKeepPortMapping(),
 		Ports:           req.GetPorts(),
 
-		IsElevatedAccessAllowed: req.GetIsElevatedAccessAllowed(),
+		IsElevatedAccessAllowed:  req.GetIsElevatedAccessAllowed(),
+		IsOnboardOptionsRecorded: true,
+		IsOnboardCluster:         impl.vervServices.IsStatefull(),
+		IsOnboardKeepingPorts: req.GetKeepPortMapping() || req.GetRootContainerId() != "" ||
+			req.GetServiceContainerId() != "",
 	}
 
 	if payload.GetEnvironment() == "" {
@@ -101,6 +99,11 @@ func (impl *Impl) RegisterContainer(
 	if isRegistry {
 		payload.Pattern = velez_api.ServicePattern_SERVICE_PATTERN_REGISTRY
 		payload.RegistryUsername = req.GetRegistry().GetUsername()
+	}
+
+	onboardSnapshot, err := impl.validateOnboardPreview(ctx, req)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
 	}
 
 	entityId := req.GetServiceName() + "/" + uuid.NewString()
@@ -137,11 +140,17 @@ func (impl *Impl) RegisterContainer(
 		payload.RegistryPendingSecretOwner = entityId
 	}
 
+	err = impl.putPendingOnboardPreview(ctx, payload, entityId, onboardSnapshot)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
 	_, err = impl.jobsEngine.Enqueue(ctx, entityId, jobs.RegisterContainerAction, payload)
 	if err != nil {
 		impl.dropPendingPgSecret(ctx, entityId)
 		impl.dropPendingRunnerSecrets(ctx, entityId)
 		impl.dropPendingRegistrySecret(ctx, entityId)
+		impl.dropPendingOnboardPreview(ctx, entityId)
 
 		return nil, rerrors.Wrap(err, "error enqueuing register_container task")
 	}
@@ -281,4 +290,92 @@ func (impl *Impl) dropPendingRunnerSecrets(ctx context.Context, owner string) {
 			log.Ctx(ctx).Error().Err(err).Msg("error deleting pending runner secret")
 		}
 	}
+}
+
+func (impl *Impl) validateOnboardPreview(
+	ctx context.Context, req *velez_api.RegisterContainer_Request,
+) ([]byte, error) {
+	if req.GetPreviewToken() == "" {
+		return nil, nil
+	}
+
+	previewReq := &velez_api.PreviewRegisterContainer_Request{
+		ContainerId: req.GetContainerId(), Environment: req.GetEnvironment(), ServiceName: req.GetServiceName(),
+		RootContainerId: req.GetRootContainerId(), ServiceContainerId: req.GetServiceContainerId(), RegisterRequest: req,
+	}
+
+	response, err := impl.smerdService.PreviewRegisterContainer(ctx, previewReq)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	actual, err := vervonomicon.OpenOnboardSnapshot(response.GetPreviewToken())
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	actualBytes, err := json.Marshal(actual)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	expected, err := vervonomicon.OpenOnboardSnapshot(req.GetPreviewToken())
+	if err != nil {
+		return nil, rerrors.Wrap(user_errors.ErrOnboardPreviewStale)
+	}
+
+	expectedBytes, err := json.Marshal(expected)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	if !bytes.Equal(expectedBytes, actualBytes) {
+		return nil, rerrors.Wrap(user_errors.ErrOnboardPreviewStale)
+	}
+
+	return expectedBytes, nil
+}
+
+func (impl *Impl) dropPendingOnboardPreview(ctx context.Context, owner string) {
+	err := impl.secrets.Delete(ctx, jobs.RegisteredOnboardPreviewSecretRef(owner))
+	if err != nil && !rerrors.Is(err, user_errors.ErrSecretNotFound) {
+		log.Ctx(ctx).Error().Err(err).Msg("error deleting pending onboarding preview")
+	}
+}
+
+func (impl *Impl) putPendingOnboardPreview(
+	ctx context.Context, payload *velez_api.RegisterContainerTaskPayload, entityId string, snapshot []byte,
+) error {
+	if len(snapshot) == 0 {
+		return nil
+	}
+
+	ref := jobs.RegisteredOnboardPreviewSecretRef(entityId)
+
+	err := impl.secrets.Put(ctx, ref, string(snapshot))
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
+	payload.OnboardPreviewSecretOwner = entityId
+
+	return nil
+}
+
+func validateRegisterPatterns(req *velez_api.RegisterContainer_Request) error {
+	if req.GetRunner() != nil {
+		err := validateRunnerPattern(req.GetRunner())
+		if err != nil {
+			return rerrors.Wrap(err)
+		}
+	}
+
+	if req.GetRegistry() != nil {
+		err := validateRegistryPattern(req.GetRegistry())
+		if err != nil {
+			return rerrors.Wrap(err)
+		}
+	}
+
+	return nil
 }

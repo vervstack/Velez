@@ -1834,8 +1834,10 @@ type RegisterContainer_Request struct {
 	// single-node: the new container is stamped with label velez.elevated_access=allowed (no whitelist needed, later
 	// upgrades honour it). cluster: the image repository is added to the whitelist store before the recreate.
 	IsElevatedAccessAllowed bool `protobuf:"varint,14,opt,name=is_elevated_access_allowed,json=isElevatedAccessAllowed,proto3" json:"is_elevated_access_allowed,omitempty"`
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
+	// Opaque proof binding registration to a preview. Optional for older clients.
+	PreviewToken  string `protobuf:"bytes,16,opt,name=preview_token,json=previewToken,proto3" json:"preview_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RegisterContainer_Request) Reset() {
@@ -1988,6 +1990,13 @@ func (x *RegisterContainer_Request) GetIsElevatedAccessAllowed() bool {
 		return x.IsElevatedAccessAllowed
 	}
 	return false
+}
+
+func (x *RegisterContainer_Request) GetPreviewToken() string {
+	if x != nil {
+		return x.PreviewToken
+	}
+	return ""
 }
 
 type isRegisterContainer_Request_Pattern interface {
@@ -2464,9 +2473,10 @@ type PreviewRegisterContainer_Request struct {
 	//	*PreviewRegisterContainer_Request_Pg
 	//	*PreviewRegisterContainer_Request_Registry
 	//	*PreviewRegisterContainer_Request_Runner
-	Pattern       isPreviewRegisterContainer_Request_Pattern `protobuf_oneof:"pattern"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Pattern         isPreviewRegisterContainer_Request_Pattern `protobuf_oneof:"pattern"`
+	RegisterRequest *RegisterContainer_Request                 `protobuf:"bytes,10,opt,name=register_request,json=registerRequest,proto3" json:"register_request,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *PreviewRegisterContainer_Request) Reset() {
@@ -2577,6 +2587,13 @@ func (x *PreviewRegisterContainer_Request) GetRunner() *RegisterContainer_Reques
 	return nil
 }
 
+func (x *PreviewRegisterContainer_Request) GetRegisterRequest() *RegisterContainer_Request {
+	if x != nil {
+		return x.RegisterRequest
+	}
+	return nil
+}
+
 type isPreviewRegisterContainer_Request_Pattern interface {
 	isPreviewRegisterContainer_Request_Pattern()
 }
@@ -2608,6 +2625,9 @@ func (*PreviewRegisterContainer_Request_Runner) isPreviewRegisterContainer_Reque
 type PreviewRegisterContainer_Response struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Containers    []*ContainerPreview    `protobuf:"bytes,1,rep,name=containers,proto3" json:"containers,omitempty"`
+	Blocks        []*OnboardPreviewBlock `protobuf:"bytes,2,rep,name=blocks,proto3" json:"blocks,omitempty"`
+	TargetYaml    string                 `protobuf:"bytes,3,opt,name=target_yaml,json=targetYaml,proto3" json:"target_yaml,omitempty"`
+	PreviewToken  string                 `protobuf:"bytes,4,opt,name=preview_token,json=previewToken,proto3" json:"preview_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2647,6 +2667,27 @@ func (x *PreviewRegisterContainer_Response) GetContainers() []*ContainerPreview 
 		return x.Containers
 	}
 	return nil
+}
+
+func (x *PreviewRegisterContainer_Response) GetBlocks() []*OnboardPreviewBlock {
+	if x != nil {
+		return x.Blocks
+	}
+	return nil
+}
+
+func (x *PreviewRegisterContainer_Response) GetTargetYaml() string {
+	if x != nil {
+		return x.TargetYaml
+	}
+	return ""
+}
+
+func (x *PreviewRegisterContainer_Response) GetPreviewToken() string {
+	if x != nil {
+		return x.PreviewToken
+	}
+	return ""
 }
 
 type GetContainer_Request struct {
@@ -4034,7 +4075,7 @@ var File_velez_api_proto protoreflect.FileDescriptor
 
 const file_velez_api_proto_rawDesc = "" +
 	"\n" +
-	"\x0fvelez_api.proto\x12\tvelez_api\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\tnpm.proto\x1a\x11runners_api.proto\x1a\x12velez_common.proto\"\x87\x01\n" +
+	"\x0fvelez_api.proto\x12\tvelez_api\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\tnpm.proto\x1a\x11runners_api.proto\x1a\x12velez_common.proto\x1a\x13webserver_api.proto\"\x87\x01\n" +
 	"\aVersion\x1a\t\n" +
 	"\aRequest\x1aq\n" +
 	"\bResponse\x12\x18\n" +
@@ -4118,8 +4159,8 @@ const file_velez_api_proto_rawDesc = "" +
 	"\fcontainer_id\x18\x01 \x01(\tR\vcontainerId\x12 \n" +
 	"\venvironment\x18\x02 \x01(\tR\venvironment\x1a\n" +
 	"\n" +
-	"\bResponse\"\x96\x0e\n" +
-	"\x11RegisterContainer\x1a\xbf\r\n" +
+	"\bResponse\"\xbb\x0e\n" +
+	"\x11RegisterContainer\x1a\xe4\r\n" +
 	"\aRequest\x12!\n" +
 	"\fcontainer_id\x18\x01 \x01(\tR\vcontainerId\x12 \n" +
 	"\venvironment\x18\x02 \x01(\tR\venvironment\x12!\n" +
@@ -4136,7 +4177,8 @@ const file_velez_api_proto_rawDesc = "" +
 	"\timage_tag\x18\v \x01(\tH\x01R\bimageTag\x88\x01\x01\x120\n" +
 	"\x14service_container_id\x18\f \x01(\tR\x12serviceContainerId\x12*\n" +
 	"\x11root_container_id\x18\r \x01(\tR\x0frootContainerId\x12;\n" +
-	"\x1ais_elevated_access_allowed\x18\x0e \x01(\bR\x17isElevatedAccessAllowed\x1a\x84\x01\n" +
+	"\x1ais_elevated_access_allowed\x18\x0e \x01(\bR\x17isElevatedAccessAllowed\x12#\n" +
+	"\rpreview_token\x18\x10 \x01(\tR\fpreviewToken\x1a\x84\x01\n" +
 	"\rBindMountLink\x12\x16\n" +
 	"\x06source\x18\x01 \x01(\tR\x06source\x12$\n" +
 	"\vvolume_name\x18\x02 \x01(\tH\x00R\n" +
@@ -4178,8 +4220,8 @@ const file_velez_api_proto_rawDesc = "" +
 	"_image_tag\x1a?\n" +
 	"\bResponse\x12\x1b\n" +
 	"\tentity_id\x18\x01 \x01(\tR\bentityId\x12\x16\n" +
-	"\x06action\x18\x02 \x01(\tR\x06action\"\xf5\x04\n" +
-	"\x18PreviewRegisterContainer\x1a\x8f\x04\n" +
+	"\x06action\x18\x02 \x01(\tR\x06action\"\xc5\x06\n" +
+	"\x18PreviewRegisterContainer\x1a\xe0\x04\n" +
 	"\aRequest\x12!\n" +
 	"\fcontainer_id\x18\x01 \x01(\tR\vcontainerId\x12 \n" +
 	"\venvironment\x18\x02 \x01(\tR\venvironment\x12!\n" +
@@ -4189,12 +4231,18 @@ const file_velez_api_proto_rawDesc = "" +
 	"\ageneric\x18\x06 \x01(\v23.velez_api.RegisterContainer.Request.GenericPatternH\x00R\ageneric\x12@\n" +
 	"\x02pg\x18\a \x01(\v2..velez_api.RegisterContainer.Request.PgPatternH\x00R\x02pg\x12R\n" +
 	"\bregistry\x18\b \x01(\v24.velez_api.RegisterContainer.Request.RegistryPatternH\x00R\bregistry\x12L\n" +
-	"\x06runner\x18\t \x01(\v22.velez_api.RegisterContainer.Request.RunnerPatternH\x00R\x06runnerB\t\n" +
-	"\apattern\x1aG\n" +
+	"\x06runner\x18\t \x01(\v22.velez_api.RegisterContainer.Request.RunnerPatternH\x00R\x06runner\x12O\n" +
+	"\x10register_request\x18\n" +
+	" \x01(\v2$.velez_api.RegisterContainer.RequestR\x0fregisterRequestB\t\n" +
+	"\apattern\x1a\xc5\x01\n" +
 	"\bResponse\x12;\n" +
 	"\n" +
 	"containers\x18\x01 \x03(\v2\x1b.velez_api.ContainerPreviewR\n" +
-	"containers\"\x83\x01\n" +
+	"containers\x126\n" +
+	"\x06blocks\x18\x02 \x03(\v2\x1e.velez_api.OnboardPreviewBlockR\x06blocks\x12\x1f\n" +
+	"\vtarget_yaml\x18\x03 \x01(\tR\n" +
+	"targetYaml\x12#\n" +
+	"\rpreview_token\x18\x04 \x01(\tR\fpreviewToken\"\x83\x01\n" +
 	"\fPreviewValue\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value\x12.\n" +
@@ -4458,9 +4506,10 @@ var file_velez_api_proto_goTypes = []any{
 	(*Port)(nil),                                      // 86: velez_api.Port
 	(RunnerProvider)(0),                               // 87: velez_api.RunnerProvider
 	(RunnerScope)(0),                                  // 88: velez_api.RunnerScope
-	(*timestamppb.Timestamp)(nil),                     // 89: google.protobuf.Timestamp
-	(*Connection)(nil),                                // 90: velez_api.Connection
-	(*SearchImageItem)(nil),                           // 91: velez_api.SearchImageItem
+	(*OnboardPreviewBlock)(nil),                       // 89: velez_api.OnboardPreviewBlock
+	(*timestamppb.Timestamp)(nil),                     // 90: google.protobuf.Timestamp
+	(*Connection)(nil),                                // 91: velez_api.Connection
+	(*SearchImageItem)(nil),                           // 92: velez_api.SearchImageItem
 }
 var file_velez_api_proto_depIdxs = []int32{
 	0,  // 0: velez_api.PreviewValue.origin:type_name -> velez_api.ValueOrigin
@@ -4496,65 +4545,67 @@ var file_velez_api_proto_depIdxs = []int32{
 	44, // 30: velez_api.PreviewRegisterContainer.Request.pg:type_name -> velez_api.RegisterContainer.Request.PgPattern
 	45, // 31: velez_api.PreviewRegisterContainer.Request.registry:type_name -> velez_api.RegisterContainer.Request.RegistryPattern
 	46, // 32: velez_api.PreviewRegisterContainer.Request.runner:type_name -> velez_api.RegisterContainer.Request.RunnerPattern
-	11, // 33: velez_api.PreviewRegisterContainer.Response.containers:type_name -> velez_api.ContainerPreview
-	89, // 34: velez_api.WatchContainerLogs.Response.timestamp:type_name -> google.protobuf.Timestamp
-	1,  // 35: velez_api.WatchContainerLogs.Response.stream:type_name -> velez_api.LogStream
-	60, // 36: velez_api.DropSmerd.Response.failed:type_name -> velez_api.DropSmerd.Response.Error
-	63, // 37: velez_api.GetHardware.Response.cpu:type_name -> velez_api.GetHardware.Response.Value
-	63, // 38: velez_api.GetHardware.Response.disk_mem:type_name -> velez_api.GetHardware.Response.Value
-	63, // 39: velez_api.GetHardware.Response.ram:type_name -> velez_api.GetHardware.Response.Value
-	82, // 40: velez_api.UpgradeSmerd.Request.liveness_probe:type_name -> velez_api.Probe
-	82, // 41: velez_api.UpgradeSmerd.Request.readiness_probe:type_name -> velez_api.Probe
-	90, // 42: velez_api.MakeConnections.Request.connections:type_name -> velez_api.Connection
-	90, // 43: velez_api.BreakConnections.Request.connections:type_name -> velez_api.Connection
-	91, // 44: velez_api.SearchImages.Response.images:type_name -> velez_api.SearchImageItem
-	25, // 45: velez_api.VelezAPI.Version:input_type -> velez_api.Version.Request
-	27, // 46: velez_api.VelezAPI.CreateSmerd:input_type -> velez_api.CreateSmerd.Request
-	30, // 47: velez_api.VelezAPI.ListSmerds:input_type -> velez_api.ListSmerds.Request
-	33, // 48: velez_api.VelezAPI.ListContainers:input_type -> velez_api.ListContainers.Request
-	39, // 49: velez_api.VelezAPI.RegisterContainer:input_type -> velez_api.RegisterContainer.Request
-	47, // 50: velez_api.VelezAPI.PreviewRegisterContainer:input_type -> velez_api.PreviewRegisterContainer.Request
-	49, // 51: velez_api.VelezAPI.GetContainer:input_type -> velez_api.GetContainer.Request
-	50, // 52: velez_api.VelezAPI.WatchContainerLogs:input_type -> velez_api.WatchContainerLogs.Request
-	35, // 53: velez_api.VelezAPI.ListContainerImageVersions:input_type -> velez_api.ListContainerImageVersions.Request
-	37, // 54: velez_api.VelezAPI.FinishOnboarding:input_type -> velez_api.FinishOnboarding.Request
-	52, // 55: velez_api.VelezAPI.StartContainer:input_type -> velez_api.StartContainer.Request
-	54, // 56: velez_api.VelezAPI.StopContainer:input_type -> velez_api.StopContainer.Request
-	56, // 57: velez_api.VelezAPI.RestartContainer:input_type -> velez_api.RestartContainer.Request
-	58, // 58: velez_api.VelezAPI.DropSmerd:input_type -> velez_api.DropSmerd.Request
-	61, // 59: velez_api.VelezAPI.GetHardware:input_type -> velez_api.GetHardware.Request
-	66, // 60: velez_api.VelezAPI.UpgradeSmerd:input_type -> velez_api.UpgradeSmerd.Request
-	64, // 61: velez_api.VelezAPI.AssembleConfig:input_type -> velez_api.AssembleConfig.Request
-	68, // 62: velez_api.VelezAPI.MakeConnections:input_type -> velez_api.MakeConnections.Request
-	70, // 63: velez_api.VelezAPI.BreakConnections:input_type -> velez_api.BreakConnections.Request
-	72, // 64: velez_api.VelezAPI.SearchImages:input_type -> velez_api.SearchImages.Request
-	74, // 65: velez_api.VelezAPI.SelfRedeploy:input_type -> velez_api.SelfRedeploy.Request
-	26, // 66: velez_api.VelezAPI.Version:output_type -> velez_api.Version.Response
-	83, // 67: velez_api.VelezAPI.CreateSmerd:output_type -> velez_api.Smerd
-	31, // 68: velez_api.VelezAPI.ListSmerds:output_type -> velez_api.ListSmerds.Response
-	34, // 69: velez_api.VelezAPI.ListContainers:output_type -> velez_api.ListContainers.Response
-	40, // 70: velez_api.VelezAPI.RegisterContainer:output_type -> velez_api.RegisterContainer.Response
-	48, // 71: velez_api.VelezAPI.PreviewRegisterContainer:output_type -> velez_api.PreviewRegisterContainer.Response
-	85, // 72: velez_api.VelezAPI.GetContainer:output_type -> velez_api.DockerContainer
-	51, // 73: velez_api.VelezAPI.WatchContainerLogs:output_type -> velez_api.WatchContainerLogs.Response
-	36, // 74: velez_api.VelezAPI.ListContainerImageVersions:output_type -> velez_api.ListContainerImageVersions.Response
-	38, // 75: velez_api.VelezAPI.FinishOnboarding:output_type -> velez_api.FinishOnboarding.Response
-	53, // 76: velez_api.VelezAPI.StartContainer:output_type -> velez_api.StartContainer.Response
-	55, // 77: velez_api.VelezAPI.StopContainer:output_type -> velez_api.StopContainer.Response
-	57, // 78: velez_api.VelezAPI.RestartContainer:output_type -> velez_api.RestartContainer.Response
-	59, // 79: velez_api.VelezAPI.DropSmerd:output_type -> velez_api.DropSmerd.Response
-	62, // 80: velez_api.VelezAPI.GetHardware:output_type -> velez_api.GetHardware.Response
-	67, // 81: velez_api.VelezAPI.UpgradeSmerd:output_type -> velez_api.UpgradeSmerd.Response
-	65, // 82: velez_api.VelezAPI.AssembleConfig:output_type -> velez_api.AssembleConfig.Response
-	69, // 83: velez_api.VelezAPI.MakeConnections:output_type -> velez_api.MakeConnections.Response
-	71, // 84: velez_api.VelezAPI.BreakConnections:output_type -> velez_api.BreakConnections.Response
-	73, // 85: velez_api.VelezAPI.SearchImages:output_type -> velez_api.SearchImages.Response
-	75, // 86: velez_api.VelezAPI.SelfRedeploy:output_type -> velez_api.SelfRedeploy.Response
-	66, // [66:87] is the sub-list for method output_type
-	45, // [45:66] is the sub-list for method input_type
-	45, // [45:45] is the sub-list for extension type_name
-	45, // [45:45] is the sub-list for extension extendee
-	0,  // [0:45] is the sub-list for field type_name
+	39, // 33: velez_api.PreviewRegisterContainer.Request.register_request:type_name -> velez_api.RegisterContainer.Request
+	11, // 34: velez_api.PreviewRegisterContainer.Response.containers:type_name -> velez_api.ContainerPreview
+	89, // 35: velez_api.PreviewRegisterContainer.Response.blocks:type_name -> velez_api.OnboardPreviewBlock
+	90, // 36: velez_api.WatchContainerLogs.Response.timestamp:type_name -> google.protobuf.Timestamp
+	1,  // 37: velez_api.WatchContainerLogs.Response.stream:type_name -> velez_api.LogStream
+	60, // 38: velez_api.DropSmerd.Response.failed:type_name -> velez_api.DropSmerd.Response.Error
+	63, // 39: velez_api.GetHardware.Response.cpu:type_name -> velez_api.GetHardware.Response.Value
+	63, // 40: velez_api.GetHardware.Response.disk_mem:type_name -> velez_api.GetHardware.Response.Value
+	63, // 41: velez_api.GetHardware.Response.ram:type_name -> velez_api.GetHardware.Response.Value
+	82, // 42: velez_api.UpgradeSmerd.Request.liveness_probe:type_name -> velez_api.Probe
+	82, // 43: velez_api.UpgradeSmerd.Request.readiness_probe:type_name -> velez_api.Probe
+	91, // 44: velez_api.MakeConnections.Request.connections:type_name -> velez_api.Connection
+	91, // 45: velez_api.BreakConnections.Request.connections:type_name -> velez_api.Connection
+	92, // 46: velez_api.SearchImages.Response.images:type_name -> velez_api.SearchImageItem
+	25, // 47: velez_api.VelezAPI.Version:input_type -> velez_api.Version.Request
+	27, // 48: velez_api.VelezAPI.CreateSmerd:input_type -> velez_api.CreateSmerd.Request
+	30, // 49: velez_api.VelezAPI.ListSmerds:input_type -> velez_api.ListSmerds.Request
+	33, // 50: velez_api.VelezAPI.ListContainers:input_type -> velez_api.ListContainers.Request
+	39, // 51: velez_api.VelezAPI.RegisterContainer:input_type -> velez_api.RegisterContainer.Request
+	47, // 52: velez_api.VelezAPI.PreviewRegisterContainer:input_type -> velez_api.PreviewRegisterContainer.Request
+	49, // 53: velez_api.VelezAPI.GetContainer:input_type -> velez_api.GetContainer.Request
+	50, // 54: velez_api.VelezAPI.WatchContainerLogs:input_type -> velez_api.WatchContainerLogs.Request
+	35, // 55: velez_api.VelezAPI.ListContainerImageVersions:input_type -> velez_api.ListContainerImageVersions.Request
+	37, // 56: velez_api.VelezAPI.FinishOnboarding:input_type -> velez_api.FinishOnboarding.Request
+	52, // 57: velez_api.VelezAPI.StartContainer:input_type -> velez_api.StartContainer.Request
+	54, // 58: velez_api.VelezAPI.StopContainer:input_type -> velez_api.StopContainer.Request
+	56, // 59: velez_api.VelezAPI.RestartContainer:input_type -> velez_api.RestartContainer.Request
+	58, // 60: velez_api.VelezAPI.DropSmerd:input_type -> velez_api.DropSmerd.Request
+	61, // 61: velez_api.VelezAPI.GetHardware:input_type -> velez_api.GetHardware.Request
+	66, // 62: velez_api.VelezAPI.UpgradeSmerd:input_type -> velez_api.UpgradeSmerd.Request
+	64, // 63: velez_api.VelezAPI.AssembleConfig:input_type -> velez_api.AssembleConfig.Request
+	68, // 64: velez_api.VelezAPI.MakeConnections:input_type -> velez_api.MakeConnections.Request
+	70, // 65: velez_api.VelezAPI.BreakConnections:input_type -> velez_api.BreakConnections.Request
+	72, // 66: velez_api.VelezAPI.SearchImages:input_type -> velez_api.SearchImages.Request
+	74, // 67: velez_api.VelezAPI.SelfRedeploy:input_type -> velez_api.SelfRedeploy.Request
+	26, // 68: velez_api.VelezAPI.Version:output_type -> velez_api.Version.Response
+	83, // 69: velez_api.VelezAPI.CreateSmerd:output_type -> velez_api.Smerd
+	31, // 70: velez_api.VelezAPI.ListSmerds:output_type -> velez_api.ListSmerds.Response
+	34, // 71: velez_api.VelezAPI.ListContainers:output_type -> velez_api.ListContainers.Response
+	40, // 72: velez_api.VelezAPI.RegisterContainer:output_type -> velez_api.RegisterContainer.Response
+	48, // 73: velez_api.VelezAPI.PreviewRegisterContainer:output_type -> velez_api.PreviewRegisterContainer.Response
+	85, // 74: velez_api.VelezAPI.GetContainer:output_type -> velez_api.DockerContainer
+	51, // 75: velez_api.VelezAPI.WatchContainerLogs:output_type -> velez_api.WatchContainerLogs.Response
+	36, // 76: velez_api.VelezAPI.ListContainerImageVersions:output_type -> velez_api.ListContainerImageVersions.Response
+	38, // 77: velez_api.VelezAPI.FinishOnboarding:output_type -> velez_api.FinishOnboarding.Response
+	53, // 78: velez_api.VelezAPI.StartContainer:output_type -> velez_api.StartContainer.Response
+	55, // 79: velez_api.VelezAPI.StopContainer:output_type -> velez_api.StopContainer.Response
+	57, // 80: velez_api.VelezAPI.RestartContainer:output_type -> velez_api.RestartContainer.Response
+	59, // 81: velez_api.VelezAPI.DropSmerd:output_type -> velez_api.DropSmerd.Response
+	62, // 82: velez_api.VelezAPI.GetHardware:output_type -> velez_api.GetHardware.Response
+	67, // 83: velez_api.VelezAPI.UpgradeSmerd:output_type -> velez_api.UpgradeSmerd.Response
+	65, // 84: velez_api.VelezAPI.AssembleConfig:output_type -> velez_api.AssembleConfig.Response
+	69, // 85: velez_api.VelezAPI.MakeConnections:output_type -> velez_api.MakeConnections.Response
+	71, // 86: velez_api.VelezAPI.BreakConnections:output_type -> velez_api.BreakConnections.Response
+	73, // 87: velez_api.VelezAPI.SearchImages:output_type -> velez_api.SearchImages.Response
+	75, // 88: velez_api.VelezAPI.SelfRedeploy:output_type -> velez_api.SelfRedeploy.Response
+	68, // [68:89] is the sub-list for method output_type
+	47, // [47:68] is the sub-list for method input_type
+	47, // [47:47] is the sub-list for extension type_name
+	47, // [47:47] is the sub-list for extension extendee
+	0,  // [0:47] is the sub-list for field type_name
 }
 
 func init() { file_velez_api_proto_init() }
@@ -4564,6 +4615,7 @@ func file_velez_api_proto_init() {
 	}
 	file_runners_api_proto_init()
 	file_velez_common_proto_init()
+	file_webserver_api_proto_init()
 	file_velez_api_proto_msgTypes[25].OneofWrappers = []any{}
 	file_velez_api_proto_msgTypes[28].OneofWrappers = []any{}
 	file_velez_api_proto_msgTypes[31].OneofWrappers = []any{}

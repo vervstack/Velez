@@ -8,6 +8,7 @@ import "google/protobuf/timestamp.proto";
 import "npm.proto";
 import "runners_api.proto";
 import "velez_common.proto";
+import "webserver_api.proto";
 
 option go_package = "go.vervstack.ru/velez/pkg/velez_api;velez_api";
 option (npm_package) = "@vervstack/velez";
@@ -318,6 +319,8 @@ message RegisterContainer {
     // single-node: the new container is stamped with label velez.elevated_access=allowed (no whitelist needed, later
     // upgrades honour it). cluster: the image repository is added to the whitelist store before the recreate.
     bool is_elevated_access_allowed = 14;
+    // Opaque proof binding registration to a preview. Optional for older clients.
+    string preview_token = 16;
 
     message BindMountLink {
       string source = 1; // host path of the bind mount being linked
@@ -384,9 +387,13 @@ message PreviewRegisterContainer {
       RegisterContainer.Request.RegistryPattern registry = 8;
       RegisterContainer.Request.RunnerPattern runner = 9;
     }
+    RegisterContainer.Request register_request = 10;
   }
   message Response {
     repeated ContainerPreview containers = 1;
+    repeated OnboardPreviewBlock blocks = 2;
+    string target_yaml = 3;
+    string preview_token = 4;
   }
 }
 

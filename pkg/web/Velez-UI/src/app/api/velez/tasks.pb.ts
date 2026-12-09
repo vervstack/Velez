@@ -200,6 +200,10 @@ export type RegisterContainerTaskPayload = {
   isElevatedAccessAllowed?: boolean;
   s3InstanceName?: string;
   garagePendingSecretOwner?: string;
+  onboardPreviewSecretOwner?: string;
+  isOnboardOptionsRecorded?: boolean;
+  isOnboardCluster?: boolean;
+  isOnboardKeepingPorts?: boolean;
 };
 
 export type CreateRegistryInstanceTaskPayload = {

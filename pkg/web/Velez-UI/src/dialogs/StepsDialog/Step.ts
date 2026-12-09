@@ -9,6 +9,8 @@ export interface Step<TContext> {
     name: string;
     label?: string;
     nextLabel?: string;
+    nextLabelFor?(context: TContext): string;
+    nextTooltipFor?(context: TContext): string | undefined;
     isNextHidden?: boolean;
     isBusy?(context: TContext): boolean;
     component: ComponentType<StepScreenProps<TContext>>;

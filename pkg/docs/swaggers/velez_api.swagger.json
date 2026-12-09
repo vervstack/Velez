@@ -1630,6 +1630,44 @@
         }
       }
     },
+    "velez_apiOnboardPreviewBlock": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/velez_apiOnboardPreviewStatus"
+        },
+        "fieldPath": {
+          "type": "string"
+        },
+        "targetSummary": {
+          "type": "string"
+        },
+        "containerJsonPath": {
+          "type": "string",
+          "description": "Path into the docker inspect JSON this block was derived from, e.g.\nConfig.Image, HostConfig.PortBindings.\"80/tcp\", Config.Env,\nConfig.Labels.\"com.docker.compose.project\", Mounts,\nHostConfig.RestartPolicy.Name, HostConfig.Resources. Empty when the\nblock has no single source line (e.g. network sidecars)."
+        }
+      }
+    },
+    "velez_apiOnboardPreviewStatus": {
+      "type": "string",
+      "enum": [
+        "ONBOARD_PREVIEW_STATUS_UNSPECIFIED",
+        "ONBOARD_PREVIEW_STATUS_MAPPED",
+        "ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE",
+        "ONBOARD_PREVIEW_STATUS_UNSUPPORTED",
+        "ONBOARD_PREVIEW_STATUS_EPHEMERAL"
+      ],
+      "default": "ONBOARD_PREVIEW_STATUS_UNSPECIFIED"
+    },
     "velez_apiPort": {
       "type": "object",
       "properties": {
@@ -1678,6 +1716,9 @@
         },
         "runner": {
           "$ref": "#/definitions/RequestRunnerPattern"
+        },
+        "registerRequest": {
+          "$ref": "#/definitions/velez_apiRegisterContainerRequest"
         }
       }
     },
@@ -1690,6 +1731,19 @@
             "type": "object",
             "$ref": "#/definitions/velez_apiContainerPreview"
           }
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiOnboardPreviewBlock"
+          }
+        },
+        "targetYaml": {
+          "type": "string"
+        },
+        "previewToken": {
+          "type": "string"
         }
       }
     },
@@ -1811,6 +1865,10 @@
         "isElevatedAccessAllowed": {
           "type": "boolean",
           "description": "single-node: the new container is stamped with label velez.elevated_access=allowed (no whitelist needed, later\nupgrades honour it). cluster: the image repository is added to the whitelist store before the recreate."
+        },
+        "previewToken": {
+          "type": "string",
+          "description": "Opaque proof binding registration to a preview. Optional for older clients."
         }
       }
     },

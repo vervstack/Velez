@@ -17,3 +17,7 @@ func isSecretName(name string) bool {
 
 	return false
 }
+
+func IsSecretName(name string) bool {
+	return isSecretName(name)
+}

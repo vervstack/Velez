@@ -422,6 +422,10 @@ message RegisterContainerTaskPayload {
   bool is_elevated_access_allowed = 32;
   string s3_instance_name = 33;
   string garage_pending_secret_owner = 34;
+  string onboard_preview_secret_owner = 36;
+  bool is_onboard_options_recorded = 37;
+  bool is_onboard_cluster = 38;
+  bool is_onboard_keeping_ports = 39;
 }
 
 // CreateRegistryInstanceTaskPayload is the task context for the

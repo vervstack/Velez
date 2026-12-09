@@ -10,8 +10,12 @@ import (
 )
 
 type Querier interface {
+	DeleteVervonomiconIfMatches(ctx context.Context, arg DeleteVervonomiconIfMatchesParams) (int64, error)
 	GetVervonomicon(ctx context.Context, serviceName string) (json.RawMessage, error)
+	InsertVervonomiconIfAbsent(ctx context.Context, arg InsertVervonomiconIfAbsentParams) (int64, error)
 	PutVervonomicon(ctx context.Context, arg PutVervonomiconParams) error
+	UpdateVervonomiconIfMatches(ctx context.Context, arg UpdateVervonomiconIfMatchesParams) (int64, error)
+	VervonomiconExists(ctx context.Context, serviceName string) (bool, error)
 }
 
 var _ Querier = (*Queries)(nil)

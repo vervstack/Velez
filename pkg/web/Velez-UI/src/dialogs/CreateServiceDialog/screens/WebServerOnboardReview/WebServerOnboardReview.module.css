@@ -89,7 +89,7 @@
 }
 
 .UnsupportedLine {
-    border-color: var(--red);
+    border: 0.0625rem solid var(--red);
 }
 
 .Highlighted {

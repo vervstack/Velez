@@ -10,6 +10,23 @@ import (
 	"encoding/json"
 )
 
+const deleteVervonomiconIfMatches = `-- name: DeleteVervonomiconIfMatches :execrows
+DELETE FROM velez.vervonomicons WHERE service_name = $1 AND files = $2
+`
+
+type DeleteVervonomiconIfMatchesParams struct {
+	ServiceName string
+	Files       json.RawMessage
+}
+
+func (q *Queries) DeleteVervonomiconIfMatches(ctx context.Context, arg DeleteVervonomiconIfMatchesParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, deleteVervonomiconIfMatches, arg.ServiceName, arg.Files)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
 const getVervonomicon = `-- name: GetVervonomicon :one
 SELECT files FROM velez.vervonomicons WHERE service_name = $1
 `
@@ -19,6 +36,24 @@ func (q *Queries) GetVervonomicon(ctx context.Context, serviceName string) (json
 	var files json.RawMessage
 	err := row.Scan(&files)
 	return files, err
+}
+
+const insertVervonomiconIfAbsent = `-- name: InsertVervonomiconIfAbsent :execrows
+INSERT INTO velez.vervonomicons (service_name, files)
+VALUES ($1, $2) ON CONFLICT (service_name) DO NOTHING
+`
+
+type InsertVervonomiconIfAbsentParams struct {
+	ServiceName string
+	Files       json.RawMessage
+}
+
+func (q *Queries) InsertVervonomiconIfAbsent(ctx context.Context, arg InsertVervonomiconIfAbsentParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, insertVervonomiconIfAbsent, arg.ServiceName, arg.Files)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
 }
 
 const putVervonomicon = `-- name: PutVervonomicon :exec
@@ -35,4 +70,34 @@ type PutVervonomiconParams struct {
 func (q *Queries) PutVervonomicon(ctx context.Context, arg PutVervonomiconParams) error {
 	_, err := q.db.ExecContext(ctx, putVervonomicon, arg.ServiceName, arg.Files)
 	return err
+}
+
+const updateVervonomiconIfMatches = `-- name: UpdateVervonomiconIfMatches :execrows
+UPDATE velez.vervonomicons SET files = $2
+WHERE service_name = $1 AND files = $3
+`
+
+type UpdateVervonomiconIfMatchesParams struct {
+	ServiceName string
+	Files       json.RawMessage
+	Files_2     json.RawMessage
+}
+
+func (q *Queries) UpdateVervonomiconIfMatches(ctx context.Context, arg UpdateVervonomiconIfMatchesParams) (int64, error) {
+	result, err := q.db.ExecContext(ctx, updateVervonomiconIfMatches, arg.ServiceName, arg.Files, arg.Files_2)
+	if err != nil {
+		return 0, err
+	}
+	return result.RowsAffected()
+}
+
+const vervonomiconExists = `-- name: VervonomiconExists :one
+SELECT EXISTS(SELECT 1 FROM velez.vervonomicons WHERE service_name = $1)
+`
+
+func (q *Queries) VervonomiconExists(ctx context.Context, serviceName string) (bool, error) {
+	row := q.db.QueryRowContext(ctx, vervonomiconExists, serviceName)
+	var exists bool
+	err := row.Scan(&exists)
+	return exists, err
 }

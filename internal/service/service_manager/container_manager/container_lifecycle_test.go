@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 
+	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
@@ -53,6 +54,16 @@ func TestContainerLifecycle(t *testing.T) {
 	})
 
 	svc := &ContainerServiceImpl{runtimes: resolver}
+
+	preview := &velez_api.PreviewRegisterContainer_Request{
+		ContainerId: created.ID, Environment: testStageEnvironment, ServiceName: "service",
+		RegisterRequest: &velez_api.RegisterContainer_Request{
+			ContainerId: created.ID, Environment: testStageEnvironment, ServiceName: "different",
+		},
+	}
+
+	_, err = svc.PreviewRegisterContainer(ctx, preview)
+	require.ErrorIs(t, err, user_errors.ErrPreviewRequestMismatch)
 
 	err = svc.StartContainer(ctx, created.ID, "PROD")
 	require.ErrorIs(t, err, user_errors.ErrNoSuchContainer)

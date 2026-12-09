@@ -3,10 +3,75 @@ package local_storage
 import (
 	"context"
 	"path/filepath"
+	"sync"
+	"sync/atomic"
 	"testing"
 
 	"github.com/stretchr/testify/require"
 )
+
+func TestVervonomiconCompareAndSet(t *testing.T) {
+	t.Parallel()
+
+	path := filepath.Join(t.TempDir(), "state.json")
+	store := newVervonomiconStorage(path)
+	other := newVervonomiconStorage(path)
+	ctx := t.Context()
+	original := map[string][]byte{"index": []byte("original")}
+	updated := map[string][]byte{"index": []byte("updated")}
+	changed, err := store.CompareAndSet(ctx, "service", nil, original)
+	require.NoError(t, err)
+	require.True(t, changed)
+
+	changed, err = store.CompareAndSet(ctx, "service", nil, updated)
+	require.NoError(t, err)
+	require.False(t, changed)
+
+	var (
+		successes atomic.Int32
+		group     sync.WaitGroup
+	)
+
+	for _, candidate := range []*vervonomiconStorage{store, other} {
+		group.Add(1)
+
+		go func() {
+			defer group.Done()
+
+			success, compareErr := candidate.CompareAndSet(ctx, "service", original, updated)
+			if compareErr != nil {
+				t.Errorf("compare and set: %v", compareErr)
+			}
+
+			if success {
+				successes.Add(1)
+			}
+		}()
+	}
+
+	group.Wait()
+	require.EqualValues(t, 1, successes.Load())
+
+	got, err := store.Get(ctx, "service")
+	require.NoError(t, err)
+	require.Equal(t, updated, got)
+
+	changed, err = store.CompareAndSet(ctx, "service", original, nil)
+	require.NoError(t, err)
+	require.False(t, changed)
+
+	changed, err = store.CompareAndSet(ctx, "service", updated, nil)
+	require.NoError(t, err)
+	require.True(t, changed)
+
+	changed, err = store.CompareAndSet(ctx, "service", nil, nil)
+	require.NoError(t, err)
+	require.True(t, changed)
+
+	changed, err = store.CompareAndSet(ctx, "service", nil, original)
+	require.NoError(t, err)
+	require.True(t, changed)
+}
 
 const (
 	testVervonomiconIndex = "vervonomicon.yaml"

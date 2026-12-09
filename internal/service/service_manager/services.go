@@ -99,6 +99,8 @@ func New(
 	storageContainer := storage.NewStorageContainer(
 		local_storage.New(nodeClients.Docker(), nodeClients.LocalStateManager(), cfg),
 	)
+	cm.SetVervonomiconStorage(storageContainer)
+
 	autoUpdateService := autoupdate.New(
 		ctx, nodeClients.Docker().Client(), jobsEngine, autoUpdateWorker, storageContainer, runtimeResolver)
 	defaults := domain.Settings{

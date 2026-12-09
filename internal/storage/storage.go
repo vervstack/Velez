@@ -62,6 +62,7 @@ type Transactor interface {
 type VervonomiconStorage interface {
 	Get(ctx context.Context, serviceName string) (map[string][]byte, error)
 	Put(ctx context.Context, serviceName string, files map[string][]byte) error
+	CompareAndSet(ctx context.Context, serviceName string, expected, replacement map[string][]byte) (bool, error)
 }
 
 type ServicesStorage interface {

@@ -47,10 +47,8 @@ func (impl *Impl) UpgradeSmerd(ctx context.Context,
 
 	var taskContext jobs.TaskContext = initialContext
 
-	isForced := req.GetStopOldFirst() || req.GetLivenessProbe() != nil || req.GetReadinessProbe() != nil
-
 	syncPayload, err := jobs.PrepareVervonomiconSync(
-		ctx, impl.storage, impl.runtimes, initialContext, isForced, true)
+		ctx, impl.storage, impl.runtimes, initialContext, true, true)
 	if err != nil {
 		return nil, rerrors.Wrap(err)
 	}

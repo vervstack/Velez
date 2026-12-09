@@ -2,7 +2,7 @@ import {afterEach, describe, expect, it, vi} from "vitest"
 
 import {OpenWizardDialog} from "@/dialogs/StepsDialog/openWizardDialog.tsx"
 import {openOnboardDialog} from "@/dialogs/CreateServiceDialog/openOnboardDialog.tsx"
-import {initialOnboardContext} from "@/dialogs/CreateServiceDialog/processes/onboardContext.ts"
+import {hasOnboardRisks, initialOnboardContext, isDiffReady} from "@/dialogs/CreateServiceDialog/processes/onboardContext.ts"
 
 vi.mock("@/dialogs/StepsDialog/openWizardDialog.tsx", () => ({OpenWizardDialog: vi.fn()}))
 
@@ -40,8 +40,8 @@ describe("openOnboardDialog", () => {
     it("lists the containers, type and review steps and names the container in the header", () => {
         openOnboardDialog(app)
 
-        expect(openedProps().steps.map((step) => step.label)).toEqual(["Containers", "Type", "Review"])
-        expect(openedProps().steps[2].nextLabel).toBe("Onboard")
+        expect(openedProps().steps.map((step) => step.label)).toEqual(["Containers", "Type", "Review", "Vervonomicon"])
+        expect(openedProps().steps[3].nextLabelFor!(initialOnboardContext(app, []))).toBe("Onboard")
         expect(openedProps().header).toEqual({icon: "⇪", eyebrow: "Onboard container", eyebrowDetail: "app"})
     })
 
@@ -62,5 +62,26 @@ describe("openOnboardDialog", () => {
         expect(shouldConfirm(context)).toBe(true)
         expect(shouldConfirm({...context, form: {request: {}, isRecreating: false, hasPublishedPorts: false}}))
             .toBe(false)
+    })
+})
+
+describe("onboarding diff state", () => {
+    it("allows onboarding only after preview matches the current request", () => {
+        const context = initialOnboardContext(app, [])
+        const request = {generic: {}}
+        const ready = {...context, form: {request, isRecreating: false, hasPublishedPorts: false},
+            preview: [], previewRequest: request, previewToken: "token"}
+        expect(isDiffReady(ready)).toBe(true)
+        expect(isDiffReady({...ready, form: {...ready.form, request: {generic: {}}}})).toBe(false)
+        expect(isDiffReady({...ready, previewError: "error"})).toBe(false)
+    })
+
+    it("counts unsupported blocks as risks, but not lossy or ephemeral blocks", () => {
+        const context = initialOnboardContext(app, [])
+        expect(hasOnboardRisks({...context, preview: [
+            {status: "ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE"},
+            {status: "ONBOARD_PREVIEW_STATUS_EPHEMERAL"},
+        ]})).toBe(false)
+        expect(hasOnboardRisks({...context, preview: [{status: "ONBOARD_PREVIEW_STATUS_UNSUPPORTED"}]})).toBe(true)
     })
 })

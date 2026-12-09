@@ -140,15 +140,17 @@ function computeYamlPaths(lines: string[]): string[][] {
         }
 
         const indent = line.length - line.trimStart().length
+        const isListItem = line.trimStart().startsWith("- ")
+        const keyIndent = indent + (isListItem ? 2 : 0)
         const content = line.trimStart().replace(/^- /, "")
 
-        while (stack.length > 0 && stack[stack.length - 1].indent >= indent) {
+        while (stack.length > 0 && stack[stack.length - 1].indent >= keyIndent) {
             stack.pop()
         }
 
         const match = content.match(/^([^:]+?):/)
         if (match) {
-            stack.push({indent, key: match[1].trim().replace(/"/g, "")})
+            stack.push({indent: keyIndent, key: match[1].trim().replace(/"/g, "")})
         }
 
         paths.push(stack.map((item) => item.key))
@@ -289,6 +291,7 @@ export default function WebServerOnboardReview({blocks, targetYaml}: Props) {
             if (candidates.length === 0) return
 
             const preferred = candidates.find(({lineIndex, suffix}) => {
+                if (usedLines.has(lineIndex)) return false
                 const line = yamlLines[lineIndex]
                 const valueMatch = line.match(/:\s*"?([^"\s][^"]*?)"?\s*$/)
                 const value = valueMatch ? valueMatch[1].trim() : ""
@@ -300,12 +303,23 @@ export default function WebServerOnboardReview({blocks, targetYaml}: Props) {
                 if (block.kind === "ports") {
                     // summary: "8080 -> 80/tcp"; the YAML line is "- port: 80".
                     const containerPort = (block.summary ?? "").split("->")[1]?.trim().split("/")[0]
-                    return suffix === "port" && value === containerPort
+                    if ((suffix !== "port" && suffix !== "container") || value !== containerPort) return false
+                    const protocol = (block.summary ?? "").split("/")[1]?.trim()
+                    if (suffix === "port" || !protocol) return true
+                    for (let nextIndex = lineIndex + 1; nextIndex < yamlLines.length; nextIndex++) {
+                        const next = yamlLines[nextIndex].trim()
+                        if (next.startsWith("- ")) break
+                        if (next.startsWith("proto:")) return next.slice("proto:".length).trim() === protocol
+                    }
+                    return false
                 }
                 if (block.kind === "volumes") {
                     // summary: "<name>:<path>"; the YAML line is "- name: <name>".
-                    const name = (block.summary ?? "").split(":")[0]
+                    const name = (block.targetSummary ?? block.summary ?? "").split(":")[0]
                     return suffix === "name" && value === name
+                }
+                if (block.kind === "networks") {
+                    return suffix === "name" && value === (block.summary ?? "")
                 }
                 if (block.kind === "labels") {
                     const key = (block.summary ?? "").split("=")[0]
@@ -315,7 +329,9 @@ export default function WebServerOnboardReview({blocks, targetYaml}: Props) {
                 return suffix === ""
             })
 
-            const lineIndex = preferred?.lineIndex ?? candidates.find((c) => !usedLines.has(c.lineIndex))?.lineIndex
+            const isRepeated = ["env", "ports", "volumes", "networks", "labels"].includes(block.kind ?? "")
+            const lineIndex = preferred?.lineIndex ?? (isRepeated
+                ? undefined : candidates.find((candidate) => !usedLines.has(candidate.lineIndex))?.lineIndex)
             if (lineIndex == null) return
 
             anchors.set(index, lineIndex)
@@ -434,12 +450,13 @@ export default function WebServerOnboardReview({blocks, targetYaml}: Props) {
                         {jsonLines.map(renderJsonLine)}
                     </div>
                     {unmappedBlocks.length > 0 && (
-                        <details className={cls.EverythingElse}>
+                        <details className={cls.EverythingElse} open={unmappedBlocks.some((block) => block.status === unsupported)}>
                             <summary className={cls.EverythingElseSummary}>Everything else</summary>
                             <div className={cls.EverythingElseBody}>
                                 <div className={cls.EverythingElseInner}>
                                     {unmappedBlocks.map((block, index) => (
-                                        <div key={index} className={cls.PlainLine}>
+                                        <div key={index} className={`${cls.PlainLine} ${block.status === unsupported ? cls.UnsupportedLine : ""}`}
+                                            title={block.status === unsupported ? "onboarding not supported" : undefined}>
                                             <strong>{block.title}</strong>
                                             <span>{block.summary}</span>
                                         </div>

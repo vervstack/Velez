@@ -30,6 +30,17 @@ var (
 		codes.FailedPrecondition,
 	)
 
+	ErrOnboardPreviewStale = rerrors.New(
+		"onboarding preview changed; review it again", codes.FailedPrecondition,
+	)
+	ErrOnboardOptionsMissing = rerrors.New(
+		"onboarding task predates descriptor options; onboard the container again", codes.FailedPrecondition,
+	)
+
+	ErrPreviewRequestMismatch = rerrors.New(
+		"preview request does not match the registration request", codes.InvalidArgument,
+	)
+
 	// ErrPreviewRoleNotInGroup is returned by PreviewRegisterContainer when the
 	// requested root or service container is not part of the onboarded group.
 	ErrPreviewRoleNotInGroup = rerrors.New(

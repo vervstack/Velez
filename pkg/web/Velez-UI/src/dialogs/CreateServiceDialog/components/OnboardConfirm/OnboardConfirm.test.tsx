@@ -1,44 +1,65 @@
-import {afterEach, describe, expect, it, vi} from "vitest"
 import {fireEvent, render, screen} from "@testing-library/react"
+import {describe, expect, it, vi} from "vitest"
 
-import {IsStatefullModeEnabled} from "@/processes/queries/control_plane.ts"
 import OnboardConfirm from "@/dialogs/CreateServiceDialog/components/OnboardConfirm/OnboardConfirm.tsx"
-import {initialOnboardContext, OnboardContext} from "@/dialogs/CreateServiceDialog/processes/onboardContext.ts"
+import {initialOnboardContext, type OnboardContext} from "@/dialogs/CreateServiceDialog/processes/onboardContext.ts"
 
-vi.mock("@/processes/queries/control_plane.ts", () => ({IsStatefullModeEnabled: vi.fn()}))
+vi.mock("@vervstack/chures", () => ({
+    ConfirmDialog: ({onConfirm, onClose}: {onConfirm(): void, onClose(): void}) => (
+        <><button onClick={onConfirm}>Accept risks and onboard</button><button onClick={onClose}>Cancel risks</button></>
+    ),
+}))
+vi.mock("@/dialogs/CreateServiceDialog/components/RestartConfirm/RestartConfirm.tsx", () => ({
+    default: ({onConfirm, onCancel}: {onConfirm(): void, onCancel(): void}) => (
+        <><button onClick={onConfirm}>Confirm restart</button><button onClick={onCancel}>Cancel restart</button></>
+    ),
+}))
+vi.mock("@/dialogs/CreateServiceDialog/components/RootSwitchConfirm/RootSwitchConfirm.tsx", () => ({
+    default: ({onConfirm}: {onConfirm(): void}) => <button onClick={onConfirm}>Confirm root switch</button>,
+}))
 
-const app = {id: "app", name: "app"}
-const vpn = {id: "vpn", name: "vpn", networkOwnerContainerId: "app"}
-
-function renderConfirm(context: OnboardContext) {
-    vi.mocked(IsStatefullModeEnabled).mockReturnValue(false)
-    const onConfirm = vi.fn()
-    const onCancel = vi.fn()
-    render(<OnboardConfirm context={context} onConfirm={onConfirm} onCancel={onCancel}/>)
-    return {onConfirm, onCancel}
+function context(isRecreating: boolean): OnboardContext {
+    return {
+        ...initialOnboardContext({id: "c1", name: "app"}, []),
+        form: {request: {generic: {}}, isRecreating, hasPublishedPorts: false},
+        preview: [{status: "ONBOARD_PREVIEW_STATUS_UNSUPPORTED"}],
+    }
 }
 
-afterEach(() => {
-    vi.clearAllMocks()
-})
-
 describe("OnboardConfirm", () => {
-    it("asks to restart the container when the network root is unchanged", () => {
-        const {onConfirm} = renderConfirm(initialOnboardContext(app, [vpn]))
-
-        expect(screen.getByText("Restart container?")).toBeInTheDocument()
-        fireEvent.click(screen.getByRole("button", {name: "Onboard and restart"}))
-
-        expect(onConfirm).toHaveBeenCalledTimes(1)
+    it("asks for risks before restart and proceeds only after both confirmations", () => {
+        const onConfirm = vi.fn()
+        render(<OnboardConfirm context={context(true)} onConfirm={onConfirm} onCancel={vi.fn()}/>)
+        fireEvent.click(screen.getByText("Accept risks and onboard"))
+        expect(onConfirm).not.toHaveBeenCalled()
+        fireEvent.click(screen.getByText("Confirm restart"))
+        expect(onConfirm).toHaveBeenCalledOnce()
     })
 
-    it("asks to switch the network root when another container becomes the root", () => {
-        const context = {...initialOnboardContext(app, [vpn]), roles: {rootId: "vpn"}}
-        const {onCancel} = renderConfirm(context)
+    it("accepts risks without another prompt when no recreation is required", () => {
+        const onConfirm = vi.fn()
+        render(<OnboardConfirm context={context(false)} onConfirm={onConfirm} onCancel={vi.fn()}/>)
+        fireEvent.click(screen.getByText("Accept risks and onboard"))
+        expect(onConfirm).toHaveBeenCalledOnce()
+    })
 
-        expect(screen.getByText("Make network root?")).toBeInTheDocument()
-        fireEvent.click(screen.getByRole("button", {name: "Cancel"}))
+    it("asks for risks before confirming a root switch", () => {
+        const onConfirm = vi.fn()
+        const state = context(true)
+        state.roles.rootId = "other"
+        render(<OnboardConfirm context={state} onConfirm={onConfirm} onCancel={vi.fn()}/>)
+        fireEvent.click(screen.getByText("Accept risks and onboard"))
+        expect(onConfirm).not.toHaveBeenCalled()
+        fireEvent.click(screen.getByText("Confirm root switch"))
+        expect(onConfirm).toHaveBeenCalledOnce()
+    })
 
-        expect(onCancel).toHaveBeenCalledTimes(1)
+    it("cancels without onboarding", () => {
+        const onConfirm = vi.fn()
+        const onCancel = vi.fn()
+        render(<OnboardConfirm context={context(true)} onConfirm={onConfirm} onCancel={onCancel}/>)
+        fireEvent.click(screen.getByText("Cancel risks"))
+        expect(onConfirm).not.toHaveBeenCalled()
+        expect(onCancel).toHaveBeenCalledOnce()
     })
 })

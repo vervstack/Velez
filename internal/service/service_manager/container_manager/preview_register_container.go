@@ -17,6 +17,14 @@ func (c *ContainerServiceImpl) PreviewRegisterContainer(
 	ctx context.Context,
 	req *velez_api.PreviewRegisterContainer_Request,
 ) (*velez_api.PreviewRegisterContainer_Response, error) {
+	register := req.GetRegisterRequest()
+	if register != nil && (req.GetContainerId() != register.GetContainerId() ||
+		req.GetEnvironment() != register.GetEnvironment() || req.GetServiceName() != register.GetServiceName() ||
+		req.GetRootContainerId() != register.GetRootContainerId() ||
+		req.GetServiceContainerId() != register.GetServiceContainerId()) {
+		return nil, rerrors.Wrap(user_errors.ErrPreviewRequestMismatch)
+	}
+
 	runtime, err := c.runtimes.Runtime(ctx, req.GetEnvironment())
 	if err != nil {
 		return nil, rerrors.Wrap(err, "error resolving environment")
@@ -80,6 +88,12 @@ func (c *ContainerServiceImpl) PreviewRegisterContainer(
 	}
 
 	resp := &velez_api.PreviewRegisterContainer_Response{Containers: previews}
+	if req.GetRegisterRequest() != nil {
+		err = c.addVervonomiconPreview(ctx, resp, req.GetRegisterRequest(), members, serviceId, requested.ID)
+		if err != nil {
+			return nil, rerrors.Wrap(err)
+		}
+	}
 
 	return resp, nil
 }

@@ -33,6 +33,8 @@ func (v *VervServicesServiceImpl) GetServiceMetrics(
 		if err != nil {
 			return domain.ServiceMetrics{}, rerrors.Wrap(err, "error listing smerds")
 		}
+
+		resp.Smerds = exactNameMatches(resp.GetSmerds(), serviceName)
 	}
 
 	runtime, err := v.runtimes.Runtime(ctx, environment)
@@ -94,6 +96,23 @@ func (v *VervServicesServiceImpl) GetServiceMetrics(
 	}
 
 	return metrics, nil
+}
+
+// exactNameMatches keeps only the smerds whose name equals serviceName:
+// Docker's name filter is an unanchored substring match, so a fallback lookup
+// for "artel" also returns "haproxy_artel" and "pgaas_artel". Names returned
+// by ListSmerds are already virtual (environment suffix stripped by
+// ContainerRuntime.ListContainers), so a plain equality check is enough.
+func exactNameMatches(smerds []*velez_api.Smerd, serviceName string) []*velez_api.Smerd {
+	matched := make([]*velez_api.Smerd, 0, len(smerds))
+
+	for _, smerd := range smerds {
+		if smerd.GetName() == serviceName {
+			matched = append(matched, smerd)
+		}
+	}
+
+	return matched
 }
 
 // excludeSidecars drops sidecar containers (e.g. the VCN network-host

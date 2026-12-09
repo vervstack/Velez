@@ -186,10 +186,10 @@
 }
 
 
-.Search { display: flex; align-items: center; gap: 0.35rem; margin: 0.35rem 0; color: var(--fg-dim); }
+.Search { display: flex; align-items: center; gap: 0.35rem; margin: 0.35rem 0; color: var(--fg-dim); --chures-input-height: 2rem; }
 .Search > span { font-size: 1.1rem; line-height: 1; display: inline-flex; }
 .Search > div { flex: 1; min-width: 0; }
-.Search input { --chures-input-height: 2em; padding: 0.2rem 0.45rem; border: none; background: rgba(255, 255, 255, 0.06); border-radius: 0.35rem; font-size: 0.8125rem; }
+.Search input { padding: 0.2rem 0.45rem; border: none; background: rgba(255, 255, 255, 0.06); border-radius: 0.35rem; font-size: 0.8125rem; }
 .Collapse { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows 0.25s ease-out, opacity 0.25s ease-out, visibility 0s 0.25s; }
 .CollapseOpen { grid-template-rows: 1fr; opacity: 1; visibility: visible; transition: grid-template-rows 0.25s ease-out, opacity 0.25s ease-out, visibility 0s; }
 .CollapseInner { min-height: 0; overflow: hidden; }

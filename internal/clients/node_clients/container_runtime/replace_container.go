@@ -169,7 +169,12 @@ func (r *dockerRuntime) replaceContainerLabels(
 	originalId := opts.originalId
 	initialize := opts.initialize
 
-	if originalId == "" && opts.detached == nil {
+	// isManaged: the replacement stays under Velez management (adoption or
+	// onboarding). Restore (originalId set) and detach return the container to
+	// its pre-onboarding, unmanaged state, so neither stamps Velez labels.
+	isManaged := originalId == "" && opts.detached == nil
+
+	if isManaged {
 		targetLabels[labels.CreatedWithVelezLabel] = labelValueTrue
 		r.resolver.StampLabels(targetLabels)
 
@@ -228,7 +233,7 @@ func (r *dockerRuntime) replaceContainerLabels(
 		}
 	}
 
-	err = r.replaceNetworkGroup(ctx, swaps, sharers, targetLabels, opts.keepWritableLayer)
+	err = r.replaceNetworkGroup(ctx, swaps, sharers, targetLabels, opts.keepWritableLayer, isManaged)
 	if err == nil && initialize != nil {
 		err = initialize(root.replacement)
 	}
@@ -341,7 +346,7 @@ func (r *dockerRuntime) networkSharers(
 
 func (r *dockerRuntime) replaceNetworkGroup(
 	ctx context.Context, swaps []*containerSwap, sharers []container.InspectResponse, targetLabels map[string]string,
-	keepWritableLayer bool,
+	keepWritableLayer bool, isManaged bool,
 ) error {
 	root := swaps[0]
 
@@ -353,7 +358,22 @@ func (r *dockerRuntime) replaceNetworkGroup(
 	for _, swap := range swaps[1:] {
 		mode := container.NetworkMode("container:" + root.replacement)
 
-		err = r.swapContainer(ctx, swap, swap.source.Config.Labels, mode, keepWritableLayer)
+		// Sharers are recreated from their own source config, whose labels may
+		// predate environment scoping - stamp them like the root's instead of
+		// copying verbatim, so the replacement stays visible to this
+		// environment's label-scoped listing.
+		sharerLabels := swap.source.Config.Labels
+		if isManaged {
+			sharerLabels = maps.Clone(sharerLabels)
+			if sharerLabels == nil {
+				sharerLabels = make(map[string]string)
+			}
+
+			sharerLabels[labels.CreatedWithVelezLabel] = labelValueTrue
+			r.resolver.StampLabels(sharerLabels)
+		}
+
+		err = r.swapContainer(ctx, swap, sharerLabels, mode, keepWritableLayer)
 		if err != nil {
 			return rerrors.Wrap(err)
 		}

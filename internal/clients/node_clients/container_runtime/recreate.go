@@ -68,6 +68,9 @@ func PrepareRecreate(
 }
 
 // Create creates the replacement without starting it or managing rollback.
+// It calls the Docker API directly, so no environment labels are stamped here
+// (unlike dockerRuntime.ContainerCreate) - the caller must stamp Config.Labels
+// beforehand; PrepareRecreate only copies the source's labels verbatim.
 func (s *RecreateSpec) Create(
 	ctx context.Context, cli client.APIClient, name string,
 ) (container.CreateResponse, error) {

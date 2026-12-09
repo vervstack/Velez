@@ -32,3 +32,17 @@ func Test_ExcludeSidecars(t *testing.T) {
 func Test_ExcludeSidecars_Empty(t *testing.T) {
 	require.Empty(t, excludeSidecars(nil))
 }
+
+func Test_ExactNameMatches(t *testing.T) {
+	exact := &velez_api.Smerd{Name: "artel"}
+	substringPrefix := &velez_api.Smerd{Name: "haproxy_artel"}
+	substringSuffix := &velez_api.Smerd{Name: "artel-prod"}
+
+	got := exactNameMatches([]*velez_api.Smerd{substringPrefix, exact, substringSuffix}, "artel")
+
+	require.Equal(t, []*velez_api.Smerd{exact}, got)
+}
+
+func Test_ExactNameMatches_Empty(t *testing.T) {
+	require.Empty(t, exactNameMatches(nil, "artel"))
+}

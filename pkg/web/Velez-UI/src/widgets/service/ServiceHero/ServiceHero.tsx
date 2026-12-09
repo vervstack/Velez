@@ -116,7 +116,7 @@ export default function ServiceHero({serviceName, serviceStatus}: ServiceHeroPro
             <div className={cls.RightWrapper}>
                 <div className={cls.MetricsGridWrapper}>
                     <div className={cls.MetricsGrid}>
-                        <MetricTile label="Replicas" value={replicas} sub="desired / running" />
+                        <MetricTile label="Replicas" value={replicas} sub="running / desired" />
                         <MetricTile label="Uptime" value={uptime} sub="since last deploy" />
                         <MetricTile label="CPU" value={cpuLabel} sub="avg across pods" barPct={cpuPct} />
                         <MetricTile label="Memory" value={memLabel} sub={memSub} barPct={memPct} />

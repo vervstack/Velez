@@ -40,11 +40,13 @@ func (v *VervServicesServiceImpl) GetServiceMetrics(
 		return domain.ServiceMetrics{}, rerrors.Wrap(err, "error resolving environment")
 	}
 
+	smerds := excludeSidecars(resp.GetSmerds())
+
 	metrics := domain.ServiceMetrics{
-		ReplicasDesired: uint32(len(resp.GetSmerds())),
+		ReplicasDesired: uint32(len(smerds)),
 	}
 
-	if len(resp.GetSmerds()) == 0 {
+	if len(smerds) == 0 {
 		return metrics, nil
 	}
 
@@ -56,7 +58,7 @@ func (v *VervServicesServiceImpl) GetServiceMetrics(
 		earliestStartedTime *time.Time
 	)
 
-	for _, smerd := range resp.GetSmerds() {
+	for _, smerd := range smerds {
 		if smerd.GetStatus() != velez_api.Smerd_running {
 			continue
 		}
@@ -92,4 +94,22 @@ func (v *VervServicesServiceImpl) GetServiceMetrics(
 	}
 
 	return metrics, nil
+}
+
+// excludeSidecars drops sidecar containers (e.g. the VCN network-host
+// sidecar): they carry the VERV_SERVICE label too, but they are not
+// replicas of the service.
+func excludeSidecars(smerds []*velez_api.Smerd) []*velez_api.Smerd {
+	filtered := make([]*velez_api.Smerd, 0, len(smerds))
+
+	for _, smerd := range smerds {
+		_, isSidecar := smerd.GetLabels()[labels.Sidecar]
+		if isSidecar {
+			continue
+		}
+
+		filtered = append(filtered, smerd)
+	}
+
+	return filtered
 }

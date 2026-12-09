@@ -17,6 +17,13 @@
     margin: 0;
 }
 
+.GroupTitle {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--fg-dim, #888aaa);
+    margin: 0;
+}
+
 .Subtitle {
     font-size: 0.75rem;
     color: var(--fg-dim, #888aaa);

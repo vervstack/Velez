@@ -49,6 +49,8 @@ export default function ResourcesSection({serviceName}: ResourcesSectionProps) {
     const allContainers = new Map((allContainersQuery.data?.containers ?? []).map(container => [container.id ?? '', container]))
     const rootOwners = new Set(roots.map(root => networkOwner(root, allContainers)).filter(Boolean))
     const dependencies = (graphQuery.data?.outgoing ?? []).filter(node => node.kind === 'service' && node.id)
+    const isServiceSpaceEmpty = roots.length === 0 && sidecars.length === 0
+    const isExternalEmpty = dependencies.length === 0 && mergedResources.length === 0
 
     return (
         <div className={cls.ResourcesSectionContainer}>
@@ -57,10 +59,11 @@ export default function ResourcesSection({serviceName}: ResourcesSectionProps) {
             {rootsQuery.isError && <QueryErrorState message="Failed to load containers." onRetry={rootsQuery.refetch}/>}
             {aboutQuery.isError && <QueryErrorState message="Failed to load sidecars." onRetry={aboutQuery.refetch}/>}
             {allContainersQuery.isError && <QueryErrorState message="Failed to load container networks." onRetry={allContainersQuery.refetch}/>}
+            {!isServiceSpaceEmpty && <h3 className={cls.GroupTitle}>Service space</h3>}
             <div className={cls.Grid}>
                 {roots.map(container => (
                     <Link className={cls.Card} key={container.id} to={`${Routes.Container}/${encodeURIComponent(container.id ?? '')}`}>
-                        <span className={cls.Name}>{container.name || container.id}</span>
+                        <span className={cls.Name}>{container.name || container.id} {container.linkedServiceName && <span className={cls.Chip}>{container.linkedServiceName}</span>}</span>
                         <span className={cls.Detail}>{container.imageName}</span>
                     </Link>
                 ))}
@@ -75,6 +78,9 @@ export default function ResourcesSection({serviceName}: ResourcesSectionProps) {
                         </Link>
                     )
                 })}
+            </div>
+            {!isExternalEmpty && <h3 className={cls.GroupTitle}>External resources</h3>}
+            <div className={cls.Grid}>
                 {dependencies.map(node => (
                     <Link className={cls.Card} key={node.id} to={`${Routes.Service}/${encodeURIComponent(node.id)}`}>
                         <span className={cls.Name}>{node.id}</span><span className={cls.Detail}>Service</span>

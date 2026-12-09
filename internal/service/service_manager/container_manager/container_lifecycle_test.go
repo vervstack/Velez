@@ -13,6 +13,7 @@ import (
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
 	"go.vervstack.ru/Velez/internal/storage/environments"
+	"go.vervstack.ru/Velez/tests/test_helper"
 )
 
 type lifecycleEnvironments struct {
@@ -31,10 +32,7 @@ func TestContainerLifecycle(t *testing.T) {
 
 	const imageName = "alpine:3.20"
 
-	_, err := cli.ImageInspect(ctx, imageName)
-	if err != nil {
-		t.Skip("alpine:3.20 image is unavailable")
-	}
+	test_helper.EnsurePulled(t, cli, imageName)
 
 	provider := lifecycleEnvironments{storage: environments.NewStatic([]string{testStageEnvironment}, "")}
 	resolver := container_runtime.NewResolver(cli, "", nil, provider)

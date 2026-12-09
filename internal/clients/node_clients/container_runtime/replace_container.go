@@ -74,6 +74,10 @@ type replacementOptions struct {
 
 const (
 	OnboardingSnapshotLabel = "velez.onboarding.snapshot"
+
+	startReplacementMaxAttempts = 5
+	startReplacementRetryDelay  = 200 * time.Millisecond
+	portAlreadyInUseError       = "address already in use"
 )
 
 type containerSwap struct {
@@ -455,13 +459,40 @@ func (r *dockerRuntime) swapContainer(
 
 	swap.replacement = created.ID
 	if source.State.Running {
-		err = r.cli.ContainerStart(ctx, created.ID, container.StartOptions{})
+		err = r.startReplacement(ctx, created.ID, swap.name)
 		if err != nil {
-			return fmt.Errorf("start replacement for %s: %w", swap.name, err)
+			return rerrors.Wrap(err)
 		}
 	}
 
 	return nil
+}
+
+// startReplacement starts the swapped-in container, retrying briefly when the
+// bind of the host port the source just released fails: ContainerStop returns
+// before the userland proxy holding the port is reaped, so the same port can
+// be transiently unavailable right after the stop.
+func (r *dockerRuntime) startReplacement(ctx context.Context, id, name string) error {
+	var err error
+
+	for range startReplacementMaxAttempts {
+		err = r.cli.ContainerStart(ctx, id, container.StartOptions{})
+		if err == nil {
+			return nil
+		}
+
+		if !strings.Contains(err.Error(), portAlreadyInUseError) {
+			break
+		}
+
+		select {
+		case <-ctx.Done():
+			return fmt.Errorf("start replacement for %s: %w", name, err)
+		case <-time.After(startReplacementRetryDelay):
+		}
+	}
+
+	return fmt.Errorf("start replacement for %s: %w", name, err)
 }
 
 func (r *dockerRuntime) prepareSwapImage(

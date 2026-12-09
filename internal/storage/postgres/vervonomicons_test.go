@@ -20,6 +20,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"go.vervstack.ru/Velez/internal/storage/postgres/generated/services_queries"
+	"go.vervstack.ru/Velez/tests/test_helper"
 )
 
 func TestVervonomiconCompareAndSetPostgres(t *testing.T) {
@@ -181,6 +182,9 @@ func newVervonomiconTestPostgres(t *testing.T) *sql.DB {
 	hostConfig := &container.HostConfig{
 		PortBindings: nat.PortMap{pgPort: {{HostIP: "127.0.0.1"}}},
 	}
+
+	test_helper.EnsurePulled(t, dockerClient, "postgres:18")
+
 	created, err := dockerClient.ContainerCreate(t.Context(), config, hostConfig, nil, nil, "")
 	require.NoError(t, err)
 	t.Cleanup(func() {

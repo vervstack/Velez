@@ -1,6 +1,7 @@
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {fireEvent, render, screen, waitFor} from '@testing-library/react';
+import {fireEvent, screen, waitFor} from '@testing-library/react';
 
+import {renderWithPortQueries as render} from "@/testing/renderWithPortQueries.tsx"
 import {VervPluginState, VervPluginType} from '@/app/api/velez';
 import {useDialog} from '@/app/hooks/dialog/Dialog.tsx';
 import Dialog from '@/app/hooks/dialog/Dialog.tsx';

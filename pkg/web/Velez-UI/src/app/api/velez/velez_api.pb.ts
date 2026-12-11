@@ -373,9 +373,23 @@ export type SelfRedeployResponse = {
 
 export type SelfRedeploy = Record<string, never>;
 
+export type CheckPortAvailabilityRequest = {
+  port?: number;
+};
+
+export type CheckPortAvailabilityResponse = {
+  available?: boolean;
+  reason?: string;
+};
+
+export type CheckPortAvailability = Record<string, never>;
+
 export class VelezAPI {
   static Version(this:void, req: VersionRequest, initReq?: fm.InitReq): Promise<VersionResponse> {
     return fm.fetchRequest<VersionResponse>(`/api/version?${fm.renderURLSearchParams(req, [])}`, {...initReq, method: "GET"});
+  }
+  static CheckPortAvailability(this:void, req: CheckPortAvailabilityRequest, initReq?: fm.InitReq): Promise<CheckPortAvailabilityResponse> {
+    return fm.fetchRequest<CheckPortAvailabilityResponse>(`/api/ports/check?${fm.renderURLSearchParams(req, [])}`, {...initReq, method: "GET"});
   }
   static CreateSmerd(this:void, req: CreateSmerdRequest, initReq?: fm.InitReq): Promise<VelezApiVelezCommon.Smerd> {
     return fm.fetchRequest<VelezApiVelezCommon.Smerd>(`/api/smerd/create`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});

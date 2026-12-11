@@ -45,6 +45,7 @@ export default function RegistryScreen({onBusyChange}: Props) {
     const [box, setBox] = useState<Box>("small")
     const [exposePort, setExposePort] = useState(false)
     const [port, setPort] = useState("")
+    const [isPortValid, setIsPortValid] = useState(true)
     const [ownerService, setOwnerService] = useState("")
     const [enableUi, setEnableUi] = useState(false)
     const [storage, setStorage] = useState<RegistryStorageState>(DEFAULT_REGISTRY_STORAGE)
@@ -107,7 +108,7 @@ export default function RegistryScreen({onBusyChange}: Props) {
     }
 
     function handleCreate() {
-        if (!req) return
+        if (!req || !isPortValid) return
 
         setCreateError("")
         createRegistryInstance.mutateAsync(req)
@@ -171,6 +172,7 @@ export default function RegistryScreen({onBusyChange}: Props) {
                         value={port}
                         onExposureChange={handleExposureChange}
                         onValueChange={setPort}
+                        onValidityChange={setIsPortValid}
                     />
 
                     {!exposePort && (
@@ -204,6 +206,7 @@ export default function RegistryScreen({onBusyChange}: Props) {
                         disabled={
                             createRegistryInstance.isPending
                             || !req
+                            || !isPortValid
                             || !isRegistryStorageValid(storage)
                         }
                     >

@@ -1,6 +1,7 @@
 import {afterEach, describe, expect, it, vi} from "vitest"
-import {fireEvent, render, screen} from "@testing-library/react"
+import {fireEvent, screen} from "@testing-library/react"
 
+import {renderWithPortQueries as render} from "@/testing/renderWithPortQueries.tsx"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
 import {ListEnvironmentsQuery} from "@/processes/queries/control_plane.ts"
 import {CreateS3InstanceMutation} from "@/processes/queries/s3.ts"
@@ -101,7 +102,7 @@ describe("S3Screen", () => {
 
         const port = screen.getByRole("textbox", {name: "Port"})
         const create = screen.getByRole("button", {name: "Create"})
-        fireEvent.change(port, {target: {value: "1.5"}})
+        fireEvent.change(port, {target: {value: "0"}})
 
         expect(port).toBeInvalid()
         expect(create).toBeDisabled()

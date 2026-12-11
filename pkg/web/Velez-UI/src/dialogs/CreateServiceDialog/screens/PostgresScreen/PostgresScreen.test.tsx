@@ -1,6 +1,7 @@
 import {afterEach, describe, expect, it, vi} from "vitest"
-import {fireEvent, render, screen, waitFor, within} from "@testing-library/react"
+import {fireEvent, screen, waitFor, within} from "@testing-library/react"
 
+import {renderWithPortQueries as render} from "@/testing/renderWithPortQueries.tsx"
 import {queryClient} from "@/app/queryClient.ts"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
@@ -77,7 +78,7 @@ describe("PostgresScreen", () => {
         expect(mutateAsync.mock.calls[0][0]).toMatchObject({name: "orders", box: "small"})
     })
 
-    it("submits port 1 when an invalid exposed port is corrected", () => {
+    it("submits port 1 when an invalid exposed port is corrected", async () => {
         const {mutateAsync} = renderScreen()
         typeName("orders")
         fireEvent.click(screen.getByRole("checkbox", {name: "Expose port"}))
@@ -90,7 +91,7 @@ describe("PostgresScreen", () => {
         expect(create).toBeDisabled()
 
         fireEvent.change(port, {target: {value: "1"}})
-        expect(create).toBeEnabled()
+        await waitFor(() => expect(create).toBeEnabled())
         fireEvent.click(create)
         fireEvent.click(screen.getByRole("button", {name: "start task"}))
 

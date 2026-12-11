@@ -478,6 +478,37 @@
         ]
       }
     },
+    "/api/ports/check": {
+      "get": {
+        "operationId": "VelezAPI_CheckPortAvailability",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiCheckPortAvailabilityResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "port",
+            "in": "query",
+            "required": false,
+            "type": "integer",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "VelezAPI"
+        ]
+      }
+    },
     "/api/self-redeploy": {
       "post": {
         "operationId": "VelezAPI_SelfRedeploy",
@@ -1019,6 +1050,17 @@
     },
     "velez_apiBreakConnectionsResponse": {
       "type": "object"
+    },
+    "velez_apiCheckPortAvailabilityResponse": {
+      "type": "object",
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
     },
     "velez_apiConfigFormat": {
       "type": "string",

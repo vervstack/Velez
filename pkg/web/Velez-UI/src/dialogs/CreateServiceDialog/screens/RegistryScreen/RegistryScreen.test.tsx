@@ -1,6 +1,7 @@
 import {afterEach, describe, expect, it, vi} from "vitest"
-import {fireEvent, render, screen} from "@testing-library/react"
+import {fireEvent, screen} from "@testing-library/react"
 
+import {renderWithPortQueries as render} from "@/testing/renderWithPortQueries.tsx"
 import RegistryScreen from "@/dialogs/CreateServiceDialog/screens/RegistryScreen/RegistryScreen.tsx"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
 import {ListEnvironmentsQuery} from "@/processes/queries/control_plane.ts"

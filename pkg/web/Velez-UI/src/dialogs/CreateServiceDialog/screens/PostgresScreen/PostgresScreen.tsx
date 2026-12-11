@@ -54,6 +54,7 @@ export default function PostgresScreen({onBusyChange}: Props) {
     const [box, setBox] = useState<Box>(DEFAULT_BOX)
     const [exposePort, setExposePort] = useState(false)
     const [port, setPort] = useState("")
+    const [isPortValid, setIsPortValid] = useState(true)
     const [ownerService, setOwnerService] = useState("")
     const [submittedReq, setSubmittedReq] = useState<CreatePgInstanceRequest | null>(null)
 
@@ -93,7 +94,7 @@ export default function PostgresScreen({onBusyChange}: Props) {
     }
 
     function handleCreate() {
-        if (req) setSubmittedReq(req)
+        if (req && isPortValid) setSubmittedReq(req)
     }
 
     function handleStart(): Promise<CreatePgInstanceResponse> {
@@ -162,6 +163,7 @@ export default function PostgresScreen({onBusyChange}: Props) {
                         value={port}
                         onExposureChange={setExposePort}
                         onValueChange={setPort}
+                        onValidityChange={setIsPortValid}
                     />
 
                     <Dropdown
@@ -183,7 +185,7 @@ export default function PostgresScreen({onBusyChange}: Props) {
                     <Button
                         variant="primary"
                         onClick={handleCreate}
-                        disabled={createPgInstance.isPending || !req}
+                        disabled={createPgInstance.isPending || !req || !isPortValid}
                     >
                         {createPgInstance.isPending ? "Creating…" : "Create"}
                     </Button>

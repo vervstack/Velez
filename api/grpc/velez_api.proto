@@ -21,6 +21,12 @@ service VelezAPI {
     };
   };
 
+  rpc CheckPortAvailability(CheckPortAvailability.Request) returns (CheckPortAvailability.Response) {
+    option (google.api.http) = {
+      get: "/api/ports/check"
+    };
+  }
+
   rpc CreateSmerd(CreateSmerd.Request) returns (Smerd) {
     option (google.api.http) = {
       post: "/api/smerd/create"
@@ -593,5 +599,15 @@ message SelfRedeploy {
     // accepted reports the swapper container was handed the redeploy;
     // the actual swap happens out of band.
     bool accepted = 1;
+  }
+}
+
+message CheckPortAvailability {
+  message Request {
+    uint32 port = 1;
+  }
+  message Response {
+    bool available = 1;
+    string reason = 2;
   }
 }

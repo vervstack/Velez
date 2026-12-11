@@ -22,7 +22,8 @@ export default function InstanceScreen(props: StepScreenProps<HaproxyWizardConte
             <BoxSelector value={box} onChange={(value) => updateContext({box: value})}/>
             <PortExposure isExposed={isPortExposed} value={port} disabled={Boolean(sidecarContainerId)}
                           onExposureChange={(value) => updateContext({isPortExposed: value})}
-                          onValueChange={(value) => updateContext({port: value})}/>
+                          onValueChange={(value) => updateContext({port: value, isPortValid: value === ""})}
+                          onValidityChange={(isPortValid) => updateContext({isPortValid})}/>
         </div>
     )
 }

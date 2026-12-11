@@ -438,7 +438,8 @@ func (c *Custom) InitApiServer(a *App) error {
 		return rerrors.Wrap(err, "error initializing server manager")
 	}
 
-	c.ApiGrpcImpl = velez_api_impl.NewImpl(a.Cfg, c.Services, c.JobsEngine, c.runtimeResolver)
+	c.ApiGrpcImpl = velez_api_impl.NewImpl(a.Cfg, c.Services, c.JobsEngine, c.runtimeResolver,
+		c.NodeClients.PortManagerContainer())
 	c.ControlPlaneApiImpl = control_plane_api_impl.New(c.Services, c.JobsEngine, c.VcnNetworks)
 	c.VpnApiImpl = vcn_api_impl.New(c.ClusterClients, c.JobsEngine, c.VcnNetworks, c.VcnNetworks,
 		vcn_api_impl.VervonomiconDependencies{Storage: c.Services.StorageContainer(), Runtimes: c.runtimeResolver})

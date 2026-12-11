@@ -1,7 +1,7 @@
 import cn from "classnames"
 
 import cls from "@/dialogs/CreateServiceDialog/components/PortMappingTable/PortMappingTable.module.css"
-import Input from "@/components/base/Input.tsx"
+import PortInput from "@/components/base/PortInput.tsx"
 import {
     describeRowOutcome,
     PortMappingRow,
@@ -17,11 +17,13 @@ interface Props {
     hasVolumes: boolean
     isInvalid: boolean
     onRowsChange(rows: PortMappingRow[]): void
+    onPortValidityChange(index: number, port: string, isValid: boolean): void
 }
 
-export default function PortMappingTable({rows, hasVolumes, isInvalid, onRowsChange}: Props) {
+export default function PortMappingTable({rows, hasVolumes, isInvalid, onRowsChange, onPortValidityChange}: Props) {
     function renderCells(row: PortMappingRow, index: number) {
-        function handleNewHostChange(newHost: string) {
+        function handleNewHostChange(port: number | null) {
+            const newHost = port === null ? "" : String(port)
             onRowsChange(rows.map((current, i) => (i === index ? {...current, newHost} : current)))
         }
 
@@ -29,7 +31,10 @@ export default function PortMappingTable({rows, hasVolumes, isInvalid, onRowsCha
         return [
             <span key={key + ":container"} className={cls.Cell}>{row.containerPort}</span>,
             <span key={key + ":now"} className={cls.Cell}>{row.currentHost}</span>,
-            <Input key={key + ":new"} inputValue={row.newHost} onChange={handleNewHostChange}/>,
+            <PortInput key={key + ":new"} value={row.newHost === "" ? null : Number(row.newHost)}
+                onChange={handleNewHostChange}
+                isCurrentPort={row.newHost !== "" && Number(row.newHost) === row.currentHost}
+                onValidityChange={(isValid) => onPortValidityChange(index, row.newHost, isValid)}/>,
         ]
     }
 

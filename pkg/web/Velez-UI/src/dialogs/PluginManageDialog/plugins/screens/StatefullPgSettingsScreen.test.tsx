@@ -1,6 +1,7 @@
 import {describe, expect, it, vi} from 'vitest';
-import {fireEvent, render, screen} from '@testing-library/react';
+import {fireEvent, screen} from '@testing-library/react';
 
+import {renderWithPortQueries as render} from "@/testing/renderWithPortQueries.tsx"
 import StatefullPgSettingsScreen from '@/dialogs/PluginManageDialog/plugins/screens/StatefullPgSettingsScreen.tsx';
 
 describe('StatefullPgSettingsScreen', () => {

@@ -1,11 +1,11 @@
 import {Tooltip} from "react-tooltip";
+
 import OpenInTab from "@/assets/icons/OpenInTab.svg";
-
 import cls from "@/components/smerd/PortMapping.module.css";
-
 import ArrowForward from "@/assets/icons/ArrowForward.svg";
 import {getLinkToPort} from "@/model/services/VervPlugins.tsx";
 import Input from "@/components/base/Input.tsx";
+import PortInput from "@/components/base/PortInput.tsx";
 
 interface PortMappingProps {
     portFrom: number;
@@ -14,10 +14,13 @@ interface PortMappingProps {
     onChange: (portFrom: number, portTo: number | null) => void;
 
     isRunning?: boolean
+    onValidityChange?: (isValid: boolean) => void
     exposedPortError?: string
 }
 
-export default function PortMapping({portFrom, portTo, onChange, isRunning, exposedPortError}: PortMappingProps) {
+export default function PortMapping({
+    portFrom, portTo, onChange, isRunning, exposedPortError, onValidityChange,
+}: PortMappingProps) {
     return (
         <div className={cls.PortMappingContainer}>
             <div className={cls.PortsPair}>
@@ -51,20 +54,11 @@ export default function PortMapping({portFrom, portTo, onChange, isRunning, expo
                     data-tooltip-content={exposedPortError || "Exposed to port"}
                     data-tooltip-place="bottom"
                 >
-                    <Input
-                        label={isRunning ? 'Not exposed' :
-                            portTo ? undefined : 'Port will be exposed once you deploy'}
-                        inputValue={(portTo || 0) > 0 ? portTo!.toString() : ''}
-                        error={exposedPortError}
-                        onChange={(v: string) => {
-                            if (v == '') {
-                                onChange(portFrom, null)
-                            }
-
-                            const newP = parseInt(v)
-                            if (isNaN(newP)) return
-                            onChange(portFrom, newP)
-                        }}
+                    <PortInput
+                        label={isRunning ? "Not exposed" : portTo ? undefined : "Port will be exposed once you deploy"}
+                        value={portTo}
+                        onValidityChange={onValidityChange}
+                        onChange={(value) => onChange(portFrom, value)}
                     />
                 </div>
             </div>

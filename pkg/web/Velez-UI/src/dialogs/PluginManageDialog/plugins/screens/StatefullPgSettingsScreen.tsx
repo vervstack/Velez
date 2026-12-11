@@ -1,5 +1,6 @@
 import {Checkbox} from '@vervstack/chures';
 
+import PortInput from '@/components/base/PortInput.tsx';
 import {StatefullPgContext} from '@/dialogs/PluginManageDialog/plugins/StatefullPgContext.ts';
 import cls from '@/dialogs/PluginManageDialog/PluginManageDialog.module.css';
 
@@ -11,8 +12,12 @@ interface StatefullPgSettingsScreenProps
 export default function StatefullPgSettingsScreen(
     {exposePort, portNumber, isRunningInContainer, updateContext}: StatefullPgSettingsScreenProps) {
 
-    function handlePortChange(e: React.ChangeEvent<HTMLInputElement>) {
-        updateContext({portNumber: e.target.value});
+    function handlePortChange(port: number | null) {
+        updateContext({portNumber: port === null ? "" : String(port), isPortValid: port === null});
+    }
+
+    function handleValidityChange(isPortValid: boolean) {
+        updateContext({isPortValid});
     }
 
     function handleExposePortChange(isChecked: boolean) {
@@ -36,13 +41,8 @@ export default function StatefullPgSettingsScreen(
 
             {exposePort && (
                 <div className={cls.InputGroup}>
-                    <label className={cls.InputLabel}>Port number:</label>
-                    <input
-                        type="text"
-                        className={cls.PortInput}
-                        value={portNumber}
-                        onChange={handlePortChange}
-                    />
+                    <PortInput label="Port number" value={portNumber === "" ? null : Number(portNumber)}
+                        onChange={handlePortChange} onValidityChange={handleValidityChange}/>
                 </div>
             )}
         </div>

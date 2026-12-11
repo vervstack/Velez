@@ -1,6 +1,7 @@
 import {afterEach, describe, expect, it, vi, type Mock} from "vitest"
-import {fireEvent, render, screen} from "@testing-library/react"
+import {fireEvent, screen} from "@testing-library/react"
 
+import {renderWithPortQueries as render} from "@/testing/renderWithPortQueries.tsx"
 import type {DockerContainer} from "@/app/api/velez"
 import {IsStatefullModeEnabled} from "@/processes/queries/control_plane.ts"
 import {useImageVersionsQuery} from "@/processes/queries/containers.ts"

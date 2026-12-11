@@ -63,6 +63,7 @@ export default function AdoptForm({
     const [linkOverrides, setLinkOverrides] = useState<Record<string, string>>({})
     const [keptOverrides, setKeptOverrides] = useState<Record<string, boolean>>({})
     const [isElevatedAccessAllowed, setIsElevatedAccessAllowed] = useState(false)
+    const [portValidity, setPortValidity] = useState<Record<number, {port: string, isValid: boolean}>>({})
     const [portRows, setPortRows] = useState<PortMappingRow[]>(() => portMappingRowsOf(container))
     const [superuser, setSuperuser] = useState("")
     const [password, setPassword] = useState("")
@@ -95,9 +96,14 @@ export default function AdoptForm({
     const hasPublishedPorts = portRows.length > 0
     const isPortsEditable = !isClusterMode && hasPublishedPorts && !isRolesChanged
     const isRowsInvalid = isPortsEditable && parsedPorts === null
+    const hasUncheckedPorts = isPortsEditable && portRows.some((row, index) => {
+        if (row.newHost === "") return false
+        const result = portValidity[index]
+        return !result || result.port !== row.newHost || !result.isValid
+    })
 
     const request = useMemo(() => {
-        if (isRowsInvalid || elevatedAccess.isBlocked || (isLinkingShown && links.some((link) =>
+        if (isRowsInvalid || hasUncheckedPorts || elevatedAccess.isBlocked || (isLinkingShown && links.some((link) =>
             !link.isKeptAsBind && (!link.volumeName.trim() || validateDockerName(link.volumeName.trim()))))) return null
 
         return buildRegisterContainerRequest({
@@ -120,7 +126,7 @@ export default function AdoptForm({
         })
     }, [container.id, environment, serviceName, pattern, isPgLoginRequired, superuser, password,
         roleIds.rootContainerId, roleIds.serviceContainerId, isRegistryLoginRequired, registryUsername,
-        registryPassword, runner, links, isClusterMode, isPortsEditable, parsedPorts, isRowsInvalid, selectedTag,
+        registryPassword, runner, links, isClusterMode, isPortsEditable, parsedPorts, isRowsInvalid, hasUncheckedPorts, selectedTag,
         container.imageName, elevatedAccess.isBlocked, isElevatedAccessSent, isLinkingShown])
 
     function handleVolumeNameChange(destination: string, volumeName: string) {
@@ -193,6 +199,9 @@ export default function AdoptForm({
                         hasVolumes={hasVolumes(container)}
                         isInvalid={isRowsInvalid}
                         onRowsChange={setPortRows}
+                        onPortValidityChange={(index, port, isValid) => setPortValidity((previous) => ({
+                            ...previous, [index]: {port, isValid},
+                        }))}
                     />
                 )}
                 {!isRolesChanged && !hasPublishedPorts && <NoPortsNotice/>}

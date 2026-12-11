@@ -20,6 +20,7 @@ const _ = grpc.SupportPackageIsVersion9
 
 const (
 	VelezAPI_Version_FullMethodName                    = "/velez_api.VelezAPI/Version"
+	VelezAPI_CheckPortAvailability_FullMethodName      = "/velez_api.VelezAPI/CheckPortAvailability"
 	VelezAPI_CreateSmerd_FullMethodName                = "/velez_api.VelezAPI/CreateSmerd"
 	VelezAPI_ListSmerds_FullMethodName                 = "/velez_api.VelezAPI/ListSmerds"
 	VelezAPI_ListContainers_FullMethodName             = "/velez_api.VelezAPI/ListContainers"
@@ -49,6 +50,7 @@ const (
 // VelezAPI direct API for work with containers.
 type VelezAPIClient interface {
 	Version(ctx context.Context, in *Version_Request, opts ...grpc.CallOption) (*Version_Response, error)
+	CheckPortAvailability(ctx context.Context, in *CheckPortAvailability_Request, opts ...grpc.CallOption) (*CheckPortAvailability_Response, error)
 	CreateSmerd(ctx context.Context, in *CreateSmerd_Request, opts ...grpc.CallOption) (*Smerd, error)
 	ListSmerds(ctx context.Context, in *ListSmerds_Request, opts ...grpc.CallOption) (*ListSmerds_Response, error)
 	ListContainers(ctx context.Context, in *ListContainers_Request, opts ...grpc.CallOption) (*ListContainers_Response, error)
@@ -87,6 +89,16 @@ func (c *velezAPIClient) Version(ctx context.Context, in *Version_Request, opts 
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(Version_Response)
 	err := c.cc.Invoke(ctx, VelezAPI_Version_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *velezAPIClient) CheckPortAvailability(ctx context.Context, in *CheckPortAvailability_Request, opts ...grpc.CallOption) (*CheckPortAvailability_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CheckPortAvailability_Response)
+	err := c.cc.Invoke(ctx, VelezAPI_CheckPortAvailability_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -309,6 +321,7 @@ func (c *velezAPIClient) SelfRedeploy(ctx context.Context, in *SelfRedeploy_Requ
 // VelezAPI direct API for work with containers.
 type VelezAPIServer interface {
 	Version(context.Context, *Version_Request) (*Version_Response, error)
+	CheckPortAvailability(context.Context, *CheckPortAvailability_Request) (*CheckPortAvailability_Response, error)
 	CreateSmerd(context.Context, *CreateSmerd_Request) (*Smerd, error)
 	ListSmerds(context.Context, *ListSmerds_Request) (*ListSmerds_Response, error)
 	ListContainers(context.Context, *ListContainers_Request) (*ListContainers_Response, error)
@@ -345,6 +358,9 @@ type UnimplementedVelezAPIServer struct{}
 
 func (UnimplementedVelezAPIServer) Version(context.Context, *Version_Request) (*Version_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method Version not implemented")
+}
+func (UnimplementedVelezAPIServer) CheckPortAvailability(context.Context, *CheckPortAvailability_Request) (*CheckPortAvailability_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method CheckPortAvailability not implemented")
 }
 func (UnimplementedVelezAPIServer) CreateSmerd(context.Context, *CreateSmerd_Request) (*Smerd, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateSmerd not implemented")
@@ -441,6 +457,24 @@ func _VelezAPI_Version_Handler(srv interface{}, ctx context.Context, dec func(in
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(VelezAPIServer).Version(ctx, req.(*Version_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _VelezAPI_CheckPortAvailability_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CheckPortAvailability_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VelezAPIServer).CheckPortAvailability(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VelezAPI_CheckPortAvailability_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VelezAPIServer).CheckPortAvailability(ctx, req.(*CheckPortAvailability_Request))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -808,6 +842,10 @@ var VelezAPI_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Version",
 			Handler:    _VelezAPI_Version_Handler,
+		},
+		{
+			MethodName: "CheckPortAvailability",
+			Handler:    _VelezAPI_CheckPortAvailability_Handler,
 		},
 		{
 			MethodName: "CreateSmerd",

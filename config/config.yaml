@@ -16,7 +16,7 @@ environment:
       value: true
     - name: available_ports
       type: int
-      value: ['18501:19000']
+      value: ['1024:65535']
     - name: cluster_pg_dsn
       type: string
       value: ""

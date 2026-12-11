@@ -24,7 +24,8 @@ export function openStatefullPgDialog(plugin: VervPlugin): Promise<void> {
 
     const steps = [
         {name: 'overview', label: 'Overview', component: StatefullPgOverviewScreen},
-        {name: 'settings', label: 'Settings', component: StatefullPgSettingsScreen},
+        {name: 'settings', label: 'Settings', component: StatefullPgSettingsScreen,
+            canProceed: (context: StatefullPgContext) => !context.exposePort || context.isPortValid === true},
         {name: 'review', label: 'Review', component: StatefullPgReviewScreen},
     ];
     const header = {icon: '⛁', eyebrow: 'Plugins', eyebrowDetail: 'statefull-pg'};

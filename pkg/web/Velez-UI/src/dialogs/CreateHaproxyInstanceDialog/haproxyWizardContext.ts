@@ -8,6 +8,7 @@ export const DEFAULT_PORT = 5432
 export interface HaproxyWizardContext {
     name: string
     box: Box
+    isPortValid: boolean
     isPortExposed: boolean
     port: string
     isBootstrapping: boolean
@@ -18,6 +19,7 @@ export interface HaproxyWizardContext {
 export const initialContext: HaproxyWizardContext = {
     name: "",
     box: DEFAULT_BOX,
+    isPortValid: true,
     isPortExposed: false,
     port: "",
     isBootstrapping: false,
@@ -30,7 +32,7 @@ export function parsePort(port: string): number | undefined {
 
 export function canProceedFromInstance(context: HaproxyWizardContext): boolean {
     const name = context.name.trim()
-    const isPortValid = !context.isPortExposed || parsePortExposure(context.port) !== null
+    const isPortValid = !context.isPortExposed || (context.isPortValid && parsePortExposure(context.port) !== null)
 
     return Boolean(name && !validateInstanceName(name) && isPortValid)
 }

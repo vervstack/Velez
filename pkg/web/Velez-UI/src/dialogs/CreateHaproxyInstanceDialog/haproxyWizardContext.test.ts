@@ -36,6 +36,10 @@ describe("HAProxy wizard requests", () => {
         })
     })
 
+    it("blocks the step while availability is invalid", () => {
+        expect(canProceedFromInstance(context({isPortExposed: true, port: "5432", isPortValid: false}))).toBe(false)
+    })
+
     it("accepts blank automatic ports and rejects invalid explicit ports", () => {
         expect(canProceedFromInstance(context({isPortExposed: true, port: ""}))).toBe(true)
         expect(canProceedFromInstance(context({isPortExposed: true, port: "5432"}))).toBe(true)

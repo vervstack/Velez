@@ -1,6 +1,7 @@
-import {fireEvent, render, screen, within} from "@testing-library/react"
+import {fireEvent, screen, within} from "@testing-library/react"
 import {describe, expect, it, vi} from "vitest"
 
+import {renderWithPortQueries as render} from "@/testing/renderWithPortQueries.tsx"
 import InstanceScreen from "@/dialogs/CreateHaproxyInstanceDialog/InstanceScreen/InstanceScreen.tsx"
 import {
     type HaproxyWizardContext,
@@ -46,6 +47,6 @@ describe("HAProxy InstanceScreen", () => {
         render(<InstanceScreen {...screenProps(updateContext, {isPortExposed: true, port: "0"})}/>)
 
         expect(screen.getByRole("textbox", {name: "Port"})).toBeInvalid()
-        expect(screen.getByText("Enter a whole port from 1 to 65535")).toBeInTheDocument()
+        expect(screen.getByText("Port 0 is outside this node's allowed pool")).toBeInTheDocument()
     })
 })

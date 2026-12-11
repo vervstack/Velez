@@ -13,6 +13,7 @@ import (
 	"go.vervstack.ru/Velez/internal/clients/node_clients"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/hardware"
+	"go.vervstack.ru/Velez/internal/clients/node_clients/ports"
 	"go.vervstack.ru/Velez/internal/config"
 	"go.vervstack.ru/Velez/internal/jobs"
 	"go.vervstack.ru/Velez/internal/service"
@@ -33,6 +34,7 @@ type Impl struct {
 	vervServices    service.VervServicesService
 	jobsEngine      jobs.Engine
 	runtimes        container_runtime.RuntimeResolver
+	portManager     ports.PortManager
 	storage         *storage.Container
 	secrets         secrets.Store
 
@@ -41,6 +43,7 @@ type Impl struct {
 
 func NewImpl(
 	cfg config.Config, srv service.Services, jobsEngine jobs.Engine, runtimes container_runtime.RuntimeResolver,
+	portManager ports.PortManager,
 ) *Impl {
 	return &Impl{
 		version:         cfg.AppInfo.Version,
@@ -52,6 +55,7 @@ func NewImpl(
 		hardwareManager: hardware.New(cfg.Environment.NodeRegion),
 		jobsEngine:      jobsEngine,
 		runtimes:        runtimes,
+		portManager:     portManager,
 		storage:         srv.StorageContainer(),
 		secrets:         srv.Secrets(),
 

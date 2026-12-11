@@ -33,6 +33,7 @@ export default function CreateS3InstanceForm({isHidden, onSubmit, onCancel}: Pro
     const [box, setBox] = useState<string>("small")
     const [isPortExposed, setIsPortExposed] = useState(false)
     const [port, setPort] = useState("")
+    const [isPortValid, setIsPortValid] = useState(true)
     const [region, setRegion] = useState("")
     const [isWebUiEnabled, setIsWebUiEnabled] = useState(false)
 
@@ -56,7 +57,7 @@ export default function CreateS3InstanceForm({isHidden, onSubmit, onCancel}: Pro
     }
 
     function handleSubmit() {
-        if (req) onSubmit(req)
+        if (req && isPortValid) onSubmit(req)
     }
 
     function renderBoxChoice(option: string) {
@@ -95,6 +96,7 @@ export default function CreateS3InstanceForm({isHidden, onSubmit, onCancel}: Pro
                     value={port}
                     onExposureChange={setIsPortExposed}
                     onValueChange={setPort}
+                        onValidityChange={setIsPortValid}
                 />
 
                 <Input label="Region" inputValue={region} onChange={setRegion} placeholder="garage"/>
@@ -112,7 +114,7 @@ export default function CreateS3InstanceForm({isHidden, onSubmit, onCancel}: Pro
 
             <div className={cls.ActionsRow}>
                 <Button variant="secondary" onClick={onCancel}>Cancel</Button>
-                <Button variant="primary" onClick={handleSubmit} disabled={!req}>Create</Button>
+                <Button variant="primary" onClick={handleSubmit} disabled={!req || !isPortValid}>Create</Button>
             </div>
         </div>
     )

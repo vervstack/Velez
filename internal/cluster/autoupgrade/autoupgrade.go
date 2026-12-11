@@ -31,6 +31,7 @@ import (
 
 const (
 	maxTimerPeriodSeconds = math.MaxInt64 / int64(time.Second)
+	listTagsTimeout       = time.Second * 30
 
 	// taskWatchTimeout bounds how long one auto-upgrade blocks waiting for its
 	// upgrade_smerd task to reach a terminal status - same safety-net role and
@@ -330,6 +331,9 @@ func listImageTags(ctx context.Context, repository string) ([]string, error) {
 	if err != nil {
 		return nil, rerrors.Wrap(err, "error getting image base repo")
 	}
+
+	ctx, cancel := context.WithTimeout(ctx, listTagsTimeout)
+	defer cancel()
 
 	tags, err := remote.List(repo,
 		remote.WithContext(ctx),

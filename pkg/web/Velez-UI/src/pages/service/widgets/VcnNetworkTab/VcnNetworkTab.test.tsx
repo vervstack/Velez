@@ -18,7 +18,6 @@ describe("VcnNetworkTab", () => {
         ["peers", "Peers management"],
         ["api-keys", "API keys management"],
         ["routes", "Routes management"],
-        ["preauth-keys", "Preauth keys management"],
     ] as const)("shows %s management without a collapsible section", (tab, text) => {
         render(<VcnNetworkTab networkId="network-1" tab={tab}/>)
         expect(screen.getAllByText(text)).toHaveLength(1)

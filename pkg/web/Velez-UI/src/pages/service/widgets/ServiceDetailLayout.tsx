@@ -64,7 +64,7 @@ export default function ServiceDetailLayout({serviceName, headerActions, extraCo
         if (activeTab === 'overview') return <ServiceOverviewTab serviceName={service?.name ?? serviceName}/>;
         if (!network?.id) return <ServiceComingSoon label={activeTab}/>;
         if (
-            activeTab === 'users' || activeTab === 'routes' || activeTab === 'preauth-keys' ||
+            activeTab === 'users' || activeTab === 'routes' ||
             activeTab === 'peers' || activeTab === 'api-keys'
         ) {
             return <VcnNetworkTab key={`${network.id}:${activeTab}`} networkId={network.id} tab={activeTab}/>;

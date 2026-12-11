@@ -2,6 +2,7 @@ import {type FormEvent, useState} from "react"
 import {Button, Checkbox, Input} from "@vervstack/chures"
 
 import cls from "@/pages/vcn/components/VcnManagement.module.css"
+import InfoMark from "@/components/base/InfoMark.tsx"
 import QueryErrorState from "@/components/complex/QueryErrorState/QueryErrorState.tsx"
 import {useCreateVcnPreauthKeyMutation, useReloadVcnPreauthKeys} from "@/processes/queries/vcn.ts"
 import {copyText} from "@/processes/clipboard.ts"
@@ -97,8 +98,8 @@ export default function CreateKeyForm({networkId, namespaceId}: Props) {
                     error={expirationError}
                     disabled={isFormDisabled}
                 />
-                <Checkbox label="Reusable" checked={isReusable} onChange={setIsReusable} disabled={isFormDisabled}/>
-                <Checkbox label="Ephemeral" checked={isEphemeral} onChange={setIsEphemeral} disabled={isFormDisabled}/>
+                <div className={cls.ActionsWrapper}><Checkbox label="Reusable" checked={isReusable} onChange={setIsReusable} disabled={isFormDisabled}/><InfoMark tooltip="One key can register multiple nodes. Example: a provisioning script rolling out the same server image to many machines. Off = single use."/></div>
+                <div className={cls.ActionsWrapper}><Checkbox label="Ephemeral" checked={isEphemeral} onChange={setIsEphemeral} disabled={isFormDisabled}/><InfoMark tooltip="Key is deleted right after a node logs in for the first time. Use for throwaway nodes that should not rejoin. Off = key stays until it expires."/></div>
                 <Button type="submit" variant="primary" disabled={isFormDisabled}>Create key</Button>
             </form>
         )

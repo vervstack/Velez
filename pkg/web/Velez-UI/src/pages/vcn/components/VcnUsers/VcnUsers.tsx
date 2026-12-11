@@ -3,6 +3,8 @@ import {Button, Input} from "@vervstack/chures"
 
 import type {Namespace, VcnPeer} from "@/app/api/velez/verv_closed_network.pb"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
+import {ApiKeysIcon} from "@/pages/service/widgets/tabIcons.tsx"
+import VcnUserDrawer from "@/pages/vcn/components/VcnUserDrawer/VcnUserDrawer.tsx"
 import SearchIcon from "@/assets/icons/Search.svg"
 import SkeletonLoader from "@/components/base/SkeletonLoader.tsx"
 import StatusDot from "@/components/base/StatusDot.tsx"
@@ -76,7 +78,9 @@ export default function VcnUsers({networkId}: Props) {
     const removePeer = useRemoveVcnPeerMutation(networkId)
     const {OpenDialog} = useDialog()
     const [search, setSearch] = useState("")
-    const [expanded, setExpanded] = useState<string>()
+    const [drawer, setDrawer] = useState<{user: User, view: "nodes" | "keys"}>()
+    const [isDrawerOpen, setIsDrawerOpen] = useState(false)
+    const selectedUser = users.data?.find(user => user.id === drawer?.user.id)
     const searchText = search.toLowerCase()
     const filtered = useMemo(() => (users.data ?? []).filter(user =>
         (user.name ?? "").toLowerCase().includes(searchText) || (user.id ?? "").toLowerCase().includes(searchText)),
@@ -114,44 +118,30 @@ export default function VcnUsers({networkId}: Props) {
         })
     }
 
-    function renderNode(peer: VcnPeer) {
-        const name = peer.host || peer.id || "Unnamed node"
-        const status = peer.status?.toLowerCase() === "online" ? "online" : "offline"
-        return <div key={peer.id} className={cls.UserNode}>
-            <span>{name}</span>
-            <span className={cls.Mono}>{peer.ipAddresses?.join(", ") || "—"}</span>
-            <span className={cls.Status}><StatusDot status={status}/>{status}</span>
-            <Button type="button" variant="danger" aria-label={`Unregister ${name}`} disabled={!peer.id || isMutating}
-                    onClick={() => handleUnregister(peer)}>Unregister</Button>
-        </div>
-    }
-
     function renderRow(row: Row) {
         const animation = row.isLeaving ? cls.RowLeaving : cls.RowEntering
         if (!row.user) return <tbody key={row.key} className={animation}><tr aria-label="Loading user">
-            <td><SkeletonLoader shape="line" width="80%"/></td>
-            <td><SkeletonLoader shape="line" width="80%"/></td>
-            <td><SkeletonLoader shape="line" width="50%"/></td>
+            {[0, 1, 2, 3, 4, 5].map(index => <td key={index}><SkeletonLoader shape="line" width="80%"/></td>)}
         </tr></tbody>
         const user = row.user
         const id = user.id ?? ""
         const name = user.name || id || "Unnamed user"
-        const isExpanded = expanded === row.key
+        const nodes = user.nodes?.slice(0, 3) ?? []
+        const visibleNodes = nodes.length ? nodes : [undefined]
         return <tbody key={row.key} className={animation}>
-            <tr className={cls.UserRow} onClick={() => setExpanded(isExpanded ? undefined : row.key)}>
-                <td className={cls.Mono}>
-                    <button className={cls.ExpandButton} type="button" aria-label={`${isExpanded ? "Collapse" : "Expand"} ${name}`}
-                            aria-expanded={isExpanded} onClick={event => {event.stopPropagation(); setExpanded(isExpanded ? undefined : row.key)}}>
-                        <span className={isExpanded ? cls.ChevronExpanded : cls.Chevron}>›</span>
-                    </button>{id || "—"}
-                </td>
-                <th scope="row">{name}</th>
-                <td>{id && <Button type="button" variant="danger" aria-label={`Delete user ${name}`}
-                                   disabled={isMutating} onClick={event => {event.stopPropagation(); handleDelete(user)}}>Delete</Button>}</td>
-            </tr>
-            {isExpanded && <tr><td colSpan={3} className={cls.UserNodes}>
-                {user.nodes?.length ? user.nodes.map(renderNode) : <p className={cls.Hint}>No registered nodes</p>}
-            </td></tr>}
+            {visibleNodes.map((peer, index) => <tr key={peer?.id || index}>
+                <td className={cls.Mono}>{index === 0 ? id || "—" : ""}</td>
+                <th scope="row">{index === 0 ? name : ""}</th>
+                <td>{peer ? peer.host || peer.id || "Unnamed node" : "—"}</td>
+                <td className={cls.Mono}>{peer?.ipAddresses?.join(", ") || "—"}</td>
+                <td>{peer ? <span className={cls.Status}><StatusDot status={peer.status?.toLowerCase() === "online" ? "online" : peer.status?.toLowerCase() === "offline" ? "offline" : "pending"}/>{peer.status || "Unknown"}</span> : "—"}</td>
+                <td><div className={cls.ActionsWrapper}>
+                    {peer && <Button type="button" variant="danger" aria-label={`Unregister ${peer.host || peer.id || "Unnamed node"}`} disabled={!peer.id || isMutating} onClick={() => handleUnregister(peer)}>Unregister</Button>}
+                    {index === 0 && id && <Button type="button" aria-label={`Manage preauth keys for ${name}`} onClick={() => (setDrawer({user, view: "keys"}), setIsDrawerOpen(true))}><ApiKeysIcon/></Button>}
+                    {index === 0 && id && <Button type="button" variant="danger" aria-label={`Delete user ${name}`} disabled={isMutating} onClick={() => handleDelete(user)}>Delete</Button>}
+                </div></td>
+            </tr>)}
+            {(user.nodes?.length ?? 0) > 3 && <tr><td colSpan={6}><Button type="button" onClick={() => (setDrawer({user, view: "nodes"}), setIsDrawerOpen(true))}>{(user.nodes?.length ?? 0) - 3} more nodes</Button></td></tr>}
         </tbody>
     }
 
@@ -167,15 +157,20 @@ export default function VcnUsers({networkId}: Props) {
                 <Button type="button" variant="primary" aria-label="Create user" onClick={openCreate}>+</Button>
             </div>
         </header>
+        <div className={cls.UserContent}>
+        <div className={cls.UserMain}>
         {(deleteUser.isError || removePeer.isError) && <QueryErrorState
             message={(deleteUser.error ?? removePeer.error)?.message || "Failed to update user."} onRetry={handleRetry}/>}
         {users.isError ? <QueryErrorState message={users.error?.message || "Failed to load users."} onRetry={handleRetry}/> :
             <div className={cls.TableWrapper} aria-busy={users.isFetching}>
                 <table className={cls.Table} aria-label="Headscale users">
-                    <thead><tr><th scope="col">ID</th><th scope="col">Name</th><th scope="col">Actions</th></tr></thead>
+                    <thead><tr><th scope="col">ID</th><th scope="col">Name</th><th scope="col">Node (host)</th><th scope="col">IP addresses</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
                     {rows.map(renderRow)}
                 </table>
                 {!users.isLoading && !filtered.length && <p className={cls.EmptyMessage}>{search ? "No matching users." : "No users."}</p>}
             </div>}
+        </div>
+        <VcnUserDrawer networkId={networkId} user={selectedUser ?? drawer?.user} view={drawer?.view} isOpen={isDrawerOpen && !!selectedUser} onClose={() => setIsDrawerOpen(false)} onUnregister={handleUnregister} isMutating={isMutating}/>
+        </div>
     </section>
 }

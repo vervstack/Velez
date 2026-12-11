@@ -1,3 +1,5 @@
+import {useMemo, useState} from "react"
+import SearchIcon from "@/assets/icons/Search.svg"
 import StatusDot from "@/components/base/StatusDot.tsx"
 import {Button} from "@vervstack/chures"
 
@@ -16,6 +18,9 @@ interface Props {
 
 export default function VcnPeers({networkId, peers = [], loadError, onReload}: Props) {
     const removePeer = useRemoveVcnPeerMutation(networkId)
+    const [search, setSearch] = useState("")
+    const filtered = useMemo(() => peers.filter(peer => [peer.host, peer.type, ...(peer.ipAddresses ?? [])]
+        .some(value => value?.toLowerCase().includes(search.toLowerCase()))), [peers, search])
     const error = removePeer.error ?? loadError
 
     function handleRetry() {
@@ -75,19 +80,22 @@ export default function VcnPeers({networkId, peers = [], loadError, onReload}: P
     }
 
     function renderPeerTable() {
-        if (peers.length === 0) return <p className={cls.EmptyMessage}>No peers have joined this network.</p>
+        if (filtered.length === 0) return <p className={cls.EmptyMessage}>{search ? "No matching peers." : "No peers have joined this network."}</p>
 
         return (
             <table className={cls.Table} aria-label="Network peers">
                 {renderTableHeading()}
-                <tbody>{peers.map(renderPeer)}</tbody>
+                <tbody>{filtered.map(renderPeer)}</tbody>
             </table>
         )
     }
 
     return (
         <section className={`${cls.SectionContainer} ${cls.Panel}`} aria-label="Peers">
-            <h2 className={cls.Title}>Peers ({peers.length})</h2>
+            <header className={cls.Toolbar}>
+                <h2 className={cls.Title}>Peers ({peers.length})</h2>
+                <label className={cls.UserSearch}><img src={SearchIcon} alt=""/><input type="search" aria-label="Search peers" placeholder="Search peers" value={search} onChange={event => setSearch(event.target.value)}/></label>
+            </header>
             {error && <QueryErrorState message={error.message} onRetry={handleRetry}/>}
             <div className={cls.TableWrapper}>{renderPeerTable()}</div>
         </section>

@@ -2,7 +2,6 @@ import SkeletonLoader from "@/components/base/SkeletonLoader.tsx"
 import QueryErrorState from "@/components/complex/QueryErrorState/QueryErrorState.tsx"
 import VcnApiKeys from "@/pages/vcn/components/VcnApiKeys/VcnApiKeys.tsx"
 import VcnPeers from "@/pages/vcn/components/VcnPeers/VcnPeers.tsx"
-import VcnPreauthKeys from "@/pages/vcn/components/VcnPreauthKeys/VcnPreauthKeys.tsx"
 import VcnRoutes from "@/pages/vcn/components/VcnRoutes/VcnRoutes.tsx"
 import VcnUsers from "@/pages/vcn/components/VcnUsers/VcnUsers.tsx"
 import {formatContainerTimestamp} from "@/processes/mappings/containers.ts"
@@ -45,7 +44,6 @@ export default function VcnNetworkDetails({networkId}: Props) {
             />
             <VcnUsers networkId={networkId}/>
             <VcnRoutes networkId={networkId}/>
-            <VcnPreauthKeys networkId={networkId}/>
         </div>
     )
 

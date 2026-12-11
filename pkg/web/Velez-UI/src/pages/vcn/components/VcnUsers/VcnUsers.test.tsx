@@ -59,11 +59,10 @@ it("validates and creates a user in a dialog", () => {
     fireEvent.click(screen.getByRole("button", {name: "Cancel"}))
 })
 
-it("expands a user and unregisters a node after confirmation", async () => {
+it("shows a node inline and unregisters it after confirmation", async () => {
     const {remove} = renderUsers({isSuccess: true, data: [{id: "123", name: "Alice", nodes: [
         {id: "node-1", host: "laptop", status: "online", ipAddresses: ["100.64.0.1"]},
     ]}]})
-    fireEvent.click(screen.getByRole("button", {name: "Expand Alice"}))
     expect(screen.getByText("100.64.0.1")).toBeInTheDocument()
     expect(screen.getByText("online")).toBeInTheDocument()
     fireEvent.click(screen.getByRole("button", {name: "Unregister laptop"}))
@@ -81,4 +80,16 @@ it("refetches users on retry", () => {
     renderUsers({isError: true, refetch, error: new Error("Headscale is unavailable.")})
     fireEvent.click(screen.getByRole("button", {name: "Retry"}))
     expect(refetch).toHaveBeenCalledOnce()
+})
+
+it("shows three nodes inline and opens the complete node list", () => {
+    renderUsers({isSuccess: true, data: [{id: "123", name: "Alice", nodes: [
+        {id: "1", host: "first"}, {id: "2", host: "second"},
+        {id: "3", host: "third"}, {id: "4", host: "fourth"},
+    ]}]})
+    expect(screen.getByText("first")).toBeInTheDocument()
+    expect(screen.queryByText("fourth")).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole("button", {name: "1 more nodes"}))
+    expect(screen.getByText("fourth")).toBeInTheDocument()
+    expect(screen.getAllByRole("button", {name: "Unregister first"})).toHaveLength(2)
 })

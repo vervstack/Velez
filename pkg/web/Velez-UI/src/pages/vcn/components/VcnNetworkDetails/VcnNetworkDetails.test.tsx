@@ -37,7 +37,6 @@ describe("VcnNetworkDetails", () => {
         expect(screen.getByRole("heading", {name: "API keys"})).toBeInTheDocument()
         expect(screen.getByRole("heading", {name: "Users"})).toBeInTheDocument()
         expect(screen.getByRole("heading", {name: "Routes"})).toBeInTheDocument()
-        expect(screen.getByRole("heading", {name: "Preauth keys"})).toBeInTheDocument()
     })
 
     it("removes the selected peer after confirmation and refreshes the network", async () => {
@@ -67,18 +66,15 @@ describe("VcnNetworkDetails", () => {
             return Promise.resolve({})
         })
 
-        const preauthKeys = within(await screen.findByRole("region", {name: "Preauth keys"}))
-        fireEvent.click(await preauthKeys.findByRole("button", {name: "Select a user"}))
-        fireEvent.mouseDown(await screen.findByText("Alice", {ignore: "th"}))
-        expect(preauthKeys.getByRole("button", {name: "Create key"})).toBeInTheDocument()
+        fireEvent.click(await screen.findByRole("button", {name: "Manage preauth keys for Alice"}))
+        expect(await screen.findByRole("button", {name: "Create key"})).toBeInTheDocument()
+        fireEvent.click(screen.getByRole("button", {name: "Close drawer"}))
         expect(listUsers).toHaveBeenCalledOnce()
         expect(listUsers).toHaveBeenCalledWith({networkId: "network-1"}, expect.anything())
 
         fireEvent.click(screen.getByRole("button", {name: "Delete user Alice"}))
         fireEvent.click(screen.getByRole("button", {name: "Delete user"}))
 
-        expect(await preauthKeys.findByText("Create a user to manage preauth keys.")).toBeInTheDocument()
-        expect(preauthKeys.queryByRole("button", {name: "Create key"})).not.toBeInTheDocument()
         await waitFor(() => expect(screen.queryByRole("rowheader", {name: "Alice"})).not.toBeInTheDocument())
         expect(await screen.findByRole("heading", {name: "Peers (0)"})).toBeInTheDocument()
         expect(deleteUser).toHaveBeenCalledWith({networkId: "network-1", userId: "7"}, expect.anything())

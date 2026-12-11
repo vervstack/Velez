@@ -1,0 +1,24 @@
+.VcnUserDrawerContainer {
+    flex-shrink: 0;
+    width: 0;
+    overflow: hidden;
+    visibility: hidden;
+    transition: width 200ms ease, visibility 0s linear 200ms;
+
+    &.Open {
+        width: min(36rem, 100%);
+        visibility: visible;
+        transition: width 200ms ease, visibility 0s;
+    }
+
+    & .Inner { width: 36rem; max-width: 100%; padding: 1rem; box-sizing: border-box; }
+    & .Header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    & .Header h2 { font-size: 1.125rem; }
+    & .Keys { display: flex; flex-direction: column; gap: 1rem; }
+    & .Node { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding: 0.75rem; border-bottom: 1px solid var(--border); }
+    & .Status { display: inline-flex; align-items: center; gap: 0.5rem; }
+
+    @media (prefers-reduced-motion: reduce) {
+        &, &.Open { transition: none; }
+    }
+}

@@ -119,18 +119,8 @@
 }
 .UserDialog { width: min(28rem, 90vw); }
 .UserDialogForm { display: flex; flex-direction: column; gap: 1rem; }
-.UserRow { cursor: pointer; }
-.ExpandButton {
-    display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem;
-    margin-right: 0.5rem; border: 0; color: var(--fg); background: transparent; cursor: pointer;
-}
-.Chevron, .ChevronExpanded { display: inline-block; font-size: 1.25rem; transition: transform 200ms ease; }
-.ChevronExpanded { transform: rotate(90deg); }
-.UserNodes { background: var(--bg); }
-.UserNode {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
-    align-items: center; gap: 0.75rem; padding: 0.5rem 0;
-}
+.UserContent { display: flex; min-width: 0; }
+.UserMain { flex: 1; min-width: 0; }
 .RowEntering { animation: userRowEnter 200ms ease both; }
 .RowLeaving { pointer-events: none; animation: userRowLeave 200ms ease both; }
 @keyframes userRowEnter {
@@ -143,5 +133,4 @@
 }
 @media (prefers-reduced-motion: reduce) {
     .RowEntering, .RowLeaving { animation-duration: 1ms; }
-    .Chevron, .ChevronExpanded { transition-duration: 1ms; }
 }

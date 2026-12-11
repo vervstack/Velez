@@ -1,7 +1,6 @@
 package autoupgrade
 
 import (
-	"regexp"
 	"strings"
 
 	"golang.org/x/mod/semver"
@@ -13,8 +12,6 @@ import (
 const (
 	releaseVersionDots = 2
 )
-
-var strictSemverPattern = regexp.MustCompile(`^v?\d+\.\d+\.\d+$`)
 
 type imageRef struct {
 	Repo string
@@ -37,21 +34,20 @@ func splitImage(image string) imageRef {
 
 // pickTag returns the tag to move to and whether to move at all.
 func pickTag(currentTag string, tags []string, level velez_api.AutoUpdateBumpLevel) (string, bool) {
-	if !isStrictSemver(currentTag) {
+	current, isValid := parseSelfUpgradeTag(currentTag)
+	if !isValid {
 		return pickLegacyTag(currentTag, tags)
 	}
-
-	current := toSemver(currentTag)
 
 	bestTag := ""
 	best := ""
 
 	for _, tag := range tags {
-		if !isStrictSemver(tag) {
+		candidate, isValid := parseSelfUpgradeTag(tag)
+		if !isValid {
 			continue
 		}
 
-		candidate := toSemver(tag)
 		if semver.Compare(candidate, current) <= 0 {
 			continue
 		}
@@ -98,10 +94,6 @@ func isBumpAccepted(current, candidate string, level velez_api.AutoUpdateBumpLev
 	default:
 		return true
 	}
-}
-
-func isStrictSemver(tag string) bool {
-	return strictSemverPattern.MatchString(tag)
 }
 
 func toSemver(tag string) string {

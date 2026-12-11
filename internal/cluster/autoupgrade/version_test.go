@@ -15,6 +15,9 @@ const (
 	tag103       = "1.0.3"
 	tag120       = "1.2.0"
 	tag121       = "1.2.1"
+	tag179Rc     = "v1.7.9-rc"
+	tag1711Rc    = "v1.7.11-rc"
+	tag180Rc     = "v1.8.0-rc"
 	tag130Rc2    = "1.3.0-rc.2"
 	tag130Rc10   = "1.3.0-rc.10"
 	tagV130      = "v1.3.0"
@@ -57,9 +60,16 @@ func Test_PickTag_Scenarios(t *testing.T) {
 		{"unspecified level behaves as patch", tag102, patchOnly, unspecified, tag103, true},
 		{"compares numerically", tag100, []string{"1.9.0", "1.10.0", tag120}, patch, "1.10.0", true},
 		{"patch numerically beats lexical", tag102, []string{"1.0.9", "1.0.10"}, patch, "1.0.10", true},
-		{"ignores pre-release latest and short tags", tag102,
-			[]string{tagLatest, "2.0.0-rc1", "2.0", "3", "1.0.3+build", tag103}, patch, tag103, true},
-		{"only non-semver candidates means no move", tag102, []string{tagLatest, "2.0.0-rc1", "2.0"}, patch, "", false},
+		{"ignores latest short and build metadata tags", tag102,
+			[]string{tagLatest, "2.0", "3", "1.0.3+build", tag103}, patch, tag103, true},
+		{"only non-semver candidates means no move", tag102, []string{tagLatest, "2.0", "1.0.3+build"}, patch, "", false},
+		{"prerelease patches compare numerically", tag179Rc,
+			[]string{"v1.7.10-rc", tag1711Rc, tag179Rc}, patch, tag1711Rc, true},
+		{"bare prerelease accepts newer stable", "1.7.9-rc", []string{"1.7.10-rc", "1.7.10"}, patch, "1.7.10", true},
+		{"minor level skips prerelease patch", tag179Rc, []string{tag1711Rc}, minor, "", false},
+		{"minor level accepts prerelease minor", tag179Rc, []string{tag180Rc}, minor, tag180Rc, true},
+		{"major level skips prerelease minor", tag179Rc, []string{tag180Rc}, major, "", false},
+		{"major level accepts prerelease major", tag179Rc, []string{"v2.0.0-rc"}, major, "v2.0.0-rc", true},
 		{"current is already newest", tag103, []string{"1.0.1", tag103}, patch, "", false},
 		{"older tags are ignored", tag200, []string{tag100, "1.9.9"}, patch, "", false},
 		{"v-prefixed tags keep their original string", "v1.0.2", []string{tagV103, "v1.1.0"}, patch, "v1.1.0", true},
@@ -67,6 +77,7 @@ func Test_PickTag_Scenarios(t *testing.T) {
 		{"bare current with v-prefixed candidates", tag102, []string{tagV103}, patch, tagV103, true},
 		{"legacy current empty takes last tag", "", []string{"a", "b", tagLatest}, major, tagLatest, true},
 		{"legacy current non-semver takes last tag", tagLatest, []string{tag100, tagStable}, major, tagStable, true},
+		{"legacy latest at end does not move", tagLatest, []string{tag100, tagLatest}, patch, "", false},
 		{"legacy current equal to last tag does not move", tagStable, []string{tag100, tagStable}, patch, "", false},
 		{"legacy with no tags does not move", "", nil, patch, "", false},
 		{"semver current with no tags does not move", tag102, nil, patch, "", false},

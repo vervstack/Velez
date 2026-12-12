@@ -70,8 +70,10 @@ export default function PortInput(props: Props) {
     return (
         <div className={cls.PortInputContainer}>
             <Input label={label} placeholder={placeholder} value={value === null ? "" : String(value)}
-                setValue={handleChange} disabled={disabled} inputMode="numeric" error={error} aria-label={label}
+                setValue={handleChange} disabled={disabled} inputMode="numeric"
+                inputClassName={error ? cls.Invalid : undefined} aria-label={label}
                 aria-invalid={Boolean(error) || undefined} aria-describedby={descriptionId}/>
+            {error && <span className={cls.Error} role="alert">{error}</span>}
         </div>
     )
 }

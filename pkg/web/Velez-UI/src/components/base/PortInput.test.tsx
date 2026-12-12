@@ -26,6 +26,8 @@ describe("PortInput", () => {
     it("rejects a port outside the pool without checking occupancy", () => {
         const {onValidityChange} = renderInput(80)
         expect(screen.getByText("Port 80 is outside this node's allowed pool")).toBeInTheDocument()
+        expect(screen.getByRole("alert")).toHaveTextContent("Port 80 is outside this node's allowed pool")
+        expect(screen.getByRole("textbox", {name: "Port"})).toHaveAttribute("aria-invalid", "true")
         expect(onValidityChange).toHaveBeenLastCalledWith(false)
     })
 

@@ -104,8 +104,11 @@ engine, the feature plan must say so explicitly and the user must approve the cu
   5. Delete rendered config (`ServiceConfigResolver.Delete`) and service
      dependencies/addresses.
 
-### 2.6 Onboarding existing containers (where supported)
+### 2.6 Onboarding existing containers
 
+- Onboarding is part of the default AAS scope; cutting it requires the same
+  explicit user approval as any other §2 surface. Cover it with automated tests
+  as well as a live check.
 - Unregistered containers running the engine's image appear as onboarding
   candidates (`OnboardingCandidate.suggested_pattern`).
 - Onboarding pre-fills a suggested bare instance name, reads credentials from
@@ -176,8 +179,12 @@ Do not build new infrastructure for any of the items below.
 - [ ] Product plan in `docs/plans/<service>_as_a_service.md` with locked user decisions.
 - [ ] Builtin descriptor + create/drop jobs + satellite storage (cluster & single-node).
 - [ ] Proto API + credentials RPC + database/resource CRUD (if applicable) + `make codegen`.
-- [ ] Onboarding flow (if in scope) verified against a real pre-existing container.
-- [ ] List page + create wizard + provisioning rows + Connection/credentials + Drop.
+- [ ] Onboarding flow (default scope; cutting it needs explicit approval) verified against a real pre-existing container and covered by automated tests.
+- [ ] List page (`/<engine>`) with empty, loading, and error states.
+- [ ] Create wizard screen in `CreateServiceDialog` with task progress.
+- [ ] Provisioning rows (`ProvisioningRow`) fed by `List...Response.provisioning`.
+- [ ] Connection & credentials section on `/service/:key` (masked secrets, internal/external/VPN endpoints).
+- [ ] Drop action on `/service/:key` with danger confirmation and full cleanup job.
 - [ ] Unit/package tests alongside changed layers (real Docker/Postgres where required
       by `AGENTS.md`; unique names + `t.Parallel()` for Docker-global resources).
 - [ ] Scoped e2e group run (`make e2e-group GROUP=<name>`), `make lint`, frontend
@@ -205,6 +212,12 @@ Do not build new infrastructure for any of the items below.
       `KeepPortMapping` is false and `req.Ports` is empty
       (`internal/jobs/register_container_links.go`).
 - [ ] Verify bind mounts are preserved via `bind_mount_links` or explicitly rejected.
+- [ ] Verify attached networks and recreate-sensitive settings live. Recreation
+      only re-attaches the environment network plus descriptor `extra_networks`;
+      arbitrary pre-existing Docker networks (custom networks, aliases, static IPs),
+      shared `NetworkMode`, restart policies, and resource limits are not automatically
+      preserved by `RegisterContainer`. Preserve them or explicitly surface or reject
+      them in the onboarding dialog rather than silently dropping them.
 - [ ] State whether sidecar-paired containers (`rootContainerId` /
       `serviceContainerId`) can be onboarded or are rejected, and whether the
       generic `OnboardDiffScreen` preview/diff supports that pattern.

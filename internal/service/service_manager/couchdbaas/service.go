@@ -417,7 +417,50 @@ func (s *Service) newInstanceClient(ctx context.Context, instanceName string) (*
 		return nil, rerrors.Wrap(err)
 	}
 
-	baseURL, err := couchdb.BaseUrl(ctx, runtime, serviceName)
+	listReq := &velez_api.ListSmerds_Request{
+		Environment: svc.Env,
+		Label: map[string]string{
+			labels.VervServiceLabel:     serviceName,
+			labels.CouchdbInstanceLabel: "true",
+		},
+	}
+
+	containers, err := runtime.ListContainers(ctx, listReq)
+	if err != nil {
+		return nil, rerrors.Wrap(err, "error listing couchdb containers")
+	}
+
+	containerId := ""
+
+	for _, container := range containers {
+		if container.Labels[labels.VervServiceLabel] != serviceName ||
+			container.Labels[labels.CouchdbInstanceLabel] != "true" {
+			continue
+		}
+
+		if containerId == "" || container.State == "running" {
+			containerId = container.ID
+		}
+
+		if container.State == "running" {
+			break
+		}
+	}
+
+	if containerId == "" {
+		return nil, rerrors.Wrap(user_errors.ErrNotFound, "couchdb container not found")
+	}
+
+	info, isFound, err := runtime.Inspect(ctx, containerId)
+	if err != nil {
+		return nil, rerrors.Wrap(err, "error inspecting couchdb container")
+	}
+
+	if !isFound {
+		return nil, rerrors.Wrap(user_errors.ErrNotFound, "couchdb container not found")
+	}
+
+	baseURL, err := couchdb.BaseUrlFromInspect(runtime, info)
 	if err != nil {
 		return nil, rerrors.Wrap(err, "error resolving couchdb url")
 	}

@@ -44,8 +44,10 @@ func (impl *Impl) registerCouchdb(
 		ServiceName:              serviceName,
 		Pattern:                  velez_api.ServicePattern_SERVICE_PATTERN_COUCHDB,
 		CouchdbAdminUsername:     req.GetCouchdb().GetAdminUsername(),
+		KeepPortMapping:          true,
 		IsOnboardOptionsRecorded: true,
 		IsOnboardCluster:         impl.vervServices.IsStatefull(),
+		IsOnboardKeepingPorts:    true,
 	}
 
 	password := req.GetCouchdb().GetAdminPassword()

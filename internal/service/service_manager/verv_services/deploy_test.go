@@ -290,3 +290,5 @@ func TestCreateNewDeploy_RunsThroughTransactor(t *testing.T) {
 		)
 	}
 }
+
+func (s *testStorage) CouchdbInstances() storage.CouchdbInstancesStorage { return nil }

@@ -125,6 +125,12 @@ export type RegisterContainerRequestS3Pattern = {
   adminToken?: string;
 };
 
+export type RegisterContainerRequestCouchdbPattern = {
+  instanceName?: string;
+  adminUsername?: string;
+  adminPassword?: string;
+};
+
 export type RegisterContainerRequestGenericPattern = Record<string, never>;
 
 export type RegisterContainerRequestPgPattern = {
@@ -169,6 +175,7 @@ export type RegisterContainerRequest = BaseRegisterContainerRequest &
     registry: RegisterContainerRequestRegistryPattern;
     runner: RegisterContainerRequestRunnerPattern;
     s3: RegisterContainerRequestS3Pattern;
+    couchdb: RegisterContainerRequestCouchdbPattern;
   }>;
 
 export type RegisterContainerResponse = {

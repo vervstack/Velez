@@ -858,6 +858,20 @@
         }
       }
     },
+    "RequestCouchdbPattern": {
+      "type": "object",
+      "properties": {
+        "instanceName": {
+          "type": "string"
+        },
+        "adminUsername": {
+          "type": "string"
+        },
+        "adminPassword": {
+          "type": "string"
+        }
+      }
+    },
     "RequestGenericPattern": {
       "type": "object"
     },
@@ -1872,6 +1886,9 @@
         "s3": {
           "$ref": "#/definitions/RequestS3Pattern"
         },
+        "couchdb": {
+          "$ref": "#/definitions/RequestCouchdbPattern"
+        },
         "bindMountLinks": {
           "type": "array",
           "items": {
@@ -2040,7 +2057,8 @@
         "SERVICE_PATTERN_POSTGRES",
         "SERVICE_PATTERN_REGISTRY",
         "SERVICE_PATTERN_GITHUB_RUNNER",
-        "SERVICE_PATTERN_GITLAB_RUNNER"
+        "SERVICE_PATTERN_GITLAB_RUNNER",
+        "SERVICE_PATTERN_COUCHDB"
       ],
       "default": "SERVICE_PATTERN_UNSPECIFIED"
     },

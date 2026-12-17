@@ -18,6 +18,7 @@ func suggestedRunnerDefaults(
 		provider = velez_api.RunnerProvider_GITLAB
 	case velez_api.ServicePattern_SERVICE_PATTERN_UNSPECIFIED,
 		velez_api.ServicePattern_SERVICE_PATTERN_POSTGRES,
+		velez_api.ServicePattern_SERVICE_PATTERN_COUCHDB,
 		velez_api.ServicePattern_SERVICE_PATTERN_REGISTRY:
 		return nil
 	}

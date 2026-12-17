@@ -41,6 +41,7 @@ type localStorage struct {
 	pgInstances       storage.PgInstancesStorage
 	runners           storage.RunnersStorage
 	registryInstances storage.RegistryInstancesStorage
+	couchdbInstances  storage.CouchdbInstancesStorage
 	settings          storage.SettingsStorage
 	whitelist         storage.WhitelistStorage
 	dindInstances     storage.DindInstancesStorage
@@ -96,6 +97,7 @@ func New(containerAPI node_clients.Docker, stateManager node_clients.StateManage
 		// system of record instead, mirroring runners above - see
 		// registry_instances.go.
 		registryInstances: newRegistryInstancesStorage(containerAPI),
+		couchdbInstances:  newCouchdbInstancesStorage(containerAPI),
 		// Single-node/dev mode has no velez.settings table - the toggles are
 		// persisted in the local state file, see settings.go.
 		settings: newSettingsStorage(stateManager),
@@ -178,6 +180,10 @@ func (l *localStorage) Runners() storage.RunnersStorage {
 
 func (l *localStorage) RegistryInstances() storage.RegistryInstancesStorage {
 	return l.registryInstances
+}
+
+func (l *localStorage) CouchdbInstances() storage.CouchdbInstancesStorage {
+	return l.couchdbInstances
 }
 
 func (l *localStorage) Settings() storage.SettingsStorage {

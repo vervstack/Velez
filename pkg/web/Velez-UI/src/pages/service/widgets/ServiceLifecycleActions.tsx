@@ -1,4 +1,5 @@
 import {ConfirmDialog} from "@vervstack/chures";
+import {DropCouchdbInstanceMutation} from "@/processes/queries/couchdb.ts";
 import {DropS3InstanceMutation} from "@/processes/queries/s3.ts";
 import {useDropHaproxyInstanceMutation} from "@/processes/queries/haproxy.ts";
 import {DropDindMutation, useListDindsQuery} from "@/processes/queries/dinds.ts";
@@ -48,6 +49,7 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
     const isVcnService = networksQuery.data?.some(network => network.serviceName === serviceName) ?? false;
     const dindsQuery = useListDindsQuery();
     const isDind = dindsQuery.data?.dinds?.some(dind => dind.name === serviceName) ?? false;
+    const dropCouchdb = DropCouchdbInstanceMutation();
     const dropS3 = DropS3InstanceMutation();
     const dropHaproxy = useDropHaproxyInstanceMutation();
     const dropDind = DropDindMutation();
@@ -55,9 +57,10 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
     const labels = serviceQuery.data?.labels ?? [];
     const s3Name = labels.includes("service-s3") ? s3InstanceNameOf(serviceName) : undefined;
     const haproxyName = labels.includes("service-haproxy") && serviceName.startsWith("haproxy_") ? serviceName.slice("haproxy_".length) : "";
+    const isCouchdb = labels.includes("service-couchdb");
     const isPostgres = labels.includes("service-pgaas");
     const isRunner = labels.includes("service-runner-github") || labels.includes("service-runner-gitlab");
-    const canDrop = Boolean(vcnNetwork?.id || isDind || isPostgres || isRunner || s3Name || haproxyName);
+    const canDrop = Boolean(isCouchdb || vcnNetwork?.id || isDind || isPostgres || isRunner || s3Name || haproxyName);
     const isWebServer = serviceQuery.data?.labels?.includes(WEBSERVER_LABEL) ?? false;
     const reloadWebServer = useReloadWebServerMutation();
 
@@ -116,6 +119,15 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
     }
 
     function openDropDialog() {
+        if (isCouchdb) {
+            function confirmDropCouchdb() {
+                return dropCouchdb.mutateAsync(serviceName).then(() => { CloseDialog(); navigate(Routes.Couchdb); }).catch(toaster.catchGrpc);
+            }
+            OpenDialog(<ConfirmDialog danger title="Drop CouchDB instance?"
+                message={`${serviceName} and its data volume will be permanently deleted. This cannot be undone.`}
+                confirmLabel="Drop" onConfirm={confirmDropCouchdb} onClose={CloseDialog}/>);
+            return;
+        }
         if (isPostgres) {
             OpenDialog(<PgInstanceDropDialog name={serviceName} onDropped={() => navigate(Routes.Postgres)}/>);
             return;

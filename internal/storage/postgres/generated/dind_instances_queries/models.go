@@ -207,6 +207,15 @@ type VelezContainer struct {
 	UpdatedAt    time.Time
 }
 
+type VelezCouchdbInstance struct {
+	ServiceID     int64
+	AdminUsername string
+	SecretRef     string
+	Port          int32
+	CreatedAt     time.Time
+	UpdatedAt     time.Time
+}
+
 type VelezCronJob struct {
 	ServiceName string
 	Environment string

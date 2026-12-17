@@ -13,6 +13,7 @@ import "dind_api.proto";
 import "haproxy_api.proto";
 import "runners_api.proto";
 import "s3_api.proto";
+import "couchdb_api.proto";
 import "service_api.proto";
 import "velez_api.proto";
 import "velez_common.proto";
@@ -422,6 +423,7 @@ message RegisterContainerTaskPayload {
   bool is_elevated_access_allowed = 32;
   string s3_instance_name = 33;
   string garage_pending_secret_owner = 34;
+  string couchdb_admin_username = 40;
   string onboard_preview_secret_owner = 36;
   bool is_onboard_options_recorded = 37;
   bool is_onboard_cluster = 38;
@@ -547,7 +549,16 @@ message ReregisterRunnerTaskPayload {
 }
 
 
-// DropPgInstanceTaskPayload is the task context for the "drop_pg_instance" action; name is the instance's list name, i.e. the service name.
+message CreateCouchdbInstanceTaskPayload {
+  CreateCouchdbInstance.Request request = 1;
+  optional int64 deploy_baseline_task_id = 2;
+  string port_reservation_id = 3;
+  optional uint32 exposed_port = 4;
+}
+
+message DropCouchdbInstanceTaskPayload {
+  string name = 1;
+}
 message DropPgInstanceTaskPayload {
   string name = 1;
 }

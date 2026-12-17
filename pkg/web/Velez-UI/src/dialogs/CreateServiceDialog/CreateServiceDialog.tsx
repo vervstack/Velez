@@ -4,6 +4,7 @@ import cls from "@/dialogs/CreateServiceDialog/CreateServiceDialog.module.css"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
 import Button from "@/components/base/Button.tsx"
 import {runnerProviderOf, screenTitle, ServiceScreen} from "@/dialogs/CreateServiceDialog/processes/serviceScreen.ts"
+import CouchdbScreen from "@/dialogs/CreateServiceDialog/screens/CouchdbScreen/CouchdbScreen.tsx"
 import DindScreen from "@/dialogs/CreateServiceDialog/screens/DindScreen/DindScreen.tsx"
 import GenericScreen from "@/dialogs/CreateServiceDialog/screens/GenericScreen/GenericScreen.tsx"
 import PickerScreen from "@/dialogs/CreateServiceDialog/screens/PickerScreen/PickerScreen.tsx"
@@ -34,6 +35,7 @@ export default function CreateServiceDialog({initialScreen = "picker"}: Props) {
 
     function renderScreen() {
         if (screen === "generic") return <GenericScreen onBusyChange={setIsBusy} onOpenScreen={setScreen}/>
+        if (screen === "couchdb") return <CouchdbScreen onBusyChange={setIsBusy}/>
         if (screen === "postgres") return <PostgresScreen onBusyChange={setIsBusy}/>
         if (screen === "registry") return <RegistryScreen onBusyChange={setIsBusy}/>
         if (screen === "s3") return <S3Screen onBusyChange={setIsBusy}/>

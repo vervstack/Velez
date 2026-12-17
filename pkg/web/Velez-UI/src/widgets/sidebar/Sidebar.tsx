@@ -9,7 +9,7 @@ import VelezIcon from '@/assets/icons/services/velez.svg';
 import S3Icon from '@/components/base/icons/S3Icon';
 
 
-type NavId = 'controlplane' | 'vcn' | 'networks' | 'deployments' | 'services' | 'postgres' | 'registries' | 'runners' | 'dinds' | 's3' | 'haproxy' | 'webservers' | 'transfer';
+type NavId = 'controlplane' | 'vcn' | 'networks' | 'deployments' | 'services' | 'postgres' | 'registries' | 'runners' | 'dinds' | 's3' | 'couchdb' | 'haproxy' | 'webservers' | 'transfer';
 type ToolId = 'secrets' | 'config' | 'logs' | 'settings';
 
 interface SidebarProps {
@@ -27,6 +27,7 @@ const VELEZ_ITEMS: Array<{ id: NavId; label: string; icon: ReactNode }> = [
 const NAV_ITEMS: typeof VELEZ_ITEMS = [
     {id: 'services', label: 'Services', icon: '⬡'},
     {id: 'vcn', label: 'VCN', icon: '◎'},
+    {id: 'couchdb', label: 'CouchDB', icon: '⛁'},
     {id: 'postgres', label: 'Postgres', icon: '⛁'},
     {id: 's3', label: 'S3 storage', icon: <S3Icon className={cls.navSvgIcon}/>},
     {id: 'webservers', label: 'WebServers', icon: '⛨'},

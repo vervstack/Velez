@@ -35,6 +35,7 @@ type Storage interface {
 	PgInstances() PgInstancesStorage
 	Runners() RunnersStorage
 	RegistryInstances() RegistryInstancesStorage
+	CouchdbInstances() CouchdbInstancesStorage
 	Containers() ContainersStorage
 	Settings() SettingsStorage
 	Whitelist() WhitelistStorage
@@ -247,6 +248,15 @@ type RegistryInstancesStorage interface {
 	GetRegistryInstanceByServiceID(ctx context.Context, serviceID int64) (domain.RegistryInstance, error)
 	ListRegistryInstances(ctx context.Context) ([]domain.RegistryInstance, error)
 	DeleteRegistryInstance(ctx context.Context, serviceID int64) error
+}
+
+// CouchdbInstancesStorage - CRUD over velez.couchdb_instances, the
+// satellite table keyed by velez.services(id) for CouchDB-as-a-Service.
+type CouchdbInstancesStorage interface {
+	UpsertCouchdbInstance(ctx context.Context, req domain.UpsertCouchdbInstanceReq) (domain.CouchdbInstance, error)
+	GetCouchdbInstanceByServiceID(ctx context.Context, serviceID int64) (domain.CouchdbInstance, error)
+	ListCouchdbInstances(ctx context.Context) ([]domain.CouchdbInstance, error)
+	DeleteCouchdbInstance(ctx context.Context, serviceID int64) error
 }
 
 // SettingsStorage - the node-wide singleton velez.settings row.

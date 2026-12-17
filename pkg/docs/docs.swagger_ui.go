@@ -35,6 +35,10 @@ func Swagger() (p string, handler http.HandlerFunc) {
 			URL:  path.Join(swaggerPath, "control_plane_api.swagger.json"),
 		},
 		{
+			Name: "CouchdbApi",
+			URL:  path.Join(swaggerPath, "couchdb_api.swagger.json"),
+		},
+		{
 			Name: "CronApi",
 			URL:  path.Join(swaggerPath, "cron_api.swagger.json"),
 		},

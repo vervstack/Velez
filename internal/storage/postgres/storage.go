@@ -12,6 +12,7 @@ import (
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
 	"go.vervstack.ru/Velez/internal/storage/containers"
+	"go.vervstack.ru/Velez/internal/storage/couchdb_instances"
 	"go.vervstack.ru/Velez/internal/storage/dind_instances"
 	"go.vervstack.ru/Velez/internal/storage/environments"
 	"go.vervstack.ru/Velez/internal/storage/pg_instances"
@@ -43,6 +44,7 @@ type Storage struct {
 	pgInstancesStorage         storage.PgInstancesStorage
 	runnersStorage             storage.RunnersStorage
 	registryInstancesStorage   storage.RegistryInstancesStorage
+	couchdbInstancesStorage    storage.CouchdbInstancesStorage
 	containersStorage          storage.ContainersStorage
 	settingsStorage            storage.SettingsStorage
 	whitelistStorage           storage.WhitelistStorage
@@ -77,6 +79,7 @@ func New(db *sql.DB, dsn string) *Storage {
 		pgInstancesStorage:         pg_instances.NewPg(db),
 		runnersStorage:             runners.NewPg(db),
 		registryInstancesStorage:   registry_instances.NewPg(db),
+		couchdbInstancesStorage:    couchdb_instances.NewPg(db),
 		containersStorage:          containers.NewPg(db),
 		settingsStorage:            settings.NewPg(db),
 		whitelistStorage:           settings.NewPgWhitelist(db),
@@ -156,6 +159,10 @@ func (s *Storage) Runners() storage.RunnersStorage {
 
 func (s *Storage) RegistryInstances() storage.RegistryInstancesStorage {
 	return s.registryInstancesStorage
+}
+
+func (s *Storage) CouchdbInstances() storage.CouchdbInstancesStorage {
+	return s.couchdbInstancesStorage
 }
 
 func (s *Storage) Settings() storage.SettingsStorage {

@@ -189,6 +189,7 @@ enum ServicePattern {
   SERVICE_PATTERN_REGISTRY = 2;
   SERVICE_PATTERN_GITHUB_RUNNER = 3;
   SERVICE_PATTERN_GITLAB_RUNNER = 4;
+  SERVICE_PATTERN_COUCHDB = 5;
 }
 
 // ContainerFilterField names which field of a ContainerFilter to match on.

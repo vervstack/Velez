@@ -119,3 +119,7 @@ func (c *Container) Networks() NetworksStorage {
 func (c *Container) Containers() ContainersStorage {
 	return (*c.impl.Load()).Containers()
 }
+
+func (c *Container) CouchdbInstances() CouchdbInstancesStorage {
+	return (*c.impl.Load()).CouchdbInstances()
+}

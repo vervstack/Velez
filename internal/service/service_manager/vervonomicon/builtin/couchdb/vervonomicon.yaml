@@ -1,0 +1,8 @@
+version: "1"
+
+service:
+  name: couchdb
+  description: Builtin Apache CouchDB instance, provisioned by Velez CouchDB-as-a-Service.
+  tags: [database, builtin]
+
+box: small

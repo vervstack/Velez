@@ -275,3 +275,11 @@ func (x *CreateS3InstanceTaskPayload) SetDeployBaselineTaskId(v int64) {
 func (x *CreateS3InstanceTaskPayload) HasDeployBaselineTaskId() bool {
 	return x.DeployBaselineTaskId != nil
 }
+
+func (x *CreateCouchdbInstanceTaskPayload) SetDeployBaselineTaskId(v int64) {
+	x.DeployBaselineTaskId = &v
+}
+
+func (x *CreateCouchdbInstanceTaskPayload) HasDeployBaselineTaskId() bool {
+	return x.DeployBaselineTaskId != nil
+}

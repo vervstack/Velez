@@ -1,0 +1,26 @@
+app:
+  # image is set explicitly, unlike a normal service descriptor - this
+  # descriptor is embedded into the Velez binary itself
+  # (SourceKindBuiltin), not baked into an image, so there is nothing for
+  # Velez to inspect .verv/ out of.
+  image: couchdb:3.5.4
+
+  ports:
+    - port: 5984
+      protocol: tcp
+
+  volumes:
+    - name: couchdb-data
+      path: /opt/couchdb/data
+
+  # No env here - COUCHDB_USER/COUCHDB_PASSWORD are overlaid by the service
+  # layer at deploy time. No descriptor file ever contains a credential.
+  healthcheck:
+    command: curl -f http://127.0.0.1:5984/_up
+    interval_second: 5
+    timeout_second: 3
+    retries: 12
+
+  restart: unless_stopped
+
+  box: small

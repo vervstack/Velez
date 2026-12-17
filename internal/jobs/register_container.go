@@ -60,6 +60,11 @@ type registerRecreateAccessor interface {
 	registerRequestAccessor
 	registerUpgradeAccessor
 	registerPgLoginAccessor
+	registerCouchdbLoginAccessor
+}
+
+type registerCouchdbLoginAccessor interface {
+	GetCouchdbAdminUsername() string
 }
 
 type registerPendingSecretsAccessor interface {
@@ -183,6 +188,12 @@ func (h *registerContainerHandler) buildStandardRegistrationJobs(
 		jobs = append(jobs, verifyJob, secretJob)
 	}
 
+	if payload.GetPattern() == velez_api.ServicePattern_SERVICE_PATTERN_COUCHDB {
+		verify := &verifyCouchdbOnboardJob{runtimes: h.runtimes, secrets: h.secrets, payload: payload}
+
+		jobs = append(jobs, NamedJob{Name: "verify_couchdb_login", Job: verify})
+	}
+
 	if isRunner {
 		secretsJob := NamedJob{
 			Name: stepStoreRunnerSecrets,
@@ -261,85 +272,7 @@ func (h *registerContainerHandler) buildStandardRegistrationJobs(
 	isRootSwitched := payload.GetPreviousRootContainerId() != ""
 
 	if h.dataStorage.IsStatefull() {
-		if isRootSwitched {
-			jobs = append(jobs, switchJob)
-		}
-
-		bindJob := NamedJob{
-			Name: stepBindExistingContainer,
-			Job: &unlessRootRegistered{
-				group: payload,
-				inner: &bindExistingContainerJob{
-					dataStorage: h.dataStorage,
-					runtimes:    h.runtimes,
-					req:         payload,
-					container:   payload,
-					service:     payload,
-					runner:      runner,
-					registry:    registry,
-				},
-			},
-		}
-
-		bindSidecarsJob := NamedJob{
-			Name: stepBindSidecars,
-			Job: &bindSidecarsJob{
-				dataStorage: h.dataStorage,
-				runtimes:    h.runtimes,
-				req:         payload,
-				service:     payload,
-				sidecars:    payload,
-			},
-		}
-
-		jobs = append(jobs, bindJob, bindSidecarsJob)
-
-		if isRunner {
-			runnerRowJob := NamedJob{
-				Name: stepUpsertRunnerRow,
-				Job: &upsertRunnerRowJob{
-					dataStorage: h.dataStorage,
-					req:         payload,
-					runner:      payload,
-					service:     payload,
-				},
-			}
-
-			jobs = append(jobs, runnerRowJob)
-		}
-
-		if isRegistry {
-			registryRowJob := NamedJob{
-				Name: stepUpsertRegistryRow,
-				Job: &upsertRegistryRowJob{
-					dataStorage: h.dataStorage,
-					runtimes:    h.runtimes,
-					req:         payload,
-					registry:    payload,
-					service:     payload,
-				},
-			}
-
-			jobs = append(jobs, registryRowJob)
-		}
-
-		if isPg {
-			pgInstanceJob := NamedJob{
-				Name: stepUpsertPgInstance,
-				Job: &upsertPgInstanceJob{
-					dataStorage: h.dataStorage,
-					runtimes:    h.runtimes,
-					secrets:     h.secrets,
-					req:         payload,
-					pg:          payload,
-					service:     payload,
-				},
-			}
-
-			jobs = append(jobs, pgInstanceJob)
-		}
-
-		return h.appendOnboardDescriptor(jobs, payload, syncJob)
+		return h.buildStatefulRegistrationJobs(payload, jobs, runner, registry, switchJob, syncJob)
 	}
 
 	if isRootSwitched {
@@ -374,6 +307,104 @@ func (h *registerContainerHandler) buildStandardRegistrationJobs(
 	}
 
 	jobs = append(jobs, recreateJob, sidecarsJob)
+
+	return h.appendOnboardDescriptor(jobs, payload, syncJob)
+}
+
+func (h *registerContainerHandler) buildStatefulRegistrationJobs(
+	payload *velez_api.RegisterContainerTaskPayload, jobs []NamedJob,
+	runner registerRunnerAccessor, registry registerRegistryAccessor, switchJob, syncJob NamedJob,
+) []NamedJob {
+	isRootSwitched := payload.GetPreviousRootContainerId() != ""
+	isRunner := payload.GetRunnerTarget() != ""
+	isRegistry := payload.GetPattern() == velez_api.ServicePattern_SERVICE_PATTERN_REGISTRY
+	isPg := payload.GetPattern() == velez_api.ServicePattern_SERVICE_PATTERN_POSTGRES
+
+	if isRootSwitched {
+		jobs = append(jobs, switchJob)
+	}
+
+	bindJob := NamedJob{
+		Name: stepBindExistingContainer,
+		Job: &unlessRootRegistered{
+			group: payload,
+			inner: &bindExistingContainerJob{
+				dataStorage: h.dataStorage,
+				runtimes:    h.runtimes,
+				req:         payload,
+				container:   payload,
+				service:     payload,
+				runner:      runner,
+				registry:    registry,
+			},
+		},
+	}
+
+	bindSidecarsJob := NamedJob{
+		Name: stepBindSidecars,
+		Job: &bindSidecarsJob{
+			dataStorage: h.dataStorage,
+			runtimes:    h.runtimes,
+			req:         payload,
+			service:     payload,
+			sidecars:    payload,
+		},
+	}
+
+	jobs = append(jobs, bindJob, bindSidecarsJob)
+
+	if isRunner {
+		runnerRowJob := NamedJob{
+			Name: stepUpsertRunnerRow,
+			Job: &upsertRunnerRowJob{
+				dataStorage: h.dataStorage,
+				req:         payload,
+				runner:      payload,
+				service:     payload,
+			},
+		}
+
+		jobs = append(jobs, runnerRowJob)
+	}
+
+	if isRegistry {
+		registryRowJob := NamedJob{
+			Name: stepUpsertRegistryRow,
+			Job: &upsertRegistryRowJob{
+				dataStorage: h.dataStorage,
+				runtimes:    h.runtimes,
+				req:         payload,
+				registry:    payload,
+				service:     payload,
+			},
+		}
+
+		jobs = append(jobs, registryRowJob)
+	}
+
+	if isPg {
+		pgInstanceJob := NamedJob{
+			Name: stepUpsertPgInstance,
+			Job: &upsertPgInstanceJob{
+				dataStorage: h.dataStorage,
+				runtimes:    h.runtimes,
+				secrets:     h.secrets,
+				req:         payload,
+				pg:          payload,
+				service:     payload,
+			},
+		}
+
+		jobs = append(jobs, pgInstanceJob)
+	}
+
+	if payload.GetPattern() == velez_api.ServicePattern_SERVICE_PATTERN_COUCHDB {
+		upsert := &upsertCouchdbOnboardJob{
+			runtimes: h.runtimes, storage: h.dataStorage, secrets: h.secrets, payload: payload,
+		}
+
+		jobs = append(jobs, NamedJob{Name: "upsert_couchdb_instance", Job: upsert})
+	}
 
 	return h.appendOnboardDescriptor(jobs, payload, syncJob)
 }
@@ -1061,6 +1092,18 @@ func (j *recreateWithLabelsJob) Do(ctx context.Context) error {
 		}
 
 		payload.ExtraEnv = pgMissingEnv(containerEnv, login)
+	}
+
+	if j.req.GetPattern() == velez_api.ServicePattern_SERVICE_PATTERN_COUCHDB {
+		containerEnv := parser.ToDockerEnv(info.Config.Env)
+		bareName := strings.TrimPrefix(j.req.GetServiceName(), labels.CouchdbNamePrefix)
+
+		login, loginErr := loadCouchdbLogin(ctx, j.secrets, containerEnv, bareName, j.req.GetCouchdbAdminUsername())
+		if loginErr != nil {
+			return rerrors.Wrap(loginErr)
+		}
+
+		payload.ExtraEnv = couchdbMissingEnv(containerEnv, login)
 	}
 
 	if j.runner != nil {

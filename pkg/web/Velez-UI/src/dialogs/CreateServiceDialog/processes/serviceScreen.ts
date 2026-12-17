@@ -11,7 +11,7 @@ import S3Icon from "@/components/base/icons/S3Icon.tsx"
 import ServiceIcon from "@/components/base/icons/ServiceIcon.tsx"
 
 export type ServiceScreen = "picker" | "generic" | "postgres" | "registry" | "s3" | "dind"
-    | "githubRunner" | "gitlabRunner" | "webServer"
+    | "githubRunner" | "gitlabRunner" | "webServer" | "couchdb"
 
 export type ProductScreen = Exclude<ServiceScreen, "picker">
 
@@ -29,6 +29,7 @@ export const PRODUCT_CARDS: ProductCard[] = [
         description: "Run any Docker image, optionally from Git",
         icon: ServiceIcon,
     },
+    {screen: "couchdb", title: "CouchDB", description: "A managed CouchDB instance", icon: ServiceIcon},
     {screen: "postgres", title: "PostgreSQL", description: "A managed PostgreSQL database instance", icon: PostgresIcon},
     {
         screen: "registry",
@@ -52,6 +53,7 @@ const SCREEN_TITLES: Record<ServiceScreen, string> = {
     picker: "Create service",
     generic: "Create app",
     postgres: "Create database",
+    couchdb: "Create CouchDB",
     registry: "Create registry",
     s3: "Create S3 instance",
     dind: "Create Docker daemon",

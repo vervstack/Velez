@@ -1,0 +1,166 @@
+syntax = "proto3";
+
+package velez_api;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "npm.proto";
+
+import "velez_common.proto";
+
+option go_package = "go.vervstack.ru/velez/pkg/velez_api;velez_api";
+option (npm_package) = "@vervstack/velez";
+
+// CouchdbAPI - CouchDB-as-a-Service. A CouchDB instance is a normal Velez
+// service identified by the velez.couchdb container label.
+service CouchdbAPI {
+  rpc CreateCouchdbInstance(CreateCouchdbInstance.Request) returns (CreateCouchdbInstance.Response) {
+    option (google.api.http) = {
+      post: "/api/couchdb/create"
+      body: "*"
+    };
+  }
+
+  rpc ListCouchdbInstances(ListCouchdbInstances.Request) returns (ListCouchdbInstances.Response) {
+    option (google.api.http) = {
+      post: "/api/couchdb/list"
+      body: "*"
+    };
+  }
+
+  rpc DropCouchdbInstance(DropCouchdbInstance.Request) returns (DropCouchdbInstance.Response) {
+    option (google.api.http) = {
+      post: "/api/couchdb/drop"
+      body: "*"
+    };
+  }
+
+  // GetCouchdbInstanceCredentials is the only RPC that resolves the instance's
+  // admin password.
+  rpc GetCouchdbInstanceCredentials(GetCouchdbInstanceCredentials.Request) returns (GetCouchdbInstanceCredentials.Response) {
+    option (google.api.http) = {
+      get: "/api/couchdb/{name}/credentials"
+    };
+  }
+
+  rpc ListCouchdbDatabases(ListCouchdbDatabases.Request) returns (ListCouchdbDatabases.Response) {
+    option (google.api.http) = {
+      post: "/api/couchdb/database/list"
+      body: "*"
+    };
+  }
+
+  rpc CreateCouchdbDatabase(CreateCouchdbDatabase.Request) returns (CreateCouchdbDatabase.Response) {
+    option (google.api.http) = {
+      post: "/api/couchdb/database/create"
+      body: "*"
+    };
+  }
+
+  rpc DeleteCouchdbDatabase(DeleteCouchdbDatabase.Request) returns (DeleteCouchdbDatabase.Response) {
+    option (google.api.http) = {
+      post: "/api/couchdb/database/delete"
+      body: "*"
+    };
+  }
+}
+
+message CouchdbInstance {
+  string name = 1;
+  uint32 port = 2;
+  optional uint32 exposed_port = 3;
+  string admin_username = 4;
+  string environment = 5;
+  string status = 6;
+  google.protobuf.Timestamp created_at = 7;
+  // display_name - the instance name without its storage-layer prefix (couchdb_); falls back to name
+  string display_name = 8;
+}
+
+message CouchdbDatabase {
+  string name = 1;
+  uint64 doc_count = 2;
+  uint64 disk_size_bytes = 3;
+}
+
+message CreateCouchdbInstance {
+  message Request {
+    string name = 1;
+    optional string environment = 2;
+    optional string box = 3;
+    optional string admin_username = 4;
+    optional bool is_port_published = 5;
+    optional uint32 port = 6;
+    optional string owner_service = 7;
+  }
+
+  message Response {
+    string entity_id = 1;
+    string action = 2;
+  }
+}
+
+message ListCouchdbInstances {
+  message Request {}
+
+  message Response {
+    repeated CouchdbInstance instances = 1;
+    uint32 total = 2;
+    repeated ProvisioningTask provisioning = 3;
+  }
+}
+
+message DropCouchdbInstance {
+  message Request {
+    string name = 1;
+  }
+
+  message Response {
+    string entity_id = 1;
+    string action = 2;
+  }
+}
+
+message GetCouchdbInstanceCredentials {
+  message Request {
+    string name = 1;
+  }
+
+  message Response {
+    string admin_username = 1;
+    string admin_password = 2;
+    string internal_url = 3;
+    optional string external_url = 4;
+    optional string fauxton_url = 5;
+  }
+}
+
+message ListCouchdbDatabases {
+  message Request {
+    string instance_name = 1;
+  }
+
+  message Response {
+    repeated CouchdbDatabase databases = 1;
+    uint32 total = 2;
+  }
+}
+
+message CreateCouchdbDatabase {
+  message Request {
+    string instance_name = 1;
+    string name = 2;
+    optional string owner_service = 3;
+  }
+
+  message Response {}
+}
+
+message DeleteCouchdbDatabase {
+  message Request {
+    string instance_name = 1;
+    string name = 2;
+  }
+
+  message Response {}
+}

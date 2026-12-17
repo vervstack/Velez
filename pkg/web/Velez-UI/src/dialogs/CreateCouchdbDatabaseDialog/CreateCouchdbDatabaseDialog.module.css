@@ -1,0 +1,23 @@
+.CreateCouchdbDatabaseDialogContainer {
+    width: 26rem;
+    max-width: var(--dialog-max-width);
+
+    & .FieldsWrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+
+        & .Description {
+            margin: 0;
+            font-size: 0.75rem;
+            line-height: 1.4;
+            color: var(--fg-dim);
+        }
+    }
+
+    & .ActionsRow {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
+    }
+}

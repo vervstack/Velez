@@ -37,6 +37,7 @@ type Services interface {
 	TransfersIn() TransferInService
 	TransfersOut() TransferOutService
 	S3() S3Service
+	Couchdb() CouchdbService
 	Haproxy() HaproxyService
 	WebServer() WebServerService
 	Networks() NetworkService
@@ -343,6 +344,23 @@ type S3Service interface {
 	) (domain.S3KeyCredentials, error)
 	DeleteKey(ctx context.Context, instanceName, accessKeyId string) error
 	GetKeyCredentials(ctx context.Context, instanceName, accessKeyId string) (domain.S3KeyCredentials, error)
+}
+
+// CouchdbService - CouchDB-as-a-Service instances and their databases.
+type CouchdbService interface {
+	CreateInstance(
+		ctx context.Context, req *velez_api.CreateCouchdbInstance_Request,
+	) (*velez_api.CreateCouchdbInstance_Response, error)
+	ListInstances(ctx context.Context) (*velez_api.ListCouchdbInstances_Response, error)
+	DropInstance(ctx context.Context, name string) (*velez_api.DropCouchdbInstance_Response, error)
+	GetInstanceCredentials(ctx context.Context, name string) (*velez_api.GetCouchdbInstanceCredentials_Response, error)
+	ListDatabases(ctx context.Context, instanceName string) (*velez_api.ListCouchdbDatabases_Response, error)
+	CreateDatabase(
+		ctx context.Context, req *velez_api.CreateCouchdbDatabase_Request,
+	) (*velez_api.CreateCouchdbDatabase_Response, error)
+	DeleteDatabase(
+		ctx context.Context, req *velez_api.DeleteCouchdbDatabase_Request,
+	) (*velez_api.DeleteCouchdbDatabase_Response, error)
 }
 
 type HaproxyService interface {

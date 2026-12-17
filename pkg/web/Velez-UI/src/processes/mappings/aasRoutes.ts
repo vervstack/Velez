@@ -6,6 +6,7 @@ import {Routes} from "@/app/router/Routes.ts"
 const AAS_ROUTES: {label: string; route: Routes}[] = [
     {label: "service-runner-gitlab", route: Routes.Runners},
     {label: "service-pgaas", route: Routes.Postgres},
+    {label: "service-couchdb", route: Routes.Couchdb},
     {label: "service-s3", route: Routes.S3},
     {label: "service-haproxy", route: Routes.Haproxy},
     {label: "service-dind", route: Routes.Dinds},

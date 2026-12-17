@@ -7,6 +7,7 @@
 
 import * as VelezApiContainerRegistryApi from "./container_registry_api.pb";
 import * as VelezApiControlPlaneApi from "./control_plane_api.pb";
+import * as VelezApiCouchdbApi from "./couchdb_api.pb";
 import * as VelezApiDindApi from "./dind_api.pb";
 import * as fm from "./fetch.pb";
 import * as GoogleProtobufTimestamp from "./google/protobuf/timestamp.pb";
@@ -200,6 +201,7 @@ export type RegisterContainerTaskPayload = {
   isElevatedAccessAllowed?: boolean;
   s3InstanceName?: string;
   garagePendingSecretOwner?: string;
+  couchdbAdminUsername?: string;
   onboardPreviewSecretOwner?: string;
   isOnboardOptionsRecorded?: boolean;
   isOnboardCluster?: boolean;
@@ -263,6 +265,17 @@ export type CreateRunnerTaskPayload = {
 
 export type ReregisterRunnerTaskPayload = {
   request?: VelezApiRunnersApi.ReregisterRunnerRequest;
+};
+
+export type CreateCouchdbInstanceTaskPayload = {
+  request?: VelezApiCouchdbApi.CreateCouchdbInstanceRequest;
+  deployBaselineTaskId?: string;
+  portReservationId?: string;
+  exposedPort?: number;
+};
+
+export type DropCouchdbInstanceTaskPayload = {
+  name?: string;
 };
 
 export type DropPgInstanceTaskPayload = {

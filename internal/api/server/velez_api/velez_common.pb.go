@@ -92,6 +92,7 @@ const (
 	ServicePattern_SERVICE_PATTERN_REGISTRY      ServicePattern = 2
 	ServicePattern_SERVICE_PATTERN_GITHUB_RUNNER ServicePattern = 3
 	ServicePattern_SERVICE_PATTERN_GITLAB_RUNNER ServicePattern = 4
+	ServicePattern_SERVICE_PATTERN_COUCHDB       ServicePattern = 5
 )
 
 // Enum value maps for ServicePattern.
@@ -102,6 +103,7 @@ var (
 		2: "SERVICE_PATTERN_REGISTRY",
 		3: "SERVICE_PATTERN_GITHUB_RUNNER",
 		4: "SERVICE_PATTERN_GITLAB_RUNNER",
+		5: "SERVICE_PATTERN_COUCHDB",
 	}
 	ServicePattern_value = map[string]int32{
 		"SERVICE_PATTERN_UNSPECIFIED":   0,
@@ -109,6 +111,7 @@ var (
 		"SERVICE_PATTERN_REGISTRY":      2,
 		"SERVICE_PATTERN_GITHUB_RUNNER": 3,
 		"SERVICE_PATTERN_GITLAB_RUNNER": 4,
+		"SERVICE_PATTERN_COUCHDB":       5,
 	}
 )
 
@@ -3053,13 +3056,14 @@ const file_velez_common_proto_rawDesc = "" +
 	"\x17BIND_PROPAGATION_SHARED\x10\x03\x12\x1c\n" +
 	"\x18BIND_PROPAGATION_RSHARED\x10\x04\x12\x1a\n" +
 	"\x16BIND_PROPAGATION_SLAVE\x10\x05\x12\x1b\n" +
-	"\x17BIND_PROPAGATION_RSLAVE\x10\x06*\xb3\x01\n" +
+	"\x17BIND_PROPAGATION_RSLAVE\x10\x06*\xd0\x01\n" +
 	"\x0eServicePattern\x12\x1f\n" +
 	"\x1bSERVICE_PATTERN_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18SERVICE_PATTERN_POSTGRES\x10\x01\x12\x1c\n" +
 	"\x18SERVICE_PATTERN_REGISTRY\x10\x02\x12!\n" +
 	"\x1dSERVICE_PATTERN_GITHUB_RUNNER\x10\x03\x12!\n" +
-	"\x1dSERVICE_PATTERN_GITLAB_RUNNER\x10\x04*4\n" +
+	"\x1dSERVICE_PATTERN_GITLAB_RUNNER\x10\x04\x12\x1b\n" +
+	"\x17SERVICE_PATTERN_COUCHDB\x10\x05*4\n" +
 	"\x14ContainerFilterField\x12\x0f\n" +
 	"\vunspecified\x10\x00\x12\v\n" +
 	"\aservice\x10\x01*K\n" +

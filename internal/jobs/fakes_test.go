@@ -1659,3 +1659,5 @@ func (f *fakeAddressBook) Drop(_ context.Context, _ string) error {
 
 func (f *fakeClusterStorage) Containers() storage.ContainersStorage       { return nil }
 func (f *fakeNodesStorage) GetOwnNodeId(_ context.Context) (int32, error) { return 1, nil }
+
+func (f *fakeClusterStorage) CouchdbInstances() storage.CouchdbInstancesStorage { return nil }

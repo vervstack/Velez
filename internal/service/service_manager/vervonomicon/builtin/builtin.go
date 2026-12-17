@@ -1,5 +1,5 @@
 // Package builtin embeds the .verv/ descriptors Velez ships for the
-// containers it provisions on the user's behalf (postgres, registry,
+// containers it provisions on the user's behalf (postgres, couchdb, registry,
 // registry_ui, github_runner, gitlab_runner, garage, garage-webui, buildkit,
 // binfmt, haproxy, webserver) - see
 // docs/features/pgaas_and_registry_plugin.md section 2.
@@ -17,10 +17,10 @@ import (
 	"go.redsock.ru/rerrors"
 )
 
-//go:embed postgres registry registry_ui github_runner gitlab_runner garage garage-webui buildkit binfmt haproxy webserver
+//go:embed postgres couchdb registry registry_ui github_runner gitlab_runner garage garage-webui buildkit binfmt haproxy webserver
 var descriptors embed.FS
 
-// Read returns the builtin descriptor files for name ("postgres",
+// Read returns the builtin descriptor files for name ("postgres", "couchdb",
 // "registry", "registry_ui", "github_runner", "gitlab_runner", "garage",
 // "garage-webui", "buildkit", "binfmt", "haproxy" or "webserver"), as a flat map keyed by path
 // relative to .verv/ - e.g. "vervonomicon.yaml", "deployment.yaml".

@@ -63,7 +63,7 @@ describe("PickerScreen", () => {
     it("disables every card outside enabledScreens with a tooltip note", () => {
         const {onSelect, container} = renderPicker(undefined, ["generic", "postgres"])
 
-        expect(container.querySelectorAll(NOTE_SELECTOR)).toHaveLength(6)
+        expect(container.querySelectorAll(NOTE_SELECTOR)).toHaveLength(7)
 
         fireEvent.click(screen.getByText("WebServer"))
         expect(onSelect).not.toHaveBeenCalled()

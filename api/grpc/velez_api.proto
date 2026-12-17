@@ -296,6 +296,7 @@ message RegisterContainer {
       RegistryPattern registry = 6;
       RunnerPattern runner = 7;
       S3Pattern s3 = 15;
+      CouchdbPattern couchdb = 17;
     }
 
     // bind_mount_links lists every bind mount of the container to keep. Each link either replaces the bind mount
@@ -340,6 +341,11 @@ message RegisterContainer {
       string instance_name = 1;
       // Required only if the container has no GARAGE_ADMIN_TOKEN environment variable.
       string admin_token = 2;
+    }
+    message CouchdbPattern {
+      string instance_name = 1;
+      optional string admin_username = 2;
+      optional string admin_password = 3;
     }
     message GenericPattern {}
     message PgPattern {

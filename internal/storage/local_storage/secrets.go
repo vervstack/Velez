@@ -75,7 +75,7 @@ func newSecretsStorage(docker node_clients.Docker) *dockerSecrets {
 }
 
 func (d *dockerSecrets) PutSecret(ctx context.Context, ref domain.SecretRef, value string) error {
-	if ref.Scope != container_derived.PgaasSecretScope {
+	if ref.Scope != container_derived.PgaasSecretScope && ref.Scope != domain.SecretScopeCouchdb {
 		err := d.fallback.PutSecret(ctx, ref, value)
 		if err != nil {
 			return rerrors.Wrap(err, "error putting secret")
@@ -94,12 +94,25 @@ func (d *dockerSecrets) PutSecret(ctx context.Context, ref domain.SecretRef, val
 }
 
 func (d *dockerSecrets) GetSecret(ctx context.Context, ref domain.SecretRef) (string, error) {
-	if ref.Scope != container_derived.PgaasSecretScope {
+	if ref.Scope != container_derived.PgaasSecretScope && ref.Scope != domain.SecretScopeCouchdb {
 		return d.getNonPgaasSecret(ctx, ref)
 	}
 
-	password := d.passwordFromContainer(ctx, ref.Owner)
+	var password string
+
+	if ref.Scope == domain.SecretScopeCouchdb {
+		serviceName := labels.CouchdbNamePrefix + ref.Owner
+
+		password = d.envFromLabelledContainer(ctx, labels.VervServiceLabel, serviceName, "COUCHDB_PASSWORD")
+	} else {
+		password = d.passwordFromContainer(ctx, ref.Owner)
+	}
+
 	if password != "" {
+		d.mu.Lock()
+		delete(d.pendingPgaasPw, ref)
+		d.mu.Unlock()
+
 		return password, nil
 	}
 
@@ -117,7 +130,7 @@ func (d *dockerSecrets) GetSecret(ctx context.Context, ref domain.SecretRef) (st
 }
 
 func (d *dockerSecrets) DeleteSecret(ctx context.Context, ref domain.SecretRef) error {
-	if ref.Scope != container_derived.PgaasSecretScope {
+	if ref.Scope != container_derived.PgaasSecretScope && ref.Scope != domain.SecretScopeCouchdb {
 		err := d.fallback.DeleteSecret(ctx, ref)
 		if err != nil {
 			return rerrors.Wrap(err, "error deleting secret")
@@ -134,6 +147,17 @@ func (d *dockerSecrets) DeleteSecret(ctx context.Context, ref domain.SecretRef) 
 }
 
 func (d *dockerSecrets) ListSecretRefs(ctx context.Context, scope, owner string) ([]domain.SecretRef, error) {
+	if scope == domain.SecretScopeCouchdb {
+		ref := domain.CouchdbAdminPasswordSecretRef(owner)
+
+		_, err := d.GetSecret(ctx, ref)
+		if err != nil {
+			return []domain.SecretRef{}, nil //nolint:nilerr // A missing secret means there are no refs.
+		}
+
+		return []domain.SecretRef{ref}, nil
+	}
+
 	if scope != container_derived.PgaasSecretScope {
 		refs, err := d.fallback.ListSecretRefs(ctx, scope, owner)
 		if err != nil {

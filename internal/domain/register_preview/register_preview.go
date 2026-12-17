@@ -269,6 +269,10 @@ func RegisteredServiceLabels(serviceName string) map[string]string {
 }
 
 func RegisteredPatternLabels(pattern velez_api.ServicePattern) map[string]string {
+	if pattern == velez_api.ServicePattern_SERVICE_PATTERN_COUCHDB {
+		return map[string]string{labels.CouchdbInstanceLabel: labelTrueValue}
+	}
+
 	if pattern != velez_api.ServicePattern_SERVICE_PATTERN_POSTGRES {
 		return map[string]string{}
 	}

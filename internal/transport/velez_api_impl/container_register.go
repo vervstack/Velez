@@ -26,6 +26,10 @@ func (impl *Impl) RegisterContainer(
 		return nil, rerrors.Wrap(user_errors.ErrRegisterContainerIdRequired)
 	}
 
+	if req.GetCouchdb() != nil {
+		return impl.registerCouchdb(ctx, req)
+	}
+
 	if req.GetS3() != nil {
 		return impl.registerGarage(ctx, req)
 	}

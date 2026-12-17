@@ -1,0 +1,536 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "couchdb_api.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "CouchdbAPI",
+      "description": "CouchdbAPI - CouchDB-as-a-Service. A CouchDB instance is a normal Velez\nservice identified by the velez.couchdb container label."
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/api/couchdb/create": {
+      "post": {
+        "operationId": "CouchdbAPI_CreateCouchdbInstance",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiCreateCouchdbInstanceResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiCreateCouchdbInstanceRequest"
+            }
+          }
+        ],
+        "tags": [
+          "CouchdbAPI"
+        ]
+      }
+    },
+    "/api/couchdb/database/create": {
+      "post": {
+        "operationId": "CouchdbAPI_CreateCouchdbDatabase",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiCreateCouchdbDatabaseResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiCreateCouchdbDatabaseRequest"
+            }
+          }
+        ],
+        "tags": [
+          "CouchdbAPI"
+        ]
+      }
+    },
+    "/api/couchdb/database/delete": {
+      "post": {
+        "operationId": "CouchdbAPI_DeleteCouchdbDatabase",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiDeleteCouchdbDatabaseResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiDeleteCouchdbDatabaseRequest"
+            }
+          }
+        ],
+        "tags": [
+          "CouchdbAPI"
+        ]
+      }
+    },
+    "/api/couchdb/database/list": {
+      "post": {
+        "operationId": "CouchdbAPI_ListCouchdbDatabases",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiListCouchdbDatabasesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiListCouchdbDatabasesRequest"
+            }
+          }
+        ],
+        "tags": [
+          "CouchdbAPI"
+        ]
+      }
+    },
+    "/api/couchdb/drop": {
+      "post": {
+        "operationId": "CouchdbAPI_DropCouchdbInstance",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiDropCouchdbInstanceResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiDropCouchdbInstanceRequest"
+            }
+          }
+        ],
+        "tags": [
+          "CouchdbAPI"
+        ]
+      }
+    },
+    "/api/couchdb/list": {
+      "post": {
+        "operationId": "CouchdbAPI_ListCouchdbInstances",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiListCouchdbInstancesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiListCouchdbInstancesRequest"
+            }
+          }
+        ],
+        "tags": [
+          "CouchdbAPI"
+        ]
+      }
+    },
+    "/api/couchdb/{name}/credentials": {
+      "get": {
+        "summary": "GetCouchdbInstanceCredentials is the only RPC that resolves the instance's\nadmin password.",
+        "operationId": "CouchdbAPI_GetCouchdbInstanceCredentials",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiGetCouchdbInstanceCredentialsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "CouchdbAPI"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "ProvisioningTaskJob": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/velez_apiProvisioningTaskStatus"
+        }
+      }
+    },
+    "googleRpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "velez_apiCouchdbDatabase": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "docCount": {
+          "type": "string",
+          "format": "uint64"
+        },
+        "diskSizeBytes": {
+          "type": "string",
+          "format": "uint64"
+        }
+      }
+    },
+    "velez_apiCouchdbInstance": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "port": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "exposedPort": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "adminUsername": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "displayName": {
+          "type": "string",
+          "title": "display_name - the instance name without its storage-layer prefix (couchdb_); falls back to name"
+        }
+      }
+    },
+    "velez_apiCreateCouchdbDatabaseRequest": {
+      "type": "object",
+      "properties": {
+        "instanceName": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "ownerService": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiCreateCouchdbDatabaseResponse": {
+      "type": "object"
+    },
+    "velez_apiCreateCouchdbInstanceRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "box": {
+          "type": "string"
+        },
+        "adminUsername": {
+          "type": "string"
+        },
+        "isPortPublished": {
+          "type": "boolean"
+        },
+        "port": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "ownerService": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiCreateCouchdbInstanceResponse": {
+      "type": "object",
+      "properties": {
+        "entityId": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiDeleteCouchdbDatabaseRequest": {
+      "type": "object",
+      "properties": {
+        "instanceName": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiDeleteCouchdbDatabaseResponse": {
+      "type": "object"
+    },
+    "velez_apiDropCouchdbInstanceRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiDropCouchdbInstanceResponse": {
+      "type": "object",
+      "properties": {
+        "entityId": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiGetCouchdbInstanceCredentialsResponse": {
+      "type": "object",
+      "properties": {
+        "adminUsername": {
+          "type": "string"
+        },
+        "adminPassword": {
+          "type": "string"
+        },
+        "internalUrl": {
+          "type": "string"
+        },
+        "externalUrl": {
+          "type": "string"
+        },
+        "fauxtonUrl": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiListCouchdbDatabasesRequest": {
+      "type": "object",
+      "properties": {
+        "instanceName": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiListCouchdbDatabasesResponse": {
+      "type": "object",
+      "properties": {
+        "databases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiCouchdbDatabase"
+          }
+        },
+        "total": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
+    "velez_apiListCouchdbInstancesRequest": {
+      "type": "object"
+    },
+    "velez_apiListCouchdbInstancesResponse": {
+      "type": "object",
+      "properties": {
+        "instances": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiCouchdbInstance"
+          }
+        },
+        "total": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "provisioning": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiProvisioningTask"
+          }
+        }
+      }
+    },
+    "velez_apiProvisioningTask": {
+      "type": "object",
+      "properties": {
+        "taskId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "entityId": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/velez_apiProvisioningTaskStatus"
+        },
+        "error": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "jobs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/ProvisioningTaskJob"
+          }
+        }
+      },
+      "description": "ProvisioningTask is an in-flight or recently failed create task of an AsAService\ninstance. List*Instances responses carry these so the UI can show provisioning\nprogress that survives a reload. Active until its task is DONE; FAILED ones stay\nuntil dismissed or 5 minutes old."
+    },
+    "velez_apiProvisioningTaskStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNSPECIFIED",
+        "PENDING",
+        "RUNNING",
+        "DONE",
+        "FAILED"
+      ],
+      "default": "STATUS_UNSPECIFIED"
+    }
+  }
+}

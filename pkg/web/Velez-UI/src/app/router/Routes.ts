@@ -14,6 +14,7 @@ export enum Routes {
     Runners = '/runners',
     Dinds = '/dinds',
     S3 = '/s3',
+    Couchdb = '/couchdb',
     Haproxy = '/haproxy',
     WebServers = '/webservers',
     Transfer = '/transfer',

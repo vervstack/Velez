@@ -191,6 +191,15 @@ func (s *stateManager) RegistryInstances() storage.RegistryInstancesStorage {
 	return (*l).RegistryInstances()
 }
 
+func (s *stateManager) CouchdbInstances() storage.CouchdbInstancesStorage {
+	l := s.state.Load()
+	if l == nil {
+		return nil
+	}
+
+	return (*l).CouchdbInstances()
+}
+
 func (s *stateManager) Settings() storage.SettingsStorage {
 	l := s.state.Load()
 	if l == nil {

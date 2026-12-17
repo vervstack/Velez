@@ -112,6 +112,10 @@ const (
 	S3InstanceLabel = "velez.s3"
 	S3WebUiLabel    = "velez.s3.web_ui"
 
+	// CouchdbInstanceLabel marks a container as a CouchDB-as-a-Service instance
+	// (value: the instance name).
+	CouchdbInstanceLabel = "velez.couchdb"
+
 	// HaproxyInstanceLabel marks an HAProxy container with its instance name.
 	// The label and the mounted HAProxy config are the source of truth. There
 	// is no separate instance table.
@@ -141,6 +145,7 @@ const (
 	RegistryaasNamePrefix  = "cr_"
 	HaproxyNamePrefix      = "haproxy_"
 	S3NamePrefix           = "s3_"
+	CouchdbNamePrefix      = "couchdb_"
 	GitlabRunnerNamePrefix = "gitlab_runner_"
 	GithubRunnerNamePrefix = "github_runner_"
 

@@ -185,11 +185,67 @@ Do not build new infrastructure for any of the items below.
 
 ---
 
-## 6. Reference implementations
+## 6. Pre-merge verification checklist
+
+**Container discovery & identity**
+
+- [ ] Select containers by exact `VERV_SERVICE` and `velez.<engine>=true` labels;
+      never use Docker's substring `name` filter or assume the container name is
+      the service name. Onboarded containers retain their original Docker name
+      (`couchdbaas/service.go`, `newInstanceClient`).
+- [ ] Do not use an empty marker value (`{"velez.<engine>": ""}`): Docker treats
+      it as "label absent" and matches zero marked containers.
+
+**Onboarding & recreation**
+
+- [ ] Onboard a real running container with both a named data volume and a
+      published host port; verify its pre-existing data survives recreation.
+- [ ] Verify the published port survives and check `exposedPort` and `externalUrl`
+      after onboarding. `applyRegisterOverrides` clears all ports when
+      `KeepPortMapping` is false and `req.Ports` is empty
+      (`internal/jobs/register_container_links.go`).
+- [ ] Verify bind mounts are preserved via `bind_mount_links` or explicitly rejected.
+- [ ] State whether sidecar-paired containers (`rootContainerId` /
+      `serviceContainerId`) can be onboarded or are rejected, and whether the
+      generic `OnboardDiffScreen` preview/diff supports that pattern.
+
+**Sidecars, VCN & proxy**
+
+- [ ] Verify `/service/:key` → **VCN** (`TailscaleSidecarDialog` →
+      `ConnectService` → `PrepareVervonomiconVcnSync`) attaches a
+      `tailscale/tailscale` sidecar sharing the engine's network namespace, and
+      redeploy recreates it (`recreateSidecarsJob`).
+- [ ] Check whether `Get...Credentials` returns the VPN/Makosh endpoint or only
+      internal and published external URLs; document any gap.
+- [ ] For HTTP engines, verify HAProxy exposure via `ServiceProxyButton`.
+- [ ] Verify Drop removes sidecar state volumes (e.g. `<service>-ts-sidecar`)
+      as well as the engine data volume. `VervServicesService.Remove` drops
+      containers carrying `VERV_SERVICE`, including sidecars.
+
+**Stateless recovery & readiness**
+
+- [ ] Restart Velez after both a fresh create and onboarding; verify credentials
+      and instance listing recover from Postgres or container env/labels without
+      an in-memory cache.
+- [ ] Poll the engine's health endpoint (e.g. CouchDB `/_up`, Postgres
+      `pg_isready`) before live API assertions or dependent steps; Docker
+      `running` alone does not mean the engine is ready.
+
+**Toolchain & repo hygiene**
+
+- [ ] Install the exact `protoc-gen-go` version in `tools/codegen-versions.txt`
+      before `make codegen` to avoid generated `.pb.go` version drift.
+- [ ] Run `golangci-lint run --fix` on touched packages before committing; the
+      pre-commit hook enforces full-repo `golangci-lint` (including `wsl_v5`
+      whitespace rules) and all non-e2e Go tests.
+
+---
+
+## 7. Reference implementations
 
 | Engine | Plan / feature doc | Notable extras |
 |---|---|---|
 | Postgres | `docs/features/pgaas_and_registry_plugin.md`, `docs/plans/pg_replication_failover.md` | Satellite table, replication, HAProxy balancer integration |
 | S3 / Garage | `api/grpc/s3_api.proto`, `internal/service/service_manager/s3aas/` | No satellite table (label/config-derived), buckets & keys, Garage layout bootstrap, WebUI sidecar, onboarding |
 | Container Registry | `docs/features/pgaas_and_registry_plugin.md` §4 | `copy_to_volume` htpasswd, optional UI sidecar, S3-backed blob storage |
-| CouchDB | `docs/plans/couchdb_as_a_service.md` | Database CRUD, Fauxton console link, container onboarding |
+| CouchDB | `docs/plans/couchdb_as_a_service.md` | Database CRUD, Fauxton console link, onboarding (single root container only, preserves ports); VCN via service page; VPN URL not in credentials RPC |

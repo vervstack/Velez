@@ -11,6 +11,7 @@ import (
 	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/labels"
+	"go.vervstack.ru/Velez/internal/patterns"
 	"go.vervstack.ru/Velez/internal/service"
 	"go.vervstack.ru/Velez/internal/service/secrets"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
@@ -91,9 +92,11 @@ func (j *cleanupCouchdbVolumeJob) Do(ctx context.Context) error {
 			continue
 		}
 
-		removeErr := runtime.RemoveVolume(ctx, j.name+"_data")
-		if removeErr != nil {
-			log.Warn().Err(removeErr).Msg("error removing couchdb volume")
+		for _, name := range []string{j.name + "_data", j.name + "-" + patterns.TailscaleSidecarSuffix} {
+			removeErr := runtime.RemoveVolume(ctx, name)
+			if removeErr != nil {
+				log.Warn().Err(removeErr).Str("volume", name).Msg("error removing couchdb volume")
+			}
 		}
 	}
 

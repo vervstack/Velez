@@ -75,6 +75,8 @@ export type GetCouchdbInstanceCredentialsResponse = {
   internalUrl?: string;
   externalUrl?: string;
   fauxtonUrl?: string;
+  vpnUrl?: string;
+  vpnFauxtonUrl?: string;
 };
 
 export type GetCouchdbInstanceCredentials = Record<string, never>;

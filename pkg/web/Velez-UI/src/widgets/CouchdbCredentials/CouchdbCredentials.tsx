@@ -15,6 +15,8 @@ export default function CouchdbCredentials({instanceName}: {instanceName: string
         <S3CredentialRow label="Admin password" value={query.data.adminPassword} isSecret/>
         <S3CredentialRow label="Internal URL" value={query.data.internalUrl}/>
         <S3CredentialRow label="External URL" value={query.data.externalUrl}/>
+        <S3CredentialRow label="VPN URL" value={query.data.vpnUrl}/>
+        {query.data.vpnFauxtonUrl && <a href={query.data.vpnFauxtonUrl} target="_blank" rel="noreferrer">Open Fauxton (VPN) ↗</a>}
         {query.data.fauxtonUrl && <a href={query.data.fauxtonUrl} target="_blank" rel="noreferrer">Open Fauxton ↗</a>}
     </div>
 }

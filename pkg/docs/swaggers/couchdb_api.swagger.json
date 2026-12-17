@@ -435,6 +435,12 @@
         },
         "fauxtonUrl": {
           "type": "string"
+        },
+        "vpnUrl": {
+          "type": "string"
+        },
+        "vpnFauxtonUrl": {
+          "type": "string"
         }
       }
     },

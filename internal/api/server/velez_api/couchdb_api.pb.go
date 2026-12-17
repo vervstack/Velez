@@ -824,6 +824,8 @@ type GetCouchdbInstanceCredentials_Response struct {
 	InternalUrl   string                 `protobuf:"bytes,3,opt,name=internal_url,json=internalUrl,proto3" json:"internal_url,omitempty"`
 	ExternalUrl   *string                `protobuf:"bytes,4,opt,name=external_url,json=externalUrl,proto3,oneof" json:"external_url,omitempty"`
 	FauxtonUrl    *string                `protobuf:"bytes,5,opt,name=fauxton_url,json=fauxtonUrl,proto3,oneof" json:"fauxton_url,omitempty"`
+	VpnUrl        *string                `protobuf:"bytes,6,opt,name=vpn_url,json=vpnUrl,proto3,oneof" json:"vpn_url,omitempty"`
+	VpnFauxtonUrl *string                `protobuf:"bytes,7,opt,name=vpn_fauxton_url,json=vpnFauxtonUrl,proto3,oneof" json:"vpn_fauxton_url,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -889,6 +891,20 @@ func (x *GetCouchdbInstanceCredentials_Response) GetExternalUrl() string {
 func (x *GetCouchdbInstanceCredentials_Response) GetFauxtonUrl() string {
 	if x != nil && x.FauxtonUrl != nil {
 		return *x.FauxtonUrl
+	}
+	return ""
+}
+
+func (x *GetCouchdbInstanceCredentials_Response) GetVpnUrl() string {
+	if x != nil && x.VpnUrl != nil {
+		return *x.VpnUrl
+	}
+	return ""
+}
+
+func (x *GetCouchdbInstanceCredentials_Response) GetVpnFauxtonUrl() string {
+	if x != nil && x.VpnFauxtonUrl != nil {
+		return *x.VpnFauxtonUrl
 	}
 	return ""
 }
@@ -1222,19 +1238,24 @@ const file_couchdb_api_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x1a?\n" +
 	"\bResponse\x12\x1b\n" +
 	"\tentity_id\x18\x01 \x01(\tR\bentityId\x12\x16\n" +
-	"\x06action\x18\x02 \x01(\tR\x06action\"\xab\x02\n" +
+	"\x06action\x18\x02 \x01(\tR\x06action\"\x96\x03\n" +
 	"\x1dGetCouchdbInstanceCredentials\x1a\x1d\n" +
 	"\aRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x1a\xea\x01\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x1a\xd5\x02\n" +
 	"\bResponse\x12%\n" +
 	"\x0eadmin_username\x18\x01 \x01(\tR\radminUsername\x12%\n" +
 	"\x0eadmin_password\x18\x02 \x01(\tR\radminPassword\x12!\n" +
 	"\finternal_url\x18\x03 \x01(\tR\vinternalUrl\x12&\n" +
 	"\fexternal_url\x18\x04 \x01(\tH\x00R\vexternalUrl\x88\x01\x01\x12$\n" +
 	"\vfauxton_url\x18\x05 \x01(\tH\x01R\n" +
-	"fauxtonUrl\x88\x01\x01B\x0f\n" +
+	"fauxtonUrl\x88\x01\x01\x12\x1c\n" +
+	"\avpn_url\x18\x06 \x01(\tH\x02R\x06vpnUrl\x88\x01\x01\x12+\n" +
+	"\x0fvpn_fauxton_url\x18\a \x01(\tH\x03R\rvpnFauxtonUrl\x88\x01\x01B\x0f\n" +
 	"\r_external_urlB\x0e\n" +
-	"\f_fauxton_url\"\xa2\x01\n" +
+	"\f_fauxton_urlB\n" +
+	"\n" +
+	"\b_vpn_urlB\x12\n" +
+	"\x10_vpn_fauxton_url\"\xa2\x01\n" +
 	"\x14ListCouchdbDatabases\x1a.\n" +
 	"\aRequest\x12#\n" +
 	"\rinstance_name\x18\x01 \x01(\tR\finstanceName\x1aZ\n" +

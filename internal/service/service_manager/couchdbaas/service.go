@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/docker/docker/api/types/container"
 	"github.com/rs/zerolog/log"
 	"go.redsock.ru/rerrors"
 	"google.golang.org/grpc/metadata"
@@ -18,6 +19,7 @@ import (
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/labels"
 	"go.vervstack.ru/Velez/internal/jobs"
+	"go.vervstack.ru/Velez/internal/patterns"
 	"go.vervstack.ru/Velez/internal/service"
 	"go.vervstack.ru/Velez/internal/service/secrets"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
@@ -31,7 +33,12 @@ const (
 	defaultAdminUsername        = "admin"
 	resourceTypeCouchdb         = "couchdb"
 	maxServices                 = 1000000
+	labelTrue                   = "true"
 )
+
+type VcnNodes interface {
+	ListNodes(ctx context.Context) ([]domain.VcnNode, error)
+}
 
 type Service struct {
 	storage      storage.Storage
@@ -39,6 +46,7 @@ type Service struct {
 	secrets      secrets.Store
 	jobsEngine   jobs.Engine
 	runtime      container_runtime.RuntimeResolver
+	vcnNodes     VcnNodes
 }
 
 // New constructs a CouchdbService.
@@ -48,6 +56,7 @@ func New(
 	secretsStore secrets.Store,
 	jobsEngine jobs.Engine,
 	runtime container_runtime.RuntimeResolver,
+	vcnNodes VcnNodes,
 ) *Service {
 	return &Service{
 		storage:      store,
@@ -55,6 +64,7 @@ func New(
 		secrets:      secretsStore,
 		jobsEngine:   jobsEngine,
 		runtime:      runtime,
+		vcnNodes:     vcnNodes,
 	}
 }
 
@@ -304,6 +314,8 @@ func (s *Service) GetInstanceCredentials(
 
 	resp.FauxtonUrl = &fauxton
 
+	s.setVpnCredentials(ctx, runtime, containers, serviceName, resp)
+
 	return resp, nil
 }
 
@@ -393,6 +405,66 @@ func (s *Service) DeleteDatabase(
 	return &velez_api.DeleteCouchdbDatabase_Response{}, nil
 }
 
+func (s *Service) setVpnCredentials(
+	ctx context.Context, runtime container_runtime.ContainerRuntime, containers []container.Summary,
+	serviceName string, resp *velez_api.GetCouchdbInstanceCredentials_Response,
+) {
+	sidecarName := serviceName + "-" + patterns.TailscaleSidecarSuffix
+	for _, container := range containers {
+		if container.Labels[labels.VervServiceLabel] != serviceName || container.Labels[labels.Sidecar] != labelTrue {
+			continue
+		}
+
+		isSidecar := false
+
+		for _, name := range container.Names {
+			if strings.TrimPrefix(name, "/") == sidecarName {
+				isSidecar = true
+
+				break
+			}
+		}
+
+		if !isSidecar {
+			continue
+		}
+
+		hostname := strings.ReplaceAll(sidecarName, "_", "-")
+
+		info, found, inspectErr := runtime.Inspect(ctx, container.ID)
+		if inspectErr != nil {
+			log.Ctx(ctx).Warn().Err(inspectErr).Msg("error inspecting couchdb VPN sidecar")
+		} else if found && info.Config != nil {
+			for _, entry := range info.Config.Env {
+				value, ok := strings.CutPrefix(entry, "TS_HOSTNAME=")
+				if ok && value != "" {
+					hostname = value
+
+					break
+				}
+			}
+		}
+
+		nodes, listErr := s.vcnNodes.ListNodes(ctx)
+		if listErr != nil {
+			log.Ctx(ctx).Warn().Err(listErr).Msg("error listing VPN nodes for couchdb credentials")
+
+			break
+		}
+
+		ip := couchdbVpnIpv4(nodes, hostname)
+		if ip != "" {
+			vpnUrl := "http://" + net.JoinHostPort(ip, strconv.Itoa(couchdb.DefaultContainerPort))
+			vpnFauxtonUrl := vpnUrl + "/_utils"
+
+			resp.VpnUrl = &vpnUrl
+			resp.VpnFauxtonUrl = &vpnFauxtonUrl
+		}
+
+		break
+	}
+}
+
 func (s *Service) newInstanceClient(ctx context.Context, instanceName string) (*couchdb.Client, error) {
 	serviceName := normalizeServiceName(instanceName)
 	bareName := strings.TrimPrefix(serviceName, labels.CouchdbNamePrefix)
@@ -421,7 +493,7 @@ func (s *Service) newInstanceClient(ctx context.Context, instanceName string) (*
 		Environment: svc.Env,
 		Label: map[string]string{
 			labels.VervServiceLabel:     serviceName,
-			labels.CouchdbInstanceLabel: "true",
+			labels.CouchdbInstanceLabel: labelTrue,
 		},
 	}
 
@@ -434,7 +506,7 @@ func (s *Service) newInstanceClient(ctx context.Context, instanceName string) (*
 
 	for _, container := range containers {
 		if container.Labels[labels.VervServiceLabel] != serviceName ||
-			container.Labels[labels.CouchdbInstanceLabel] != "true" {
+			container.Labels[labels.CouchdbInstanceLabel] != labelTrue {
 			continue
 		}
 
@@ -474,4 +546,21 @@ func normalizeServiceName(name string) string {
 	}
 
 	return labels.CouchdbNamePrefix + name
+}
+
+func couchdbVpnIpv4(nodes []domain.VcnNode, hostname string) string {
+	for _, node := range nodes {
+		if node.Name != hostname {
+			continue
+		}
+
+		for _, address := range node.IpAddresses {
+			ip := net.ParseIP(address)
+			if ip != nil && ip.To4() != nil {
+				return ip.To4().String()
+			}
+		}
+	}
+
+	return ""
 }

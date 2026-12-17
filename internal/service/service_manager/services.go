@@ -203,7 +203,7 @@ func New(
 		),
 		couchdbService: couchdbaas.New(
 			clusterClients.StateManager(), vervServices, secretsStore, jobsEngine,
-			runtimeResolver,
+			runtimeResolver, clusterClients.Vpn(),
 		),
 		haproxyService: haproxyaas.New(
 			clusterClients.StateManager(), configResolver, jobsEngine, runtimeResolver, nodeClients.Docker(), secretsStore,

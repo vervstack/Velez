@@ -179,7 +179,9 @@ list/filter paths:
 
 ## Product rules
 
-Service page rules: [docs/product-rules/ui-pages.md](docs/product-rules/ui-pages.md).
+- Service page rules: [docs/product-rules/ui-pages.md](docs/product-rules/ui-pages.md).
+- As-A-Service (AAS) product & engineering contract (read before adding or changing any
+  `*AsAService`): [docs/product-rules/as-a-service.md](docs/product-rules/as-a-service.md).
 
 ## Code Style
 

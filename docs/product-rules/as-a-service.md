@@ -1,0 +1,195 @@
+# As-A-Service (AAS) domain — product & engineering contract
+
+Status: canonical reference for designing, reviewing, and implementing any
+`*AsAService` capability in Velez (Postgres, S3/Garage, Container Registry,
+CouchDB, Runners, HAProxy, WebServers, DinD, and future engines).
+
+Read this before planning or building a new AAS service. It defines the shared
+product behavior users expect and the existing building blocks an implementation
+must reuse. Feature-specific scope lives in `docs/plans/<service>_as_a_service.md`.
+
+---
+
+## 1. Product definition
+
+An **AAS instance** is a managed instance of a specific engine — a database,
+object store, registry, CI runner, proxy — that Velez provisions, configures,
+and operates on the user's behalf.
+
+Two product rules define the domain:
+
+1. **An AAS instance is a first-class Velez service underneath.** It gets the
+   same `velez.services`, `deployment_specifications`, and `deployments` records,
+   goes through the ordinary `VervServicesService.CreateNewDeploy` → deploy
+   watcher → `create_smerd` path, and is operated from `/service/:key` (logs,
+   metrics, Stop/Restart, `+ Deploy`, VCN/Proxy). **There is never a parallel
+   container provisioner.**
+2. **An AAS instance is more than a raw container to the user.** It has a
+   dedicated list page and create wizard, generated and guarded admin
+   credentials, engine-aware defaults (ports, volumes, healthcheck), typed
+   sub-resources (databases, buckets, keys), and a safe Drop flow.
+
+---
+
+## 2. Mandatory product surface
+
+Every new AAS feature ships the parts below. If one does not apply to a specific
+engine, the feature plan must say so explicitly and the user must approve the cut.
+
+### 2.1 Dedicated list page (`/<engine>`)
+
+- Sidebar entry, route (`Routes.ts`, `Router.tsx`, `MainLayout.tsx`), and
+  post-drop return mapping (`aasRoutes.ts`).
+- Primary toolbar action: `Create <engine>` (per [ui-pages.md](ui-pages.md)).
+  **No Drop action in the list** — Drop lives on `/service/:key`.
+- Rounded table (`border-radius: var(--radius)`) showing the bare display name
+  (never the internal `pgaas_`/`s3_`/`cr_`/`couchdb_` prefix), environment,
+  engine-specific summary (port, admin user, database, etc.), creation date,
+  and a link to `/service/:key`.
+- **Provisioning state:** in-flight creates/drops render as `ProvisioningRow`
+  fed by `List...Response.provisioning`; an instance whose create task is still
+  running is filtered out of the normal rows (`isInstanceProvisioning`).
+- **Empty state:** explains the engine's purpose and offers the primary create
+  button. Loading and query-error states use the shared UI primitives.
+
+### 2.2 Guided creation (`CreateServiceDialog`)
+
+- Product card in `CreateServiceDialog`'s `PickerScreen` plus a direct entry
+  point (`initialScreen`) from the list page.
+- Standard fields (reuse existing widgets, do not rebuild them):
+  - **Name** — required, validated inline (`validateInstanceName`).
+  - **Environment** — defaults to the default environment.
+  - **Box** — resource size via `BoxSelector` (default `small`).
+  - **Port exposure** — `PortExposure` toggle + optional host port; unpublished
+    instances must remain reachable inside the environment network.
+  - **Owner service (optional)** — records a `velez.service_resources` binding
+    (`resource_type = "<engine>"`). This surfaces the dependency in the service
+    graph and Resources tab. Injecting env vars into the owner service is a
+    separate, explicit product decision — never assumed.
+  - Engine-specific options (e.g. admin username, optional Web UI sidecar,
+    external storage backend).
+- **Async progress:** submission enqueues a job and immediately swaps the form
+  to `TaskProgressScreen` (`TasksApi.WatchTask(name, action)`), showing per-step
+  status, human-readable port/validation errors, and Back/Close controls.
+
+### 2.3 Connection & credentials
+
+- `/service/:key` renders a Connection section with port mapping, **internal
+  endpoint** (reachable by services in the same environment network), **external
+  endpoint** (when published), and a link to the engine's built-in web console
+  when one exists (e.g. CouchDB Fauxton `/_utils`).
+- Passwords/tokens are **masked by default**, with explicit Reveal and Copy
+  actions.
+- `List...` responses **never** carry plaintext secrets. Exactly one
+  `Get...Credentials` RPC resolves the stored secret reference.
+
+### 2.4 Typed sub-resources (when the engine has them)
+
+- Engines with natural sub-resources (S3 buckets/keys, CouchDB databases) manage
+  them from a dedicated tab/section using the engine's native API — not by
+  parsing container files.
+- Destructive sub-resource actions (delete database/bucket) use a danger
+  confirmation dialog naming the resource and the data loss.
+
+### 2.5 Drop & cleanup
+
+- Drop is triggered from `ServiceLifecycleActions` on `/service/:key` behind a
+  danger confirmation dialog stating that the data volume is permanently deleted.
+- Drop runs as a durable job in this order:
+  1. Remove sidecars sharing the network namespace.
+  2. `VervServicesService.Remove` with `DropRunningInstances: true`.
+  3. Best-effort removal of dedicated Docker networks and volumes (log and
+     continue on failure, ignore not-found).
+  4. Delete all `secrets.Store` refs for the instance.
+  5. Delete rendered config (`ServiceConfigResolver.Delete`) and service
+     dependencies/addresses.
+
+### 2.6 Onboarding existing containers (where supported)
+
+- Unregistered containers running the engine's image appear as onboarding
+  candidates (`OnboardingCandidate.suggested_pattern`).
+- Onboarding pre-fills a suggested bare instance name, reads credentials from
+  container env when available, otherwise prompts for admin credentials and
+  verifies them against the live engine API before adopting anything.
+- In single-node mode the user explicitly confirms that the container will be
+  recreated under Velez management while preserving its data volume and ports.
+
+---
+
+## 3. Engineering blueprint — what to reuse
+
+Do not build new infrastructure for any of the items below.
+
+### Backend
+
+| Concern | Reuse | Reference implementation |
+|---|---|---|
+| Container shape | Builtin vervonomicon descriptor under `internal/service/service_manager/vervonomicon/builtin/<engine>/` (`builtin.go` `go:embed`). **Shape only** — image, port, volume, healthcheck, box. **No credentials in YAML.** | `builtin/postgres/`, `builtin/garage/` |
+| Deploy request | `builtin.Read` → `vervonomicon.MergeEnvironment` → `SourceKindBuiltin` → box/volume/port overlay → `NewBoxResolver(boxes).ResolveRequest` → overlay name, env/config, labels → `CreateNewDeploy` | `pgaas/pgdeploy/descriptor.go`, `jobs/create_s3_instance.go` (`resolveS3Descriptor`) |
+| Create / Drop orchestration | Durable `TaskHandler` (`Action`, `NewContext`, `BuildJobs`) registered in `internal/app/custom.go`; `EnqueueReplacing(ctx, name, action, payload)` | `internal/jobs/create_pg_instance.go`, `drop_pg_instance.go`, `drop_s3_instance.go` |
+| Task payloads | Flat proto messages in `api/grpc/tasks.proto`. **No `oneof` fields** (`encoding/json` cannot round-trip them — see `docs/jobs_engine.md`). Secrets go to `secrets.Store`, never into regenerated task state. | `CreateS3InstanceTaskPayload`, `ensureSecret` |
+| Port allocation | Node port manager (`deployPortHolds` + `PortReservationId`); persist resolved host ports in the task payload so resumed tasks reuse them | `resolveS3PortsJob` |
+| Deploy wait | `recordDeployBaseline` + `waitForCreateSmerd` + `SmerdEntityID(env, serviceName)` | `waitForPgDeployJob` |
+| Secrets | `internal/service/secrets.Store` (`Put`/`Get`/`Delete`/`ListRefs`) keyed by `domain.SecretRef{Scope, Owner, Key}`. Nothing outside `secrets` touches `velez.secrets`. | `pgSecretRef`, `domain.S3AdminTokenSecretRef` |
+| Instance metadata | Cluster: satellite table keyed by `service_id` FK → `velez.services(id) ON DELETE CASCADE`, joined with `VervServicesService.List` for live status/env/image. Single-node: container labels + env/ports via `local_storage` (with at most a short-lived pending overlay). | `velez.pg_instances`, `velez.registry_instances`, `local_storage/pg_instances.go` |
+| Naming & labels | `<engine>_` prefix on the internal service name; `VERV_SERVICE` = full name; `DisplayNameLabel` = bare name; engine marker label (`velez.<engine>`); derived `LabelService<Engine>` in `service_labels.go` | `internal/domain/labels/verv_labels.go`, `service_labels.go` |
+| Config & addresses | `ServiceConfigResolver.WriteFile`/`WriteEnv`, `BindEnvironmentNetwork` for unpublished ports, `AddressBook.Sync` on create / `Drop` on delete | `create_s3_instance.go`, `drop_s3_instance.go` |
+| Engine admin API | Small typed HTTP client under `internal/clients/<engine>`; resolve the container's reachable URL from the container runtime | `internal/clients/garage` (`AdminUrl`) |
+| Transport | `<engine>_api.proto` + thin `internal/transport/<engine>_api_impl/`; `Create`/`Drop` return `entity_id` + `action`; `Get...Credentials` is the sole secret-returning RPC | `api/grpc/pgaas_api.proto`, `internal/transport/pgaas_api_impl/` |
+
+### Frontend (`pkg/web/Velez-UI`)
+
+- **List page:** copy the structure of `pages/postgres/PostgresPage.tsx` or
+  `pages/s3/S3Page.tsx` — `InstanceCount`, `ProvisioningRow`, `isInstanceProvisioning`,
+  rounded CSS-module table.
+- **Create wizard:** add a `<Engine>Screen` next to `PostgresScreen`/`S3Screen`,
+  reusing `Input`, `Dropdown`, `BoxSelector`, `PortExposure`, `Choice`, and
+  `TaskProgressScreen`. Register it in `serviceScreen.ts` (`PRODUCT_CARDS`,
+  `SCREEN_TITLES`) and `CreateServiceDialog.tsx`.
+- **Service detail:** add a Connection/credentials widget (modeled on
+  `PgConnectionSection` + `PgInstanceCredentials`), a `ServiceLifecycleActions`
+  Drop branch, and an `aasRoutes.ts` entry.
+- **Onboarding:** mirror `OnboardS3InstanceDialog` and `openOnboardDialog`.
+
+---
+
+## 4. Hard invariants (every AAS must satisfy)
+
+1. **Stateless Velez:** after a Velez restart, every visible fact about an
+   instance is read back from Postgres (cluster) or from the Docker container's
+   labels/env/config/volumes (single-node). No new static maps, mutex caches,
+   or JSON state files. See `AGENTS.md` → "Velez is stateless — hard rule".
+2. **Exact label selection:** select an instance's containers by its exact
+   `VERV_SERVICE` label, never by Docker's substring `name` filter. See
+   `docs/known_pitfalls.md`.
+3. **No caller mutation:** never normalize request fields in place through
+   caller-owned pointers.
+4. **Backward compatibility:** existing AAS protos, routes, and local-storage
+   behaviors keep working; new request options are additive/optional.
+5. **Code style:** separate `err = ...` from `if err != nil`; assign struct
+   literals to named variables before passing them to functions.
+
+---
+
+## 5. Definition of done for a new AAS
+
+- [ ] Product plan in `docs/plans/<service>_as_a_service.md` with locked user decisions.
+- [ ] Builtin descriptor + create/drop jobs + satellite storage (cluster & single-node).
+- [ ] Proto API + credentials RPC + database/resource CRUD (if applicable) + `make codegen`.
+- [ ] Onboarding flow (if in scope) verified against a real pre-existing container.
+- [ ] List page + create wizard + provisioning rows + Connection/credentials + Drop.
+- [ ] Unit/package tests alongside changed layers (real Docker/Postgres where required
+      by `AGENTS.md`; unique names + `t.Parallel()` for Docker-global resources).
+- [ ] Scoped e2e group run (`make e2e-group GROUP=<name>`), `make lint`, frontend
+      tests/build, and documented manual verification steps.
+
+---
+
+## 6. Reference implementations
+
+| Engine | Plan / feature doc | Notable extras |
+|---|---|---|
+| Postgres | `docs/features/pgaas_and_registry_plugin.md`, `docs/plans/pg_replication_failover.md` | Satellite table, replication, HAProxy balancer integration |
+| S3 / Garage | `api/grpc/s3_api.proto`, `internal/service/service_manager/s3aas/` | No satellite table (label/config-derived), buckets & keys, Garage layout bootstrap, WebUI sidecar, onboarding |
+| Container Registry | `docs/features/pgaas_and_registry_plugin.md` §4 | `copy_to_volume` htpasswd, optional UI sidecar, S3-backed blob storage |
+| CouchDB | `docs/plans/couchdb_as_a_service.md` | Database CRUD, Fauxton console link, container onboarding |

@@ -111,6 +111,11 @@ engine, the feature plan must say so explicitly and the user must approve the cu
   as well as a live check.
 - Unregistered containers running the engine's image appear as onboarding
   candidates (`OnboardingCandidate.suggested_pattern`).
+  - Candidates appear both on the service's list page
+    (`<AvailableOnboardings serviceType="..."/>`) and on the general Services
+    page (`<AvailableOnboardings/>`). The default filter in
+    `AvailableOnboardings.tsx` must not exclude the new `serviceType`; only
+    service-specific placements such as S3/Garage are excluded there.
 - Onboarding pre-fills a suggested bare instance name, reads credentials from
   container env when available, otherwise prompts for admin credentials and
   verifies them against the live engine API before adopting anything.
@@ -205,6 +210,8 @@ Do not build new infrastructure for any of the items below.
 
 **Onboarding & recreation**
 
+- [ ] Verify the candidate appears on both the Services page and the service's
+      list page, and the Services-page button opens the correct onboarding dialog.
 - [ ] Onboard a real running container with both a named data volume and a
       published host port; verify its pre-existing data survives recreation.
 - [ ] Verify the published port survives and check `exposedPort` and `externalUrl`

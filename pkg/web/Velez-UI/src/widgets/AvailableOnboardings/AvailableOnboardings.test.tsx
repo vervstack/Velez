@@ -9,6 +9,7 @@ import Dialog, {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {queryClient} from "@/app/queryClient.ts"
 import {openOnboardDialog} from "@/dialogs/CreateServiceDialog/openOnboardDialog.tsx"
+import {openOnboardCouchdbInstanceDialog} from "@/dialogs/OnboardCouchdbInstanceDialog/OnboardCouchdbInstanceDialog.tsx"
 import AvailableOnboardings from "@/widgets/AvailableOnboardings/AvailableOnboardings.tsx"
 import {serviceService} from "@/processes/api/service.ts"
 import {WatchTaskStream} from "@/processes/api/tasks.ts"
@@ -16,6 +17,7 @@ import {FetchContainer} from "@/processes/api/velez.ts"
 import {webServerService} from "@/processes/api/webserver.ts"
 
 vi.mock("@/dialogs/CreateServiceDialog/openOnboardDialog.tsx", () => ({openOnboardDialog: vi.fn()}))
+vi.mock("@/dialogs/OnboardCouchdbInstanceDialog/OnboardCouchdbInstanceDialog.tsx", () => ({openOnboardCouchdbInstanceDialog: vi.fn()}))
 vi.mock("@/processes/api/service.ts", () => ({serviceService: {listOnboardingCandidates: vi.fn()}}))
 vi.mock("@/processes/api/tasks.ts", () => ({WatchTaskStream: vi.fn()}))
 vi.mock("@/processes/api/velez.ts", () => ({FetchContainer: vi.fn()}))
@@ -68,6 +70,17 @@ describe("AvailableOnboardings", () => {
         expect(screen.queryByText("vpn")).not.toBeInTheDocument()
         expect(screen.queryByText("garage")).not.toBeInTheDocument()
         expect(screen.getAllByRole("article")).toHaveLength(1)
+    })
+
+    it("shows CouchDB candidates on Services and opens their onboarding dialog", async () => {
+        const couchdb = {...postgres, containerId: "couchdb-id", containerName: "couchdb", serviceType: "couchdb"}
+        renderOnboardings([couchdb])
+
+        const row = await screen.findByRole("article")
+        expect(within(row).getByText("couchdb")).toBeInTheDocument()
+        fireEvent.click(within(row).getByRole("button", {name: "Onboard"}))
+
+        expect(openOnboardCouchdbInstanceDialog).toHaveBeenCalledWith(couchdb)
     })
 
     it("shows image, node, environment and short IDs for duplicate names", async () => {

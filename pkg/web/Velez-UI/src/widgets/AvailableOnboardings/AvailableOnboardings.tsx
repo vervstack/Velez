@@ -26,7 +26,7 @@ export default function AvailableOnboardings({serviceType}: Props) {
         return (query.data ?? []).filter(function matchesServiceType(candidate) {
             return serviceType
                 ? candidate.serviceType === serviceType
-                : candidate.serviceType !== "s3" && candidate.serviceType !== "couchdb"
+                : candidate.serviceType !== "s3"
         })
     }, [query.data, serviceType])
     const nameCounts = useMemo(function countNames() {

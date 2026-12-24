@@ -162,6 +162,10 @@ must lose nothing a user can see or use.
   - Velez's own identity (`local_state.Manager`: Velez/Matreshka/Headscale keys, cluster DSNs, sysbox settings)
     is stored in a JSON file at `local_state_path`. It describes Velez itself, not a managed service, and the path
     must be on a mounted volume.
+  - The file-backed secret backend used by `secrets.Store` for non-container secret scopes (and non-container
+    service/binding metadata of non-container services like DMS) may persist small `0600` files on the **mounted
+    `local_state_path` volume** with atomic writes, accessed only through `secrets.Store` / storage interfaces —
+    never opened directly by feature code. See `docs/product-rules/secrets.md`.
   - Cron definitions and run history live in a JSON file on the mounted volume in single-node mode;
     in cluster mode they live in Postgres.
 - Before adding any new secret scope or stored value, answer: "after a Velez restart, where is this
@@ -182,6 +186,10 @@ list/filter paths:
 - Service page rules: [docs/product-rules/ui-pages.md](docs/product-rules/ui-pages.md).
 - As-A-Service (AAS) product & engineering contract (read before adding or changing any
   `*AsAService`): [docs/product-rules/as-a-service.md](docs/product-rules/as-a-service.md).
+- Secrets storage decision (one `secrets.Store` interface, file / Postgres / future Svarog; follow without re-asking):
+  [docs/product-rules/secrets.md](docs/product-rules/secrets.md).
+- DMS (Domain Management Service) rules (non-container service, multi-engine, Cloudflare first):
+  [docs/product-rules/dms.md](docs/product-rules/dms.md).
 
 ## Code Style
 

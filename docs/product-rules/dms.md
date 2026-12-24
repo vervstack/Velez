@@ -1,0 +1,57 @@
+# DMS (Domain Management Service) product rules
+
+Status: confirmed product decisions (2026-12-24). Feature scope and the
+explicitly approved AAS-contract cuts live in
+[../plans/dms_as_a_service.md](../plans/dms_as_a_service.md).
+
+## Product shape
+
+- DMS manages domains and DNS records at external DNS providers. It is a
+  **service in Velez without a bootstrapped Docker container** — a service does
+  not have to be containerized (the VCN external-provider model is precedent).
+- DMS gets **its own AAS-style list page** (own sidebar entry/route, bare instance
+  names without internal prefixes, create flow with async task progress, no Drop
+  button in the list — per `ui-pages.md`) and the **standard Velez service page**
+  (`/service/:key`), adapted to a non-container instance (credentials,
+  provider/zones/keys and DNS tabs instead of container-only tabs/actions).
+- DMS registers as a Velez service instance so it is visible in the service
+  inventory and has a stable service key, but never calls container bootstrap,
+  image pull, port publishing, or container provisioning for itself.
+
+## Multi-engine architecture
+
+- DMS is built for **multiple DMS/DNS engines**. Cloudflare is the first engine,
+  not a hardcoded assumption in core DMS logic.
+- Core DMS talks to a common **engine interface and registry** (engine type key
+  such as `cloudflare`, capability methods such as `ValidateToken` /
+  `ListZones` / `ListRecords` / `CreateRecord` / `UpdateRecord` /
+  `DeleteRecord`). Provider-specific HTTP details live in the Cloudflare client
+  and engine adapter only (`internal/clients/cloudflare` + engine adapter).
+- Core DMS code must not import Cloudflare-specific API types.
+
+## Tokens, zones, and secrets
+
+- DMS supports **multiple API tokens** with a **many-to-many relation between
+  tokens and zones/domains**: one user can add several Cloudflare tokens, and
+  each token may grant access to a different subset of zones (a single account
+  token or zone-scoped token per domain).
+- DMS provider API tokens are stored **only via `secrets.Store`** following
+  [secrets.md](secrets.md) — never in plaintext in DB domain rows, container
+  env/labels, or `local_state` files. `List*` RPCs return masked metadata/ref only.
+
+## MVP user behavior (slice 1)
+
+1. Create/list/drop a DMS instance for an engine (Cloudflare first); drop cleans
+   up Velez instance state and `secrets.Store` refs. External DNS records already
+   created at the provider are **kept by default** on drop (never silently delete
+   live customer DNS; record deletion is an explicit separate action).
+2. Add / list (masked) / delete provider API tokens; validate token with the
+   provider on add and fetch its accessible DNS zones.
+3. View zones/domains and their DNS records; CRUD DNS records (A, AAAA, CNAME)
+   from DMS with explicit destructive confirmation on delete.
+4. Assign a domain/subdomain to a Velez node/service IP: create/update the `A`
+   record pointing at the chosen node IP through the token that owns that zone.
+5. Interoperate with existing WebServer AAS (`CreateWebServerSite` +
+   `EnableAcmeCerts` HTTP-01) so a webserver site can get its DNS record created
+   via DMS. ACME **DNS-01** via the DMS engine interface is the **next** slice,
+   out of scope for slice 1.

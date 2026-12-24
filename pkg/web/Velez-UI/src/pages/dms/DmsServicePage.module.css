@@ -1,0 +1,21 @@
+.DmsServicePageContainer {
+    padding: 1.25rem 1.5rem;
+    height: 100%;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    & .Header { display: flex; justify-content: space-between; align-items: center; }
+    & .Header h1 { margin: 0; }
+    & .Tabs { display: flex; gap: 1rem; border-bottom: 0.0625rem solid var(--border); }
+    & .Tabs button { cursor: pointer; padding: 0.75rem; background: transparent; color: var(--fg); border: 0; }
+    & .Tabs button[aria-selected="true"] { border-bottom: 0.125rem solid var(--fg); }
+    & .Section { display: flex; flex-direction: column; gap: 1rem; }
+    & .Section h2, & .Section h3 { margin: 0; }
+    & .Form { display: flex; flex-direction: column; gap: 1rem; max-width: 32rem; padding-top: 0.5rem; }
+    & .Actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    & .Table { width: 100%; text-align: left; border: 0.0625rem solid var(--border); border-radius: var(--radius); border-spacing: 0; overflow: hidden; background: var(--bg2); }
+    & .Table th, & .Table td { padding: 0.75rem; border-bottom: 0.0625rem solid var(--border); }
+    & .Table th { background: var(--bg3); color: var(--fg-dim); }
+}

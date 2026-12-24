@@ -8,7 +8,7 @@ import Toaster from '@/segments/Toaster';
 import {Routes} from '@/app/router/Routes';
 import Dialog from "@/app/hooks/dialog/Dialog.tsx";
 
-type NavId = 'controlplane' | 'vcn' | 'networks' | 'deployments' | 'services' | 'postgres' | 'registries' | 'runners' | 'dinds' | 's3' | 'couchdb' | 'haproxy' | 'webservers' | 'transfer';
+type NavId = 'controlplane' | 'vcn' | 'networks' | 'deployments' | 'services' | 'postgres' | 'registries' | 'runners' | 'dinds' | 's3' | 'dms' | 'couchdb' | 'haproxy' | 'webservers' | 'transfer';
 type ToolId = 'secrets' | 'config' | 'logs' | 'settings';
 
 const NAV_TO_ROUTE: Record<NavId, string> = {
@@ -22,6 +22,7 @@ const NAV_TO_ROUTE: Record<NavId, string> = {
     runners: Routes.Runners,
     dinds: Routes.Dinds,
     s3: Routes.S3,
+    dms: Routes.DMS,
     couchdb: Routes.Couchdb,
     haproxy: Routes.Haproxy,
     webservers: Routes.WebServers,
@@ -39,6 +40,7 @@ const ROUTE_TO_NAV: Record<string, NavId> = {
     [Routes.Runners]: 'runners',
     [Routes.Dinds]: 'dinds',
     [Routes.S3]: 's3',
+    [Routes.DMS]: 'dms',
     [Routes.Couchdb]: 'couchdb',
     [Routes.Haproxy]: 'haproxy',
     [Routes.WebServers]: 'webservers',

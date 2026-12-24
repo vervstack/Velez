@@ -1,0 +1,21 @@
+.CreateDmsDialogContainer {
+    background: var(--bg);
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius);
+    width: 32rem;
+    max-width: var(--dialog-max-width);
+    max-height: var(--dialog-max-height);
+    overflow-y: auto;
+
+    & .Header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.25rem;
+        border-bottom: 0.0625rem solid var(--border);
+
+        & h2 { margin: 0; font-size: 1rem; }
+    }
+
+    & .Fields { display: flex; flex-direction: column; gap: 1rem; padding: 1.5rem; }
+}

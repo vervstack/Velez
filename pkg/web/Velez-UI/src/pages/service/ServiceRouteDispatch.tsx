@@ -5,6 +5,7 @@ import SkeletonLoader from "@/components/base/SkeletonLoader.tsx";
 import ServiceInfoPage from "@/pages/service/ServiceInfoPage.tsx";
 import VervCoreServicePage from "@/pages/service/VervCoreServicePage.tsx";
 import GitlabRunnerServicePage from "@/pages/service/GitlabRunnerServicePage.tsx";
+import DmsServicePage from "@/pages/dms/DmsServicePage.tsx";
 import WebServerServicePage from "@/pages/service/WebServerServicePage.tsx";
 
 // Derived labels the API attaches to GetService.labels — see
@@ -12,6 +13,7 @@ import WebServerServicePage from "@/pages/service/WebServerServicePage.tsx";
 // truth these strings must match.
 const CORE_LABEL = "service-core";
 const RUNNER_GITLAB_LABEL = "service-runner-gitlab";
+const DMS_LABEL = "service-dms";
 const WEBSERVER_LABEL = "service-webserver";
 
 // LABEL_PAGES is checked in order: the first matching label picks the detail
@@ -20,6 +22,7 @@ const WEBSERVER_LABEL = "service-webserver";
 // service_labels.go) for each new service type that needs its own page —
 // e.g. a future "service-runner-github" entry.
 const LABEL_PAGES: {label: string; Component: () => React.ReactElement}[] = [
+    {label: DMS_LABEL, Component: DmsServicePage},
     {label: RUNNER_GITLAB_LABEL, Component: GitlabRunnerServicePage},
     {label: CORE_LABEL, Component: VervCoreServicePage},
     {label: WEBSERVER_LABEL, Component: WebServerServicePage},

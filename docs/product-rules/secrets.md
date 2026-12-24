@@ -73,15 +73,16 @@ tokens, registry logins, S3/cloud keys, database credentials, API keys, etc.):
 - In UI, secrets are masked by default with explicit Reveal and Copy actions
   (consistent with `as-a-service.md` §2.3).
 
-## Concrete current-state gap found (2026-12-24 audit recon)
+## Current backend state (audited 2026-12-24)
 
 In single-node mode `dockerSecrets` (`internal/storage/local_storage/secrets.go`)
-only persists `PgaasSecretScope` and `SecretScopeCouchdb` on container env/mounts;
-**every other scope currently falls back to `secrets.NewStatic()` — an in-memory
-map that loses secrets on Velez restart**. Routing durable non-container secret
-scopes to the persistent mounted-volume file backend (instead of `NewStatic()`)
-fixes this gap behind `secrets.Store` without changing any caller and never
-breaks container-backed secret behavior.
+keeps container-owned secrets on container env/mounts and routes non-container
+scopes to the persistent file backend (`NewFile` at `secrets.json` alongside
+`local_state_path`, `0600` + atomic writes) when `localStatePath` is set. The
+stateless exception for this file is registered in `AGENTS.md`. Postgres mode
+uses `pg.go` (`velez.secrets`) for all scopes. Feature callers (`dms`, `couchdbaas`,
+`pgaas`, jobs) depend on `secrets.Store`; `internal/app` and `ServiceManager.Secrets()`
+are the DI swap point for a future `svarogStore`.
 
 ## Cross-cutting audit follow-up
 

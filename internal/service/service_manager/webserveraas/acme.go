@@ -24,6 +24,7 @@ const (
 	acmeWebroot = "/var/www/certbot"
 	acmeConf    = "/etc/letsencrypt"
 	acmeNginx   = "nginx"
+	acmeReload  = "reload"
 
 	minimumHostLabels     = 2
 	acmeBaseArgumentCount = 9
@@ -86,7 +87,7 @@ func acmeJob(req *velez_api.EnableAcmeCerts_Request, environment, containerName 
 			{VolumeName: volumeName, ContainerPath: acmeConf, Subpath: &conf},
 		},
 		OnSuccess: []*velez_api.CronHook{{Exec: &velez_api.CronExec{
-			ContainerName: containerName, Command: []string{acmeNginx, "-s", "reload"},
+			ContainerName: containerName, Command: []string{acmeNginx, "-s", acmeReload},
 		}}},
 	}
 }

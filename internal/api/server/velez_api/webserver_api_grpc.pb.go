@@ -27,6 +27,7 @@ const (
 	WebServerAPI_GetWebServer_FullMethodName             = "/velez_api.WebServerAPI/GetWebServer"
 	WebServerAPI_ReloadWebServer_FullMethodName          = "/velez_api.WebServerAPI/ReloadWebServer"
 	WebServerAPI_EnableAcmeCerts_FullMethodName          = "/velez_api.WebServerAPI/EnableAcmeCerts"
+	WebServerAPI_EnableAcmeDnsCerts_FullMethodName       = "/velez_api.WebServerAPI/EnableAcmeDnsCerts"
 	WebServerAPI_DisableAcmeCerts_FullMethodName         = "/velez_api.WebServerAPI/DisableAcmeCerts"
 	WebServerAPI_DropWebServer_FullMethodName            = "/velez_api.WebServerAPI/DropWebServer"
 	WebServerAPI_ListWebServerConfigs_FullMethodName     = "/velez_api.WebServerAPI/ListWebServerConfigs"
@@ -50,6 +51,7 @@ type WebServerAPIClient interface {
 	GetWebServer(ctx context.Context, in *GetWebServer_Request, opts ...grpc.CallOption) (*GetWebServer_Response, error)
 	ReloadWebServer(ctx context.Context, in *ReloadWebServer_Request, opts ...grpc.CallOption) (*ReloadWebServer_Response, error)
 	EnableAcmeCerts(ctx context.Context, in *EnableAcmeCerts_Request, opts ...grpc.CallOption) (*EnableAcmeCerts_Response, error)
+	EnableAcmeDnsCerts(ctx context.Context, in *EnableAcmeDnsCerts_Request, opts ...grpc.CallOption) (*EnableAcmeDnsCerts_Response, error)
 	DisableAcmeCerts(ctx context.Context, in *DisableAcmeCerts_Request, opts ...grpc.CallOption) (*DisableAcmeCerts_Response, error)
 	DropWebServer(ctx context.Context, in *DropWebServer_Request, opts ...grpc.CallOption) (*DropWebServer_Response, error)
 	ListWebServerConfigs(ctx context.Context, in *ListWebServerConfigs_Request, opts ...grpc.CallOption) (*ListWebServerConfigs_Response, error)
@@ -147,6 +149,16 @@ func (c *webServerAPIClient) EnableAcmeCerts(ctx context.Context, in *EnableAcme
 	return out, nil
 }
 
+func (c *webServerAPIClient) EnableAcmeDnsCerts(ctx context.Context, in *EnableAcmeDnsCerts_Request, opts ...grpc.CallOption) (*EnableAcmeDnsCerts_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(EnableAcmeDnsCerts_Response)
+	err := c.cc.Invoke(ctx, WebServerAPI_EnableAcmeDnsCerts_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *webServerAPIClient) DisableAcmeCerts(ctx context.Context, in *DisableAcmeCerts_Request, opts ...grpc.CallOption) (*DisableAcmeCerts_Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(DisableAcmeCerts_Response)
@@ -231,6 +243,7 @@ type WebServerAPIServer interface {
 	GetWebServer(context.Context, *GetWebServer_Request) (*GetWebServer_Response, error)
 	ReloadWebServer(context.Context, *ReloadWebServer_Request) (*ReloadWebServer_Response, error)
 	EnableAcmeCerts(context.Context, *EnableAcmeCerts_Request) (*EnableAcmeCerts_Response, error)
+	EnableAcmeDnsCerts(context.Context, *EnableAcmeDnsCerts_Request) (*EnableAcmeDnsCerts_Response, error)
 	DisableAcmeCerts(context.Context, *DisableAcmeCerts_Request) (*DisableAcmeCerts_Response, error)
 	DropWebServer(context.Context, *DropWebServer_Request) (*DropWebServer_Response, error)
 	ListWebServerConfigs(context.Context, *ListWebServerConfigs_Request) (*ListWebServerConfigs_Response, error)
@@ -271,6 +284,9 @@ func (UnimplementedWebServerAPIServer) ReloadWebServer(context.Context, *ReloadW
 }
 func (UnimplementedWebServerAPIServer) EnableAcmeCerts(context.Context, *EnableAcmeCerts_Request) (*EnableAcmeCerts_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method EnableAcmeCerts not implemented")
+}
+func (UnimplementedWebServerAPIServer) EnableAcmeDnsCerts(context.Context, *EnableAcmeDnsCerts_Request) (*EnableAcmeDnsCerts_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method EnableAcmeDnsCerts not implemented")
 }
 func (UnimplementedWebServerAPIServer) DisableAcmeCerts(context.Context, *DisableAcmeCerts_Request) (*DisableAcmeCerts_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method DisableAcmeCerts not implemented")
@@ -458,6 +474,24 @@ func _WebServerAPI_EnableAcmeCerts_Handler(srv interface{}, ctx context.Context,
 	return interceptor(ctx, in, info, handler)
 }
 
+func _WebServerAPI_EnableAcmeDnsCerts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(EnableAcmeDnsCerts_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(WebServerAPIServer).EnableAcmeDnsCerts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: WebServerAPI_EnableAcmeDnsCerts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(WebServerAPIServer).EnableAcmeDnsCerts(ctx, req.(*EnableAcmeDnsCerts_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _WebServerAPI_DisableAcmeCerts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(DisableAcmeCerts_Request)
 	if err := dec(in); err != nil {
@@ -622,6 +656,10 @@ var WebServerAPI_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "EnableAcmeCerts",
 			Handler:    _WebServerAPI_EnableAcmeCerts_Handler,
+		},
+		{
+			MethodName: "EnableAcmeDnsCerts",
+			Handler:    _WebServerAPI_EnableAcmeDnsCerts_Handler,
 		},
 		{
 			MethodName: "DisableAcmeCerts",

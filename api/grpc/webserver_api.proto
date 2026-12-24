@@ -66,6 +66,10 @@ service WebServerAPI {
     option (google.api.http) = { post: "/api/webserver/acme/enable" body: "*" };
   }
 
+  rpc EnableAcmeDnsCerts(EnableAcmeDnsCerts.Request) returns (EnableAcmeDnsCerts.Response) {
+    option (google.api.http) = { post: "/api/webserver/acme/dns/enable" body: "*" };
+  }
+
   rpc DisableAcmeCerts(DisableAcmeCerts.Request) returns (DisableAcmeCerts.Response) {
     option (google.api.http) = { post: "/api/webserver/acme/disable" body: "*" };
   }
@@ -343,4 +347,22 @@ message EnableAcmeCerts {
 message DisableAcmeCerts {
   message Request { string name = 1; string environment = 2; }
   message Response {}
+}
+
+message EnableAcmeDnsCerts {
+  message Request {
+    string name = 1;
+    repeated string domains = 2;
+    string email = 3;
+    string environment = 4;
+    string server = 5;
+    string dms_instance = 6;
+    string hook_base_url = 7;
+    optional uint32 propagation_seconds = 8;
+    optional string schedule = 9;
+  }
+  message Response {
+    string cron_name = 1;
+    string cert_directory = 2;
+  }
 }

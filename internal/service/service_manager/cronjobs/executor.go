@@ -59,6 +59,13 @@ func (e *Executor) Run(ctx context.Context, job *velez_api.CronJob, started time
 		"velez.cron.environment": job.GetEnvironment(),
 	}
 	config := &container.Config{Image: job.GetImage(), Cmd: job.GetCommand(), Env: env, Labels: labels}
+	// The certbot image has a certbot entrypoint; DNS hooks need a shell first.
+	if job.GetImage() == "certbot/certbot" && job.GetEnv()["VELEZ_DNS_HOOK_ENABLED"] == "1" &&
+		len(job.GetCommand()) >= 2 && job.GetCommand()[0] == "/bin/sh" {
+		config.Entrypoint = []string{"/bin/sh"}
+		config.Cmd = job.GetCommand()[1:]
+	}
+
 	mounts := make([]mount.Mount, 0, len(job.GetVolumes()))
 
 	for _, volume := range job.GetVolumes() {

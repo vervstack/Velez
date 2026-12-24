@@ -99,7 +99,39 @@ explicitly approved AAS-contract cuts live in
    provider on add and fetch its accessible DNS zones.
 3. View zones/domains and their DNS records; CRUD DNS records (A, AAAA, CNAME)
    from DMS with explicit destructive confirmation on delete.
-4. Interoperate with existing WebServer AAS (`CreateWebServerSite` +
-   `EnableAcmeCerts` HTTP-01) so a webserver site can get its DNS record created
-   via DMS. ACME **DNS-01** via the DMS engine interface is the **next** slice,
-   out of scope for slice 1.
+4. Pointing domains at nodes/services is done **manually via DMS API/UI DNS
+   record CRUD** (A-record dialog) for M2. Per-service domain assignment in
+   Vervonomicon and "Assign domain" on AAS components is **deferred** to the
+   separate next roadmap (`5a6b3a67-3a95-42a1-90c1-1dc9cf84fb65`); the standalone
+   DMS Assign-domain UI stays removed.
+
+## ACME DNS-01 via certbot + Velez CronJob (approved 2026-12-24)
+
+- Issuance and renewal run in a **`certbot/certbot` container** launched by the
+  existing Velez **`CronJob`** engine (`cronjobs.Service` → `Executor.Run`), NOT
+  an in-Velez ACME library. Cron definitions persist in `cron-jobs.json` on the
+  mounted state volume (single-node) or Postgres `velez.cron_jobs` (cluster).
+- Renewal runs on a daily cron schedule with `certbot certonly --manual
+  --preferred-challenges dns --keep-until-expiring --cert-name <primaryDomain>`
+  so certbot reuses one lineage per domain (no `-0001` lineage split / stale
+  `ssl_certificate` paths) and only renews near expiry. `OnSuccess` reloads nginx
+  (`nginx -s reload` via `CronExec`), same as HTTP-01.
+- Certs live in the existing `<ws>-acme` named volume (`subpath: conf` →
+  `/etc/letsencrypt`), attached read-only to nginx and read-write to the certbot
+  cron container, so `/etc/letsencrypt/live/<certName>/...` symlinks resolve.
+- `--manual-auth-hook` / `--manual-cleanup-hook` scripts run inside the ephemeral
+  certbot container and call a **dedicated scoped Velez DMS challenge HTTP
+  endpoint** — never Cloudflare directly — so any DMS engine works.
+- Hook auth: a random per-job token (never master `VelezKey`) written to a
+  root-readable `0600` file on the mounted ACME volume and passed to hooks by
+  file path; plaintext is **never** in `CronJob.Env` (which is persisted in
+  `cron-jobs.json` / Postgres job payload) and never logged. Velez persists only
+  the token's SHA-256 hash in a non-secret `CronJob.Env` entry (so lookup survives
+  restart and deleting the cron job immediately revokes access) and compares
+  hashes constant-time. The endpoint restricts callers to TXT
+  `_acme-challenge.<domain>` records on `_acme-challenge` names within the job's
+  allowed domain list, resolving the zone and its owning token via
+  `dms.Service` and writing through `Engine` (`proxied: false`, `ttl: 120`).
+  TXT is a supported DMS record type alongside A/AAAA/CNAME.
+- Trigger is **API-only** (`EnableAcmeDnsCerts` RPC + grpc-gateway REST route);
+  **no new UI buttons/tabs** are added in this slice.

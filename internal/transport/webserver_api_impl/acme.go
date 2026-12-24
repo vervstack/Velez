@@ -28,3 +28,14 @@ func (impl *Impl) DisableAcmeCerts(
 
 	return &pb.DisableAcmeCerts_Response{}, nil
 }
+
+func (impl *Impl) EnableAcmeDnsCerts(
+	ctx context.Context, req *pb.EnableAcmeDnsCerts_Request,
+) (*pb.EnableAcmeDnsCerts_Response, error) {
+	name, directory, err := impl.webServerService.EnableAcmeDnsCerts(ctx, req)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	return &pb.EnableAcmeDnsCerts_Response{CronName: name, CertDirectory: directory}, nil
+}

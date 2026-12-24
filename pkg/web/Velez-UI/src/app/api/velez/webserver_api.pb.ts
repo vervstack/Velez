@@ -235,6 +235,25 @@ export type DisableAcmeCertsResponse = Record<string, never>;
 
 export type DisableAcmeCerts = Record<string, never>;
 
+export type EnableAcmeDnsCertsRequest = {
+  name?: string;
+  domains?: string[];
+  email?: string;
+  environment?: string;
+  server?: string;
+  dmsInstance?: string;
+  hookBaseUrl?: string;
+  propagationSeconds?: number;
+  schedule?: string;
+};
+
+export type EnableAcmeDnsCertsResponse = {
+  cronName?: string;
+  certDirectory?: string;
+};
+
+export type EnableAcmeDnsCerts = Record<string, never>;
+
 export class WebServerAPI {
   static CreateWebServer(this:void, req: CreateWebServerRequest, initReq?: fm.InitReq): Promise<CreateWebServerResponse> {
     return fm.fetchRequest<CreateWebServerResponse>(`/api/webserver/create`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
@@ -259,6 +278,9 @@ export class WebServerAPI {
   }
   static EnableAcmeCerts(this:void, req: EnableAcmeCertsRequest, initReq?: fm.InitReq): Promise<EnableAcmeCertsResponse> {
     return fm.fetchRequest<EnableAcmeCertsResponse>(`/api/webserver/acme/enable`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static EnableAcmeDnsCerts(this:void, req: EnableAcmeDnsCertsRequest, initReq?: fm.InitReq): Promise<EnableAcmeDnsCertsResponse> {
+    return fm.fetchRequest<EnableAcmeDnsCertsResponse>(`/api/webserver/acme/dns/enable`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
   }
   static DisableAcmeCerts(this:void, req: DisableAcmeCertsRequest, initReq?: fm.InitReq): Promise<DisableAcmeCertsResponse> {
     return fm.fetchRequest<DisableAcmeCertsResponse>(`/api/webserver/acme/disable`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});

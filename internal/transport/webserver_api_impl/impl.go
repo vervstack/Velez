@@ -17,6 +17,7 @@ type Impl struct {
 
 	webServerService service.WebServerService
 	provisioning     service.ProvisioningService
+	dnsHook          *dnsHook
 }
 
 func New(srv service.Services) *Impl {
@@ -25,8 +26,11 @@ func New(srv service.Services) *Impl {
 
 		webServerService: srv.WebServer(),
 		provisioning:     srv.Provisioning(),
+		dnsHook:          &dnsHook{cron: srv.CronJobs()},
 	}
 }
+
+func (impl *Impl) SetDnsChallengeService(d DnsChallengeService) { impl.dnsHook.dms = d }
 
 func (impl *Impl) Register(server grpc.ServiceRegistrar) {
 	velez_api.RegisterWebServerAPIServer(server, impl)
@@ -49,5 +53,9 @@ func (impl *Impl) Gateway(
 		log.Error().Err(err).Msg("error registering grpc2http handler")
 	}
 
-	return "/api/webserver/", mux
+	routes := http.NewServeMux()
+	routes.Handle("/api/webserver/acme/dns-hook", impl.dnsHook)
+	routes.Handle("/api/webserver/", mux)
+
+	return "/api/webserver/", routes
 }

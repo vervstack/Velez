@@ -34,6 +34,7 @@ import (
 	"go.vervstack.ru/Velez/internal/service/service_manager/container_manager"
 	"go.vervstack.ru/Velez/internal/service/service_manager/onboarding"
 	"go.vervstack.ru/Velez/internal/service/service_manager/vcn"
+	"go.vervstack.ru/Velez/internal/service/service_manager/webserveraas"
 	"go.vervstack.ru/Velez/internal/storage"
 	"go.vervstack.ru/Velez/internal/storage/local_storage"
 	"go.vervstack.ru/Velez/internal/transport"
@@ -462,6 +463,14 @@ func (c *Custom) InitApiServer(a *App) error {
 	c.CouchdbApiImpl = couchdb_api_impl.New(c.Services)
 	c.HaproxyApiImpl = haproxy_api_impl.New(c.Services)
 	c.WebServerApiImpl = webserver_api_impl.New(c.Services)
+	c.WebServerApiImpl.SetDnsChallengeService(c.dmsService)
+
+	if ws, ok := c.Services.WebServer().(interface {
+		SetDnsInstanceLookup(lookup webserveraas.DnsInstanceLookup)
+	}); ok {
+		ws.SetDnsInstanceLookup(c.dmsService)
+	}
+
 	c.ContainerRegistryApiImpl = container_registry_api_impl.New(c.Services)
 	c.AutoUpdateApiImpl = auto_update_api_impl.New(c.Services)
 	c.CronApiImpl = cron_api_impl.New(c.Services)

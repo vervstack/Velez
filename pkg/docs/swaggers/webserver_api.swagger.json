@@ -49,6 +49,38 @@
         ]
       }
     },
+    "/api/webserver/acme/dns/enable": {
+      "post": {
+        "operationId": "WebServerAPI_EnableAcmeDnsCerts",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiEnableAcmeDnsCertsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiEnableAcmeDnsCertsRequest"
+            }
+          }
+        ],
+        "tags": [
+          "WebServerAPI"
+        ]
+      }
+    },
     "/api/webserver/acme/enable": {
       "post": {
         "operationId": "WebServerAPI_EnableAcmeCerts",
@@ -705,6 +737,53 @@
       "type": "object",
       "properties": {
         "cronName": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiEnableAcmeDnsCertsRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "domains": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "email": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "server": {
+          "type": "string"
+        },
+        "dmsInstance": {
+          "type": "string"
+        },
+        "hookBaseUrl": {
+          "type": "string"
+        },
+        "propagationSeconds": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "schedule": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiEnableAcmeDnsCertsResponse": {
+      "type": "object",
+      "properties": {
+        "cronName": {
+          "type": "string"
+        },
+        "certDirectory": {
           "type": "string"
         }
       }

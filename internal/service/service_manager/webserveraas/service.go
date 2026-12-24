@@ -19,12 +19,13 @@ import (
 var webServerNamePattern = regexp.MustCompile(`^[a-zA-Z0-9][a-zA-Z0-9_-]{1,31}$`)
 
 type Service struct {
-	dataStorage storage.Storage
-	cronService service.CronJobsService
-	jobsEngine  jobs.Engine
-	runtimes    container_runtime.RuntimeResolver
-	adoptionMu  sync.Mutex
-	pending     map[string]*velez_api.OnboardWebServerTaskPayload
+	dataStorage  storage.Storage
+	cronService  service.CronJobsService
+	dnsInstances DnsInstanceLookup
+	jobsEngine   jobs.Engine
+	runtimes     container_runtime.RuntimeResolver
+	adoptionMu   sync.Mutex
+	pending      map[string]*velez_api.OnboardWebServerTaskPayload
 }
 
 func New(

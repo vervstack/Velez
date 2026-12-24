@@ -111,9 +111,11 @@ func New(
 		SelfUpgradeTrack:             domain.SelfUpgradeTrackPatch,
 	}
 	settingsService := settings.New(clusterClients.StateManager(), nodeClients.Docker(), defaults, autoUpdateService)
+
 	if cfg.Servers.MASTER != nil {
 		settingsService.ConfigureDaemonConfig(cfg.Servers.MASTER.Port)
 	}
+
 	svc := plugins.New(storageContainer, autoUpdateService)
 	secretsStore := secrets.New(storageContainer)
 

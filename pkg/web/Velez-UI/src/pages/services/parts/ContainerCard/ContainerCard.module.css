@@ -89,3 +89,12 @@
         transform: translateY(0);
     }
 }
+
+.NetworkNote {
+    padding: 0.5rem;
+    border: 0.0625rem solid var(--blue);
+    border-radius: var(--radius);
+    background: var(--blue-dim);
+    color: var(--fg);
+    font-size: 0.7rem;
+}

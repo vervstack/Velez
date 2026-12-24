@@ -1,7 +1,5 @@
 import cls from "@/pages/services/parts/NetworkGroup/NetworkGroup.module.css"
 import type {DockerContainer} from "@/app/api/velez"
-import Button from "@/components/base/Button.tsx"
-import {openOnboardDialog} from "@/dialogs/CreateServiceDialog/openOnboardDialog.tsx"
 import ContainerCard from "@/pages/services/parts/ContainerCard/ContainerCard.tsx"
 
 interface Props {
@@ -12,12 +10,6 @@ interface Props {
 }
 
 export default function NetworkGroup({root, members, onOpen, onFilterByService}: Props) {
-    const isRegisterVisible = [root, ...members].some(function isUnregistered(container) {
-        return !container.isRegistered
-    }) && ![root, ...members].some(function isLeftover(container) {
-        return Boolean(container.replacedByContainerId)
-    })
-
     const networkNames = (root.networks ?? [])
         .map(function toName(bind) {
             return bind.networkName ?? ""
@@ -25,21 +17,12 @@ export default function NetworkGroup({root, members, onOpen, onFilterByService}:
         .filter(Boolean)
         .join(", ")
 
-    function handleRegister() {
-        openOnboardDialog(root, members)
-    }
-
     return (
         <div className={cls.NetworkGroupContainer}>
             <div className={cls.Header}>
                 <span className={cls.Caption}>
                     Shared network{networkNames && `: ${networkNames}`}
                 </span>
-                {isRegisterVisible && (
-                    <Button variant="secondary" sm onClick={handleRegister} tooltipContent="Onboard to Verv">
-                        Onboard
-                    </Button>
-                )}
             </div>
             <div className={cls.Cards}>
                 <ContainerCard container={root} onOpen={onOpen} onFilterByService={onFilterByService} isRegisterHidden/>

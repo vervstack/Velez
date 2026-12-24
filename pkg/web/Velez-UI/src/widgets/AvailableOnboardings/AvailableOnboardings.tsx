@@ -12,6 +12,7 @@ import {openWebServerOnboardDialog} from "@/dialogs/CreateServiceDialog/openWebS
 import {openOnboardCouchdbInstanceDialog} from "@/dialogs/OnboardCouchdbInstanceDialog/OnboardCouchdbInstanceDialog.tsx"
 import {openOnboardS3InstanceDialog} from "@/dialogs/OnboardS3InstanceDialog/OnboardS3InstanceDialog.tsx"
 import {openOnboardVcnNetworkDialog} from "@/dialogs/OnboardVcnNetworkDialog/OnboardVcnNetworkDialog.tsx"
+import {useOnboardingNetworkLookup} from "@/processes/onboarding/useOnboardingNetworkLookup.ts"
 import {FetchContainer} from "@/processes/api/velez.ts"
 import {handleOnboardingError, useListOnboardingCandidatesQuery} from "@/processes/queries/services.ts"
 
@@ -20,6 +21,7 @@ interface Props {
 }
 
 export default function AvailableOnboardings({serviceType}: Props) {
+    const {sidecarNamesFor} = useOnboardingNetworkLookup()
     const headingId = useId()
     const query = useListOnboardingCandidatesQuery()
     const candidates = useMemo(function filterCandidates() {
@@ -85,6 +87,7 @@ export default function AvailableOnboardings({serviceType}: Props) {
 
     function renderCandidate(candidate: OnboardingCandidate) {
         const {containerId, containerName, image, nodeName, environment} = candidate
+        const sidecars = sidecarNamesFor(containerId)
         const hasDuplicateName = (nameCounts.get(containerName ?? "") ?? 0) > 1
         const isSelected = containerLookup.variables?.containerId === containerId
         const isLoadingContainer = isSelected && containerLookup.isPending
@@ -103,6 +106,11 @@ export default function AvailableOnboardings({serviceType}: Props) {
                         {isLoadingContainer ? "Loading container…" : "Onboard"}
                     </Button>
                 </div>
+                {sidecars.length > 0 && (
+                    <span className={cls.Sidecars}>
+                        Sidecars sharing network: {sidecars.join(", ")} (onboarded together)
+                    </span>
+                )}
                 {hasLookupError && (
                     <span className={cls.Error} role="alert">
                         Could not load container. {parseGrpcError(containerLookup.error).message}

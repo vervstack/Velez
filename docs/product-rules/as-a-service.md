@@ -116,6 +116,25 @@ engine, the feature plan must say so explicitly and the user must approve the cu
     page (`<AvailableOnboardings/>`). The default filter in
     `AvailableOnboardings.tsx` must not exclude the new `serviceType`; only
     service-specific placements such as S3/Garage are excluded there.
+- Candidate discovery and the Onboard action target the image-bearing workload
+  container itself, never a sidecar or the network-namespace group as a proxy.
+  A CouchDB container that has sidecars sharing its network namespace (for
+  example a Tailscale sidecar with `network_mode: container:<couchdb>`) remains
+  an individual onboarding candidate with its own Onboard action.
+  - Both `AvailableOnboardings` rows and `/services` container cards (including
+    cards inside a shared-network `NetworkGroup` under "Show all containers")
+    highlight the sidecars sharing that container's network namespace. A
+    sidecar card shows which host container it shares network with instead of a
+    competing Onboard button.
+  - `NetworkGroup` does not render a single group-header Onboard button and
+    does not hide the candidate's per-card Onboard button. Clicking a
+    candidate's Onboard opens the matching onboarding dialog for that
+    container (CouchDB → `OnboardCouchdbInstanceDialog`, S3 → S3 dialog,
+    Headscale → VCN dialog, otherwise the generic onboarding dialog).
+  - Sidecars are onboarded together with the workload container by the
+    existing `registerContainer` network-group handling (sidecar adoption and
+    namespace re-attachment); they are highlighted in the UI, not offered as
+    separate standalone candidates.
 - Onboarding pre-fills a suggested bare instance name, reads credentials from
   container env when available, otherwise prompts for admin credentials and
   verifies them against the live engine API before adopting anything.

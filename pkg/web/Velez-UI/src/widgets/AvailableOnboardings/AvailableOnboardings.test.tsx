@@ -1,6 +1,6 @@
 import {QueryClientProvider} from "@tanstack/react-query"
 import {fireEvent, render, screen, waitFor, within} from "@testing-library/react"
-import {afterEach, describe, expect, it, vi} from "vitest"
+import {afterEach, beforeEach, describe, expect, it, vi} from "vitest"
 
 import type {DockerContainer, OnboardingCandidate} from "@/app/api/velez"
 // eslint-disable-next-line @typescript-eslint/no-restricted-imports -- Task stream status enum only
@@ -11,11 +11,13 @@ import {queryClient} from "@/app/queryClient.ts"
 import {openOnboardDialog} from "@/dialogs/CreateServiceDialog/openOnboardDialog.tsx"
 import {openOnboardCouchdbInstanceDialog} from "@/dialogs/OnboardCouchdbInstanceDialog/OnboardCouchdbInstanceDialog.tsx"
 import AvailableOnboardings from "@/widgets/AvailableOnboardings/AvailableOnboardings.tsx"
+import {useOnboardingNetworkLookup} from "@/processes/onboarding/useOnboardingNetworkLookup.ts"
 import {serviceService} from "@/processes/api/service.ts"
 import {WatchTaskStream} from "@/processes/api/tasks.ts"
 import {FetchContainer} from "@/processes/api/velez.ts"
 import {webServerService} from "@/processes/api/webserver.ts"
 
+vi.mock("@/processes/onboarding/useOnboardingNetworkLookup.ts", () => ({useOnboardingNetworkLookup: vi.fn()}))
 vi.mock("@/dialogs/CreateServiceDialog/openOnboardDialog.tsx", () => ({openOnboardDialog: vi.fn()}))
 vi.mock("@/dialogs/OnboardCouchdbInstanceDialog/OnboardCouchdbInstanceDialog.tsx", () => ({openOnboardCouchdbInstanceDialog: vi.fn()}))
 vi.mock("@/processes/api/service.ts", () => ({serviceService: {listOnboardingCandidates: vi.fn()}}))
@@ -44,6 +46,12 @@ function renderOnboardings(candidates: OnboardingCandidate[] = [postgres]) {
     )
 }
 
+beforeEach(() => {
+    vi.mocked(useOnboardingNetworkLookup).mockReturnValue({
+        candidateFor: () => undefined, sidecarNamesFor: () => [], networkOwnerNameFor: () => undefined,
+    })
+})
+
 afterEach(() => {
     queryClient.clear()
     useDialog.getState().CloseDialog()
@@ -61,15 +69,15 @@ describe("AvailableOnboardings", () => {
         expect(serviceService.listOnboardingCandidates).toHaveBeenCalledTimes(1)
     })
 
-    it("excludes Headscale and S3 candidates from Services", async () => {
+    it("includes Headscale and excludes S3 candidates from Services", async () => {
         const headscale = {...postgres, containerId: "headscale-id", containerName: "vpn", serviceType: "headscale"}
         const s3 = {...postgres, containerId: "s3-id", containerName: "garage", serviceType: "s3"}
         renderOnboardings([postgres, headscale, s3])
 
         expect(await screen.findByText("database")).toBeInTheDocument()
-        expect(screen.queryByText("vpn")).not.toBeInTheDocument()
+        expect(screen.getByText("vpn")).toBeInTheDocument()
         expect(screen.queryByText("garage")).not.toBeInTheDocument()
-        expect(screen.getAllByRole("article")).toHaveLength(1)
+        expect(screen.getAllByRole("article")).toHaveLength(2)
     })
 
     it("shows CouchDB candidates on Services and opens their onboarding dialog", async () => {
@@ -81,6 +89,18 @@ describe("AvailableOnboardings", () => {
         fireEvent.click(within(row).getByRole("button", {name: "Onboard"}))
 
         expect(openOnboardCouchdbInstanceDialog).toHaveBeenCalledWith(couchdb)
+    })
+
+    it("highlights sidecars alongside a candidate onboarding action", async () => {
+        vi.mocked(useOnboardingNetworkLookup).mockReturnValue({
+            candidateFor: () => undefined,
+            sidecarNamesFor: id => id === "couchdb-id" ? ["obsidian-couchdb-ts"] : [],
+            networkOwnerNameFor: () => undefined,
+        })
+        renderOnboardings([{...postgres, containerId: "couchdb-id", serviceType: "couchdb"}])
+        const row = await screen.findByRole("article")
+        expect(within(row).getByText(/obsidian-couchdb-ts.*onboarded together/)).toBeInTheDocument()
+        expect(within(row).getByRole("button", {name: "Onboard"})).toBeInTheDocument()
     })
 
     it("shows image, node, environment and short IDs for duplicate names", async () => {

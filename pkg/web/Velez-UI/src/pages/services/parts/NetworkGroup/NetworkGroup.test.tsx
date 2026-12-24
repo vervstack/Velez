@@ -1,11 +1,19 @@
-import {afterEach, describe, expect, it, vi} from "vitest"
+import {afterEach, beforeEach, describe, expect, it, vi} from "vitest"
 import {fireEvent, render, screen} from "@testing-library/react"
 
 import type {DockerContainer} from "@/app/api/velez"
-import {openOnboardDialog} from "@/dialogs/CreateServiceDialog/openOnboardDialog.tsx"
+import {openOnboardCouchdbInstanceDialog} from "@/dialogs/OnboardCouchdbInstanceDialog/OnboardCouchdbInstanceDialog.tsx"
+import {useOnboardingNetworkLookup} from "@/processes/onboarding/useOnboardingNetworkLookup.ts"
 import NetworkGroup from "@/pages/services/parts/NetworkGroup/NetworkGroup.tsx"
 
-vi.mock("@/dialogs/CreateServiceDialog/openOnboardDialog.tsx", () => ({openOnboardDialog: vi.fn()}))
+vi.mock("@/dialogs/OnboardCouchdbInstanceDialog/OnboardCouchdbInstanceDialog.tsx", () => ({openOnboardCouchdbInstanceDialog: vi.fn()}))
+vi.mock("@/processes/onboarding/useOnboardingNetworkLookup.ts", () => ({useOnboardingNetworkLookup: vi.fn()}))
+
+beforeEach(() => {
+    vi.mocked(useOnboardingNetworkLookup).mockReturnValue({
+        candidateFor: () => undefined, sidecarNamesFor: () => [], networkOwnerNameFor: () => undefined,
+    })
+})
 
 function renderGroup(root: DockerContainer, members: DockerContainer[]) {
     render(<NetworkGroup root={root} members={members} onOpen={vi.fn()} onFilterByService={vi.fn()}/>)
@@ -31,28 +39,19 @@ describe("NetworkGroup", () => {
         expect(screen.getByText("Shared network: bridge, backend")).toBeInTheDocument()
     })
 
-    it("offers a single Register when a member is not registered", () => {
-        renderGroup({id: "root", name: "vpn", isRegistered: true}, [
-            {id: "s1", name: "app", isRegistered: false},
-            {id: "s2", name: "worker", isRegistered: true},
-        ])
-
-        expect(screen.getAllByRole("button", {name: "Onboard"})).toHaveLength(1)
-    })
-
-    it("offers no Register when every container is registered", () => {
-        renderGroup({id: "root", name: "vpn", isRegistered: true}, [{id: "s1", name: "app", isRegistered: true}])
-
+    it("offers no group Onboard when containers are not candidates", () => {
+        renderGroup({id: "root", name: "vpn"}, [{id: "s1", name: "app"}])
         expect(screen.queryByRole("button", {name: "Onboard"})).not.toBeInTheDocument()
     })
 
-    it("opens the dialog for the root with the sidecars when Register is clicked", () => {
-        const root = {id: "root", name: "vpn"}
-        const members = [{id: "s1", name: "app"}]
-        renderGroup(root, members)
-
+    it("opens the candidate dialog from the root card", () => {
+        const candidate = {containerId: "root", serviceType: "couchdb"}
+        vi.mocked(useOnboardingNetworkLookup).mockReturnValue({
+            candidateFor: id => id === "root" ? candidate : undefined,
+            sidecarNamesFor: () => [], networkOwnerNameFor: () => undefined,
+        })
+        renderGroup({id: "root", name: "couchdb"}, [{id: "s1", name: "app"}])
         fireEvent.click(screen.getByRole("button", {name: "Onboard"}))
-
-        expect(openOnboardDialog).toHaveBeenCalledWith(root, members)
+        expect(openOnboardCouchdbInstanceDialog).toHaveBeenCalledWith(candidate)
     })
 })

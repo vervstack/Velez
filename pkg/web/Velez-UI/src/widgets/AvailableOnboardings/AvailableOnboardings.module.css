@@ -55,6 +55,16 @@
         grid-area: action;
     }
 
+    & .Sidecars {
+        grid-column: 1 / -1;
+        padding: 0.5rem;
+        border: 0.0625rem solid var(--blue);
+        border-radius: 0.5rem;
+        background: var(--blue-dim);
+        color: var(--fg);
+        font-size: 0.7rem;
+    }
+
     & .Error {
         grid-column: 1 / -1;
         color: var(--red);

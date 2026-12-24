@@ -8,6 +8,8 @@ import {
     containerStatusLabel,
     suggestedPatternHint,
 } from "@/processes/mappings/containers";
+import {useOnboardingNetworkLookup} from "@/processes/onboarding/useOnboardingNetworkLookup.ts";
+import {openCandidateOnboardingDialog} from "@/processes/onboarding/openCandidateOnboarding.ts";
 import Button from "@/components/base/Button.tsx";
 import StatusDot from "@/components/base/StatusDot";
 import ServiceChip from "@/components/base/chips/ServiceChip";
@@ -22,6 +24,11 @@ interface Props {
 }
 
 export default function ContainerCard({container, onOpen, onFilterByService, isRegisterHidden = false}: Props) {
+    const {candidateFor, sidecarNamesFor, networkOwnerNameFor} = useOnboardingNetworkLookup();
+    const candidate = candidateFor(container.id);
+    const sidecars = sidecarNamesFor(container.id);
+    const ownerName = networkOwnerNameFor(container);
+
     function handleClick() {
         onOpen(container.id || "");
     }
@@ -31,11 +38,12 @@ export default function ContainerCard({container, onOpen, onFilterByService, isR
     }
 
     function handleRegister() {
-        openOnboardDialog(container);
+        if (candidate) openCandidateOnboardingDialog(candidate, container);
+        else openOnboardDialog(container);
     }
 
     const isLeftover = Boolean(container.replacedByContainerId)
-    const isRegisterOffered = !container.isRegistered && !container.linkedServiceName && !isRegisterHidden
+    const isRegisterOffered = !container.isRegistered && !container.linkedServiceName && (!isRegisterHidden || Boolean(candidate))
         && !isLeftover
 
     const presentation = container.linkedServiceName
@@ -64,6 +72,15 @@ export default function ContainerCard({container, onOpen, onFilterByService, isR
                     />
                 )}
             </div>
+            {sidecars.length > 0 ? (
+                <div className={cls.NetworkNote} onClick={handleActionsClick}>
+                    Sidecars sharing network: {sidecars.join(", ")} (onboarded together)
+                </div>
+            ) : container.networkOwnerContainerId && (
+                <div className={cls.NetworkNote} onClick={handleActionsClick}>
+                    Shares network with {ownerName || "network host"}
+                </div>
+            )}
             {isLeftover && (
                 <div className={cls.ActionsRow} onClick={handleActionsClick}>
                     <FinishOnboardingButton container={container}/>

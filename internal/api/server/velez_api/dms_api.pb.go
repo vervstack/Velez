@@ -104,7 +104,6 @@ type DmsTokenMeta struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	MaskedPreview string                 `protobuf:"bytes,2,opt,name=masked_preview,json=maskedPreview,proto3" json:"masked_preview,omitempty"`
-	Label         string                 `protobuf:"bytes,3,opt,name=label,proto3" json:"label,omitempty"`
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -150,13 +149,6 @@ func (x *DmsTokenMeta) GetId() string {
 func (x *DmsTokenMeta) GetMaskedPreview() string {
 	if x != nil {
 		return x.MaskedPreview
-	}
-	return ""
-}
-
-func (x *DmsTokenMeta) GetLabel() string {
-	if x != nil {
-		return x.Label
 	}
 	return ""
 }
@@ -832,42 +824,6 @@ func (*DeleteDmsRecord) Descriptor() ([]byte, []int) {
 	return file_dms_api_proto_rawDescGZIP(), []int{17}
 }
 
-type AssignDmsDomain struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AssignDmsDomain) Reset() {
-	*x = AssignDmsDomain{}
-	mi := &file_dms_api_proto_msgTypes[18]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AssignDmsDomain) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AssignDmsDomain) ProtoMessage() {}
-
-func (x *AssignDmsDomain) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[18]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AssignDmsDomain.ProtoReflect.Descriptor instead.
-func (*AssignDmsDomain) Descriptor() ([]byte, []int) {
-	return file_dms_api_proto_rawDescGZIP(), []int{18}
-}
-
 type CreateDmsInstance_Request struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -879,7 +835,7 @@ type CreateDmsInstance_Request struct {
 
 func (x *CreateDmsInstance_Request) Reset() {
 	*x = CreateDmsInstance_Request{}
-	mi := &file_dms_api_proto_msgTypes[19]
+	mi := &file_dms_api_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -891,7 +847,7 @@ func (x *CreateDmsInstance_Request) String() string {
 func (*CreateDmsInstance_Request) ProtoMessage() {}
 
 func (x *CreateDmsInstance_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[19]
+	mi := &file_dms_api_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -939,7 +895,7 @@ type CreateDmsInstance_Response struct {
 
 func (x *CreateDmsInstance_Response) Reset() {
 	*x = CreateDmsInstance_Response{}
-	mi := &file_dms_api_proto_msgTypes[20]
+	mi := &file_dms_api_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -951,7 +907,7 @@ func (x *CreateDmsInstance_Response) String() string {
 func (*CreateDmsInstance_Response) ProtoMessage() {}
 
 func (x *CreateDmsInstance_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[20]
+	mi := &file_dms_api_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -996,7 +952,7 @@ type ListDmsInstances_Request struct {
 
 func (x *ListDmsInstances_Request) Reset() {
 	*x = ListDmsInstances_Request{}
-	mi := &file_dms_api_proto_msgTypes[21]
+	mi := &file_dms_api_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1008,7 +964,7 @@ func (x *ListDmsInstances_Request) String() string {
 func (*ListDmsInstances_Request) ProtoMessage() {}
 
 func (x *ListDmsInstances_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[21]
+	mi := &file_dms_api_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1033,7 +989,7 @@ type ListDmsInstances_Response struct {
 
 func (x *ListDmsInstances_Response) Reset() {
 	*x = ListDmsInstances_Response{}
-	mi := &file_dms_api_proto_msgTypes[22]
+	mi := &file_dms_api_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1045,7 +1001,7 @@ func (x *ListDmsInstances_Response) String() string {
 func (*ListDmsInstances_Response) ProtoMessage() {}
 
 func (x *ListDmsInstances_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[22]
+	mi := &file_dms_api_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1077,7 +1033,7 @@ type GetDmsInstance_Request struct {
 
 func (x *GetDmsInstance_Request) Reset() {
 	*x = GetDmsInstance_Request{}
-	mi := &file_dms_api_proto_msgTypes[23]
+	mi := &file_dms_api_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1089,7 +1045,7 @@ func (x *GetDmsInstance_Request) String() string {
 func (*GetDmsInstance_Request) ProtoMessage() {}
 
 func (x *GetDmsInstance_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[23]
+	mi := &file_dms_api_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1121,7 +1077,7 @@ type GetDmsInstance_Response struct {
 
 func (x *GetDmsInstance_Response) Reset() {
 	*x = GetDmsInstance_Response{}
-	mi := &file_dms_api_proto_msgTypes[24]
+	mi := &file_dms_api_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1133,7 +1089,7 @@ func (x *GetDmsInstance_Response) String() string {
 func (*GetDmsInstance_Response) ProtoMessage() {}
 
 func (x *GetDmsInstance_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[24]
+	mi := &file_dms_api_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1165,7 +1121,7 @@ type DropDmsInstance_Request struct {
 
 func (x *DropDmsInstance_Request) Reset() {
 	*x = DropDmsInstance_Request{}
-	mi := &file_dms_api_proto_msgTypes[25]
+	mi := &file_dms_api_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1177,7 +1133,7 @@ func (x *DropDmsInstance_Request) String() string {
 func (*DropDmsInstance_Request) ProtoMessage() {}
 
 func (x *DropDmsInstance_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[25]
+	mi := &file_dms_api_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1211,7 +1167,7 @@ type DropDmsInstance_Response struct {
 
 func (x *DropDmsInstance_Response) Reset() {
 	*x = DropDmsInstance_Response{}
-	mi := &file_dms_api_proto_msgTypes[26]
+	mi := &file_dms_api_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1223,7 +1179,7 @@ func (x *DropDmsInstance_Response) String() string {
 func (*DropDmsInstance_Response) ProtoMessage() {}
 
 func (x *DropDmsInstance_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[26]
+	mi := &file_dms_api_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1265,14 +1221,13 @@ type AddDmsToken_Request struct {
 	InstanceName  string                 `protobuf:"bytes,1,opt,name=instance_name,json=instanceName,proto3" json:"instance_name,omitempty"`
 	EngineType    string                 `protobuf:"bytes,2,opt,name=engine_type,json=engineType,proto3" json:"engine_type,omitempty"`
 	Token         string                 `protobuf:"bytes,3,opt,name=token,proto3" json:"token,omitempty"`
-	Label         string                 `protobuf:"bytes,4,opt,name=label,proto3" json:"label,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AddDmsToken_Request) Reset() {
 	*x = AddDmsToken_Request{}
-	mi := &file_dms_api_proto_msgTypes[27]
+	mi := &file_dms_api_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1284,7 +1239,7 @@ func (x *AddDmsToken_Request) String() string {
 func (*AddDmsToken_Request) ProtoMessage() {}
 
 func (x *AddDmsToken_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[27]
+	mi := &file_dms_api_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1321,13 +1276,6 @@ func (x *AddDmsToken_Request) GetToken() string {
 	return ""
 }
 
-func (x *AddDmsToken_Request) GetLabel() string {
-	if x != nil {
-		return x.Label
-	}
-	return ""
-}
-
 type AddDmsToken_Response struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Token         *DmsTokenMeta          `protobuf:"bytes,1,opt,name=token,proto3" json:"token,omitempty"`
@@ -1338,7 +1286,7 @@ type AddDmsToken_Response struct {
 
 func (x *AddDmsToken_Response) Reset() {
 	*x = AddDmsToken_Response{}
-	mi := &file_dms_api_proto_msgTypes[28]
+	mi := &file_dms_api_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1350,7 +1298,7 @@ func (x *AddDmsToken_Response) String() string {
 func (*AddDmsToken_Response) ProtoMessage() {}
 
 func (x *AddDmsToken_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[28]
+	mi := &file_dms_api_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1390,7 +1338,7 @@ type PingDmsToken_Request struct {
 
 func (x *PingDmsToken_Request) Reset() {
 	*x = PingDmsToken_Request{}
-	mi := &file_dms_api_proto_msgTypes[29]
+	mi := &file_dms_api_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1402,7 +1350,7 @@ func (x *PingDmsToken_Request) String() string {
 func (*PingDmsToken_Request) ProtoMessage() {}
 
 func (x *PingDmsToken_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[29]
+	mi := &file_dms_api_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1441,7 +1389,7 @@ type PingDmsToken_Response struct {
 
 func (x *PingDmsToken_Response) Reset() {
 	*x = PingDmsToken_Response{}
-	mi := &file_dms_api_proto_msgTypes[30]
+	mi := &file_dms_api_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1453,7 +1401,7 @@ func (x *PingDmsToken_Response) String() string {
 func (*PingDmsToken_Response) ProtoMessage() {}
 
 func (x *PingDmsToken_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[30]
+	mi := &file_dms_api_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1485,7 +1433,7 @@ type ListDmsTokens_Request struct {
 
 func (x *ListDmsTokens_Request) Reset() {
 	*x = ListDmsTokens_Request{}
-	mi := &file_dms_api_proto_msgTypes[31]
+	mi := &file_dms_api_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1497,7 +1445,7 @@ func (x *ListDmsTokens_Request) String() string {
 func (*ListDmsTokens_Request) ProtoMessage() {}
 
 func (x *ListDmsTokens_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[31]
+	mi := &file_dms_api_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1529,7 +1477,7 @@ type ListDmsTokens_Response struct {
 
 func (x *ListDmsTokens_Response) Reset() {
 	*x = ListDmsTokens_Response{}
-	mi := &file_dms_api_proto_msgTypes[32]
+	mi := &file_dms_api_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1541,7 +1489,7 @@ func (x *ListDmsTokens_Response) String() string {
 func (*ListDmsTokens_Response) ProtoMessage() {}
 
 func (x *ListDmsTokens_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[32]
+	mi := &file_dms_api_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1574,7 +1522,7 @@ type DeleteDmsToken_Request struct {
 
 func (x *DeleteDmsToken_Request) Reset() {
 	*x = DeleteDmsToken_Request{}
-	mi := &file_dms_api_proto_msgTypes[33]
+	mi := &file_dms_api_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1586,7 +1534,7 @@ func (x *DeleteDmsToken_Request) String() string {
 func (*DeleteDmsToken_Request) ProtoMessage() {}
 
 func (x *DeleteDmsToken_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[33]
+	mi := &file_dms_api_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1624,7 +1572,7 @@ type DeleteDmsToken_Response struct {
 
 func (x *DeleteDmsToken_Response) Reset() {
 	*x = DeleteDmsToken_Response{}
-	mi := &file_dms_api_proto_msgTypes[34]
+	mi := &file_dms_api_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1636,7 +1584,7 @@ func (x *DeleteDmsToken_Response) String() string {
 func (*DeleteDmsToken_Response) ProtoMessage() {}
 
 func (x *DeleteDmsToken_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[34]
+	mi := &file_dms_api_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1662,7 +1610,7 @@ type GetDmsTokenCredentials_Request struct {
 
 func (x *GetDmsTokenCredentials_Request) Reset() {
 	*x = GetDmsTokenCredentials_Request{}
-	mi := &file_dms_api_proto_msgTypes[35]
+	mi := &file_dms_api_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1674,7 +1622,7 @@ func (x *GetDmsTokenCredentials_Request) String() string {
 func (*GetDmsTokenCredentials_Request) ProtoMessage() {}
 
 func (x *GetDmsTokenCredentials_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[35]
+	mi := &file_dms_api_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1713,7 +1661,7 @@ type GetDmsTokenCredentials_Response struct {
 
 func (x *GetDmsTokenCredentials_Response) Reset() {
 	*x = GetDmsTokenCredentials_Response{}
-	mi := &file_dms_api_proto_msgTypes[36]
+	mi := &file_dms_api_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1725,7 +1673,7 @@ func (x *GetDmsTokenCredentials_Response) String() string {
 func (*GetDmsTokenCredentials_Response) ProtoMessage() {}
 
 func (x *GetDmsTokenCredentials_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[36]
+	mi := &file_dms_api_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1757,7 +1705,7 @@ type ListDmsZones_Request struct {
 
 func (x *ListDmsZones_Request) Reset() {
 	*x = ListDmsZones_Request{}
-	mi := &file_dms_api_proto_msgTypes[37]
+	mi := &file_dms_api_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1769,7 +1717,7 @@ func (x *ListDmsZones_Request) String() string {
 func (*ListDmsZones_Request) ProtoMessage() {}
 
 func (x *ListDmsZones_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[37]
+	mi := &file_dms_api_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1801,7 +1749,7 @@ type ListDmsZones_Response struct {
 
 func (x *ListDmsZones_Response) Reset() {
 	*x = ListDmsZones_Response{}
-	mi := &file_dms_api_proto_msgTypes[38]
+	mi := &file_dms_api_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1813,7 +1761,7 @@ func (x *ListDmsZones_Response) String() string {
 func (*ListDmsZones_Response) ProtoMessage() {}
 
 func (x *ListDmsZones_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[38]
+	mi := &file_dms_api_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1846,7 +1794,7 @@ type ListDmsRecords_Request struct {
 
 func (x *ListDmsRecords_Request) Reset() {
 	*x = ListDmsRecords_Request{}
-	mi := &file_dms_api_proto_msgTypes[39]
+	mi := &file_dms_api_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1858,7 +1806,7 @@ func (x *ListDmsRecords_Request) String() string {
 func (*ListDmsRecords_Request) ProtoMessage() {}
 
 func (x *ListDmsRecords_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[39]
+	mi := &file_dms_api_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1897,7 +1845,7 @@ type ListDmsRecords_Response struct {
 
 func (x *ListDmsRecords_Response) Reset() {
 	*x = ListDmsRecords_Response{}
-	mi := &file_dms_api_proto_msgTypes[40]
+	mi := &file_dms_api_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1909,7 +1857,7 @@ func (x *ListDmsRecords_Response) String() string {
 func (*ListDmsRecords_Response) ProtoMessage() {}
 
 func (x *ListDmsRecords_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[40]
+	mi := &file_dms_api_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1947,7 +1895,7 @@ type CreateDmsRecord_Request struct {
 
 func (x *CreateDmsRecord_Request) Reset() {
 	*x = CreateDmsRecord_Request{}
-	mi := &file_dms_api_proto_msgTypes[41]
+	mi := &file_dms_api_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1959,7 +1907,7 @@ func (x *CreateDmsRecord_Request) String() string {
 func (*CreateDmsRecord_Request) ProtoMessage() {}
 
 func (x *CreateDmsRecord_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[41]
+	mi := &file_dms_api_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2033,7 +1981,7 @@ type CreateDmsRecord_Response struct {
 
 func (x *CreateDmsRecord_Response) Reset() {
 	*x = CreateDmsRecord_Response{}
-	mi := &file_dms_api_proto_msgTypes[42]
+	mi := &file_dms_api_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2045,7 +1993,7 @@ func (x *CreateDmsRecord_Response) String() string {
 func (*CreateDmsRecord_Response) ProtoMessage() {}
 
 func (x *CreateDmsRecord_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[42]
+	mi := &file_dms_api_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2084,7 +2032,7 @@ type UpdateDmsRecord_Request struct {
 
 func (x *UpdateDmsRecord_Request) Reset() {
 	*x = UpdateDmsRecord_Request{}
-	mi := &file_dms_api_proto_msgTypes[43]
+	mi := &file_dms_api_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2096,7 +2044,7 @@ func (x *UpdateDmsRecord_Request) String() string {
 func (*UpdateDmsRecord_Request) ProtoMessage() {}
 
 func (x *UpdateDmsRecord_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[43]
+	mi := &file_dms_api_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2177,7 +2125,7 @@ type UpdateDmsRecord_Response struct {
 
 func (x *UpdateDmsRecord_Response) Reset() {
 	*x = UpdateDmsRecord_Response{}
-	mi := &file_dms_api_proto_msgTypes[44]
+	mi := &file_dms_api_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2189,7 +2137,7 @@ func (x *UpdateDmsRecord_Response) String() string {
 func (*UpdateDmsRecord_Response) ProtoMessage() {}
 
 func (x *UpdateDmsRecord_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[44]
+	mi := &file_dms_api_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2223,7 +2171,7 @@ type DeleteDmsRecord_Request struct {
 
 func (x *DeleteDmsRecord_Request) Reset() {
 	*x = DeleteDmsRecord_Request{}
-	mi := &file_dms_api_proto_msgTypes[45]
+	mi := &file_dms_api_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2235,7 +2183,7 @@ func (x *DeleteDmsRecord_Request) String() string {
 func (*DeleteDmsRecord_Request) ProtoMessage() {}
 
 func (x *DeleteDmsRecord_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[45]
+	mi := &file_dms_api_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2280,7 +2228,7 @@ type DeleteDmsRecord_Response struct {
 
 func (x *DeleteDmsRecord_Response) Reset() {
 	*x = DeleteDmsRecord_Response{}
-	mi := &file_dms_api_proto_msgTypes[46]
+	mi := &file_dms_api_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2292,7 +2240,7 @@ func (x *DeleteDmsRecord_Response) String() string {
 func (*DeleteDmsRecord_Response) ProtoMessage() {}
 
 func (x *DeleteDmsRecord_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[46]
+	mi := &file_dms_api_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2308,126 +2256,6 @@ func (*DeleteDmsRecord_Response) Descriptor() ([]byte, []int) {
 	return file_dms_api_proto_rawDescGZIP(), []int{17, 1}
 }
 
-type AssignDmsDomain_Request struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	InstanceName  string                 `protobuf:"bytes,1,opt,name=instance_name,json=instanceName,proto3" json:"instance_name,omitempty"`
-	ZoneId        string                 `protobuf:"bytes,2,opt,name=zone_id,json=zoneId,proto3" json:"zone_id,omitempty"`
-	Name          string                 `protobuf:"bytes,3,opt,name=name,proto3" json:"name,omitempty"`
-	TargetIp      string                 `protobuf:"bytes,4,opt,name=target_ip,json=targetIp,proto3" json:"target_ip,omitempty"`
-	Proxied       bool                   `protobuf:"varint,5,opt,name=proxied,proto3" json:"proxied,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AssignDmsDomain_Request) Reset() {
-	*x = AssignDmsDomain_Request{}
-	mi := &file_dms_api_proto_msgTypes[47]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AssignDmsDomain_Request) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AssignDmsDomain_Request) ProtoMessage() {}
-
-func (x *AssignDmsDomain_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[47]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AssignDmsDomain_Request.ProtoReflect.Descriptor instead.
-func (*AssignDmsDomain_Request) Descriptor() ([]byte, []int) {
-	return file_dms_api_proto_rawDescGZIP(), []int{18, 0}
-}
-
-func (x *AssignDmsDomain_Request) GetInstanceName() string {
-	if x != nil {
-		return x.InstanceName
-	}
-	return ""
-}
-
-func (x *AssignDmsDomain_Request) GetZoneId() string {
-	if x != nil {
-		return x.ZoneId
-	}
-	return ""
-}
-
-func (x *AssignDmsDomain_Request) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *AssignDmsDomain_Request) GetTargetIp() string {
-	if x != nil {
-		return x.TargetIp
-	}
-	return ""
-}
-
-func (x *AssignDmsDomain_Request) GetProxied() bool {
-	if x != nil {
-		return x.Proxied
-	}
-	return false
-}
-
-type AssignDmsDomain_Response struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Record        *DnsRecord             `protobuf:"bytes,1,opt,name=record,proto3" json:"record,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *AssignDmsDomain_Response) Reset() {
-	*x = AssignDmsDomain_Response{}
-	mi := &file_dms_api_proto_msgTypes[48]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *AssignDmsDomain_Response) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*AssignDmsDomain_Response) ProtoMessage() {}
-
-func (x *AssignDmsDomain_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_dms_api_proto_msgTypes[48]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use AssignDmsDomain_Response.ProtoReflect.Descriptor instead.
-func (*AssignDmsDomain_Response) Descriptor() ([]byte, []int) {
-	return file_dms_api_proto_rawDescGZIP(), []int{18, 1}
-}
-
-func (x *AssignDmsDomain_Response) GetRecord() *DnsRecord {
-	if x != nil {
-		return x.Record
-	}
-	return nil
-}
-
 var File_dms_api_proto protoreflect.FileDescriptor
 
 const file_dms_api_proto_rawDesc = "" +
@@ -2441,13 +2269,12 @@ const file_dms_api_proto_rawDesc = "" +
 	"serviceKey\x12 \n" +
 	"\venvironment\x18\x04 \x01(\tR\venvironment\x129\n" +
 	"\n" +
-	"created_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\x96\x01\n" +
+	"created_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\x8d\x01\n" +
 	"\fDmsTokenMeta\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12%\n" +
-	"\x0emasked_preview\x18\x02 \x01(\tR\rmaskedPreview\x12\x14\n" +
-	"\x05label\x18\x03 \x01(\tR\x05label\x129\n" +
+	"\x0emasked_preview\x18\x02 \x01(\tR\rmaskedPreview\x129\n" +
 	"\n" +
-	"created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"b\n" +
+	"created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAtJ\x04\b\x03\x10\x04R\x05label\"b\n" +
 	"\aDmsZone\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x18\n" +
@@ -2486,14 +2313,13 @@ const file_dms_api_proto_rawDesc = "" +
 	"\bResponse\x12\x17\n" +
 	"\atask_id\x18\x01 \x01(\x03R\x06taskId\x12\x16\n" +
 	"\x06action\x18\x02 \x01(\tR\x06action\x12\x1b\n" +
-	"\tentity_id\x18\x03 \x01(\tR\bentityId\"\xef\x01\n" +
-	"\vAddDmsToken\x1a{\n" +
+	"\tentity_id\x18\x03 \x01(\tR\bentityId\"\xe6\x01\n" +
+	"\vAddDmsToken\x1ar\n" +
 	"\aRequest\x12#\n" +
 	"\rinstance_name\x18\x01 \x01(\tR\finstanceName\x12\x1f\n" +
 	"\vengine_type\x18\x02 \x01(\tR\n" +
 	"engineType\x12\x14\n" +
-	"\x05token\x18\x03 \x01(\tR\x05token\x12\x14\n" +
-	"\x05label\x18\x04 \x01(\tR\x05label\x1ac\n" +
+	"\x05token\x18\x03 \x01(\tR\x05tokenJ\x04\b\x04\x10\x05R\x05label\x1ac\n" +
 	"\bResponse\x12-\n" +
 	"\x05token\x18\x01 \x01(\v2\x17.velez_api.DmsTokenMetaR\x05token\x12(\n" +
 	"\x05zones\x18\x02 \x03(\v2\x12.velez_api.DmsZoneR\x05zones\"\x86\x01\n" +
@@ -2561,16 +2387,7 @@ const file_dms_api_proto_rawDesc = "" +
 	"\azone_id\x18\x02 \x01(\tR\x06zoneId\x12\x1b\n" +
 	"\trecord_id\x18\x03 \x01(\tR\brecordId\x1a\n" +
 	"\n" +
-	"\bResponse\"\xe0\x01\n" +
-	"\x0fAssignDmsDomain\x1a\x92\x01\n" +
-	"\aRequest\x12#\n" +
-	"\rinstance_name\x18\x01 \x01(\tR\finstanceName\x12\x17\n" +
-	"\azone_id\x18\x02 \x01(\tR\x06zoneId\x12\x12\n" +
-	"\x04name\x18\x03 \x01(\tR\x04name\x12\x1b\n" +
-	"\ttarget_ip\x18\x04 \x01(\tR\btargetIp\x12\x18\n" +
-	"\aproxied\x18\x05 \x01(\bR\aproxied\x1a8\n" +
-	"\bResponse\x12,\n" +
-	"\x06record\x18\x01 \x01(\v2\x14.velez_api.DnsRecordR\x06record2\xd3\x0e\n" +
+	"\bResponse2\xd4\r\n" +
 	"\x06DmsAPI\x12|\n" +
 	"\x11CreateDmsInstance\x12$.velez_api.CreateDmsInstance.Request\x1a%.velez_api.CreateDmsInstance.Response\"\x1a\x82\xd3\xe4\x93\x02\x14:\x01*\"\x0f/api/dms/create\x12w\n" +
 	"\x10ListDmsInstances\x12#.velez_api.ListDmsInstances.Request\x1a$.velez_api.ListDmsInstances.Response\"\x18\x82\xd3\xe4\x93\x02\x12:\x01*\"\r/api/dms/list\x12p\n" +
@@ -2585,8 +2402,7 @@ const file_dms_api_proto_rawDesc = "" +
 	"\x0eListDmsRecords\x12!.velez_api.ListDmsRecords.Request\x1a\".velez_api.ListDmsRecords.Response\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/api/dms/record/list\x12}\n" +
 	"\x0fCreateDmsRecord\x12\".velez_api.CreateDmsRecord.Request\x1a#.velez_api.CreateDmsRecord.Response\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/api/dms/record/create\x12}\n" +
 	"\x0fUpdateDmsRecord\x12\".velez_api.UpdateDmsRecord.Request\x1a#.velez_api.UpdateDmsRecord.Response\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/api/dms/record/update\x12}\n" +
-	"\x0fDeleteDmsRecord\x12\".velez_api.DeleteDmsRecord.Request\x1a#.velez_api.DeleteDmsRecord.Response\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/api/dms/record/delete\x12}\n" +
-	"\x0fAssignDmsDomain\x12\".velez_api.AssignDmsDomain.Request\x1a#.velez_api.AssignDmsDomain.Response\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/api/dms/domain/assignBC\x92\x82\x19\x10@vervstack/velezZ-go.vervstack.ru/velez/pkg/velez_api;velez_apib\x06proto3"
+	"\x0fDeleteDmsRecord\x12\".velez_api.DeleteDmsRecord.Request\x1a#.velez_api.DeleteDmsRecord.Response\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/api/dms/record/deleteBC\x92\x82\x19\x10@vervstack/velezZ-go.vervstack.ru/velez/pkg/velez_api;velez_apib\x06proto3"
 
 var (
 	file_dms_api_proto_rawDescOnce sync.Once
@@ -2600,7 +2416,7 @@ func file_dms_api_proto_rawDescGZIP() []byte {
 	return file_dms_api_proto_rawDescData
 }
 
-var file_dms_api_proto_msgTypes = make([]protoimpl.MessageInfo, 49)
+var file_dms_api_proto_msgTypes = make([]protoimpl.MessageInfo, 46)
 var file_dms_api_proto_goTypes = []any{
 	(*DmsInstance)(nil),                     // 0: velez_api.DmsInstance
 	(*DmsTokenMeta)(nil),                    // 1: velez_api.DmsTokenMeta
@@ -2620,42 +2436,39 @@ var file_dms_api_proto_goTypes = []any{
 	(*CreateDmsRecord)(nil),                 // 15: velez_api.CreateDmsRecord
 	(*UpdateDmsRecord)(nil),                 // 16: velez_api.UpdateDmsRecord
 	(*DeleteDmsRecord)(nil),                 // 17: velez_api.DeleteDmsRecord
-	(*AssignDmsDomain)(nil),                 // 18: velez_api.AssignDmsDomain
-	(*CreateDmsInstance_Request)(nil),       // 19: velez_api.CreateDmsInstance.Request
-	(*CreateDmsInstance_Response)(nil),      // 20: velez_api.CreateDmsInstance.Response
-	(*ListDmsInstances_Request)(nil),        // 21: velez_api.ListDmsInstances.Request
-	(*ListDmsInstances_Response)(nil),       // 22: velez_api.ListDmsInstances.Response
-	(*GetDmsInstance_Request)(nil),          // 23: velez_api.GetDmsInstance.Request
-	(*GetDmsInstance_Response)(nil),         // 24: velez_api.GetDmsInstance.Response
-	(*DropDmsInstance_Request)(nil),         // 25: velez_api.DropDmsInstance.Request
-	(*DropDmsInstance_Response)(nil),        // 26: velez_api.DropDmsInstance.Response
-	(*AddDmsToken_Request)(nil),             // 27: velez_api.AddDmsToken.Request
-	(*AddDmsToken_Response)(nil),            // 28: velez_api.AddDmsToken.Response
-	(*PingDmsToken_Request)(nil),            // 29: velez_api.PingDmsToken.Request
-	(*PingDmsToken_Response)(nil),           // 30: velez_api.PingDmsToken.Response
-	(*ListDmsTokens_Request)(nil),           // 31: velez_api.ListDmsTokens.Request
-	(*ListDmsTokens_Response)(nil),          // 32: velez_api.ListDmsTokens.Response
-	(*DeleteDmsToken_Request)(nil),          // 33: velez_api.DeleteDmsToken.Request
-	(*DeleteDmsToken_Response)(nil),         // 34: velez_api.DeleteDmsToken.Response
-	(*GetDmsTokenCredentials_Request)(nil),  // 35: velez_api.GetDmsTokenCredentials.Request
-	(*GetDmsTokenCredentials_Response)(nil), // 36: velez_api.GetDmsTokenCredentials.Response
-	(*ListDmsZones_Request)(nil),            // 37: velez_api.ListDmsZones.Request
-	(*ListDmsZones_Response)(nil),           // 38: velez_api.ListDmsZones.Response
-	(*ListDmsRecords_Request)(nil),          // 39: velez_api.ListDmsRecords.Request
-	(*ListDmsRecords_Response)(nil),         // 40: velez_api.ListDmsRecords.Response
-	(*CreateDmsRecord_Request)(nil),         // 41: velez_api.CreateDmsRecord.Request
-	(*CreateDmsRecord_Response)(nil),        // 42: velez_api.CreateDmsRecord.Response
-	(*UpdateDmsRecord_Request)(nil),         // 43: velez_api.UpdateDmsRecord.Request
-	(*UpdateDmsRecord_Response)(nil),        // 44: velez_api.UpdateDmsRecord.Response
-	(*DeleteDmsRecord_Request)(nil),         // 45: velez_api.DeleteDmsRecord.Request
-	(*DeleteDmsRecord_Response)(nil),        // 46: velez_api.DeleteDmsRecord.Response
-	(*AssignDmsDomain_Request)(nil),         // 47: velez_api.AssignDmsDomain.Request
-	(*AssignDmsDomain_Response)(nil),        // 48: velez_api.AssignDmsDomain.Response
-	(*timestamppb.Timestamp)(nil),           // 49: google.protobuf.Timestamp
+	(*CreateDmsInstance_Request)(nil),       // 18: velez_api.CreateDmsInstance.Request
+	(*CreateDmsInstance_Response)(nil),      // 19: velez_api.CreateDmsInstance.Response
+	(*ListDmsInstances_Request)(nil),        // 20: velez_api.ListDmsInstances.Request
+	(*ListDmsInstances_Response)(nil),       // 21: velez_api.ListDmsInstances.Response
+	(*GetDmsInstance_Request)(nil),          // 22: velez_api.GetDmsInstance.Request
+	(*GetDmsInstance_Response)(nil),         // 23: velez_api.GetDmsInstance.Response
+	(*DropDmsInstance_Request)(nil),         // 24: velez_api.DropDmsInstance.Request
+	(*DropDmsInstance_Response)(nil),        // 25: velez_api.DropDmsInstance.Response
+	(*AddDmsToken_Request)(nil),             // 26: velez_api.AddDmsToken.Request
+	(*AddDmsToken_Response)(nil),            // 27: velez_api.AddDmsToken.Response
+	(*PingDmsToken_Request)(nil),            // 28: velez_api.PingDmsToken.Request
+	(*PingDmsToken_Response)(nil),           // 29: velez_api.PingDmsToken.Response
+	(*ListDmsTokens_Request)(nil),           // 30: velez_api.ListDmsTokens.Request
+	(*ListDmsTokens_Response)(nil),          // 31: velez_api.ListDmsTokens.Response
+	(*DeleteDmsToken_Request)(nil),          // 32: velez_api.DeleteDmsToken.Request
+	(*DeleteDmsToken_Response)(nil),         // 33: velez_api.DeleteDmsToken.Response
+	(*GetDmsTokenCredentials_Request)(nil),  // 34: velez_api.GetDmsTokenCredentials.Request
+	(*GetDmsTokenCredentials_Response)(nil), // 35: velez_api.GetDmsTokenCredentials.Response
+	(*ListDmsZones_Request)(nil),            // 36: velez_api.ListDmsZones.Request
+	(*ListDmsZones_Response)(nil),           // 37: velez_api.ListDmsZones.Response
+	(*ListDmsRecords_Request)(nil),          // 38: velez_api.ListDmsRecords.Request
+	(*ListDmsRecords_Response)(nil),         // 39: velez_api.ListDmsRecords.Response
+	(*CreateDmsRecord_Request)(nil),         // 40: velez_api.CreateDmsRecord.Request
+	(*CreateDmsRecord_Response)(nil),        // 41: velez_api.CreateDmsRecord.Response
+	(*UpdateDmsRecord_Request)(nil),         // 42: velez_api.UpdateDmsRecord.Request
+	(*UpdateDmsRecord_Response)(nil),        // 43: velez_api.UpdateDmsRecord.Response
+	(*DeleteDmsRecord_Request)(nil),         // 44: velez_api.DeleteDmsRecord.Request
+	(*DeleteDmsRecord_Response)(nil),        // 45: velez_api.DeleteDmsRecord.Response
+	(*timestamppb.Timestamp)(nil),           // 46: google.protobuf.Timestamp
 }
 var file_dms_api_proto_depIdxs = []int32{
-	49, // 0: velez_api.DmsInstance.created_at:type_name -> google.protobuf.Timestamp
-	49, // 1: velez_api.DmsTokenMeta.created_at:type_name -> google.protobuf.Timestamp
+	46, // 0: velez_api.DmsInstance.created_at:type_name -> google.protobuf.Timestamp
+	46, // 1: velez_api.DmsTokenMeta.created_at:type_name -> google.protobuf.Timestamp
 	0,  // 2: velez_api.ListDmsInstances.Response.instances:type_name -> velez_api.DmsInstance
 	0,  // 3: velez_api.GetDmsInstance.Response.instance:type_name -> velez_api.DmsInstance
 	1,  // 4: velez_api.AddDmsToken.Response.token:type_name -> velez_api.DmsTokenMeta
@@ -2666,42 +2479,39 @@ var file_dms_api_proto_depIdxs = []int32{
 	3,  // 9: velez_api.ListDmsRecords.Response.records:type_name -> velez_api.DnsRecord
 	3,  // 10: velez_api.CreateDmsRecord.Response.record:type_name -> velez_api.DnsRecord
 	3,  // 11: velez_api.UpdateDmsRecord.Response.record:type_name -> velez_api.DnsRecord
-	3,  // 12: velez_api.AssignDmsDomain.Response.record:type_name -> velez_api.DnsRecord
-	19, // 13: velez_api.DmsAPI.CreateDmsInstance:input_type -> velez_api.CreateDmsInstance.Request
-	21, // 14: velez_api.DmsAPI.ListDmsInstances:input_type -> velez_api.ListDmsInstances.Request
-	23, // 15: velez_api.DmsAPI.GetDmsInstance:input_type -> velez_api.GetDmsInstance.Request
-	25, // 16: velez_api.DmsAPI.DropDmsInstance:input_type -> velez_api.DropDmsInstance.Request
-	27, // 17: velez_api.DmsAPI.AddDmsToken:input_type -> velez_api.AddDmsToken.Request
-	29, // 18: velez_api.DmsAPI.PingDmsToken:input_type -> velez_api.PingDmsToken.Request
-	31, // 19: velez_api.DmsAPI.ListDmsTokens:input_type -> velez_api.ListDmsTokens.Request
-	33, // 20: velez_api.DmsAPI.DeleteDmsToken:input_type -> velez_api.DeleteDmsToken.Request
-	35, // 21: velez_api.DmsAPI.GetDmsTokenCredentials:input_type -> velez_api.GetDmsTokenCredentials.Request
-	37, // 22: velez_api.DmsAPI.ListDmsZones:input_type -> velez_api.ListDmsZones.Request
-	39, // 23: velez_api.DmsAPI.ListDmsRecords:input_type -> velez_api.ListDmsRecords.Request
-	41, // 24: velez_api.DmsAPI.CreateDmsRecord:input_type -> velez_api.CreateDmsRecord.Request
-	43, // 25: velez_api.DmsAPI.UpdateDmsRecord:input_type -> velez_api.UpdateDmsRecord.Request
-	45, // 26: velez_api.DmsAPI.DeleteDmsRecord:input_type -> velez_api.DeleteDmsRecord.Request
-	47, // 27: velez_api.DmsAPI.AssignDmsDomain:input_type -> velez_api.AssignDmsDomain.Request
-	20, // 28: velez_api.DmsAPI.CreateDmsInstance:output_type -> velez_api.CreateDmsInstance.Response
-	22, // 29: velez_api.DmsAPI.ListDmsInstances:output_type -> velez_api.ListDmsInstances.Response
-	24, // 30: velez_api.DmsAPI.GetDmsInstance:output_type -> velez_api.GetDmsInstance.Response
-	26, // 31: velez_api.DmsAPI.DropDmsInstance:output_type -> velez_api.DropDmsInstance.Response
-	28, // 32: velez_api.DmsAPI.AddDmsToken:output_type -> velez_api.AddDmsToken.Response
-	30, // 33: velez_api.DmsAPI.PingDmsToken:output_type -> velez_api.PingDmsToken.Response
-	32, // 34: velez_api.DmsAPI.ListDmsTokens:output_type -> velez_api.ListDmsTokens.Response
-	34, // 35: velez_api.DmsAPI.DeleteDmsToken:output_type -> velez_api.DeleteDmsToken.Response
-	36, // 36: velez_api.DmsAPI.GetDmsTokenCredentials:output_type -> velez_api.GetDmsTokenCredentials.Response
-	38, // 37: velez_api.DmsAPI.ListDmsZones:output_type -> velez_api.ListDmsZones.Response
-	40, // 38: velez_api.DmsAPI.ListDmsRecords:output_type -> velez_api.ListDmsRecords.Response
-	42, // 39: velez_api.DmsAPI.CreateDmsRecord:output_type -> velez_api.CreateDmsRecord.Response
-	44, // 40: velez_api.DmsAPI.UpdateDmsRecord:output_type -> velez_api.UpdateDmsRecord.Response
-	46, // 41: velez_api.DmsAPI.DeleteDmsRecord:output_type -> velez_api.DeleteDmsRecord.Response
-	48, // 42: velez_api.DmsAPI.AssignDmsDomain:output_type -> velez_api.AssignDmsDomain.Response
-	28, // [28:43] is the sub-list for method output_type
-	13, // [13:28] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	18, // 12: velez_api.DmsAPI.CreateDmsInstance:input_type -> velez_api.CreateDmsInstance.Request
+	20, // 13: velez_api.DmsAPI.ListDmsInstances:input_type -> velez_api.ListDmsInstances.Request
+	22, // 14: velez_api.DmsAPI.GetDmsInstance:input_type -> velez_api.GetDmsInstance.Request
+	24, // 15: velez_api.DmsAPI.DropDmsInstance:input_type -> velez_api.DropDmsInstance.Request
+	26, // 16: velez_api.DmsAPI.AddDmsToken:input_type -> velez_api.AddDmsToken.Request
+	28, // 17: velez_api.DmsAPI.PingDmsToken:input_type -> velez_api.PingDmsToken.Request
+	30, // 18: velez_api.DmsAPI.ListDmsTokens:input_type -> velez_api.ListDmsTokens.Request
+	32, // 19: velez_api.DmsAPI.DeleteDmsToken:input_type -> velez_api.DeleteDmsToken.Request
+	34, // 20: velez_api.DmsAPI.GetDmsTokenCredentials:input_type -> velez_api.GetDmsTokenCredentials.Request
+	36, // 21: velez_api.DmsAPI.ListDmsZones:input_type -> velez_api.ListDmsZones.Request
+	38, // 22: velez_api.DmsAPI.ListDmsRecords:input_type -> velez_api.ListDmsRecords.Request
+	40, // 23: velez_api.DmsAPI.CreateDmsRecord:input_type -> velez_api.CreateDmsRecord.Request
+	42, // 24: velez_api.DmsAPI.UpdateDmsRecord:input_type -> velez_api.UpdateDmsRecord.Request
+	44, // 25: velez_api.DmsAPI.DeleteDmsRecord:input_type -> velez_api.DeleteDmsRecord.Request
+	19, // 26: velez_api.DmsAPI.CreateDmsInstance:output_type -> velez_api.CreateDmsInstance.Response
+	21, // 27: velez_api.DmsAPI.ListDmsInstances:output_type -> velez_api.ListDmsInstances.Response
+	23, // 28: velez_api.DmsAPI.GetDmsInstance:output_type -> velez_api.GetDmsInstance.Response
+	25, // 29: velez_api.DmsAPI.DropDmsInstance:output_type -> velez_api.DropDmsInstance.Response
+	27, // 30: velez_api.DmsAPI.AddDmsToken:output_type -> velez_api.AddDmsToken.Response
+	29, // 31: velez_api.DmsAPI.PingDmsToken:output_type -> velez_api.PingDmsToken.Response
+	31, // 32: velez_api.DmsAPI.ListDmsTokens:output_type -> velez_api.ListDmsTokens.Response
+	33, // 33: velez_api.DmsAPI.DeleteDmsToken:output_type -> velez_api.DeleteDmsToken.Response
+	35, // 34: velez_api.DmsAPI.GetDmsTokenCredentials:output_type -> velez_api.GetDmsTokenCredentials.Response
+	37, // 35: velez_api.DmsAPI.ListDmsZones:output_type -> velez_api.ListDmsZones.Response
+	39, // 36: velez_api.DmsAPI.ListDmsRecords:output_type -> velez_api.ListDmsRecords.Response
+	41, // 37: velez_api.DmsAPI.CreateDmsRecord:output_type -> velez_api.CreateDmsRecord.Response
+	43, // 38: velez_api.DmsAPI.UpdateDmsRecord:output_type -> velez_api.UpdateDmsRecord.Response
+	45, // 39: velez_api.DmsAPI.DeleteDmsRecord:output_type -> velez_api.DeleteDmsRecord.Response
+	26, // [26:40] is the sub-list for method output_type
+	12, // [12:26] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_dms_api_proto_init() }
@@ -2715,7 +2525,7 @@ func file_dms_api_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_dms_api_proto_rawDesc), len(file_dms_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   49,
+			NumMessages:   46,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

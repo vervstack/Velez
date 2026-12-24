@@ -74,19 +74,10 @@ func TestCloudflareEngine(t *testing.T) {
 		t.Fatalf("zones: %+v %v", zones, err)
 	}
 
-	rec, err := engine.AssignRecord(ctx, "token", "z", "install", "1.2.3.4", true)
-	if err != nil || rec.ID != "r" || rec.TTL != 1 {
-		t.Fatalf("create: %+v %v", rec, err)
-	}
-
 	existing = true
-	rec, err = engine.AssignRecord(ctx, "token", "z", "install", "1.2.3.4", true)
-
-	if err != nil || rec.ID != "r" {
-		t.Fatalf("update: %+v %v", rec, err)
-	}
 
 	records, err := engine.ListRecords(ctx, "token", "z")
+
 	if err != nil || len(records) != 0 {
 		t.Fatalf("list: %+v %v", records, err)
 	}

@@ -39,7 +39,6 @@ export default function CreateDmsDialog() {
     const [engine, setEngine] = useState("cloudflare")
     const [environment, setEnvironment] = useState("")
     const [token, setToken] = useState("")
-    const [label, setLabel] = useState("")
     const [nameError, setNameError] = useState("")
     const [tokenError, setTokenError] = useState("")
     const [error, setError] = useState("")
@@ -82,7 +81,7 @@ export default function CreateDmsDialog() {
                     openInstance(trimmedName)
                     return
                 }
-                return addToken.mutateAsync({instanceName: trimmedName, engineType: engine, token: token.trim(), label: label.trim()})
+                return addToken.mutateAsync({instanceName: trimmedName, engineType: engine, token: token.trim()})
                     .then(() => openInstance(trimmedName))
                     .catch((err: Error) => {
                         setCreatedName(trimmedName)
@@ -114,7 +113,6 @@ export default function CreateDmsDialog() {
                     <p>{spec.permissionsHint} <a href={spec.tokenUrl} target="_blank" rel="noreferrer">Open API Tokens</a></p>
                     <ul>{spec.permissions.map(permission => <li key={permission}>{permission}</li>)}</ul>
                 </div>
-                <Input label="Token Label (optional)" inputValue={label} onChange={setLabel} disabled={pending || !!createdName}/>
                 {error && <p role="alert">{error}</p>}
                 {createdName
                     ? <Button variant="primary" onClick={() => openInstance(createdName)}>Open instance</Button>

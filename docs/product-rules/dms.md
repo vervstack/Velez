@@ -62,9 +62,17 @@ explicitly approved AAS-contract cuts live in
 - Tab label font size equals table column header (`th`) font size (`1rem`, with
   `font-family: inherit` on buttons).
 - Keys table shows **Token** (masked preview; revealed secret inline on request)
-  and **Created** columns — **no Label column and no Label input in the UI**.
-  `label` remains in the proto contract for backward compatibility and is sent
-  as `""` (tokens are distinguished by masked suffix and creation date).
+  and **Created** columns — token labels are **removed completely** (domain model,
+  API, UI; proto field numbers/names reserved in `DmsTokenMeta` and
+  `AddDmsToken.Request`). Tokens are distinguished by masked suffix and creation
+  date.
+- **No unapproved additions (hard rule, product-wide):** never add fields,
+  metadata (like token labels), tabs, buttons, endpoints, or behaviors that are
+  not explicitly approved by the product owner and recorded in product rules.
+  Propose first, get explicit approval, record the decision here, and only then
+  implement. The `Assign domain` tab, RPC, and `AssignRecord` engine method were
+  removed under this rule (domain-to-IP mapping is ordinary `A` record CRUD in
+  Zones & DNS via the record dialog).
 - Keys and DNS record tables follow the mandatory table rules in
   [ui-pages.md](ui-pages.md) via the shared `SimpleTable` component: top-right `+`
   opens `AddDmsTokenDialog` (with `Ping token`) or `DmsRecordDialog` (used for both
@@ -91,9 +99,7 @@ explicitly approved AAS-contract cuts live in
    provider on add and fetch its accessible DNS zones.
 3. View zones/domains and their DNS records; CRUD DNS records (A, AAAA, CNAME)
    from DMS with explicit destructive confirmation on delete.
-4. Assign a domain/subdomain to a Velez node/service IP: create/update the `A`
-   record pointing at the chosen node IP through the token that owns that zone.
-5. Interoperate with existing WebServer AAS (`CreateWebServerSite` +
+4. Interoperate with existing WebServer AAS (`CreateWebServerSite` +
    `EnableAcmeCerts` HTTP-01) so a webserver site can get its DNS record created
    via DMS. ACME **DNS-01** via the DMS engine interface is the **next** slice,
    out of scope for slice 1.

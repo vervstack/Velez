@@ -80,12 +80,6 @@ func (e *testEngine) DeleteRecord(_ context.Context, token, _, _ string) error {
 
 	return nil
 }
-func (e *testEngine) AssignRecord(_ context.Context, token, _, _, _ string, _ bool) (domain.DnsRecord, error) {
-	e.token = token
-
-	return domain.DnsRecord{}, nil
-}
-
 func Test_Service_PingToken(t *testing.T) {
 	ctx := context.Background()
 	meta := &memoryMetadata{}
@@ -134,7 +128,7 @@ func Test_Service_RestartAndDrop(t *testing.T) {
 	require.False(t, instance.CreatedAt.IsZero())
 	require.Equal(t, "dms", inv.names["dms"])
 
-	token, _, err := svc.AddToken(ctx, "dms", "", "secret-token", "label")
+	token, _, err := svc.AddToken(ctx, "dms", "", "secret-token")
 	require.NoError(t, err)
 	require.NotContains(t, string(meta.files[metadataFile]), "secret-token")
 
@@ -149,11 +143,6 @@ func Test_Service_RestartAndDrop(t *testing.T) {
 	record := domain.DnsRecord{ZoneID: testZoneID}
 
 	_, err = svc.CreateRecord(ctx, "dms", record)
-	require.NoError(t, err)
-	require.Equal(t, "secret-token", engine.token)
-
-	engine.token = ""
-	_, err = svc.AssignDomain(ctx, "dms", testZoneID, "www", "127.0.0.1", false)
 	require.NoError(t, err)
 	require.Equal(t, "secret-token", engine.token)
 

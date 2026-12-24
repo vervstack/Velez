@@ -156,7 +156,7 @@ func (s *Service) PingToken(ctx context.Context, engineType, tokenValue string) 
 // and associates discovered zones with the token.
 func (s *Service) AddToken(
 	ctx context.Context,
-	instanceName, engineType, tokenValue, label string,
+	instanceName, engineType, tokenValue string,
 ) (domain.DmsTokenMeta, []domain.DmsZone, error) {
 	inst, err := s.meta.getInstance(ctx, instanceName)
 	if err != nil {
@@ -193,7 +193,6 @@ func (s *Service) AddToken(
 		ID:            tokenID,
 		SecretRef:     ref.String(),
 		MaskedPreview: maskToken(tokenValue),
-		Label:         label,
 		CreatedAt:     time.Now().UTC(),
 	}
 
@@ -321,25 +320,6 @@ func (s *Service) DeleteRecord(ctx context.Context, instanceName, zoneID, record
 	}
 
 	return nil
-}
-
-// AssignDomain creates or updates an A record pointing to targetIP.
-func (s *Service) AssignDomain(
-	ctx context.Context,
-	instanceName, zoneID, name, targetIP string,
-	proxied bool,
-) (domain.DnsRecord, error) {
-	eng, token, err := s.resolveZoneEngineAndToken(ctx, instanceName, zoneID)
-	if err != nil {
-		return domain.DnsRecord{}, rerrors.Wrap(err)
-	}
-
-	result, err := eng.AssignRecord(ctx, token, zoneID, name, targetIP, proxied)
-	if err != nil {
-		return domain.DnsRecord{}, rerrors.Wrap(err)
-	}
-
-	return result, nil
 }
 
 func (s *Service) resolveZoneEngineAndToken(ctx context.Context, instanceName, zoneID string) (Engine, string, error) {

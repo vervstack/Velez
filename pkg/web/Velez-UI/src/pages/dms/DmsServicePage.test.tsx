@@ -11,7 +11,6 @@ vi.mock("@/processes/api/dms.ts", () => ({dmsService: {
     getDmsInstance: vi.fn(), listDmsTokens: vi.fn(), listDmsZones: vi.fn(), listDmsRecords: vi.fn(),
     getDmsTokenCredentials: vi.fn(), deleteDmsRecord: vi.fn(), dropDmsInstance: vi.fn(),
     addDmsToken: vi.fn(), deleteDmsToken: vi.fn(), createDmsRecord: vi.fn(), updateDmsRecord: vi.fn(),
-    assignDmsDomain: vi.fn(),
 }}))
 
 function renderPage() {
@@ -24,7 +23,7 @@ function renderPage() {
 
 beforeEach(() => {
     vi.mocked(dmsService.getDmsInstance).mockResolvedValue({instance: {name: "dns", engineType: "cloudflare"}})
-    vi.mocked(dmsService.listDmsTokens).mockResolvedValue({tokens: [{id: "t1", maskedPreview: "****1234", label: "main"}]})
+    vi.mocked(dmsService.listDmsTokens).mockResolvedValue({tokens: [{id: "t1", maskedPreview: "****1234"}]})
     vi.mocked(dmsService.listDmsZones).mockResolvedValue({zones: [{id: "z1", name: "example.com"}]})
     vi.mocked(dmsService.listDmsRecords).mockResolvedValue({records: [{id: "r1", zoneId: "z1", type: "A", name: "app.example.com", content: "192.0.2.1"}]})
     vi.mocked(dmsService.getDmsTokenCredentials).mockResolvedValue({token: "secret-value"})
@@ -59,6 +58,7 @@ describe("DmsServicePage", () => {
     it("confirms record deletion", async () => {
         renderPage()
         fireEvent.click(await screen.findByRole("tab", {name: "Zones & DNS"}))
+        expect(screen.queryByRole("tab", {name: "Assign domain"})).not.toBeInTheDocument()
         expect(await screen.findByText("app.example.com")).toBeInTheDocument()
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
         const recordRow = screen.getByText("app.example.com").closest("tr")!

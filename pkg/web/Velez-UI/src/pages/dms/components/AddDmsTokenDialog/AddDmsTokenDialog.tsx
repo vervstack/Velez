@@ -28,7 +28,7 @@ export default function AddDmsTokenDialog({instanceName, engineType}: Props) {
             return
         }
         setError("")
-        add.mutateAsync({instanceName, engineType, token: trimmedToken, label: ""})
+        add.mutateAsync({instanceName, engineType, token: trimmedToken})
             .then(() => CloseDialog())
             .catch((err: Error) => setError(`Failed to add token: ${err.message}`))
     }

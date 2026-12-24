@@ -20,7 +20,6 @@ export type DmsInstance = {
 export type DmsTokenMeta = {
   id?: string;
   maskedPreview?: string;
-  label?: string;
   createdAt?: GoogleProtobufTimestamp.Timestamp;
 };
 
@@ -89,7 +88,6 @@ export type AddDmsTokenRequest = {
   instanceName?: string;
   engineType?: string;
   token?: string;
-  label?: string;
 };
 
 export type AddDmsTokenResponse = {
@@ -204,20 +202,6 @@ export type DeleteDmsRecordResponse = Record<string, never>;
 
 export type DeleteDmsRecord = Record<string, never>;
 
-export type AssignDmsDomainRequest = {
-  instanceName?: string;
-  zoneId?: string;
-  name?: string;
-  targetIp?: string;
-  proxied?: boolean;
-};
-
-export type AssignDmsDomainResponse = {
-  record?: DnsRecord;
-};
-
-export type AssignDmsDomain = Record<string, never>;
-
 export class DmsAPI {
   static CreateDmsInstance(this:void, req: CreateDmsInstanceRequest, initReq?: fm.InitReq): Promise<CreateDmsInstanceResponse> {
     return fm.fetchRequest<CreateDmsInstanceResponse>(`/api/dms/create`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
@@ -260,8 +244,5 @@ export class DmsAPI {
   }
   static DeleteDmsRecord(this:void, req: DeleteDmsRecordRequest, initReq?: fm.InitReq): Promise<DeleteDmsRecordResponse> {
     return fm.fetchRequest<DeleteDmsRecordResponse>(`/api/dms/record/delete`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
-  }
-  static AssignDmsDomain(this:void, req: AssignDmsDomainRequest, initReq?: fm.InitReq): Promise<AssignDmsDomainResponse> {
-    return fm.fetchRequest<AssignDmsDomainResponse>(`/api/dms/domain/assign`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
   }
 }

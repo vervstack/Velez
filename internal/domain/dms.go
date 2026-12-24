@@ -35,7 +35,6 @@ type DmsTokenMeta struct {
 	ID            string    `json:"ID"`
 	SecretRef     string    `json:"SecretRef"`
 	MaskedPreview string    `json:"MaskedPreview"`
-	Label         string    `json:"Label"`
 	CreatedAt     time.Time `json:"CreatedAt"`
 }
 

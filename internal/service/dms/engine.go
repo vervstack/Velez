@@ -19,7 +19,6 @@ type Engine interface {
 	CreateRecord(ctx context.Context, token string, rec domain.DnsRecord) (domain.DnsRecord, error)
 	UpdateRecord(ctx context.Context, token string, rec domain.DnsRecord) (domain.DnsRecord, error)
 	DeleteRecord(ctx context.Context, token, zoneID, recordID string) error
-	AssignRecord(ctx context.Context, token, zoneID, name, targetIP string, proxied bool) (domain.DnsRecord, error)
 }
 
 // Registry stores DMS Engine implementations keyed by engine type.

@@ -5,6 +5,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Agent code of conduct
 
 - do not make architectural decisions on your own, always suggest and ask before doing
+- never add unapproved features, fields/metadata (e.g. token labels), tabs, buttons, or endpoints that are not recorded in `docs/product-rules/` — propose, get explicit user approval, record the product rule first, then implement
 - never break backward compatibility
 - before handing out results run tests and validate that code changes didn't break things
 

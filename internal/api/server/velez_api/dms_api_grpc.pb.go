@@ -33,7 +33,6 @@ const (
 	DmsAPI_CreateDmsRecord_FullMethodName        = "/velez_api.DmsAPI/CreateDmsRecord"
 	DmsAPI_UpdateDmsRecord_FullMethodName        = "/velez_api.DmsAPI/UpdateDmsRecord"
 	DmsAPI_DeleteDmsRecord_FullMethodName        = "/velez_api.DmsAPI/DeleteDmsRecord"
-	DmsAPI_AssignDmsDomain_FullMethodName        = "/velez_api.DmsAPI/AssignDmsDomain"
 )
 
 // DmsAPIClient is the client API for DmsAPI service.
@@ -58,7 +57,6 @@ type DmsAPIClient interface {
 	CreateDmsRecord(ctx context.Context, in *CreateDmsRecord_Request, opts ...grpc.CallOption) (*CreateDmsRecord_Response, error)
 	UpdateDmsRecord(ctx context.Context, in *UpdateDmsRecord_Request, opts ...grpc.CallOption) (*UpdateDmsRecord_Response, error)
 	DeleteDmsRecord(ctx context.Context, in *DeleteDmsRecord_Request, opts ...grpc.CallOption) (*DeleteDmsRecord_Response, error)
-	AssignDmsDomain(ctx context.Context, in *AssignDmsDomain_Request, opts ...grpc.CallOption) (*AssignDmsDomain_Response, error)
 }
 
 type dmsAPIClient struct {
@@ -209,16 +207,6 @@ func (c *dmsAPIClient) DeleteDmsRecord(ctx context.Context, in *DeleteDmsRecord_
 	return out, nil
 }
 
-func (c *dmsAPIClient) AssignDmsDomain(ctx context.Context, in *AssignDmsDomain_Request, opts ...grpc.CallOption) (*AssignDmsDomain_Response, error) {
-	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(AssignDmsDomain_Response)
-	err := c.cc.Invoke(ctx, DmsAPI_AssignDmsDomain_FullMethodName, in, out, cOpts...)
-	if err != nil {
-		return nil, err
-	}
-	return out, nil
-}
-
 // DmsAPIServer is the server API for DmsAPI service.
 // All implementations must embed UnimplementedDmsAPIServer
 // for forward compatibility.
@@ -241,7 +229,6 @@ type DmsAPIServer interface {
 	CreateDmsRecord(context.Context, *CreateDmsRecord_Request) (*CreateDmsRecord_Response, error)
 	UpdateDmsRecord(context.Context, *UpdateDmsRecord_Request) (*UpdateDmsRecord_Response, error)
 	DeleteDmsRecord(context.Context, *DeleteDmsRecord_Request) (*DeleteDmsRecord_Response, error)
-	AssignDmsDomain(context.Context, *AssignDmsDomain_Request) (*AssignDmsDomain_Response, error)
 	mustEmbedUnimplementedDmsAPIServer()
 }
 
@@ -293,9 +280,6 @@ func (UnimplementedDmsAPIServer) UpdateDmsRecord(context.Context, *UpdateDmsReco
 }
 func (UnimplementedDmsAPIServer) DeleteDmsRecord(context.Context, *DeleteDmsRecord_Request) (*DeleteDmsRecord_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteDmsRecord not implemented")
-}
-func (UnimplementedDmsAPIServer) AssignDmsDomain(context.Context, *AssignDmsDomain_Request) (*AssignDmsDomain_Response, error) {
-	return nil, status.Error(codes.Unimplemented, "method AssignDmsDomain not implemented")
 }
 func (UnimplementedDmsAPIServer) mustEmbedUnimplementedDmsAPIServer() {}
 func (UnimplementedDmsAPIServer) testEmbeddedByValue()                {}
@@ -570,24 +554,6 @@ func _DmsAPI_DeleteDmsRecord_Handler(srv interface{}, ctx context.Context, dec f
 	return interceptor(ctx, in, info, handler)
 }
 
-func _DmsAPI_AssignDmsDomain_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(AssignDmsDomain_Request)
-	if err := dec(in); err != nil {
-		return nil, err
-	}
-	if interceptor == nil {
-		return srv.(DmsAPIServer).AssignDmsDomain(ctx, in)
-	}
-	info := &grpc.UnaryServerInfo{
-		Server:     srv,
-		FullMethod: DmsAPI_AssignDmsDomain_FullMethodName,
-	}
-	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(DmsAPIServer).AssignDmsDomain(ctx, req.(*AssignDmsDomain_Request))
-	}
-	return interceptor(ctx, in, info, handler)
-}
-
 // DmsAPI_ServiceDesc is the grpc.ServiceDesc for DmsAPI service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -650,10 +616,6 @@ var DmsAPI_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeleteDmsRecord",
 			Handler:    _DmsAPI_DeleteDmsRecord_Handler,
-		},
-		{
-			MethodName: "AssignDmsDomain",
-			Handler:    _DmsAPI_AssignDmsDomain_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

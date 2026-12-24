@@ -108,13 +108,6 @@ service DmsAPI {
       body: "*"
     };
   }
-
-  rpc AssignDmsDomain(AssignDmsDomain.Request) returns (AssignDmsDomain.Response) {
-    option (google.api.http) = {
-      post: "/api/dms/domain/assign"
-      body: "*"
-    };
-  }
 }
 
 message DmsInstance {
@@ -128,7 +121,8 @@ message DmsInstance {
 message DmsTokenMeta {
   string id = 1;
   string masked_preview = 2;
-  string label = 3;
+  reserved 3;
+  reserved "label";
   google.protobuf.Timestamp created_at = 4;
 }
 
@@ -200,7 +194,8 @@ message AddDmsToken {
     string instance_name = 1;
     string engine_type = 2;
     string token = 3;
-    string label = 4;
+    reserved 4;
+    reserved "label";
   }
 
   message Response {
@@ -312,18 +307,4 @@ message DeleteDmsRecord {
   }
 
   message Response {}
-}
-
-message AssignDmsDomain {
-  message Request {
-    string instance_name = 1;
-    string zone_id = 2;
-    string name = 3;
-    string target_ip = 4;
-    bool proxied = 5;
-  }
-
-  message Response {
-    DnsRecord record = 1;
-  }
 }

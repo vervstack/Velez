@@ -50,6 +50,7 @@ describe("DmsPage", () => {
         fireEvent.click(screen.getByRole("button", {name: "Create DMS"}))
         const dialog = screen.getByRole("dialog")
         expect(within(dialog).getByText("Cloudflare API Token")).toBeInTheDocument()
+        expect(within(dialog).queryByText("Token Label (optional)")).not.toBeInTheDocument()
         expect(within(dialog).queryByText("Cloudflare API Token (optional)")).not.toBeInTheDocument()
         expect(within(dialog).getByText(/Zone → DNS → Edit/)).toBeInTheDocument()
         fireEvent.click(within(dialog).getByRole("button", {name: "Create DMS"}))
@@ -80,7 +81,7 @@ describe("DmsPage", () => {
         fireEvent.change(within(dialog).getAllByRole("textbox")[0], {target: {value: "dns"}})
         fireEvent.change(dialog.querySelector('input[type="password"]')!, {target: {value: "secret"}})
         fireEvent.click(within(dialog).getByRole("button", {name: "Create DMS"}))
-        await waitFor(() => expect(dmsService.addDmsToken).toHaveBeenCalledWith({instanceName: "dns", engineType: "cloudflare", token: "secret", label: ""}))
+        await waitFor(() => expect(dmsService.addDmsToken).toHaveBeenCalledWith({instanceName: "dns", engineType: "cloudflare", token: "secret"}))
         expect(vi.mocked(dmsService.createDmsInstance).mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(dmsService.addDmsToken).mock.invocationCallOrder[0])
     })
 

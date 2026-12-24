@@ -2,7 +2,6 @@ package dms
 
 import (
 	"context"
-	"strings"
 
 	"go.redsock.ru/rerrors"
 
@@ -119,68 +118,4 @@ func (c *CloudflareEngine) DeleteRecord(ctx context.Context, token, zoneID, reco
 	}
 
 	return nil
-}
-func (c *CloudflareEngine) AssignRecord(
-	ctx context.Context,
-	token, zoneID, name, targetIP string,
-	proxied bool,
-) (domain.DnsRecord, error) {
-	records, err := c.client.ListRecords(ctx, token, zoneID, "A", name)
-	if err != nil {
-		return domain.DnsRecord{}, rerrors.Wrap(err)
-	}
-
-	if len(records) == 0 {
-		records, err = c.findQualifiedRecords(ctx, token, zoneID, name)
-		if err != nil {
-			return domain.DnsRecord{}, rerrors.Wrap(err)
-		}
-	}
-
-	rec := domain.DnsRecord{ZoneID: zoneID, Type: "A", Name: name, Content: targetIP, TTL: 1, Proxied: proxied}
-	if len(records) > 0 {
-		rec.ID = records[0].ID
-
-		return c.UpdateRecord(ctx, token, rec)
-	}
-
-	return c.CreateRecord(ctx, token, rec)
-}
-
-func (c *CloudflareEngine) findQualifiedRecords(
-	ctx context.Context,
-	token, zoneID, name string,
-) ([]cloudflare.Record, error) {
-	zones, err := c.client.ListZones(ctx, token)
-	if err != nil {
-		return nil, rerrors.Wrap(err)
-	}
-
-	zoneName := ""
-
-	for _, zone := range zones {
-		if zone.ID == zoneID {
-			zoneName = strings.TrimSuffix(zone.Name, ".")
-
-			break
-		}
-	}
-
-	if zoneName == "" {
-		return nil, nil
-	}
-
-	fqdn := strings.TrimSuffix(name, ".")
-	if fqdn == "@" {
-		fqdn = zoneName
-	} else if fqdn != zoneName && !strings.HasSuffix(fqdn, "."+zoneName) {
-		fqdn += "." + zoneName
-	}
-
-	records, err := c.client.ListRecords(ctx, token, zoneID, "A", fqdn)
-	if err != nil {
-		return nil, rerrors.Wrap(err)
-	}
-
-	return records, nil
 }

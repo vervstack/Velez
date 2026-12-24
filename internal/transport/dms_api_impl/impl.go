@@ -84,7 +84,7 @@ func instance(v domain.DmsInstance) *pb.DmsInstance {
 }
 func token(v domain.DmsTokenMeta) *pb.DmsTokenMeta {
 	return &pb.DmsTokenMeta{
-		Id: v.ID, MaskedPreview: v.MaskedPreview, Label: v.Label, CreatedAt: timestamppb.New(v.CreatedAt),
+		Id: v.ID, MaskedPreview: v.MaskedPreview, CreatedAt: timestamppb.New(v.CreatedAt),
 	}
 }
 func zone(v domain.DmsZone) *pb.DmsZone {
@@ -193,21 +193,6 @@ func (i *Impl) ListDmsRecords(
 
 	return response, nil
 }
-func (i *Impl) AssignDmsDomain(
-	ctx context.Context,
-	req *pb.AssignDmsDomain_Request,
-) (*pb.AssignDmsDomain_Response, error) {
-	value, err := i.dms.AssignDomain(
-		ctx, req.GetInstanceName(), req.GetZoneId(), req.GetName(), req.GetTargetIp(), req.GetProxied(),
-	)
-	if err != nil {
-		return nil, rerrors.Wrap(err)
-	}
-
-	response := &pb.AssignDmsDomain_Response{Record: record(value)}
-
-	return response, nil
-}
 func (i *Impl) PingDmsToken(
 	ctx context.Context,
 	req *pb.PingDmsToken_Request,
@@ -230,7 +215,7 @@ func (i *Impl) AddDmsToken(
 	ctx context.Context,
 	req *pb.AddDmsToken_Request,
 ) (*pb.AddDmsToken_Response, error) {
-	meta, zones, err := i.dms.AddToken(ctx, req.GetInstanceName(), req.GetEngineType(), req.GetToken(), req.GetLabel())
+	meta, zones, err := i.dms.AddToken(ctx, req.GetInstanceName(), req.GetEngineType(), req.GetToken())
 	if err != nil {
 		return nil, rerrors.Wrap(err)
 	}

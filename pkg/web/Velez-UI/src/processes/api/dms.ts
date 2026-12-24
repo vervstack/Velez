@@ -14,7 +14,6 @@ import type {
     CreateDmsRecordRequest,
     UpdateDmsRecordRequest,
     DeleteDmsRecordRequest,
-    AssignDmsDomainRequest,
 } from "@/app/api/velez/dms_api.pb"
 import {ApiService} from "@/processes/ApiService.ts"
 
@@ -75,10 +74,6 @@ class DmsService extends ApiService {
 
     deleteDmsRecord(req: DeleteDmsRecordRequest) {
         return this.mutate((initReq) => DmsAPI.DeleteDmsRecord(req, initReq))
-    }
-
-    assignDmsDomain(req: AssignDmsDomainRequest) {
-        return this.mutate((initReq) => DmsAPI.AssignDmsDomain(req, initReq))
     }
 
 }

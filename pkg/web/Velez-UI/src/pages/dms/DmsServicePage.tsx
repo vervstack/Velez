@@ -13,9 +13,8 @@ import SkeletonLoader from "@/components/base/SkeletonLoader.tsx"
 import QueryErrorState from "@/components/complex/QueryErrorState/QueryErrorState.tsx"
 import DmsKeys from "@/pages/dms/components/DmsKeys/DmsKeys.tsx"
 import DmsZones from "@/pages/dms/components/DmsZones/DmsZones.tsx"
-import DmsAssign from "@/pages/dms/components/DmsAssign/DmsAssign.tsx"
 
-const tabs = ["Keys", "Zones & DNS", "Assign domain"]
+const tabs = ["Keys", "Zones & DNS"]
 
 export default function DmsServicePage() {
     const {key = ""} = useParams()
@@ -74,7 +73,6 @@ export default function DmsServicePage() {
         <div id="dms-panel" role="tabpanel" aria-labelledby={`dms-tab-${tabs.indexOf(tab)}`}>
             {tab === "Keys" && <DmsKeys instanceName={name} engineType={instance.engineType || "cloudflare"}/>}
             {tab === "Zones & DNS" && <DmsZones instanceName={name}/>}
-            {tab === "Assign domain" && <DmsAssign instanceName={name}/>}
         </div>
     </div>
 }

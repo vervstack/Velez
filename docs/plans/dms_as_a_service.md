@@ -22,12 +22,7 @@ through pluggable engines (Cloudflare first, multi-engine by contract).
 4. Zones & DNS tab: list zones/domains accessible to the instance's tokens; list
    DNS records of a zone (A, AAAA, CNAME focus); create/update/delete records
    with a danger confirmation on delete.
-5. Assign domain to node/service: create or update an `A` record `<name>.<zone>`
-   pointing to a chosen Velez node's public IP through the token bound to that
-   zone. Optional handoff to existing WebServer `CreateWebServerSite` /
-   `EnableAcmeCerts` HTTP-01 flow is supported where a WebServer is selected,
-   but DNS-01 ACME is **out of scope** for slice 1.
-6. Drop on the DMS service detail view: danger confirmation dialog stating that
+5. Drop on the DMS service detail view: danger confirmation dialog stating that
    external DNS records at the provider are **kept**, and Velez's instance
    record, bindings, and `secrets.Store` refs are removed.
 

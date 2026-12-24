@@ -8,7 +8,6 @@ import type {
     CreateDmsRecordRequest,
     UpdateDmsRecordRequest,
     DeleteDmsRecordRequest,
-    AssignDmsDomainRequest,
     GetDmsTokenCredentialsRequest,
 } from "@/app/api/velez/dms_api.pb"
 import {dmsService} from "@/processes/api/dms.ts"
@@ -119,17 +118,6 @@ export function DeleteDmsRecordMutation() {
 
     return useMutation({
         mutationFn: (req: DeleteDmsRecordRequest) => dmsService.deleteDmsRecord(req),
-        onSuccess: (_data, req) => {
-            queryClient.invalidateQueries({queryKey: dmsRecordsKey(req.instanceName ?? "", req.zoneId ?? "")})
-        },
-    })
-}
-
-export function AssignDmsDomainMutation() {
-    const queryClient = useQueryClient()
-
-    return useMutation({
-        mutationFn: (req: AssignDmsDomainRequest) => dmsService.assignDmsDomain(req),
         onSuccess: (_data, req) => {
             queryClient.invalidateQueries({queryKey: dmsRecordsKey(req.instanceName ?? "", req.zoneId ?? "")})
         },

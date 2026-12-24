@@ -53,6 +53,24 @@ explicitly approved AAS-contract cuts live in
   **Zone → Zone → Read** and **Zone → DNS → Edit**, with Zone Resources scoped to
   the zone(s) the user wants DMS to manage.
 
+## DMS service page layout and tables
+
+- Instance header shows the **provider icon** next to the instance name; the
+  engine subtitle sits directly below the name on the **exact same left vertical
+  edge** (`margin: 0`, `align-items: flex-start` on the title column) with clear
+  spacing between title and subtitle.
+- Tab label font size equals table column header (`th`) font size (`1rem`, with
+  `font-family: inherit` on buttons).
+- Keys table shows **Token** (masked preview; revealed secret inline on request)
+  and **Created** columns — **no Label column and no Label input in the UI**.
+  `label` remains in the proto contract for backward compatibility and is sent
+  as `""` (tokens are distinguished by masked suffix and creation date).
+- Keys and DNS record tables follow the mandatory table rules in
+  [ui-pages.md](ui-pages.md) via the shared `SimpleTable` component: top-right `+`
+  opens `AddDmsTokenDialog` (with `Ping token`) or `DmsRecordDialog` (used for both
+  create and edit); row actions live in `ThreeDotMenu` and Delete confirms via
+  `ConfirmDialog`. DMS tables never render inline add/edit forms below the table.
+
 ## Tokens, zones, and secrets
 
 - DMS supports **multiple API tokens** with a **many-to-many relation between

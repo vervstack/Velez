@@ -4,6 +4,7 @@ import {ConfirmDialog} from "@vervstack/chures"
 import {useNavigate, useParams} from "react-router-dom"
 
 import cls from "@/pages/dms/DmsServicePage.module.css"
+import CloudflareIcon from "@/assets/icons/services/cloudflare.svg"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
 import {Routes} from "@/app/router/Routes"
 import {DropDmsInstanceMutation, useDmsInstanceQuery} from "@/processes/queries/dms.ts"
@@ -58,7 +59,10 @@ export default function DmsServicePage() {
 
     return <div className={cls.DmsServicePageContainer}>
         <div className={cls.Header}>
-            <div><h1>{name}</h1><p>Engine: {instance.engineType || "cloudflare"}{instance.environment && ` · Environment: ${instance.environment}`}</p></div>
+            <div className={cls.TitleGroup}>
+                <div className={cls.TitleRow}><img src={CloudflareIcon} alt="Cloudflare" className={cls.ProviderIcon}/><h1>{name}</h1></div>
+                <p className={cls.EngineLine}>Engine: {instance.engineType || "cloudflare"}{instance.environment && ` · Environment: ${instance.environment}`}</p>
+            </div>
             <Button variant="danger" onClick={handleDrop}>Drop</Button>
         </div>
         {error && <p role="alert">{error}</p>}

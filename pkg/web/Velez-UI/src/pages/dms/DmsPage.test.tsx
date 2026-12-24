@@ -44,15 +44,19 @@ describe("DmsPage", () => {
         expect(await screen.findByText("Failed to load DMS instances.")).toBeInTheDocument()
     })
 
-    it("validates name and creates without a token", async () => {
+    it("requires a name and API token before creating an instance", () => {
         renderPage()
         fireEvent.click(screen.getByRole("button", {name: "Create DMS"}))
         const dialog = screen.getByRole("dialog")
+        expect(within(dialog).getByText("Cloudflare API Token")).toBeInTheDocument()
+        expect(within(dialog).queryByText("Cloudflare API Token (optional)")).not.toBeInTheDocument()
+        expect(within(dialog).getByText(/Zone → DNS → Edit/)).toBeInTheDocument()
         fireEvent.click(within(dialog).getByRole("button", {name: "Create DMS"}))
         expect(within(dialog).getByText("Name is required")).toBeInTheDocument()
         fireEvent.change(within(dialog).getAllByRole("textbox")[0], {target: {value: " dns "}})
         fireEvent.click(within(dialog).getByRole("button", {name: "Create DMS"}))
-        await waitFor(() => expect(dmsService.createDmsInstance).toHaveBeenCalledWith({name: "dns", engineType: "cloudflare", environment: ""}))
+        expect(within(dialog).getByText("API token is required")).toBeInTheDocument()
+        expect(dmsService.createDmsInstance).not.toHaveBeenCalled()
         expect(dmsService.addDmsToken).not.toHaveBeenCalled()
     })
 

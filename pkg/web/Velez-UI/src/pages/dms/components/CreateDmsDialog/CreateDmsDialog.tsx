@@ -10,6 +10,28 @@ import Button from "@/components/base/Button.tsx"
 import Input from "@/components/base/Input.tsx"
 
 const ENGINE_OPTIONS = [{id: "cloudflare", name: "Cloudflare"}]
+const ENGINE_SPECS: Record<string, {
+    tokenLabel: string
+    tokenPlaceholder: string
+    tokenHint: string
+    permissionsHint: string
+    tokenUrl: string
+    permissions: string[]
+}> = {
+    cloudflare: {
+        tokenLabel: "Cloudflare API Token",
+        tokenPlaceholder: "Enter your Cloudflare API token",
+        tokenHint: "Use a token with access to the zones DMS will manage.",
+        permissionsHint: "Create a token in Cloudflare Dashboard (My Profile → API Tokens).",
+        tokenUrl: "https://dash.cloudflare.com/profile/api-tokens",
+        permissions: [
+            "Permissions: Zone → Zone → Read",
+            "Permissions: Zone → DNS → Edit",
+            "Zone Resources: Include the specific zone(s) you want DMS to manage (e.g. vervstack.ru), or All zones from an account",
+            "Tip: the Cloudflare template \"Edit zone DNS\" includes Zone:Read and DNS:Edit — scope it to your zone.",
+        ],
+    },
+}
 
 export default function CreateDmsDialog() {
     const [name, setName] = useState("")
@@ -18,6 +40,7 @@ export default function CreateDmsDialog() {
     const [token, setToken] = useState("")
     const [label, setLabel] = useState("")
     const [nameError, setNameError] = useState("")
+    const [tokenError, setTokenError] = useState("")
     const [error, setError] = useState("")
     const [createdName, setCreatedName] = useState("")
     const {CloseDialog, LockClosing, UnlockClosing} = useDialog()
@@ -25,6 +48,12 @@ export default function CreateDmsDialog() {
     const create = CreateDmsInstanceMutation()
     const addToken = AddDmsTokenMutation()
     const pending = create.isPending || addToken.isPending
+    const spec = ENGINE_SPECS[engine]
+
+    function handleTokenChange(value: string) {
+        setToken(value)
+        if (value.trim()) setTokenError("")
+    }
 
     function openInstance(instanceName: string) {
         UnlockClosing()
@@ -39,6 +68,11 @@ export default function CreateDmsDialog() {
             return
         }
         setNameError("")
+        if (!token.trim()) {
+            setTokenError("API token is required")
+            return
+        }
+        setTokenError("")
         setError("")
         LockClosing()
         create.mutateAsync({name: trimmedName, engineType: engine, environment: environment.trim()})
@@ -66,12 +100,18 @@ export default function CreateDmsDialog() {
             </div>
             <div className={cls.Fields}>
                 <Input label="Name" inputValue={name} onChange={setName} error={nameError} disabled={pending || !!createdName}/>
-                {pending || createdName ? <p>Engine: Cloudflare</p> : (
+                {pending || createdName ? <p>Engine: {ENGINE_OPTIONS.find(option => option.id === engine)?.name}</p> : (
                     <Dropdown label="Engine" options={ENGINE_OPTIONS} value={[engine]}
                               onChange={(ids) => setEngine(ids[0] || "cloudflare")}/>
                 )}
                 <Input label="Environment (optional)" inputValue={environment} onChange={setEnvironment} disabled={pending || !!createdName}/>
-                <Input label="API Token (optional)" inputValue={token} onChange={setToken} type="password" disabled={pending || !!createdName}/>
+                <Input label={spec.tokenLabel} inputValue={token} onChange={handleTokenChange} type="password"
+                       error={tokenError} placeholder={spec.tokenPlaceholder} hint={spec.tokenHint}
+                       disabled={pending || !!createdName}/>
+                <div className={cls.TokenGuide}>
+                    <p>{spec.permissionsHint} <a href={spec.tokenUrl} target="_blank" rel="noreferrer">Open API Tokens</a></p>
+                    <ul>{spec.permissions.map(permission => <li key={permission}>{permission}</li>)}</ul>
+                </div>
                 <Input label="Token Label (optional)" inputValue={label} onChange={setLabel} disabled={pending || !!createdName}/>
                 {error && <p role="alert">{error}</p>}
                 {createdName

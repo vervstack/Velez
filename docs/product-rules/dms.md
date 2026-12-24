@@ -29,6 +29,26 @@ explicitly approved AAS-contract cuts live in
   and engine adapter only (`internal/clients/cloudflare` + engine adapter).
 - Core DMS code must not import Cloudflare-specific API types.
 
+## Create dialog and engine lifecycle
+
+- The create DMS dialog is **provider-driven**: token field label, placeholder,
+  validation/hint text, required token permissions, and provider help links come
+  from the selected engine's descriptor and change when the user switches the
+  engine (Cloudflare descriptor shown first; future engines plug in their own).
+- **An initial provider API token is required to create a DMS instance** — there
+  is no purpose in creating an empty DMS without credentials. The dialog blocks
+  creation without a token and passes it to `AddDmsToken` right after instance
+  creation; if token validation/storage then fails, the UI tells the user the
+  instance exists and lets them open it to add a valid key.
+- **The engine is immutable after creation.** It is chosen once in the create
+  dialog, cannot be edited on the DMS service page, and no update API may change
+  an existing instance's engine. Using another provider means creating a new DMS
+  instance.
+- The create dialog (and later the Add Token form) must show the exact token
+  policies the user needs at the provider. For Cloudflare:
+  **Zone → Zone → Read** and **Zone → DNS → Edit**, with Zone Resources scoped to
+  the zone(s) the user wants DMS to manage.
+
 ## Tokens, zones, and secrets
 
 - DMS supports **multiple API tokens** with a **many-to-many relation between

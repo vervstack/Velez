@@ -2,6 +2,7 @@ package selfswap
 
 import (
 	"context"
+	"encoding/json"
 	"io"
 	"net/http"
 	"os"
@@ -11,6 +12,7 @@ import (
 
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/api/types/image"
+	"github.com/docker/docker/api/types/mount"
 	"github.com/docker/docker/api/types/network"
 	"github.com/docker/docker/client"
 	"github.com/docker/go-connections/nat"
@@ -48,6 +50,9 @@ type settings struct {
 	image          string
 	healthTimeout  time.Duration
 	rollbackWindow time.Duration
+
+	extraBinds           []mount.Mount
+	ensureHostDaemonJSON bool
 }
 
 func settingsFromEnv() (settings, error) {
@@ -62,6 +67,16 @@ func settingsFromEnv() (settings, error) {
 		healthTimeout:     DefaultHealthTimeout,
 		rollbackWindow:    DefaultRollbackWindow,
 	}
+
+	extraBindsRaw := os.Getenv(EnvExtraBinds)
+	if extraBindsRaw != "" {
+		err := json.Unmarshal([]byte(extraBindsRaw), &st.extraBinds)
+		if err != nil {
+			return settings{}, rerrors.Wrap(err, "error parsing "+EnvExtraBinds)
+		}
+	}
+
+	st.ensureHostDaemonJSON = os.Getenv(EnvEnsureHostDaemonJSON) == "1"
 
 	healthTimeoutSec := os.Getenv(EnvHealthTimeout)
 	if healthTimeoutSec != "" {
@@ -158,6 +173,7 @@ func (s *swapper) run(ctx context.Context) error {
 	// Clone the config before stopping: values are read from the inspect
 	// result, which was fetched above.
 	newConfig, newHostConfig, newNetConfig := cloneConfig(&inspect, imageRef)
+	appendExtraBinds(newHostConfig, s.settings.extraBinds)
 
 	s.log.Info().Msg("stopping target container")
 

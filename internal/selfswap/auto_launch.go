@@ -2,6 +2,7 @@ package selfswap
 
 import (
 	"context"
+	"encoding/json"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -74,6 +75,18 @@ func blocksAutoUpgrade(name string, found container.InspectResponse) bool {
 func LaunchAutoUpgrade(
 	ctx context.Context, cli client.APIClient, old container.InspectResponse, targetImage string, apiPort string,
 ) error {
+	return launchAutoUpgrade(ctx, cli, old, targetImage, apiPort, nil, false)
+}
+
+func launchAutoUpgrade(
+	ctx context.Context,
+	cli client.APIClient,
+	old container.InspectResponse,
+	targetImage string,
+	apiPort string,
+	extraBinds []mount.Mount,
+	ensureHostDaemonJSON bool,
+) error {
 	err := validateAutoTarget(old)
 	if err != nil {
 		return rerrors.Wrap(err)
@@ -89,25 +102,47 @@ func LaunchAutoUpgrade(
 		return rerrors.Wrap(err, "error pulling supervisor image")
 	}
 
+	envs := []string{
+		EnvAutoUpgradeSupervisor + "=1",
+		EnvTargetContainerId + "=" + old.ID,
+		EnvImage + "=" + targetImage,
+		EnvHealthTimeout + "=" + strconv.FormatInt(int64(DefaultHealthTimeout/time.Second), 10),
+		envAutoHealthUrl + "=" + localHealthUrl(apiPort),
+	}
+
+	supervisorMounts := []mount.Mount{
+		{Type: mount.TypeBind, Source: socket, Target: supervisorSocket},
+	}
+
+	if len(extraBinds) > 0 {
+		rawBinds, marshalErr := json.Marshal(extraBinds)
+		if marshalErr != nil {
+			return rerrors.Wrap(marshalErr, "error encoding extra binds")
+		}
+
+		envs = append(envs, EnvExtraBinds+"="+string(rawBinds))
+	}
+
+	if ensureHostDaemonJSON {
+		envs = append(envs, EnvEnsureHostDaemonJSON+"=1")
+		supervisorMounts = append(supervisorMounts, mount.Mount{
+			Type:   mount.TypeBind,
+			Source: daemonConfigHostDir,
+			Target: supervisorHostEtcDocker,
+		})
+	}
+
 	config := &container.Config{
 		Image: targetImage,
 		// Older binaries reject this flag during config parsing before booting a node.
 		Cmd: []string{"--self-upgrade-supervisor"},
-		Env: []string{
-			EnvAutoUpgradeSupervisor + "=1",
-			EnvTargetContainerId + "=" + old.ID,
-			EnvImage + "=" + targetImage,
-			EnvHealthTimeout + "=" + strconv.FormatInt(int64(DefaultHealthTimeout/time.Second), 10),
-			envAutoHealthUrl + "=" + localHealthUrl(apiPort),
-		},
+		Env: envs,
 	}
 
 	hostConfig := &container.HostConfig{
 		AutoRemove:  true,
 		NetworkMode: "host",
-		Mounts: []mount.Mount{
-			{Type: mount.TypeBind, Source: socket, Target: supervisorSocket},
-		},
+		Mounts:      supervisorMounts,
 	}
 
 	// Docker enforces the name reservation atomically across worker ticks.

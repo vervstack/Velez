@@ -72,6 +72,114 @@ func (SelfUpgradeTrack) EnumDescriptor() ([]byte, []int) {
 	return file_settings_api_proto_rawDescGZIP(), []int{0}
 }
 
+type GetDaemonConfig struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetDaemonConfig) Reset() {
+	*x = GetDaemonConfig{}
+	mi := &file_settings_api_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetDaemonConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetDaemonConfig) ProtoMessage() {}
+
+func (x *GetDaemonConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_settings_api_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetDaemonConfig.ProtoReflect.Descriptor instead.
+func (*GetDaemonConfig) Descriptor() ([]byte, []int) {
+	return file_settings_api_proto_rawDescGZIP(), []int{0}
+}
+
+type SetupDaemonConfig struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetupDaemonConfig) Reset() {
+	*x = SetupDaemonConfig{}
+	mi := &file_settings_api_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetupDaemonConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetupDaemonConfig) ProtoMessage() {}
+
+func (x *SetupDaemonConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_settings_api_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetupDaemonConfig.ProtoReflect.Descriptor instead.
+func (*SetupDaemonConfig) Descriptor() ([]byte, []int) {
+	return file_settings_api_proto_rawDescGZIP(), []int{1}
+}
+
+type SaveDaemonConfig struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SaveDaemonConfig) Reset() {
+	*x = SaveDaemonConfig{}
+	mi := &file_settings_api_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SaveDaemonConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SaveDaemonConfig) ProtoMessage() {}
+
+func (x *SaveDaemonConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_settings_api_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SaveDaemonConfig.ProtoReflect.Descriptor instead.
+func (*SaveDaemonConfig) Descriptor() ([]byte, []int) {
+	return file_settings_api_proto_rawDescGZIP(), []int{2}
+}
+
 type Settings struct {
 	state                        protoimpl.MessageState `protogen:"open.v1"`
 	IsSysboxEnabled              bool                   `protobuf:"varint,1,opt,name=is_sysbox_enabled,json=isSysboxEnabled,proto3" json:"is_sysbox_enabled,omitempty"`
@@ -86,7 +194,7 @@ type Settings struct {
 
 func (x *Settings) Reset() {
 	*x = Settings{}
-	mi := &file_settings_api_proto_msgTypes[0]
+	mi := &file_settings_api_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -98,7 +206,7 @@ func (x *Settings) String() string {
 func (*Settings) ProtoMessage() {}
 
 func (x *Settings) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[0]
+	mi := &file_settings_api_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -111,7 +219,7 @@ func (x *Settings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Settings.ProtoReflect.Descriptor instead.
 func (*Settings) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{0}
+	return file_settings_api_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *Settings) GetIsSysboxEnabled() bool {
@@ -164,7 +272,7 @@ type GetSettings struct {
 
 func (x *GetSettings) Reset() {
 	*x = GetSettings{}
-	mi := &file_settings_api_proto_msgTypes[1]
+	mi := &file_settings_api_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -176,7 +284,7 @@ func (x *GetSettings) String() string {
 func (*GetSettings) ProtoMessage() {}
 
 func (x *GetSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[1]
+	mi := &file_settings_api_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -189,7 +297,7 @@ func (x *GetSettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSettings.ProtoReflect.Descriptor instead.
 func (*GetSettings) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{1}
+	return file_settings_api_proto_rawDescGZIP(), []int{4}
 }
 
 type UpdateSettings struct {
@@ -200,7 +308,7 @@ type UpdateSettings struct {
 
 func (x *UpdateSettings) Reset() {
 	*x = UpdateSettings{}
-	mi := &file_settings_api_proto_msgTypes[2]
+	mi := &file_settings_api_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -212,7 +320,7 @@ func (x *UpdateSettings) String() string {
 func (*UpdateSettings) ProtoMessage() {}
 
 func (x *UpdateSettings) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[2]
+	mi := &file_settings_api_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -225,7 +333,7 @@ func (x *UpdateSettings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateSettings.ProtoReflect.Descriptor instead.
 func (*UpdateSettings) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{2}
+	return file_settings_api_proto_rawDescGZIP(), []int{5}
 }
 
 type GetSysboxStatus struct {
@@ -236,7 +344,7 @@ type GetSysboxStatus struct {
 
 func (x *GetSysboxStatus) Reset() {
 	*x = GetSysboxStatus{}
-	mi := &file_settings_api_proto_msgTypes[3]
+	mi := &file_settings_api_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -248,7 +356,7 @@ func (x *GetSysboxStatus) String() string {
 func (*GetSysboxStatus) ProtoMessage() {}
 
 func (x *GetSysboxStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[3]
+	mi := &file_settings_api_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -261,7 +369,7 @@ func (x *GetSysboxStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSysboxStatus.ProtoReflect.Descriptor instead.
 func (*GetSysboxStatus) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{3}
+	return file_settings_api_proto_rawDescGZIP(), []int{6}
 }
 
 type RunSysboxSmokeTest struct {
@@ -272,7 +380,7 @@ type RunSysboxSmokeTest struct {
 
 func (x *RunSysboxSmokeTest) Reset() {
 	*x = RunSysboxSmokeTest{}
-	mi := &file_settings_api_proto_msgTypes[4]
+	mi := &file_settings_api_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -284,7 +392,7 @@ func (x *RunSysboxSmokeTest) String() string {
 func (*RunSysboxSmokeTest) ProtoMessage() {}
 
 func (x *RunSysboxSmokeTest) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[4]
+	mi := &file_settings_api_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -297,7 +405,7 @@ func (x *RunSysboxSmokeTest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunSysboxSmokeTest.ProtoReflect.Descriptor instead.
 func (*RunSysboxSmokeTest) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{4}
+	return file_settings_api_proto_rawDescGZIP(), []int{7}
 }
 
 type RebuildAddresses struct {
@@ -308,7 +416,7 @@ type RebuildAddresses struct {
 
 func (x *RebuildAddresses) Reset() {
 	*x = RebuildAddresses{}
-	mi := &file_settings_api_proto_msgTypes[5]
+	mi := &file_settings_api_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -320,7 +428,7 @@ func (x *RebuildAddresses) String() string {
 func (*RebuildAddresses) ProtoMessage() {}
 
 func (x *RebuildAddresses) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[5]
+	mi := &file_settings_api_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -333,7 +441,7 @@ func (x *RebuildAddresses) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RebuildAddresses.ProtoReflect.Descriptor instead.
 func (*RebuildAddresses) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{5}
+	return file_settings_api_proto_rawDescGZIP(), []int{8}
 }
 
 type GetAddressesRebuildStatus struct {
@@ -344,7 +452,7 @@ type GetAddressesRebuildStatus struct {
 
 func (x *GetAddressesRebuildStatus) Reset() {
 	*x = GetAddressesRebuildStatus{}
-	mi := &file_settings_api_proto_msgTypes[6]
+	mi := &file_settings_api_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -356,7 +464,7 @@ func (x *GetAddressesRebuildStatus) String() string {
 func (*GetAddressesRebuildStatus) ProtoMessage() {}
 
 func (x *GetAddressesRebuildStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[6]
+	mi := &file_settings_api_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -369,7 +477,7 @@ func (x *GetAddressesRebuildStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAddressesRebuildStatus.ProtoReflect.Descriptor instead.
 func (*GetAddressesRebuildStatus) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{6}
+	return file_settings_api_proto_rawDescGZIP(), []int{9}
 }
 
 type WhitelistedImage struct {
@@ -383,7 +491,7 @@ type WhitelistedImage struct {
 
 func (x *WhitelistedImage) Reset() {
 	*x = WhitelistedImage{}
-	mi := &file_settings_api_proto_msgTypes[7]
+	mi := &file_settings_api_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -395,7 +503,7 @@ func (x *WhitelistedImage) String() string {
 func (*WhitelistedImage) ProtoMessage() {}
 
 func (x *WhitelistedImage) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[7]
+	mi := &file_settings_api_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -408,7 +516,7 @@ func (x *WhitelistedImage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WhitelistedImage.ProtoReflect.Descriptor instead.
 func (*WhitelistedImage) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{7}
+	return file_settings_api_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *WhitelistedImage) GetId() string {
@@ -440,7 +548,7 @@ type ListWhitelistedImages struct {
 
 func (x *ListWhitelistedImages) Reset() {
 	*x = ListWhitelistedImages{}
-	mi := &file_settings_api_proto_msgTypes[8]
+	mi := &file_settings_api_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -452,7 +560,7 @@ func (x *ListWhitelistedImages) String() string {
 func (*ListWhitelistedImages) ProtoMessage() {}
 
 func (x *ListWhitelistedImages) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[8]
+	mi := &file_settings_api_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -465,7 +573,7 @@ func (x *ListWhitelistedImages) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWhitelistedImages.ProtoReflect.Descriptor instead.
 func (*ListWhitelistedImages) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{8}
+	return file_settings_api_proto_rawDescGZIP(), []int{11}
 }
 
 type RemoveWhitelistedImage struct {
@@ -476,7 +584,7 @@ type RemoveWhitelistedImage struct {
 
 func (x *RemoveWhitelistedImage) Reset() {
 	*x = RemoveWhitelistedImage{}
-	mi := &file_settings_api_proto_msgTypes[9]
+	mi := &file_settings_api_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -488,7 +596,7 @@ func (x *RemoveWhitelistedImage) String() string {
 func (*RemoveWhitelistedImage) ProtoMessage() {}
 
 func (x *RemoveWhitelistedImage) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[9]
+	mi := &file_settings_api_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -501,7 +609,7 @@ func (x *RemoveWhitelistedImage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveWhitelistedImage.ProtoReflect.Descriptor instead.
 func (*RemoveWhitelistedImage) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{9}
+	return file_settings_api_proto_rawDescGZIP(), []int{12}
 }
 
 type Box struct {
@@ -517,7 +625,7 @@ type Box struct {
 
 func (x *Box) Reset() {
 	*x = Box{}
-	mi := &file_settings_api_proto_msgTypes[10]
+	mi := &file_settings_api_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -529,7 +637,7 @@ func (x *Box) String() string {
 func (*Box) ProtoMessage() {}
 
 func (x *Box) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[10]
+	mi := &file_settings_api_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -542,7 +650,7 @@ func (x *Box) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Box.ProtoReflect.Descriptor instead.
 func (*Box) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{10}
+	return file_settings_api_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *Box) GetName() string {
@@ -588,7 +696,7 @@ type ListResourceBoxes struct {
 
 func (x *ListResourceBoxes) Reset() {
 	*x = ListResourceBoxes{}
-	mi := &file_settings_api_proto_msgTypes[11]
+	mi := &file_settings_api_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -600,7 +708,7 @@ func (x *ListResourceBoxes) String() string {
 func (*ListResourceBoxes) ProtoMessage() {}
 
 func (x *ListResourceBoxes) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[11]
+	mi := &file_settings_api_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -613,7 +721,257 @@ func (x *ListResourceBoxes) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListResourceBoxes.ProtoReflect.Descriptor instead.
 func (*ListResourceBoxes) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{11}
+	return file_settings_api_proto_rawDescGZIP(), []int{14}
+}
+
+type GetDaemonConfig_Request struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetDaemonConfig_Request) Reset() {
+	*x = GetDaemonConfig_Request{}
+	mi := &file_settings_api_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetDaemonConfig_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetDaemonConfig_Request) ProtoMessage() {}
+
+func (x *GetDaemonConfig_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_settings_api_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetDaemonConfig_Request.ProtoReflect.Descriptor instead.
+func (*GetDaemonConfig_Request) Descriptor() ([]byte, []int) {
+	return file_settings_api_proto_rawDescGZIP(), []int{0, 0}
+}
+
+type GetDaemonConfig_Response struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// True when /etc/docker/daemon.json is bind-mounted into Velez's container.
+	IsMounted bool `protobuf:"varint,1,opt,name=is_mounted,json=isMounted,proto3" json:"is_mounted,omitempty"`
+	// Raw JSON contents of the mounted daemon.json. Empty when is_mounted is false.
+	Content       string `protobuf:"bytes,2,opt,name=content,proto3" json:"content,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetDaemonConfig_Response) Reset() {
+	*x = GetDaemonConfig_Response{}
+	mi := &file_settings_api_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetDaemonConfig_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetDaemonConfig_Response) ProtoMessage() {}
+
+func (x *GetDaemonConfig_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_settings_api_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetDaemonConfig_Response.ProtoReflect.Descriptor instead.
+func (*GetDaemonConfig_Response) Descriptor() ([]byte, []int) {
+	return file_settings_api_proto_rawDescGZIP(), []int{0, 1}
+}
+
+func (x *GetDaemonConfig_Response) GetIsMounted() bool {
+	if x != nil {
+		return x.IsMounted
+	}
+	return false
+}
+
+func (x *GetDaemonConfig_Response) GetContent() string {
+	if x != nil {
+		return x.Content
+	}
+	return ""
+}
+
+type SetupDaemonConfig_Request struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetupDaemonConfig_Request) Reset() {
+	*x = SetupDaemonConfig_Request{}
+	mi := &file_settings_api_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetupDaemonConfig_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetupDaemonConfig_Request) ProtoMessage() {}
+
+func (x *SetupDaemonConfig_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_settings_api_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetupDaemonConfig_Request.ProtoReflect.Descriptor instead.
+func (*SetupDaemonConfig_Request) Descriptor() ([]byte, []int) {
+	return file_settings_api_proto_rawDescGZIP(), []int{1, 0}
+}
+
+type SetupDaemonConfig_Response struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetupDaemonConfig_Response) Reset() {
+	*x = SetupDaemonConfig_Response{}
+	mi := &file_settings_api_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetupDaemonConfig_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetupDaemonConfig_Response) ProtoMessage() {}
+
+func (x *SetupDaemonConfig_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_settings_api_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetupDaemonConfig_Response.ProtoReflect.Descriptor instead.
+func (*SetupDaemonConfig_Response) Descriptor() ([]byte, []int) {
+	return file_settings_api_proto_rawDescGZIP(), []int{1, 1}
+}
+
+type SaveDaemonConfig_Request struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Content       string                 `protobuf:"bytes,1,opt,name=content,proto3" json:"content,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SaveDaemonConfig_Request) Reset() {
+	*x = SaveDaemonConfig_Request{}
+	mi := &file_settings_api_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SaveDaemonConfig_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SaveDaemonConfig_Request) ProtoMessage() {}
+
+func (x *SaveDaemonConfig_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_settings_api_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SaveDaemonConfig_Request.ProtoReflect.Descriptor instead.
+func (*SaveDaemonConfig_Request) Descriptor() ([]byte, []int) {
+	return file_settings_api_proto_rawDescGZIP(), []int{2, 0}
+}
+
+func (x *SaveDaemonConfig_Request) GetContent() string {
+	if x != nil {
+		return x.Content
+	}
+	return ""
+}
+
+type SaveDaemonConfig_Response struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Content       string                 `protobuf:"bytes,1,opt,name=content,proto3" json:"content,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SaveDaemonConfig_Response) Reset() {
+	*x = SaveDaemonConfig_Response{}
+	mi := &file_settings_api_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SaveDaemonConfig_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SaveDaemonConfig_Response) ProtoMessage() {}
+
+func (x *SaveDaemonConfig_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_settings_api_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SaveDaemonConfig_Response.ProtoReflect.Descriptor instead.
+func (*SaveDaemonConfig_Response) Descriptor() ([]byte, []int) {
+	return file_settings_api_proto_rawDescGZIP(), []int{2, 1}
+}
+
+func (x *SaveDaemonConfig_Response) GetContent() string {
+	if x != nil {
+		return x.Content
+	}
+	return ""
 }
 
 type GetSettings_Request struct {
@@ -624,7 +982,7 @@ type GetSettings_Request struct {
 
 func (x *GetSettings_Request) Reset() {
 	*x = GetSettings_Request{}
-	mi := &file_settings_api_proto_msgTypes[12]
+	mi := &file_settings_api_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -636,7 +994,7 @@ func (x *GetSettings_Request) String() string {
 func (*GetSettings_Request) ProtoMessage() {}
 
 func (x *GetSettings_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[12]
+	mi := &file_settings_api_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -649,7 +1007,7 @@ func (x *GetSettings_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSettings_Request.ProtoReflect.Descriptor instead.
 func (*GetSettings_Request) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{1, 0}
+	return file_settings_api_proto_rawDescGZIP(), []int{4, 0}
 }
 
 type GetSettings_Response struct {
@@ -661,7 +1019,7 @@ type GetSettings_Response struct {
 
 func (x *GetSettings_Response) Reset() {
 	*x = GetSettings_Response{}
-	mi := &file_settings_api_proto_msgTypes[13]
+	mi := &file_settings_api_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -673,7 +1031,7 @@ func (x *GetSettings_Response) String() string {
 func (*GetSettings_Response) ProtoMessage() {}
 
 func (x *GetSettings_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[13]
+	mi := &file_settings_api_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -686,7 +1044,7 @@ func (x *GetSettings_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSettings_Response.ProtoReflect.Descriptor instead.
 func (*GetSettings_Response) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{1, 1}
+	return file_settings_api_proto_rawDescGZIP(), []int{4, 1}
 }
 
 func (x *GetSettings_Response) GetSettings() *Settings {
@@ -710,7 +1068,7 @@ type UpdateSettings_Request struct {
 
 func (x *UpdateSettings_Request) Reset() {
 	*x = UpdateSettings_Request{}
-	mi := &file_settings_api_proto_msgTypes[14]
+	mi := &file_settings_api_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -722,7 +1080,7 @@ func (x *UpdateSettings_Request) String() string {
 func (*UpdateSettings_Request) ProtoMessage() {}
 
 func (x *UpdateSettings_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[14]
+	mi := &file_settings_api_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -735,7 +1093,7 @@ func (x *UpdateSettings_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateSettings_Request.ProtoReflect.Descriptor instead.
 func (*UpdateSettings_Request) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{2, 0}
+	return file_settings_api_proto_rawDescGZIP(), []int{5, 0}
 }
 
 func (x *UpdateSettings_Request) GetIsSysboxEnabled() bool {
@@ -789,7 +1147,7 @@ type UpdateSettings_Response struct {
 
 func (x *UpdateSettings_Response) Reset() {
 	*x = UpdateSettings_Response{}
-	mi := &file_settings_api_proto_msgTypes[15]
+	mi := &file_settings_api_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -801,7 +1159,7 @@ func (x *UpdateSettings_Response) String() string {
 func (*UpdateSettings_Response) ProtoMessage() {}
 
 func (x *UpdateSettings_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[15]
+	mi := &file_settings_api_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -814,7 +1172,7 @@ func (x *UpdateSettings_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateSettings_Response.ProtoReflect.Descriptor instead.
 func (*UpdateSettings_Response) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{2, 1}
+	return file_settings_api_proto_rawDescGZIP(), []int{5, 1}
 }
 
 func (x *UpdateSettings_Response) GetSettings() *Settings {
@@ -832,7 +1190,7 @@ type GetSysboxStatus_Request struct {
 
 func (x *GetSysboxStatus_Request) Reset() {
 	*x = GetSysboxStatus_Request{}
-	mi := &file_settings_api_proto_msgTypes[16]
+	mi := &file_settings_api_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -844,7 +1202,7 @@ func (x *GetSysboxStatus_Request) String() string {
 func (*GetSysboxStatus_Request) ProtoMessage() {}
 
 func (x *GetSysboxStatus_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[16]
+	mi := &file_settings_api_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -857,7 +1215,7 @@ func (x *GetSysboxStatus_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSysboxStatus_Request.ProtoReflect.Descriptor instead.
 func (*GetSysboxStatus_Request) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{3, 0}
+	return file_settings_api_proto_rawDescGZIP(), []int{6, 0}
 }
 
 type GetSysboxStatus_Response struct {
@@ -876,7 +1234,7 @@ type GetSysboxStatus_Response struct {
 
 func (x *GetSysboxStatus_Response) Reset() {
 	*x = GetSysboxStatus_Response{}
-	mi := &file_settings_api_proto_msgTypes[17]
+	mi := &file_settings_api_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -888,7 +1246,7 @@ func (x *GetSysboxStatus_Response) String() string {
 func (*GetSysboxStatus_Response) ProtoMessage() {}
 
 func (x *GetSysboxStatus_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[17]
+	mi := &file_settings_api_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -901,7 +1259,7 @@ func (x *GetSysboxStatus_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetSysboxStatus_Response.ProtoReflect.Descriptor instead.
 func (*GetSysboxStatus_Response) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{3, 1}
+	return file_settings_api_proto_rawDescGZIP(), []int{6, 1}
 }
 
 func (x *GetSysboxStatus_Response) GetOsType() string {
@@ -968,7 +1326,7 @@ type RunSysboxSmokeTest_Request struct {
 
 func (x *RunSysboxSmokeTest_Request) Reset() {
 	*x = RunSysboxSmokeTest_Request{}
-	mi := &file_settings_api_proto_msgTypes[18]
+	mi := &file_settings_api_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -980,7 +1338,7 @@ func (x *RunSysboxSmokeTest_Request) String() string {
 func (*RunSysboxSmokeTest_Request) ProtoMessage() {}
 
 func (x *RunSysboxSmokeTest_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[18]
+	mi := &file_settings_api_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -993,7 +1351,7 @@ func (x *RunSysboxSmokeTest_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunSysboxSmokeTest_Request.ProtoReflect.Descriptor instead.
 func (*RunSysboxSmokeTest_Request) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{4, 0}
+	return file_settings_api_proto_rawDescGZIP(), []int{7, 0}
 }
 
 type RunSysboxSmokeTest_Response struct {
@@ -1006,7 +1364,7 @@ type RunSysboxSmokeTest_Response struct {
 
 func (x *RunSysboxSmokeTest_Response) Reset() {
 	*x = RunSysboxSmokeTest_Response{}
-	mi := &file_settings_api_proto_msgTypes[19]
+	mi := &file_settings_api_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1018,7 +1376,7 @@ func (x *RunSysboxSmokeTest_Response) String() string {
 func (*RunSysboxSmokeTest_Response) ProtoMessage() {}
 
 func (x *RunSysboxSmokeTest_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[19]
+	mi := &file_settings_api_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1031,7 +1389,7 @@ func (x *RunSysboxSmokeTest_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunSysboxSmokeTest_Response.ProtoReflect.Descriptor instead.
 func (*RunSysboxSmokeTest_Response) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{4, 1}
+	return file_settings_api_proto_rawDescGZIP(), []int{7, 1}
 }
 
 func (x *RunSysboxSmokeTest_Response) GetIsPassed() bool {
@@ -1056,7 +1414,7 @@ type RebuildAddresses_Request struct {
 
 func (x *RebuildAddresses_Request) Reset() {
 	*x = RebuildAddresses_Request{}
-	mi := &file_settings_api_proto_msgTypes[20]
+	mi := &file_settings_api_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1068,7 +1426,7 @@ func (x *RebuildAddresses_Request) String() string {
 func (*RebuildAddresses_Request) ProtoMessage() {}
 
 func (x *RebuildAddresses_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[20]
+	mi := &file_settings_api_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1081,7 +1439,7 @@ func (x *RebuildAddresses_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RebuildAddresses_Request.ProtoReflect.Descriptor instead.
 func (*RebuildAddresses_Request) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{5, 0}
+	return file_settings_api_proto_rawDescGZIP(), []int{8, 0}
 }
 
 type RebuildAddresses_Response struct {
@@ -1092,7 +1450,7 @@ type RebuildAddresses_Response struct {
 
 func (x *RebuildAddresses_Response) Reset() {
 	*x = RebuildAddresses_Response{}
-	mi := &file_settings_api_proto_msgTypes[21]
+	mi := &file_settings_api_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1104,7 +1462,7 @@ func (x *RebuildAddresses_Response) String() string {
 func (*RebuildAddresses_Response) ProtoMessage() {}
 
 func (x *RebuildAddresses_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[21]
+	mi := &file_settings_api_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1117,7 +1475,7 @@ func (x *RebuildAddresses_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RebuildAddresses_Response.ProtoReflect.Descriptor instead.
 func (*RebuildAddresses_Response) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{5, 1}
+	return file_settings_api_proto_rawDescGZIP(), []int{8, 1}
 }
 
 type GetAddressesRebuildStatus_Request struct {
@@ -1128,7 +1486,7 @@ type GetAddressesRebuildStatus_Request struct {
 
 func (x *GetAddressesRebuildStatus_Request) Reset() {
 	*x = GetAddressesRebuildStatus_Request{}
-	mi := &file_settings_api_proto_msgTypes[22]
+	mi := &file_settings_api_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1140,7 +1498,7 @@ func (x *GetAddressesRebuildStatus_Request) String() string {
 func (*GetAddressesRebuildStatus_Request) ProtoMessage() {}
 
 func (x *GetAddressesRebuildStatus_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[22]
+	mi := &file_settings_api_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1153,7 +1511,7 @@ func (x *GetAddressesRebuildStatus_Request) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use GetAddressesRebuildStatus_Request.ProtoReflect.Descriptor instead.
 func (*GetAddressesRebuildStatus_Request) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{6, 0}
+	return file_settings_api_proto_rawDescGZIP(), []int{9, 0}
 }
 
 type GetAddressesRebuildStatus_Response struct {
@@ -1168,7 +1526,7 @@ type GetAddressesRebuildStatus_Response struct {
 
 func (x *GetAddressesRebuildStatus_Response) Reset() {
 	*x = GetAddressesRebuildStatus_Response{}
-	mi := &file_settings_api_proto_msgTypes[23]
+	mi := &file_settings_api_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1180,7 +1538,7 @@ func (x *GetAddressesRebuildStatus_Response) String() string {
 func (*GetAddressesRebuildStatus_Response) ProtoMessage() {}
 
 func (x *GetAddressesRebuildStatus_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[23]
+	mi := &file_settings_api_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1193,7 +1551,7 @@ func (x *GetAddressesRebuildStatus_Response) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use GetAddressesRebuildStatus_Response.ProtoReflect.Descriptor instead.
 func (*GetAddressesRebuildStatus_Response) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{6, 1}
+	return file_settings_api_proto_rawDescGZIP(), []int{9, 1}
 }
 
 func (x *GetAddressesRebuildStatus_Response) GetIsRunning() bool {
@@ -1232,7 +1590,7 @@ type ListWhitelistedImages_Request struct {
 
 func (x *ListWhitelistedImages_Request) Reset() {
 	*x = ListWhitelistedImages_Request{}
-	mi := &file_settings_api_proto_msgTypes[24]
+	mi := &file_settings_api_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1244,7 +1602,7 @@ func (x *ListWhitelistedImages_Request) String() string {
 func (*ListWhitelistedImages_Request) ProtoMessage() {}
 
 func (x *ListWhitelistedImages_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[24]
+	mi := &file_settings_api_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1257,7 +1615,7 @@ func (x *ListWhitelistedImages_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWhitelistedImages_Request.ProtoReflect.Descriptor instead.
 func (*ListWhitelistedImages_Request) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{8, 0}
+	return file_settings_api_proto_rawDescGZIP(), []int{11, 0}
 }
 
 type ListWhitelistedImages_Response struct {
@@ -1269,7 +1627,7 @@ type ListWhitelistedImages_Response struct {
 
 func (x *ListWhitelistedImages_Response) Reset() {
 	*x = ListWhitelistedImages_Response{}
-	mi := &file_settings_api_proto_msgTypes[25]
+	mi := &file_settings_api_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1281,7 +1639,7 @@ func (x *ListWhitelistedImages_Response) String() string {
 func (*ListWhitelistedImages_Response) ProtoMessage() {}
 
 func (x *ListWhitelistedImages_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[25]
+	mi := &file_settings_api_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1294,7 +1652,7 @@ func (x *ListWhitelistedImages_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListWhitelistedImages_Response.ProtoReflect.Descriptor instead.
 func (*ListWhitelistedImages_Response) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{8, 1}
+	return file_settings_api_proto_rawDescGZIP(), []int{11, 1}
 }
 
 func (x *ListWhitelistedImages_Response) GetImages() []*WhitelistedImage {
@@ -1313,7 +1671,7 @@ type RemoveWhitelistedImage_Request struct {
 
 func (x *RemoveWhitelistedImage_Request) Reset() {
 	*x = RemoveWhitelistedImage_Request{}
-	mi := &file_settings_api_proto_msgTypes[26]
+	mi := &file_settings_api_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1325,7 +1683,7 @@ func (x *RemoveWhitelistedImage_Request) String() string {
 func (*RemoveWhitelistedImage_Request) ProtoMessage() {}
 
 func (x *RemoveWhitelistedImage_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[26]
+	mi := &file_settings_api_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1338,7 +1696,7 @@ func (x *RemoveWhitelistedImage_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveWhitelistedImage_Request.ProtoReflect.Descriptor instead.
 func (*RemoveWhitelistedImage_Request) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{9, 0}
+	return file_settings_api_proto_rawDescGZIP(), []int{12, 0}
 }
 
 func (x *RemoveWhitelistedImage_Request) GetId() string {
@@ -1356,7 +1714,7 @@ type RemoveWhitelistedImage_Response struct {
 
 func (x *RemoveWhitelistedImage_Response) Reset() {
 	*x = RemoveWhitelistedImage_Response{}
-	mi := &file_settings_api_proto_msgTypes[27]
+	mi := &file_settings_api_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1368,7 +1726,7 @@ func (x *RemoveWhitelistedImage_Response) String() string {
 func (*RemoveWhitelistedImage_Response) ProtoMessage() {}
 
 func (x *RemoveWhitelistedImage_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[27]
+	mi := &file_settings_api_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1381,7 +1739,7 @@ func (x *RemoveWhitelistedImage_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoveWhitelistedImage_Response.ProtoReflect.Descriptor instead.
 func (*RemoveWhitelistedImage_Response) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{9, 1}
+	return file_settings_api_proto_rawDescGZIP(), []int{12, 1}
 }
 
 type ListResourceBoxes_Request struct {
@@ -1392,7 +1750,7 @@ type ListResourceBoxes_Request struct {
 
 func (x *ListResourceBoxes_Request) Reset() {
 	*x = ListResourceBoxes_Request{}
-	mi := &file_settings_api_proto_msgTypes[28]
+	mi := &file_settings_api_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1404,7 +1762,7 @@ func (x *ListResourceBoxes_Request) String() string {
 func (*ListResourceBoxes_Request) ProtoMessage() {}
 
 func (x *ListResourceBoxes_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[28]
+	mi := &file_settings_api_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1417,7 +1775,7 @@ func (x *ListResourceBoxes_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListResourceBoxes_Request.ProtoReflect.Descriptor instead.
 func (*ListResourceBoxes_Request) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{11, 0}
+	return file_settings_api_proto_rawDescGZIP(), []int{14, 0}
 }
 
 type ListResourceBoxes_Response struct {
@@ -1429,7 +1787,7 @@ type ListResourceBoxes_Response struct {
 
 func (x *ListResourceBoxes_Response) Reset() {
 	*x = ListResourceBoxes_Response{}
-	mi := &file_settings_api_proto_msgTypes[29]
+	mi := &file_settings_api_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1441,7 +1799,7 @@ func (x *ListResourceBoxes_Response) String() string {
 func (*ListResourceBoxes_Response) ProtoMessage() {}
 
 func (x *ListResourceBoxes_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_settings_api_proto_msgTypes[29]
+	mi := &file_settings_api_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1454,7 +1812,7 @@ func (x *ListResourceBoxes_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListResourceBoxes_Response.ProtoReflect.Descriptor instead.
 func (*ListResourceBoxes_Response) Descriptor() ([]byte, []int) {
-	return file_settings_api_proto_rawDescGZIP(), []int{11, 1}
+	return file_settings_api_proto_rawDescGZIP(), []int{14, 1}
 }
 
 func (x *ListResourceBoxes_Response) GetBoxes() []*Box {
@@ -1468,7 +1826,22 @@ var File_settings_api_proto protoreflect.FileDescriptor
 
 const file_settings_api_proto_rawDesc = "" +
 	"\n" +
-	"\x12settings_api.proto\x12\tvelez_api\x1a\x1cgoogle/api/annotations.proto\x1a\tnpm.proto\"\xf4\x02\n" +
+	"\x12settings_api.proto\x12\tvelez_api\x1a\x1cgoogle/api/annotations.proto\x1a\tnpm.proto\"a\n" +
+	"\x0fGetDaemonConfig\x1a\t\n" +
+	"\aRequest\x1aC\n" +
+	"\bResponse\x12\x1d\n" +
+	"\n" +
+	"is_mounted\x18\x01 \x01(\bR\tisMounted\x12\x18\n" +
+	"\acontent\x18\x02 \x01(\tR\acontent\"*\n" +
+	"\x11SetupDaemonConfig\x1a\t\n" +
+	"\aRequest\x1a\n" +
+	"\n" +
+	"\bResponse\"]\n" +
+	"\x10SaveDaemonConfig\x1a#\n" +
+	"\aRequest\x12\x18\n" +
+	"\acontent\x18\x01 \x01(\tR\acontent\x1a$\n" +
+	"\bResponse\x12\x18\n" +
+	"\acontent\x18\x01 \x01(\tR\acontent\"\xf4\x02\n" +
 	"\bSettings\x12*\n" +
 	"\x11is_sysbox_enabled\x18\x01 \x01(\bR\x0fisSysboxEnabled\x12=\n" +
 	"\x1bis_sysbox_whitelist_ignored\x18\x02 \x01(\bR\x18isSysboxWhitelistIgnored\x123\n" +
@@ -1561,8 +1934,7 @@ const file_settings_api_proto_rawDesc = "" +
 	"\x10SelfUpgradeTrack\x12\x1c\n" +
 	"\x18SELF_UPGRADE_TRACK_PATCH\x10\x00\x12\x1c\n" +
 	"\x18SELF_UPGRADE_TRACK_MINOR\x10\x01\x12\x19\n" +
-	"\x15SELF_UPGRADE_TRACK_RC\x10\x022\x84\n" +
-	"\n" +
+	"\x15SELF_UPGRADE_TRACK_RC\x10\x022\xa3\r\n" +
 	"\vSettingsAPI\x12i\n" +
 	"\vGetSettings\x12\x1e.velez_api.GetSettings.Request\x1a\x1f.velez_api.GetSettings.Response\"\x19\x82\xd3\xe4\x93\x02\x13\x12\x11/api/settings/get\x12x\n" +
 	"\x0eUpdateSettings\x12!.velez_api.UpdateSettings.Request\x1a\".velez_api.UpdateSettings.Response\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/api/settings/update\x12\x89\x01\n" +
@@ -1572,7 +1944,10 @@ const file_settings_api_proto_rawDesc = "" +
 	"\x11ListResourceBoxes\x12$.velez_api.ListResourceBoxes.Request\x1a%.velez_api.ListResourceBoxes.Response\"$\x82\xd3\xe4\x93\x02\x1e\x12\x1c/api/settings/resource_boxes\x12\x8f\x01\n" +
 	"\x12RunSysboxSmokeTest\x12%.velez_api.RunSysboxSmokeTest.Request\x1a&.velez_api.RunSysboxSmokeTest.Response\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/api/settings/sysbox_smoke_test\x12\x96\x01\n" +
 	"\x15ListWhitelistedImages\x12(.velez_api.ListWhitelistedImages.Request\x1a).velez_api.ListWhitelistedImages.Response\"(\x82\xd3\xe4\x93\x02\"\x12 /api/settings/whitelisted_images\x12\xa3\x01\n" +
-	"\x16RemoveWhitelistedImage\x12).velez_api.RemoveWhitelistedImage.Request\x1a*.velez_api.RemoveWhitelistedImage.Response\"2\x82\xd3\xe4\x93\x02,:\x01*\"'/api/settings/whitelisted_images/removeBC\x92\x82\x19\x10@vervstack/velezZ-go.vervstack.ru/velez/pkg/velez_api;velez_apib\x06proto3"
+	"\x16RemoveWhitelistedImage\x12).velez_api.RemoveWhitelistedImage.Request\x1a*.velez_api.RemoveWhitelistedImage.Response\"2\x82\xd3\xe4\x93\x02,:\x01*\"'/api/settings/whitelisted_images/remove\x12\x7f\n" +
+	"\x0fGetDaemonConfig\x12\".velez_api.GetDaemonConfig.Request\x1a#.velez_api.GetDaemonConfig.Response\"#\x82\xd3\xe4\x93\x02\x1d\x12\x1b/api/settings/daemon_config\x12\x8e\x01\n" +
+	"\x11SetupDaemonConfig\x12$.velez_api.SetupDaemonConfig.Request\x1a%.velez_api.SetupDaemonConfig.Response\",\x82\xd3\xe4\x93\x02&:\x01*\"!/api/settings/daemon_config/setup\x12\x8a\x01\n" +
+	"\x10SaveDaemonConfig\x12#.velez_api.SaveDaemonConfig.Request\x1a$.velez_api.SaveDaemonConfig.Response\"+\x82\xd3\xe4\x93\x02%:\x01*\" /api/settings/daemon_config/saveBC\x92\x82\x19\x10@vervstack/velezZ-go.vervstack.ru/velez/pkg/velez_api;velez_apib\x06proto3"
 
 var (
 	file_settings_api_proto_rawDescOnce sync.Once
@@ -1587,67 +1962,82 @@ func file_settings_api_proto_rawDescGZIP() []byte {
 }
 
 var file_settings_api_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_settings_api_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
+var file_settings_api_proto_msgTypes = make([]protoimpl.MessageInfo, 39)
 var file_settings_api_proto_goTypes = []any{
 	(SelfUpgradeTrack)(0),                      // 0: velez_api.SelfUpgradeTrack
-	(*Settings)(nil),                           // 1: velez_api.Settings
-	(*GetSettings)(nil),                        // 2: velez_api.GetSettings
-	(*UpdateSettings)(nil),                     // 3: velez_api.UpdateSettings
-	(*GetSysboxStatus)(nil),                    // 4: velez_api.GetSysboxStatus
-	(*RunSysboxSmokeTest)(nil),                 // 5: velez_api.RunSysboxSmokeTest
-	(*RebuildAddresses)(nil),                   // 6: velez_api.RebuildAddresses
-	(*GetAddressesRebuildStatus)(nil),          // 7: velez_api.GetAddressesRebuildStatus
-	(*WhitelistedImage)(nil),                   // 8: velez_api.WhitelistedImage
-	(*ListWhitelistedImages)(nil),              // 9: velez_api.ListWhitelistedImages
-	(*RemoveWhitelistedImage)(nil),             // 10: velez_api.RemoveWhitelistedImage
-	(*Box)(nil),                                // 11: velez_api.Box
-	(*ListResourceBoxes)(nil),                  // 12: velez_api.ListResourceBoxes
-	(*GetSettings_Request)(nil),                // 13: velez_api.GetSettings.Request
-	(*GetSettings_Response)(nil),               // 14: velez_api.GetSettings.Response
-	(*UpdateSettings_Request)(nil),             // 15: velez_api.UpdateSettings.Request
-	(*UpdateSettings_Response)(nil),            // 16: velez_api.UpdateSettings.Response
-	(*GetSysboxStatus_Request)(nil),            // 17: velez_api.GetSysboxStatus.Request
-	(*GetSysboxStatus_Response)(nil),           // 18: velez_api.GetSysboxStatus.Response
-	(*RunSysboxSmokeTest_Request)(nil),         // 19: velez_api.RunSysboxSmokeTest.Request
-	(*RunSysboxSmokeTest_Response)(nil),        // 20: velez_api.RunSysboxSmokeTest.Response
-	(*RebuildAddresses_Request)(nil),           // 21: velez_api.RebuildAddresses.Request
-	(*RebuildAddresses_Response)(nil),          // 22: velez_api.RebuildAddresses.Response
-	(*GetAddressesRebuildStatus_Request)(nil),  // 23: velez_api.GetAddressesRebuildStatus.Request
-	(*GetAddressesRebuildStatus_Response)(nil), // 24: velez_api.GetAddressesRebuildStatus.Response
-	(*ListWhitelistedImages_Request)(nil),      // 25: velez_api.ListWhitelistedImages.Request
-	(*ListWhitelistedImages_Response)(nil),     // 26: velez_api.ListWhitelistedImages.Response
-	(*RemoveWhitelistedImage_Request)(nil),     // 27: velez_api.RemoveWhitelistedImage.Request
-	(*RemoveWhitelistedImage_Response)(nil),    // 28: velez_api.RemoveWhitelistedImage.Response
-	(*ListResourceBoxes_Request)(nil),          // 29: velez_api.ListResourceBoxes.Request
-	(*ListResourceBoxes_Response)(nil),         // 30: velez_api.ListResourceBoxes.Response
+	(*GetDaemonConfig)(nil),                    // 1: velez_api.GetDaemonConfig
+	(*SetupDaemonConfig)(nil),                  // 2: velez_api.SetupDaemonConfig
+	(*SaveDaemonConfig)(nil),                   // 3: velez_api.SaveDaemonConfig
+	(*Settings)(nil),                           // 4: velez_api.Settings
+	(*GetSettings)(nil),                        // 5: velez_api.GetSettings
+	(*UpdateSettings)(nil),                     // 6: velez_api.UpdateSettings
+	(*GetSysboxStatus)(nil),                    // 7: velez_api.GetSysboxStatus
+	(*RunSysboxSmokeTest)(nil),                 // 8: velez_api.RunSysboxSmokeTest
+	(*RebuildAddresses)(nil),                   // 9: velez_api.RebuildAddresses
+	(*GetAddressesRebuildStatus)(nil),          // 10: velez_api.GetAddressesRebuildStatus
+	(*WhitelistedImage)(nil),                   // 11: velez_api.WhitelistedImage
+	(*ListWhitelistedImages)(nil),              // 12: velez_api.ListWhitelistedImages
+	(*RemoveWhitelistedImage)(nil),             // 13: velez_api.RemoveWhitelistedImage
+	(*Box)(nil),                                // 14: velez_api.Box
+	(*ListResourceBoxes)(nil),                  // 15: velez_api.ListResourceBoxes
+	(*GetDaemonConfig_Request)(nil),            // 16: velez_api.GetDaemonConfig.Request
+	(*GetDaemonConfig_Response)(nil),           // 17: velez_api.GetDaemonConfig.Response
+	(*SetupDaemonConfig_Request)(nil),          // 18: velez_api.SetupDaemonConfig.Request
+	(*SetupDaemonConfig_Response)(nil),         // 19: velez_api.SetupDaemonConfig.Response
+	(*SaveDaemonConfig_Request)(nil),           // 20: velez_api.SaveDaemonConfig.Request
+	(*SaveDaemonConfig_Response)(nil),          // 21: velez_api.SaveDaemonConfig.Response
+	(*GetSettings_Request)(nil),                // 22: velez_api.GetSettings.Request
+	(*GetSettings_Response)(nil),               // 23: velez_api.GetSettings.Response
+	(*UpdateSettings_Request)(nil),             // 24: velez_api.UpdateSettings.Request
+	(*UpdateSettings_Response)(nil),            // 25: velez_api.UpdateSettings.Response
+	(*GetSysboxStatus_Request)(nil),            // 26: velez_api.GetSysboxStatus.Request
+	(*GetSysboxStatus_Response)(nil),           // 27: velez_api.GetSysboxStatus.Response
+	(*RunSysboxSmokeTest_Request)(nil),         // 28: velez_api.RunSysboxSmokeTest.Request
+	(*RunSysboxSmokeTest_Response)(nil),        // 29: velez_api.RunSysboxSmokeTest.Response
+	(*RebuildAddresses_Request)(nil),           // 30: velez_api.RebuildAddresses.Request
+	(*RebuildAddresses_Response)(nil),          // 31: velez_api.RebuildAddresses.Response
+	(*GetAddressesRebuildStatus_Request)(nil),  // 32: velez_api.GetAddressesRebuildStatus.Request
+	(*GetAddressesRebuildStatus_Response)(nil), // 33: velez_api.GetAddressesRebuildStatus.Response
+	(*ListWhitelistedImages_Request)(nil),      // 34: velez_api.ListWhitelistedImages.Request
+	(*ListWhitelistedImages_Response)(nil),     // 35: velez_api.ListWhitelistedImages.Response
+	(*RemoveWhitelistedImage_Request)(nil),     // 36: velez_api.RemoveWhitelistedImage.Request
+	(*RemoveWhitelistedImage_Response)(nil),    // 37: velez_api.RemoveWhitelistedImage.Response
+	(*ListResourceBoxes_Request)(nil),          // 38: velez_api.ListResourceBoxes.Request
+	(*ListResourceBoxes_Response)(nil),         // 39: velez_api.ListResourceBoxes.Response
 }
 var file_settings_api_proto_depIdxs = []int32{
 	0,  // 0: velez_api.Settings.self_upgrade_track:type_name -> velez_api.SelfUpgradeTrack
-	1,  // 1: velez_api.GetSettings.Response.settings:type_name -> velez_api.Settings
+	4,  // 1: velez_api.GetSettings.Response.settings:type_name -> velez_api.Settings
 	0,  // 2: velez_api.UpdateSettings.Request.self_upgrade_track:type_name -> velez_api.SelfUpgradeTrack
-	1,  // 3: velez_api.UpdateSettings.Response.settings:type_name -> velez_api.Settings
-	8,  // 4: velez_api.ListWhitelistedImages.Response.images:type_name -> velez_api.WhitelistedImage
-	11, // 5: velez_api.ListResourceBoxes.Response.boxes:type_name -> velez_api.Box
-	13, // 6: velez_api.SettingsAPI.GetSettings:input_type -> velez_api.GetSettings.Request
-	15, // 7: velez_api.SettingsAPI.UpdateSettings:input_type -> velez_api.UpdateSettings.Request
-	21, // 8: velez_api.SettingsAPI.RebuildAddresses:input_type -> velez_api.RebuildAddresses.Request
-	23, // 9: velez_api.SettingsAPI.GetAddressesRebuildStatus:input_type -> velez_api.GetAddressesRebuildStatus.Request
-	17, // 10: velez_api.SettingsAPI.GetSysboxStatus:input_type -> velez_api.GetSysboxStatus.Request
-	29, // 11: velez_api.SettingsAPI.ListResourceBoxes:input_type -> velez_api.ListResourceBoxes.Request
-	19, // 12: velez_api.SettingsAPI.RunSysboxSmokeTest:input_type -> velez_api.RunSysboxSmokeTest.Request
-	25, // 13: velez_api.SettingsAPI.ListWhitelistedImages:input_type -> velez_api.ListWhitelistedImages.Request
-	27, // 14: velez_api.SettingsAPI.RemoveWhitelistedImage:input_type -> velez_api.RemoveWhitelistedImage.Request
-	14, // 15: velez_api.SettingsAPI.GetSettings:output_type -> velez_api.GetSettings.Response
-	16, // 16: velez_api.SettingsAPI.UpdateSettings:output_type -> velez_api.UpdateSettings.Response
-	22, // 17: velez_api.SettingsAPI.RebuildAddresses:output_type -> velez_api.RebuildAddresses.Response
-	24, // 18: velez_api.SettingsAPI.GetAddressesRebuildStatus:output_type -> velez_api.GetAddressesRebuildStatus.Response
-	18, // 19: velez_api.SettingsAPI.GetSysboxStatus:output_type -> velez_api.GetSysboxStatus.Response
-	30, // 20: velez_api.SettingsAPI.ListResourceBoxes:output_type -> velez_api.ListResourceBoxes.Response
-	20, // 21: velez_api.SettingsAPI.RunSysboxSmokeTest:output_type -> velez_api.RunSysboxSmokeTest.Response
-	26, // 22: velez_api.SettingsAPI.ListWhitelistedImages:output_type -> velez_api.ListWhitelistedImages.Response
-	28, // 23: velez_api.SettingsAPI.RemoveWhitelistedImage:output_type -> velez_api.RemoveWhitelistedImage.Response
-	15, // [15:24] is the sub-list for method output_type
-	6,  // [6:15] is the sub-list for method input_type
+	4,  // 3: velez_api.UpdateSettings.Response.settings:type_name -> velez_api.Settings
+	11, // 4: velez_api.ListWhitelistedImages.Response.images:type_name -> velez_api.WhitelistedImage
+	14, // 5: velez_api.ListResourceBoxes.Response.boxes:type_name -> velez_api.Box
+	22, // 6: velez_api.SettingsAPI.GetSettings:input_type -> velez_api.GetSettings.Request
+	24, // 7: velez_api.SettingsAPI.UpdateSettings:input_type -> velez_api.UpdateSettings.Request
+	30, // 8: velez_api.SettingsAPI.RebuildAddresses:input_type -> velez_api.RebuildAddresses.Request
+	32, // 9: velez_api.SettingsAPI.GetAddressesRebuildStatus:input_type -> velez_api.GetAddressesRebuildStatus.Request
+	26, // 10: velez_api.SettingsAPI.GetSysboxStatus:input_type -> velez_api.GetSysboxStatus.Request
+	38, // 11: velez_api.SettingsAPI.ListResourceBoxes:input_type -> velez_api.ListResourceBoxes.Request
+	28, // 12: velez_api.SettingsAPI.RunSysboxSmokeTest:input_type -> velez_api.RunSysboxSmokeTest.Request
+	34, // 13: velez_api.SettingsAPI.ListWhitelistedImages:input_type -> velez_api.ListWhitelistedImages.Request
+	36, // 14: velez_api.SettingsAPI.RemoveWhitelistedImage:input_type -> velez_api.RemoveWhitelistedImage.Request
+	16, // 15: velez_api.SettingsAPI.GetDaemonConfig:input_type -> velez_api.GetDaemonConfig.Request
+	18, // 16: velez_api.SettingsAPI.SetupDaemonConfig:input_type -> velez_api.SetupDaemonConfig.Request
+	20, // 17: velez_api.SettingsAPI.SaveDaemonConfig:input_type -> velez_api.SaveDaemonConfig.Request
+	23, // 18: velez_api.SettingsAPI.GetSettings:output_type -> velez_api.GetSettings.Response
+	25, // 19: velez_api.SettingsAPI.UpdateSettings:output_type -> velez_api.UpdateSettings.Response
+	31, // 20: velez_api.SettingsAPI.RebuildAddresses:output_type -> velez_api.RebuildAddresses.Response
+	33, // 21: velez_api.SettingsAPI.GetAddressesRebuildStatus:output_type -> velez_api.GetAddressesRebuildStatus.Response
+	27, // 22: velez_api.SettingsAPI.GetSysboxStatus:output_type -> velez_api.GetSysboxStatus.Response
+	39, // 23: velez_api.SettingsAPI.ListResourceBoxes:output_type -> velez_api.ListResourceBoxes.Response
+	29, // 24: velez_api.SettingsAPI.RunSysboxSmokeTest:output_type -> velez_api.RunSysboxSmokeTest.Response
+	35, // 25: velez_api.SettingsAPI.ListWhitelistedImages:output_type -> velez_api.ListWhitelistedImages.Response
+	37, // 26: velez_api.SettingsAPI.RemoveWhitelistedImage:output_type -> velez_api.RemoveWhitelistedImage.Response
+	17, // 27: velez_api.SettingsAPI.GetDaemonConfig:output_type -> velez_api.GetDaemonConfig.Response
+	19, // 28: velez_api.SettingsAPI.SetupDaemonConfig:output_type -> velez_api.SetupDaemonConfig.Response
+	21, // 29: velez_api.SettingsAPI.SaveDaemonConfig:output_type -> velez_api.SaveDaemonConfig.Response
+	18, // [18:30] is the sub-list for method output_type
+	6,  // [6:18] is the sub-list for method input_type
 	6,  // [6:6] is the sub-list for extension type_name
 	6,  // [6:6] is the sub-list for extension extendee
 	0,  // [0:6] is the sub-list for field type_name
@@ -1658,16 +2048,16 @@ func file_settings_api_proto_init() {
 	if File_settings_api_proto != nil {
 		return
 	}
-	file_settings_api_proto_msgTypes[14].OneofWrappers = []any{}
-	file_settings_api_proto_msgTypes[19].OneofWrappers = []any{}
 	file_settings_api_proto_msgTypes[23].OneofWrappers = []any{}
+	file_settings_api_proto_msgTypes[28].OneofWrappers = []any{}
+	file_settings_api_proto_msgTypes[32].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_settings_api_proto_rawDesc), len(file_settings_api_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   30,
+			NumMessages:   39,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

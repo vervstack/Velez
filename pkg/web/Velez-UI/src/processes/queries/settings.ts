@@ -80,6 +80,34 @@ export function RemoveWhitelistedImageMutation() {
     })
 }
 
+const DAEMON_CONFIG_QUERY_KEY = ["daemon_config"]
+
+export function useGetDaemonConfigQuery(isPolling: boolean) {
+    return useQuery({
+        queryKey: DAEMON_CONFIG_QUERY_KEY,
+        queryFn: () => settingsService.getDaemonConfig(),
+        retry: false,
+        refetchInterval: isPolling ? 2000 : false,
+    })
+}
+
+export function SetupDaemonConfigMutation() {
+    return useMutation({
+        mutationFn: () => settingsService.setupDaemonConfig(),
+    })
+}
+
+export function SaveDaemonConfigMutation() {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: (content: string) => settingsService.saveDaemonConfig({content}),
+        onSuccess: () => {
+            queryClient.invalidateQueries({queryKey: DAEMON_CONFIG_QUERY_KEY})
+        },
+    })
+}
+
 export function useListResourceBoxesQuery() {
     return useQuery({
         queryKey: ["resource-boxes"],

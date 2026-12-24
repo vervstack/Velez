@@ -14,6 +14,31 @@ export enum SelfUpgradeTrack {
   SELF_UPGRADE_TRACK_RC = "SELF_UPGRADE_TRACK_RC",
 }
 
+export type GetDaemonConfigRequest = Record<string, never>;
+
+export type GetDaemonConfigResponse = {
+  isMounted?: boolean;
+  content?: string;
+};
+
+export type GetDaemonConfig = Record<string, never>;
+
+export type SetupDaemonConfigRequest = Record<string, never>;
+
+export type SetupDaemonConfigResponse = Record<string, never>;
+
+export type SetupDaemonConfig = Record<string, never>;
+
+export type SaveDaemonConfigRequest = {
+  content?: string;
+};
+
+export type SaveDaemonConfigResponse = {
+  content?: string;
+};
+
+export type SaveDaemonConfig = Record<string, never>;
+
 export type Settings = {
   isSysboxEnabled?: boolean;
   isSysboxWhitelistIgnored?: boolean;
@@ -152,5 +177,14 @@ export class SettingsAPI {
   }
   static RemoveWhitelistedImage(this:void, req: RemoveWhitelistedImageRequest, initReq?: fm.InitReq): Promise<RemoveWhitelistedImageResponse> {
     return fm.fetchRequest<RemoveWhitelistedImageResponse>(`/api/settings/whitelisted_images/remove`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static GetDaemonConfig(this:void, req: GetDaemonConfigRequest, initReq?: fm.InitReq): Promise<GetDaemonConfigResponse> {
+    return fm.fetchRequest<GetDaemonConfigResponse>(`/api/settings/daemon_config?${fm.renderURLSearchParams(req, [])}`, {...initReq, method: "GET"});
+  }
+  static SetupDaemonConfig(this:void, req: SetupDaemonConfigRequest, initReq?: fm.InitReq): Promise<SetupDaemonConfigResponse> {
+    return fm.fetchRequest<SetupDaemonConfigResponse>(`/api/settings/daemon_config/setup`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static SaveDaemonConfig(this:void, req: SaveDaemonConfigRequest, initReq?: fm.InitReq): Promise<SaveDaemonConfigResponse> {
+    return fm.fetchRequest<SaveDaemonConfigResponse>(`/api/settings/daemon_config/save`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
   }
 }

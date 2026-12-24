@@ -285,6 +285,9 @@ type SettingsService interface {
 	// ListWhitelistedImages returns the built-in whitelist first, then the user-added entries.
 	ListWhitelistedImages(ctx context.Context) ([]domain.WhitelistedImageEntry, error)
 	RemoveWhitelistedImage(ctx context.Context, id string) error
+	GetDaemonConfig(ctx context.Context) (domain.DaemonConfig, error)
+	SetupDaemonConfig(ctx context.Context) error
+	SaveDaemonConfig(ctx context.Context, content string) (string, error)
 }
 
 type ProvisioningService interface {

@@ -1,5 +1,9 @@
 import {SettingsAPI} from "@/app/api/velez/settings_api.pb"
 import type {
+    GetDaemonConfigResponse,
+    SaveDaemonConfigRequest,
+    SaveDaemonConfigResponse,
+    SetupDaemonConfigResponse,
     GetSettingsResponse,
     GetSysboxStatusResponse,
     ListWhitelistedImagesResponse,
@@ -56,6 +60,18 @@ class SettingsService extends ApiService {
 
     async removeWhitelistedImage(req: RemoveWhitelistedImageRequest): Promise<RemoveWhitelistedImageResponse> {
         return this.mutate((initReq) => SettingsAPI.RemoveWhitelistedImage(req, initReq))
+    }
+
+    async getDaemonConfig(): Promise<GetDaemonConfigResponse> {
+        return this.execute((initReq) => SettingsAPI.GetDaemonConfig({}, initReq))
+    }
+
+    async setupDaemonConfig(): Promise<SetupDaemonConfigResponse> {
+        return this.mutate((initReq) => SettingsAPI.SetupDaemonConfig({}, initReq))
+    }
+
+    async saveDaemonConfig(req: SaveDaemonConfigRequest): Promise<SaveDaemonConfigResponse> {
+        return this.mutate((initReq) => SettingsAPI.SaveDaemonConfig(req, initReq))
     }
 }
 

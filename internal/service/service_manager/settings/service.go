@@ -31,6 +31,7 @@ type SettingsServiceImpl struct {
 	defaults    domain.Settings
 	worker      WorkerSettingsApplier
 	updateMu    sync.Mutex
+	daemonCfg   *daemonConfigDeps
 }
 
 func New(

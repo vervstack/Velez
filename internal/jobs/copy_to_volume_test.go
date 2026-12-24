@@ -264,6 +264,7 @@ func TestCreateLoaderContainerJob_PullImageError(t *testing.T) {
 	payload := &velez_api.CopyToVolumeTaskPayload{VolumeName: testVolumeName}
 
 	docker := newFakeDocker()
+
 	docker.pullImageErr = errNoSpaceLeftOnDevice
 
 	nodeClients := newFakeNodeClients(docker)

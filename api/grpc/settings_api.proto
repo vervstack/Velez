@@ -67,6 +67,53 @@ service SettingsAPI {
       body: "*"
     };
   }
+
+  rpc GetDaemonConfig(GetDaemonConfig.Request) returns (GetDaemonConfig.Response) {
+    option (google.api.http) = {
+      get: "/api/settings/daemon_config"
+    };
+  }
+
+  rpc SetupDaemonConfig(SetupDaemonConfig.Request) returns (SetupDaemonConfig.Response) {
+    option (google.api.http) = {
+      post: "/api/settings/daemon_config/setup"
+      body: "*"
+    };
+  }
+
+  rpc SaveDaemonConfig(SaveDaemonConfig.Request) returns (SaveDaemonConfig.Response) {
+    option (google.api.http) = {
+      post: "/api/settings/daemon_config/save"
+      body: "*"
+    };
+  }
+}
+
+message GetDaemonConfig {
+  message Request {}
+
+  message Response {
+    // True when /etc/docker/daemon.json is bind-mounted into Velez's container.
+    bool is_mounted = 1;
+    // Raw JSON contents of the mounted daemon.json. Empty when is_mounted is false.
+    string content = 2;
+  }
+}
+
+message SetupDaemonConfig {
+  message Request {}
+
+  message Response {}
+}
+
+message SaveDaemonConfig {
+  message Request {
+    string content = 1;
+  }
+
+  message Response {
+    string content = 1;
+  }
 }
 
 enum SelfUpgradeTrack {

@@ -21,6 +21,11 @@ type Settings struct {
 	WhitelistedImages []string
 }
 
+type DaemonConfig struct {
+	IsMounted bool
+	Content   string
+}
+
 type UpdateSettingsReq struct {
 	IsSysboxEnabled              *bool
 	IsSysboxWhitelistIgnored     *bool

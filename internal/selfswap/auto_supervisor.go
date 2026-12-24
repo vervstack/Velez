@@ -82,6 +82,14 @@ func (s *swapper) runAutoUpgrade(ctx context.Context, healthUrl *url.URL) error 
 
 	originalName := containerName(old.Name)
 	config, hostConfig, endpoints := cloneAutoConfig(&old, s.settings.image)
+	appendExtraBinds(hostConfig, s.settings.extraBinds)
+
+	if s.settings.ensureHostDaemonJSON {
+		err = ensureHostDaemonJSONFile(supervisorHostDaemonJSON)
+		if err != nil {
+			return rerrors.Wrap(err)
+		}
+	}
 
 	var replacementId string
 

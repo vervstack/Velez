@@ -2,6 +2,7 @@ package local_storage
 
 import (
 	"context"
+	"path/filepath"
 	"strconv"
 	"sync"
 
@@ -67,9 +68,18 @@ type dockerSecrets struct {
 }
 
 func newSecretsStorage(docker node_clients.Docker) *dockerSecrets {
+	return newSecretsStorageWithStatePath(docker, "")
+}
+
+func newSecretsStorageWithStatePath(docker node_clients.Docker, localStatePath string) *dockerSecrets {
+	fallback := secrets.NewStatic()
+	if localStatePath != "" {
+		fallback = secrets.NewFile(filepath.Join(filepath.Dir(localStatePath), "secrets.json"))
+	}
+
 	return &dockerSecrets{
 		docker:         docker,
-		fallback:       secrets.NewStatic(),
+		fallback:       fallback,
 		pendingPgaasPw: make(map[domain.SecretRef]string),
 	}
 }

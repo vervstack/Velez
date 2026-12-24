@@ -47,6 +47,10 @@ func Swagger() (p string, handler http.HandlerFunc) {
 			URL:  path.Join(swaggerPath, "dind_api.swagger.json"),
 		},
 		{
+			Name: "DmsApi",
+			URL:  path.Join(swaggerPath, "dms_api.swagger.json"),
+		},
+		{
 			Name: "HaproxyApi",
 			URL:  path.Join(swaggerPath, "haproxy_api.swagger.json"),
 		},

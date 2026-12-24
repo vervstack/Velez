@@ -7,6 +7,10 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+const (
+	tokenField = "token"
+)
+
 func Test_CreateRunnerRequestJson_GitlabConfigSurvivesRoundTrip(t *testing.T) {
 	concurrent := int32(4)
 	dockerImage := "alpine:3"
@@ -15,7 +19,7 @@ func Test_CreateRunnerRequestJson_GitlabConfigSurvivesRoundTrip(t *testing.T) {
 		Name: "runner",
 		ProviderConfig: &CreateRunner_Request_Gitlab{
 			Gitlab: &GitlabConfig{
-				AccessToken: "token",
+				AccessToken: tokenField,
 				DockerImage: &dockerImage,
 				Concurrent:  &concurrent,
 			},

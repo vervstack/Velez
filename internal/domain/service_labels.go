@@ -19,6 +19,7 @@ const (
 	LabelServiceHaproxy      = "service-haproxy"
 	LabelServiceWebServer    = "service-webserver"
 	LabelServiceDind         = "service-dind"
+	LabelServiceDms          = "service-dms"
 
 	labelResourcePrefix = "resource-"
 

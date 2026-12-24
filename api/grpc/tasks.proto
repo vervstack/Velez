@@ -149,6 +149,20 @@ message CreateServiceTaskPayload {
   string name = 1;
 }
 
+// CreateDmsInstanceTaskPayload is the task context for the "create_dms_instance" action.
+message CreateDmsInstanceTaskPayload {
+  string name = 1;
+  string engine_type = 2;
+  string environment = 3;
+  reserved 4, 5;
+  reserved "initial_token", "initial_token_label";
+}
+
+// DropDmsInstanceTaskPayload is the task context for the "drop_dms_instance" action.
+message DropDmsInstanceTaskPayload {
+  string name = 1;
+}
+
 // AssembleConfigTaskPayload is the task context for the "assemble_config" action.
 message AssembleConfigTaskPayload {
   string service_name = 1;

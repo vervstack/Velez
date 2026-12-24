@@ -88,6 +88,16 @@ export type CreateServiceTaskPayload = {
   name?: string;
 };
 
+export type CreateDmsInstanceTaskPayload = {
+  name?: string;
+  engineType?: string;
+  environment?: string;
+};
+
+export type DropDmsInstanceTaskPayload = {
+  name?: string;
+};
+
 export type AssembleConfigTaskPayload = {
   serviceName?: string;
   imageName?: string;

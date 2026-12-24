@@ -41,6 +41,11 @@ func New(stg storage.Storage) Store {
 	return &dbStore{backend: stg.Secrets}
 }
 
+// NewForStorage builds a Store backed by the supplied secrets storage.
+func NewForStorage(backend storage.SecretsStorage) Store {
+	return &dbStore{backend: func() storage.SecretsStorage { return backend }}
+}
+
 // NewForTransaction shares the service registration transaction in cluster mode.
 func NewForTransaction(tx *sql.Tx) Store {
 	backend := storagesecrets.NewPg(tx)

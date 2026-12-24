@@ -86,7 +86,7 @@ func New(containerAPI node_clients.Docker, stateManager node_clients.StateManage
 		// tables: a pgaas instance's generated password and facts are read
 		// back from its labelled container instead - see secrets.go and
 		// pg_instances.go in this package.
-		secrets:     newSecretsStorage(containerAPI),
+		secrets:     newSecretsStorageWithStatePath(containerAPI, cfg.Environment.LocalStatePath),
 		pgInstances: newPgInstancesStorage(containerAPI),
 		// Single-node/dev mode has no velez.runners table either - a running
 		// container labelled labels.RunnerInstanceLabel is the system of

@@ -64,6 +64,23 @@ func Test_DockerSecrets_SocketGrantNotDerivedWithoutSocketBind(t *testing.T) {
 	require.ErrorIs(t, err, user_errors.ErrStorageNotFound)
 }
 
+func Test_DockerSecrets_DmsScopePersistsAcrossRestart(t *testing.T) {
+	t.Parallel()
+
+	ctx := context.Background()
+	statePath := t.TempDir() + "/local_state.json"
+
+	s1 := newSecretsStorageWithStatePath(nil, statePath)
+	ref := domain.DmsTokenSecretRef("cf-prod", "tok-1")
+
+	require.NoError(t, s1.PutSecret(ctx, ref, "cf-token-value"))
+
+	s2 := newSecretsStorageWithStatePath(nil, statePath)
+	got, err := s2.GetSecret(ctx, ref)
+	require.NoError(t, err)
+	require.Equal(t, "cf-token-value", got)
+}
+
 func Test_DockerSecrets_SocketGrantFallsBackToMemoryBeforeContainerExists(t *testing.T) {
 	t.Parallel()
 

@@ -2,7 +2,9 @@ package local_storage
 
 import (
 	"context"
+	"encoding/json"
 	"hash/fnv"
+	"sort"
 	"strings"
 	"sync"
 
@@ -57,7 +59,15 @@ func (s *dockerServices) GetByName(ctx context.Context, name string) (domain.Ser
 		Label: map[string]string{labels.VervServiceLabel: name},
 	}
 
-	containers, err := s.docker.ListContainers(ctx, listReq, allEnvironments)
+	var (
+		containers []container.Summary
+		err        error
+	)
+
+	if s.docker != nil {
+		containers, err = s.docker.ListContainers(ctx, listReq, allEnvironments)
+	}
+
 	if err != nil {
 		return domain.Service{}, rerrors.Wrap(err, "error listing containers")
 	}
@@ -69,12 +79,23 @@ func (s *dockerServices) GetByName(ctx context.Context, name string) (domain.Ser
 
 		s.mu.Lock()
 
-		displayName, ok := s.upserted[name]
+		records, loadErr := s.loadUpserted(ctx)
+		displayName, ok := records[name]
+
+		if !ok {
+			displayName, ok = s.upserted[name]
+		}
 
 		s.mu.Unlock()
 
+		if loadErr != nil {
+			return domain.Service{}, rerrors.Wrap(loadErr)
+		}
+
 		if ok {
-			return s.pendingService(name, displayName), nil
+			svc := s.pendingService(name, displayName)
+
+			return svc, nil
 		}
 
 		return domain.Service{}, rerrors.Wrap(user_errors.ErrStorageNotFound)
@@ -168,12 +189,21 @@ func containerStateToString(state string) string {
 
 // UpsertService records name so GetByName can resolve it before any
 // container backing it exists yet - see the upserted field's doc comment.
-func (s *dockerServices) UpsertService(_ context.Context, name string, displayName string) error {
+const (
+	serviceInventoryKey  = "__velez_noncontainer_service_inventory__"
+	serviceInventoryFile = "services.json"
+)
+
+func (s *dockerServices) UpsertService(ctx context.Context, name string, displayName string) error {
 	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	err := s.updateUpserted(ctx, name, displayName, false)
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
 
 	s.upserted[name] = displayName
-
-	s.mu.Unlock()
 
 	return nil
 }
@@ -204,6 +234,14 @@ func (s *dockerServices) Delete(ctx context.Context, name string) error {
 	}
 
 	s.mu.Lock()
+
+	err := s.updateUpserted(ctx, name, "", true)
+	if err != nil {
+		s.mu.Unlock()
+
+		return rerrors.Wrap(err)
+	}
+
 	delete(s.upserted, name)
 	s.mu.Unlock()
 
@@ -211,9 +249,44 @@ func (s *dockerServices) Delete(ctx context.Context, name string) error {
 }
 
 func (s *dockerServices) List(ctx context.Context, req domain.ListServicesReq) (domain.ServiceList, error) {
-	all, err := listDistinctServices(ctx, s.docker)
+	var (
+		all []domain.ServiceBaseInfo
+		err error
+	)
+
+	if s.docker != nil {
+		all, err = listDistinctServices(ctx, s.docker)
+	}
+
 	if err != nil {
 		return domain.ServiceList{}, rerrors.Wrap(err)
+	}
+
+	records, err := s.loadUpserted(ctx)
+	if err != nil {
+		return domain.ServiceList{}, rerrors.Wrap(err)
+	}
+
+	seen := make(map[string]bool)
+	for _, svc := range all {
+		seen[svc.Name] = true
+	}
+
+	names := make([]string, 0, len(records))
+	for name := range records {
+		names = append(names, name)
+	}
+
+	sort.Strings(names)
+
+	for _, name := range names {
+		if seen[name] {
+			continue
+		}
+
+		svc := s.pendingService(name, records[name])
+
+		all = append(all, svc.ServiceBaseInfo)
 	}
 
 	if req.NamePattern.Valid {
@@ -416,4 +489,68 @@ func countRunningServices(ctx context.Context, docker node_clients.Docker) (uint
 	}
 
 	return uint64(len(all)), nil
+}
+
+func (s *dockerServices) loadUpserted(ctx context.Context) (map[string]string, error) {
+	records := make(map[string]string)
+	if s.vervonomicons == nil {
+		return records, nil
+	}
+
+	files, err := s.vervonomicons.Get(ctx, serviceInventoryKey)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	if len(files[serviceInventoryFile]) > 0 {
+		err = json.Unmarshal(files[serviceInventoryFile], &records)
+		if err != nil {
+			return nil, rerrors.Wrap(err)
+		}
+	}
+
+	return records, nil
+}
+
+func (s *dockerServices) updateUpserted(ctx context.Context, name, displayName string, remove bool) error {
+	if s.vervonomicons == nil {
+		return nil
+	}
+
+	for {
+		previous, err := s.vervonomicons.Get(ctx, serviceInventoryKey)
+		if err != nil {
+			return rerrors.Wrap(err)
+		}
+
+		records := make(map[string]string)
+		if len(previous[serviceInventoryFile]) > 0 {
+			err = json.Unmarshal(previous[serviceInventoryFile], &records)
+			if err != nil {
+				return rerrors.Wrap(err)
+			}
+		}
+
+		if remove {
+			delete(records, name)
+		} else {
+			records[name] = displayName
+		}
+
+		raw, err := json.Marshal(records)
+		if err != nil {
+			return rerrors.Wrap(err)
+		}
+
+		replacement := map[string][]byte{serviceInventoryFile: raw}
+
+		swapped, err := s.vervonomicons.CompareAndSet(ctx, serviceInventoryKey, previous, replacement)
+		if err != nil {
+			return rerrors.Wrap(err)
+		}
+
+		if swapped {
+			return nil
+		}
+	}
 }

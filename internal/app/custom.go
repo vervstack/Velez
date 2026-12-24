@@ -24,10 +24,12 @@ import (
 	"go.vervstack.ru/Velez/internal/cluster"
 	"go.vervstack.ru/Velez/internal/cluster/autoupgrade"
 	"go.vervstack.ru/Velez/internal/cluster/env"
+	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/jobs"
 	"go.vervstack.ru/Velez/internal/middleware"
 	"go.vervstack.ru/Velez/internal/selfswap"
 	"go.vervstack.ru/Velez/internal/service"
+	"go.vervstack.ru/Velez/internal/service/dms"
 	"go.vervstack.ru/Velez/internal/service/service_manager"
 	"go.vervstack.ru/Velez/internal/service/service_manager/container_manager"
 	"go.vervstack.ru/Velez/internal/service/service_manager/onboarding"
@@ -41,6 +43,7 @@ import (
 	"go.vervstack.ru/Velez/internal/transport/couchdb_api_impl"
 	"go.vervstack.ru/Velez/internal/transport/cron_api_impl"
 	"go.vervstack.ru/Velez/internal/transport/dind_api_impl"
+	"go.vervstack.ru/Velez/internal/transport/dms_api_impl"
 	"go.vervstack.ru/Velez/internal/transport/haproxy_api_impl"
 	"go.vervstack.ru/Velez/internal/transport/network_api_impl"
 	"go.vervstack.ru/Velez/internal/transport/pgaas_api_impl"
@@ -102,6 +105,8 @@ type Custom struct {
 	TransferApiImpl          *transfer_api_impl.Impl
 	NetworkApiImpl           *network_api_impl.Impl
 	S3ApiImpl                *s3_api_impl.Impl
+	DmsApiImpl               *dms_api_impl.Impl
+	dmsService               *dms.Service
 	CouchdbApiImpl           *couchdb_api_impl.Impl
 	HaproxyApiImpl           *haproxy_api_impl.Impl
 	WebServerApiImpl         *webserver_api_impl.Impl
@@ -125,23 +130,7 @@ func (c *Custom) Init(a *App) (err error) {
 
 	zerolog.SetGlobalLevel(parseLogLevel(a.Cfg.Environment.LogLevel))
 
-	// Armed first so it bounds every other registered Stop below it in the
-	// closer chain, including app.go's own Custom.Stop. It only starts a
-	// timer and returns - a clean shutdown finishing under the timeout exits
-	// normally and this goroutine never fires.
-	taskWorkerDrainTimeout := time.Duration(a.Cfg.Environment.TaskWorkerDrainTimeoutSeconds) * time.Second
-	shutdownForceExitTimeout := taskWorkerDrainTimeout + shutdownForceExitGrace
-
-	closer.Add(func() error {
-		time.AfterFunc(shutdownForceExitTimeout, func() {
-			log.Warn().
-				Dur("timeout", shutdownForceExitTimeout).
-				Msg("graceful shutdown exceeded timeout, forcing exit")
-			os.Exit(1)
-		})
-
-		return nil
-	})
+	taskWorkerDrainTimeout := c.initShutdownTimeout(a)
 
 	err = c.InitClients(a)
 	if err != nil {
@@ -213,7 +202,11 @@ func (c *Custom) Init(a *App) (err error) {
 
 	c.onboarding = onboarding.New(c.Services.StorageContainer(), scanner, c.JobsEngine)
 
+	c.initDmsService()
+
 	registry := jobs.NewRegistry()
+	registry.Register(jobs.NewCreateDmsInstanceHandler(c.dmsService))
+	registry.Register(jobs.NewDropDmsInstanceHandler(c.dmsService))
 	registry.Register(jobs.NewDiscoverOnboardingCandidatesHandler(scanner))
 	registry.Register(jobs.NewCreateSmerdHandler(
 		c.NodeClients, c.Services.ConfigurationService(), runtimeResolver, c.Services.AddressBook()))
@@ -465,6 +458,7 @@ func (c *Custom) InitApiServer(a *App) error {
 	c.TransferApiImpl = transfer_api_impl.New(c.Services)
 	c.NetworkApiImpl = network_api_impl.New(c.Services)
 	c.S3ApiImpl = s3_api_impl.New(c.Services)
+	c.DmsApiImpl = dms_api_impl.New(c.dmsService, c.JobsEngine)
 	c.CouchdbApiImpl = couchdb_api_impl.New(c.Services)
 	c.HaproxyApiImpl = haproxy_api_impl.New(c.Services)
 	c.WebServerApiImpl = webserver_api_impl.New(c.Services)
@@ -475,7 +469,8 @@ func (c *Custom) InitApiServer(a *App) error {
 	c.serverManager.AddImplementation(a.Ctx,
 		c.ApiGrpcImpl, c.ControlPlaneApiImpl, c.VpnApiImpl, c.ServiceApiImpl, c.TasksApiImpl, c.PgaasApiImpl,
 		c.RunnersApiImpl, c.ContainerRegistryApiImpl, c.SettingsApiImpl, c.DindApiImpl,
-		c.TransferApiImpl, c.S3ApiImpl, c.CouchdbApiImpl, c.HaproxyApiImpl, c.WebServerApiImpl, c.NetworkApiImpl,
+		c.TransferApiImpl, c.S3ApiImpl, c.DmsApiImpl, c.CouchdbApiImpl, c.HaproxyApiImpl,
+		c.WebServerApiImpl, c.NetworkApiImpl,
 		c.AutoUpdateApiImpl, c.CronApiImpl)
 	c.serverManager.AddHttpHandler(docs.Swagger())
 	c.serverManager.AddHttpHandler("/", ui.NewServer())
@@ -666,4 +661,37 @@ func (c *Custom) registerVervonomiconSync(registry *jobs.Registry, runtimes cont
 	)
 	registry.Register(upgrade)
 	registry.Register(jobs.NewSyncVervonomiconHandler(c.Services.StorageContainer(), runtimes, upgrade, connect))
+}
+
+func (c *Custom) initDmsService() {
+	dmsRegistry := dms.NewRegistry()
+	dmsRegistry.Register(domain.DmsEngineCloudflare, dms.NewDefaultCloudflareEngine())
+
+	state := c.ClusterClients.StateManager()
+	metadata := &dmsMetadataStorage{state: state}
+	inventory := &dmsInventory{state: state}
+
+	c.dmsService = dms.NewService(dmsRegistry, c.Services.Secrets(), metadata, inventory)
+}
+
+func (c *Custom) initShutdownTimeout(a *App) time.Duration {
+	// Armed first so it bounds every other registered Stop below it in the
+	// closer chain, including app.go's own Custom.Stop. It only starts a
+	// timer and returns - a clean shutdown finishing under the timeout exits
+	// normally and this goroutine never fires.
+	taskWorkerDrainTimeout := time.Duration(a.Cfg.Environment.TaskWorkerDrainTimeoutSeconds) * time.Second
+	shutdownForceExitTimeout := taskWorkerDrainTimeout + shutdownForceExitGrace
+
+	closer.Add(func() error {
+		time.AfterFunc(shutdownForceExitTimeout, func() {
+			log.Warn().
+				Dur("timeout", shutdownForceExitTimeout).
+				Msg("graceful shutdown exceeded timeout, forcing exit")
+			os.Exit(1)
+		})
+
+		return nil
+	})
+
+	return taskWorkerDrainTimeout
 }

@@ -11,6 +11,7 @@ import (
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/labels"
 	"go.vervstack.ru/Velez/internal/proxyenv"
+	"go.vervstack.ru/Velez/internal/service/dms"
 	"go.vervstack.ru/Velez/internal/service/service_manager/webserveraas"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage/environments"
@@ -61,6 +62,13 @@ func (v *VervServicesServiceImpl) enrichServiceAbout(ctx context.Context, svc *d
 	}
 
 	if smerd == nil {
+		if dms.HasInstance(ctx, v.dataStorage.Vervonomicons(), svc.Name) {
+			svc.Labels = []string{domain.LabelServiceDms}
+			svc.About = domain.AboutService{OriginalName: svc.Name, ServiceType: "DMS"}
+
+			return nil
+		}
+
 		instance, boundErr := webserveraas.GetBoundInstance(ctx, v.dataStorage, v.runtimes, svc.Name)
 		if boundErr == nil {
 			svc.Labels = []string{domain.LabelServiceWebServer}

@@ -1,0 +1,310 @@
+syntax = "proto3";
+
+package velez_api;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "npm.proto";
+
+option go_package = "go.vervstack.ru/velez/pkg/velez_api;velez_api";
+option (npm_package) = "@vervstack/velez";
+
+// DmsAPI - Domain Management Service (non-containerized DNS/domain manager).
+service DmsAPI {
+  rpc CreateDmsInstance(CreateDmsInstance.Request) returns (CreateDmsInstance.Response) {
+    option (google.api.http) = {
+      post: "/api/dms/create"
+      body: "*"
+    };
+  }
+
+  rpc ListDmsInstances(ListDmsInstances.Request) returns (ListDmsInstances.Response) {
+    option (google.api.http) = {
+      post: "/api/dms/list"
+      body: "*"
+    };
+  }
+
+  rpc GetDmsInstance(GetDmsInstance.Request) returns (GetDmsInstance.Response) {
+    option (google.api.http) = {
+      get: "/api/dms/{name}"
+    };
+  }
+
+  rpc DropDmsInstance(DropDmsInstance.Request) returns (DropDmsInstance.Response) {
+    option (google.api.http) = {
+      post: "/api/dms/drop"
+      body: "*"
+    };
+  }
+
+  rpc AddDmsToken(AddDmsToken.Request) returns (AddDmsToken.Response) {
+    option (google.api.http) = {
+      post: "/api/dms/token/add"
+      body: "*"
+    };
+  }
+
+  rpc ListDmsTokens(ListDmsTokens.Request) returns (ListDmsTokens.Response) {
+    option (google.api.http) = {
+      post: "/api/dms/token/list"
+      body: "*"
+    };
+  }
+
+  rpc DeleteDmsToken(DeleteDmsToken.Request) returns (DeleteDmsToken.Response) {
+    option (google.api.http) = {
+      post: "/api/dms/token/delete"
+      body: "*"
+    };
+  }
+
+  // GetDmsTokenCredentials is the only RPC that resolves a stored token's plaintext value.
+  rpc GetDmsTokenCredentials(GetDmsTokenCredentials.Request) returns (GetDmsTokenCredentials.Response) {
+    option (google.api.http) = {
+      get: "/api/dms/{instance_name}/token/{token_id}/credentials"
+    };
+  }
+
+  rpc ListDmsZones(ListDmsZones.Request) returns (ListDmsZones.Response) {
+    option (google.api.http) = {
+      post: "/api/dms/zone/list"
+      body: "*"
+    };
+  }
+
+  rpc ListDmsRecords(ListDmsRecords.Request) returns (ListDmsRecords.Response) {
+    option (google.api.http) = {
+      post: "/api/dms/record/list"
+      body: "*"
+    };
+  }
+
+  rpc CreateDmsRecord(CreateDmsRecord.Request) returns (CreateDmsRecord.Response) {
+    option (google.api.http) = {
+      post: "/api/dms/record/create"
+      body: "*"
+    };
+  }
+
+  rpc UpdateDmsRecord(UpdateDmsRecord.Request) returns (UpdateDmsRecord.Response) {
+    option (google.api.http) = {
+      post: "/api/dms/record/update"
+      body: "*"
+    };
+  }
+
+  rpc DeleteDmsRecord(DeleteDmsRecord.Request) returns (DeleteDmsRecord.Response) {
+    option (google.api.http) = {
+      post: "/api/dms/record/delete"
+      body: "*"
+    };
+  }
+
+  rpc AssignDmsDomain(AssignDmsDomain.Request) returns (AssignDmsDomain.Response) {
+    option (google.api.http) = {
+      post: "/api/dms/domain/assign"
+      body: "*"
+    };
+  }
+}
+
+message DmsInstance {
+  string name = 1;
+  string engine_type = 2;
+  string service_key = 3;
+  string environment = 4;
+  google.protobuf.Timestamp created_at = 5;
+}
+
+message DmsTokenMeta {
+  string id = 1;
+  string masked_preview = 2;
+  string label = 3;
+  google.protobuf.Timestamp created_at = 4;
+}
+
+message DmsZone {
+  string id = 1;
+  string name = 2;
+  string account = 3;
+  string token_id = 4;
+}
+
+message DnsRecord {
+  string id = 1;
+  string zone_id = 2;
+  string type = 3;
+  string name = 4;
+  string content = 5;
+  uint32 ttl = 6;
+  bool proxied = 7;
+}
+
+message CreateDmsInstance {
+  message Request {
+    string name = 1;
+    string engine_type = 2;
+    string environment = 3;
+    reserved 4, 5;
+    reserved "initial_token", "initial_token_label";
+  }
+
+  message Response {
+    int64 task_id = 1;
+    string action = 2;
+    string entity_id = 3;
+  }
+}
+
+message ListDmsInstances {
+  message Request {}
+
+  message Response {
+    repeated DmsInstance instances = 1;
+  }
+}
+
+message GetDmsInstance {
+  message Request {
+    string name = 1;
+  }
+
+  message Response {
+    DmsInstance instance = 1;
+  }
+}
+
+message DropDmsInstance {
+  message Request {
+    string name = 1;
+  }
+
+  message Response {
+    int64 task_id = 1;
+    string action = 2;
+    string entity_id = 3;
+  }
+}
+
+message AddDmsToken {
+  message Request {
+    string instance_name = 1;
+    string engine_type = 2;
+    string token = 3;
+    string label = 4;
+  }
+
+  message Response {
+    DmsTokenMeta token = 1;
+    repeated DmsZone zones = 2;
+  }
+}
+
+message ListDmsTokens {
+  message Request {
+    string instance_name = 1;
+  }
+
+  message Response {
+    repeated DmsTokenMeta tokens = 1;
+  }
+}
+
+message DeleteDmsToken {
+  message Request {
+    string instance_name = 1;
+    string token_id = 2;
+  }
+
+  message Response {}
+}
+
+message GetDmsTokenCredentials {
+  message Request {
+    string instance_name = 1;
+    string token_id = 2;
+  }
+
+  message Response {
+    string token = 1;
+  }
+}
+
+message ListDmsZones {
+  message Request {
+    string instance_name = 1;
+  }
+
+  message Response {
+    repeated DmsZone zones = 1;
+  }
+}
+
+message ListDmsRecords {
+  message Request {
+    string instance_name = 1;
+    string zone_id = 2;
+  }
+
+  message Response {
+    repeated DnsRecord records = 1;
+  }
+}
+
+message CreateDmsRecord {
+  message Request {
+    string instance_name = 1;
+    string zone_id = 2;
+    string type = 3;
+    string name = 4;
+    string content = 5;
+    uint32 ttl = 6;
+    bool proxied = 7;
+  }
+
+  message Response {
+    DnsRecord record = 1;
+  }
+}
+
+message UpdateDmsRecord {
+  message Request {
+    string instance_name = 1;
+    string zone_id = 2;
+    string record_id = 3;
+    string type = 4;
+    string name = 5;
+    string content = 6;
+    uint32 ttl = 7;
+    bool proxied = 8;
+  }
+
+  message Response {
+    DnsRecord record = 1;
+  }
+}
+
+message DeleteDmsRecord {
+  message Request {
+    string instance_name = 1;
+    string zone_id = 2;
+    string record_id = 3;
+  }
+
+  message Response {}
+}
+
+message AssignDmsDomain {
+  message Request {
+    string instance_name = 1;
+    string zone_id = 2;
+    string name = 3;
+    string target_ip = 4;
+    bool proxied = 5;
+  }
+
+  message Response {
+    DnsRecord record = 1;
+  }
+}

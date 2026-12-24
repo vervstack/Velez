@@ -16,6 +16,20 @@ For now. But with time this part will definitely change
 
 # Download and start
 
+## Russian / GitHub-blocked servers (`verv` CLI)
+
+From any RF datacenter VPS without GitHub access, install `verv` and deploy Velez through the mirrors:
+
+```shell
+curl -fsSL https://vervstack.ru/install.sh | sh
+sudo /usr/local/bin/verv setup-server --docker-mirror=https://cr-mirror.vervstack.ru
+sudo /usr/local/bin/verv deploy-velez --version <velez-image-tag> --mount-daemon-json
+```
+
+`setup-server` installs Docker, writes `https://cr-mirror.vervstack.ru` into `/etc/docker/daemon.json` (`registry-mirrors`, preserving other keys), and falls back to `vervstack.ru/mirror` for sysbox packages and SSH keys. `--version` skips the `hub.docker.com` tag-list call.
+
+Full Russian runbook (CR mirror, DMS domains via API, ACME DNS-01 certs via `POST /api/webserver/acme/dns/enable`): [rf-runbook in verv](https://github.com/vervstack/verv/blob/master/docs/rf-runbook.md) or directly without GitHub at `https://vervstack.ru/mirror/rf-runbook.md`.
+
 ## Setup scripts
 
 ### Shell script

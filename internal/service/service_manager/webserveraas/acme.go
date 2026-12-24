@@ -287,6 +287,9 @@ func (s *Service) DisableAcmeCerts(ctx context.Context, req *velez_api.DisableAc
 	}
 
 	_, err = s.cronService.DeleteCronJob(ctx, deleteRequest)
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
 
-	return rerrors.Wrap(err)
+	return nil
 }

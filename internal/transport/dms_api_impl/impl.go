@@ -208,6 +208,24 @@ func (i *Impl) AssignDmsDomain(
 
 	return response, nil
 }
+func (i *Impl) PingDmsToken(
+	ctx context.Context,
+	req *pb.PingDmsToken_Request,
+) (*pb.PingDmsToken_Response, error) {
+	zones, err := i.dms.PingToken(ctx, req.GetEngineType(), req.GetToken())
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	values := make([]*pb.DmsZone, 0, len(zones))
+	for _, item := range zones {
+		values = append(values, zone(item))
+	}
+
+	response := &pb.PingDmsToken_Response{Zones: values}
+
+	return response, nil
+}
 func (i *Impl) AddDmsToken(
 	ctx context.Context,
 	req *pb.AddDmsToken_Request,

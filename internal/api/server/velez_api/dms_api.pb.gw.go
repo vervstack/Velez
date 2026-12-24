@@ -182,6 +182,33 @@ func local_request_DmsAPI_AddDmsToken_0(ctx context.Context, marshaler runtime.M
 	return msg, metadata, err
 }
 
+func request_DmsAPI_PingDmsToken_0(ctx context.Context, marshaler runtime.Marshaler, client DmsAPIClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+	var (
+		protoReq PingDmsToken_Request
+		metadata runtime.ServerMetadata
+	)
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
+	}
+	if req.Body != nil {
+		_, _ = io.Copy(io.Discard, req.Body)
+	}
+	msg, err := client.PingDmsToken(ctx, &protoReq, grpc.Header(&metadata.HeaderMD), grpc.Trailer(&metadata.TrailerMD))
+	return msg, metadata, err
+}
+
+func local_request_DmsAPI_PingDmsToken_0(ctx context.Context, marshaler runtime.Marshaler, server DmsAPIServer, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
+	var (
+		protoReq PingDmsToken_Request
+		metadata runtime.ServerMetadata
+	)
+	if err := marshaler.NewDecoder(req.Body).Decode(&protoReq); err != nil && !errors.Is(err, io.EOF) {
+		return nil, metadata, status.Errorf(codes.InvalidArgument, "%v", err)
+	}
+	msg, err := server.PingDmsToken(ctx, &protoReq)
+	return msg, metadata, err
+}
+
 func request_DmsAPI_ListDmsTokens_0(ctx context.Context, marshaler runtime.Marshaler, client DmsAPIClient, req *http.Request, pathParams map[string]string) (proto.Message, runtime.ServerMetadata, error) {
 	var (
 		protoReq ListDmsTokens_Request
@@ -559,6 +586,26 @@ func RegisterDmsAPIHandlerServer(ctx context.Context, mux *runtime.ServeMux, ser
 		}
 		forward_DmsAPI_AddDmsToken_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
+	mux.Handle(http.MethodPost, pattern_DmsAPI_PingDmsToken_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+		ctx, cancel := context.WithCancel(req.Context())
+		defer cancel()
+		var stream runtime.ServerTransportStream
+		ctx = grpc.NewContextWithServerTransportStream(ctx, &stream)
+		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
+		annotatedContext, err := runtime.AnnotateIncomingContext(ctx, mux, req, "/velez_api.DmsAPI/PingDmsToken", runtime.WithHTTPPathPattern("/api/dms/token/ping"))
+		if err != nil {
+			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
+			return
+		}
+		resp, md, err := local_request_DmsAPI_PingDmsToken_0(annotatedContext, inboundMarshaler, server, req, pathParams)
+		md.HeaderMD, md.TrailerMD = metadata.Join(md.HeaderMD, stream.Header()), metadata.Join(md.TrailerMD, stream.Trailer())
+		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
+		if err != nil {
+			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
+			return
+		}
+		forward_DmsAPI_PingDmsToken_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+	})
 	mux.Handle(http.MethodPost, pattern_DmsAPI_ListDmsTokens_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
@@ -864,6 +911,23 @@ func RegisterDmsAPIHandlerClient(ctx context.Context, mux *runtime.ServeMux, cli
 		}
 		forward_DmsAPI_AddDmsToken_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
 	})
+	mux.Handle(http.MethodPost, pattern_DmsAPI_PingDmsToken_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
+		ctx, cancel := context.WithCancel(req.Context())
+		defer cancel()
+		inboundMarshaler, outboundMarshaler := runtime.MarshalerForRequest(mux, req)
+		annotatedContext, err := runtime.AnnotateContext(ctx, mux, req, "/velez_api.DmsAPI/PingDmsToken", runtime.WithHTTPPathPattern("/api/dms/token/ping"))
+		if err != nil {
+			runtime.HTTPError(ctx, mux, outboundMarshaler, w, req, err)
+			return
+		}
+		resp, md, err := request_DmsAPI_PingDmsToken_0(annotatedContext, inboundMarshaler, client, req, pathParams)
+		annotatedContext = runtime.NewServerMetadataContext(annotatedContext, md)
+		if err != nil {
+			runtime.HTTPError(annotatedContext, mux, outboundMarshaler, w, req, err)
+			return
+		}
+		forward_DmsAPI_PingDmsToken_0(annotatedContext, mux, outboundMarshaler, w, req, resp, mux.GetForwardResponseOptions()...)
+	})
 	mux.Handle(http.MethodPost, pattern_DmsAPI_ListDmsTokens_0, func(w http.ResponseWriter, req *http.Request, pathParams map[string]string) {
 		ctx, cancel := context.WithCancel(req.Context())
 		defer cancel()
@@ -1026,6 +1090,7 @@ var (
 	pattern_DmsAPI_GetDmsInstance_0         = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 4, 1, 5, 2}, []string{"api", "dms", "name"}, ""))
 	pattern_DmsAPI_DropDmsInstance_0        = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2}, []string{"api", "dms", "drop"}, ""))
 	pattern_DmsAPI_AddDmsToken_0            = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "dms", "token", "add"}, ""))
+	pattern_DmsAPI_PingDmsToken_0           = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "dms", "token", "ping"}, ""))
 	pattern_DmsAPI_ListDmsTokens_0          = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "dms", "token", "list"}, ""))
 	pattern_DmsAPI_DeleteDmsToken_0         = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 2, 2, 2, 3}, []string{"api", "dms", "token", "delete"}, ""))
 	pattern_DmsAPI_GetDmsTokenCredentials_0 = runtime.MustPattern(runtime.NewPattern(1, []int{2, 0, 2, 1, 1, 0, 4, 1, 5, 2, 2, 3, 1, 0, 4, 1, 5, 4, 2, 5}, []string{"api", "dms", "instance_name", "token", "token_id", "credentials"}, ""))
@@ -1043,6 +1108,7 @@ var (
 	forward_DmsAPI_GetDmsInstance_0         = runtime.ForwardResponseMessage
 	forward_DmsAPI_DropDmsInstance_0        = runtime.ForwardResponseMessage
 	forward_DmsAPI_AddDmsToken_0            = runtime.ForwardResponseMessage
+	forward_DmsAPI_PingDmsToken_0           = runtime.ForwardResponseMessage
 	forward_DmsAPI_ListDmsTokens_0          = runtime.ForwardResponseMessage
 	forward_DmsAPI_DeleteDmsToken_0         = runtime.ForwardResponseMessage
 	forward_DmsAPI_GetDmsTokenCredentials_0 = runtime.ForwardResponseMessage

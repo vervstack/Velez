@@ -5,6 +5,7 @@ import type {
     GetDmsInstanceRequest,
     DropDmsInstanceRequest,
     AddDmsTokenRequest,
+    PingDmsTokenRequest,
     ListDmsTokensRequest,
     DeleteDmsTokenRequest,
     GetDmsTokenCredentialsRequest,
@@ -38,6 +39,10 @@ class DmsService extends ApiService {
 
     addDmsToken(req: AddDmsTokenRequest) {
         return this.mutate((initReq) => DmsAPI.AddDmsToken(req, initReq))
+    }
+
+    pingDmsToken(req: PingDmsTokenRequest) {
+        return this.mutate((initReq) => DmsAPI.PingDmsToken(req, initReq))
     }
 
     listDmsTokens(req: ListDmsTokensRequest) {

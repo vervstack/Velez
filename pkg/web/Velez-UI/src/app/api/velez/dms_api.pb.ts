@@ -99,6 +99,17 @@ export type AddDmsTokenResponse = {
 
 export type AddDmsToken = Record<string, never>;
 
+export type PingDmsTokenRequest = {
+  engineType?: string;
+  token?: string;
+};
+
+export type PingDmsTokenResponse = {
+  zones?: DmsZone[];
+};
+
+export type PingDmsToken = Record<string, never>;
+
 export type ListDmsTokensRequest = {
   instanceName?: string;
 };
@@ -222,6 +233,9 @@ export class DmsAPI {
   }
   static AddDmsToken(this:void, req: AddDmsTokenRequest, initReq?: fm.InitReq): Promise<AddDmsTokenResponse> {
     return fm.fetchRequest<AddDmsTokenResponse>(`/api/dms/token/add`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static PingDmsToken(this:void, req: PingDmsTokenRequest, initReq?: fm.InitReq): Promise<PingDmsTokenResponse> {
+    return fm.fetchRequest<PingDmsTokenResponse>(`/api/dms/token/ping`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
   }
   static ListDmsTokens(this:void, req: ListDmsTokensRequest, initReq?: fm.InitReq): Promise<ListDmsTokensResponse> {
     return fm.fetchRequest<ListDmsTokensResponse>(`/api/dms/token/list`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});

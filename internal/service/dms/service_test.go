@@ -2,6 +2,7 @@ package dms
 
 import (
 	"context"
+	"os"
 	"path/filepath"
 	"testing"
 
@@ -9,6 +10,7 @@ import (
 
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/service/secrets"
+	"go.vervstack.ru/Velez/internal/service/user_errors"
 	storagesecrets "go.vervstack.ru/Velez/internal/storage/secrets"
 )
 
@@ -42,12 +44,16 @@ func (i *inventory) Delete(_ context.Context, name string) error {
 	return nil
 }
 
+const (
+	testZoneID = "zone"
+)
+
 type testEngine struct{ token string }
 
 func (e *testEngine) ValidateToken(_ context.Context, token string) ([]domain.DmsZone, error) {
 	e.token = token
 
-	return []domain.DmsZone{{ID: "zone", Name: "example.com"}}, nil
+	return []domain.DmsZone{{ID: testZoneID, Name: "example.com"}}, nil
 }
 func (e *testEngine) ListZones(_ context.Context, token string) ([]domain.DmsZone, error) {
 	e.token = token
@@ -80,6 +86,37 @@ func (e *testEngine) AssignRecord(_ context.Context, token, _, _, _ string, _ bo
 	return domain.DnsRecord{}, nil
 }
 
+func Test_Service_PingToken(t *testing.T) {
+	ctx := context.Background()
+	meta := &memoryMetadata{}
+	inv := &inventory{names: make(map[string]string)}
+	secretPath := filepath.Join(t.TempDir(), "secrets.json")
+	secretStore := secrets.NewForStorage(storagesecrets.NewFile(secretPath))
+	registry := NewRegistry()
+	engine := &testEngine{}
+	registry.Register("test", engine)
+
+	svc := NewService(registry, secretStore, meta, inv)
+
+	zones, err := svc.PingToken(ctx, "test", "secret-token")
+	require.NoError(t, err)
+
+	want := []domain.DmsZone{{ID: testZoneID, Name: "example.com"}}
+	require.Equal(t, want, zones)
+	require.Equal(t, "secret-token", engine.token)
+	require.Empty(t, meta.files)
+	require.Empty(t, inv.names)
+
+	_, err = os.Stat(secretPath)
+	require.ErrorIs(t, err, os.ErrNotExist)
+
+	_, err = svc.PingToken(ctx, "test", "  ")
+	require.ErrorIs(t, err, user_errors.ErrDmsTokenRequired)
+
+	_, err = svc.PingToken(ctx, "", "secret-token")
+	require.ErrorIs(t, err, user_errors.ErrDmsEngineUnsupported)
+}
+
 func Test_Service_RestartAndDrop(t *testing.T) {
 	ctx := context.Background()
 	meta := &memoryMetadata{}
@@ -109,14 +146,14 @@ func Test_Service_RestartAndDrop(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, "secret-token", credentials)
 
-	record := domain.DnsRecord{ZoneID: "zone"}
+	record := domain.DnsRecord{ZoneID: testZoneID}
 
 	_, err = svc.CreateRecord(ctx, "dms", record)
 	require.NoError(t, err)
 	require.Equal(t, "secret-token", engine.token)
 
 	engine.token = ""
-	_, err = svc.AssignDomain(ctx, "dms", "zone", "www", "127.0.0.1", false)
+	_, err = svc.AssignDomain(ctx, "dms", testZoneID, "www", "127.0.0.1", false)
 	require.NoError(t, err)
 	require.Equal(t, "secret-token", engine.token)
 

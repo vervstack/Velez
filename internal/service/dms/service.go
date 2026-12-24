@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
+	"strings"
 	"time"
 
 	"go.redsock.ru/rerrors"
@@ -131,6 +132,24 @@ func (s *Service) DropInstance(ctx context.Context, name string) error {
 	}
 
 	return nil
+}
+
+func (s *Service) PingToken(ctx context.Context, engineType, tokenValue string) ([]domain.DmsZone, error) {
+	if strings.TrimSpace(tokenValue) == "" {
+		return nil, rerrors.Wrap(user_errors.ErrDmsTokenRequired)
+	}
+
+	eng, err := s.registry.Get(engineType)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	zones, err := eng.ValidateToken(ctx, tokenValue)
+	if err != nil {
+		return nil, rerrors.Wrap(err, "error validating dms token")
+	}
+
+	return zones, nil
 }
 
 // AddToken validates the token via the instance's Engine, stores it in secrets.Store,

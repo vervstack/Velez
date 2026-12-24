@@ -44,6 +44,10 @@ explicitly approved AAS-contract cuts live in
   dialog, cannot be edited on the DMS service page, and no update API may change
   an existing instance's engine. Using another provider means creating a new DMS
   instance.
+- Token entry forms (create dialog and Add Token form) follow the mandatory
+  external-credential Ping rule in [secrets.md](secrets.md): a **Ping token**
+  button checks the token via `PingDmsToken` (non-persisting, returns accessible
+  zones) and `AddToken` still re-validates with the provider before storing.
 - The create dialog (and later the Add Token form) must show the exact token
   policies the user needs at the provider. For Cloudflare:
   **Zone → Zone → Read** and **Zone → DNS → Edit**, with Zone Resources scoped to

@@ -8,6 +8,7 @@ import {Routes} from "@/app/router/Routes"
 import {AddDmsTokenMutation, CreateDmsInstanceMutation} from "@/processes/queries/dms.ts"
 import Button from "@/components/base/Button.tsx"
 import Input from "@/components/base/Input.tsx"
+import DmsTokenPing from "@/pages/dms/components/DmsTokenPing/DmsTokenPing.tsx"
 
 const ENGINE_OPTIONS = [{id: "cloudflare", name: "Cloudflare"}]
 const ENGINE_SPECS: Record<string, {
@@ -108,6 +109,7 @@ export default function CreateDmsDialog() {
                 <Input label={spec.tokenLabel} inputValue={token} onChange={handleTokenChange} type="password"
                        error={tokenError} placeholder={spec.tokenPlaceholder} hint={spec.tokenHint}
                        disabled={pending || !!createdName}/>
+                <DmsTokenPing engineType={engine} token={token} disabled={pending || !!createdName}/>
                 <div className={cls.TokenGuide}>
                     <p>{spec.permissionsHint} <a href={spec.tokenUrl} target="_blank" rel="noreferrer">Open API Tokens</a></p>
                     <ul>{spec.permissions.map(permission => <li key={permission}>{permission}</li>)}</ul>

@@ -8,7 +8,7 @@ import {dmsService} from "@/processes/api/dms.ts"
 import DmsPage from "@/pages/dms/DmsPage.tsx"
 
 vi.mock("@/processes/api/dms.ts", () => ({dmsService: {
-    listDmsInstances: vi.fn(), createDmsInstance: vi.fn(), addDmsToken: vi.fn(),
+    listDmsInstances: vi.fn(), createDmsInstance: vi.fn(), addDmsToken: vi.fn(), pingDmsToken: vi.fn(),
 }}))
 
 function renderPage() {
@@ -20,6 +20,7 @@ beforeEach(() => {
     vi.mocked(dmsService.listDmsInstances).mockResolvedValue({instances: []})
     vi.mocked(dmsService.createDmsInstance).mockResolvedValue({})
     vi.mocked(dmsService.addDmsToken).mockResolvedValue({})
+    vi.mocked(dmsService.pingDmsToken).mockResolvedValue({zones: [{name: "vervstack.ru"}]})
 })
 afterEach(() => {
     useDialog.setState({children: null, IsClickOffClosesDialog: true})
@@ -56,6 +57,18 @@ describe("DmsPage", () => {
         fireEvent.change(within(dialog).getAllByRole("textbox")[0], {target: {value: " dns "}})
         fireEvent.click(within(dialog).getByRole("button", {name: "Create DMS"}))
         expect(within(dialog).getByText("API token is required")).toBeInTheDocument()
+        expect(dmsService.createDmsInstance).not.toHaveBeenCalled()
+        expect(dmsService.addDmsToken).not.toHaveBeenCalled()
+    })
+
+    it("checks a token without saving it", async () => {
+        renderPage()
+        fireEvent.click(screen.getByRole("button", {name: "Create DMS"}))
+        const dialog = screen.getByRole("dialog")
+        fireEvent.change(dialog.querySelector('input[type="password"]')!, {target: {value: "secret"}})
+        fireEvent.click(within(dialog).getByRole("button", {name: "Ping token"}))
+        expect(await within(dialog).findByRole("status")).toHaveTextContent(/Token is valid/)
+        expect(dmsService.pingDmsToken).toHaveBeenCalledWith({engineType: "cloudflare", token: "secret"})
         expect(dmsService.createDmsInstance).not.toHaveBeenCalled()
         expect(dmsService.addDmsToken).not.toHaveBeenCalled()
     })

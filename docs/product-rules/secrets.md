@@ -47,6 +47,23 @@ contract:
    near future**. The `Store` interface and `SecretRef` model must remain
    compatible with plugging `svarogStore` in later purely by changing wiring.
 
+## External credential connectivity check (Ping) — required everywhere
+
+For **every external system** configured via credentials (DNS/DMS provider
+tokens, registry logins, S3/cloud keys, database credentials, API keys, etc.):
+
+1. **Validate before persisting.** Saving credentials must first check them
+   against the external provider/system from the backend; invalid or
+   unreachable credentials are rejected and never written to `secrets.Store`.
+2. **Explicit Ping action in UI.** Every credential-entry form (create dialog,
+   add-key form, settings tab) provides a visible **Ping / Check connection**
+   button that calls a **non-persisting** validate RPC and shows the outcome
+   (success with useful scope info such as accessible zones, or the provider's
+   error) before the user saves.
+3. **Ping never saves or logs plaintext.** Ping RPCs only verify and return
+   non-secret metadata; they never write to `secrets.Store`/DB and never include
+   the token in error text or logs.
+
 ## API and UI rules
 
 - `List*` RPCs and list responses never include plaintext secret values — only

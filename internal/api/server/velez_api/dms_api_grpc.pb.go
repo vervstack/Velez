@@ -24,6 +24,7 @@ const (
 	DmsAPI_GetDmsInstance_FullMethodName         = "/velez_api.DmsAPI/GetDmsInstance"
 	DmsAPI_DropDmsInstance_FullMethodName        = "/velez_api.DmsAPI/DropDmsInstance"
 	DmsAPI_AddDmsToken_FullMethodName            = "/velez_api.DmsAPI/AddDmsToken"
+	DmsAPI_PingDmsToken_FullMethodName           = "/velez_api.DmsAPI/PingDmsToken"
 	DmsAPI_ListDmsTokens_FullMethodName          = "/velez_api.DmsAPI/ListDmsTokens"
 	DmsAPI_DeleteDmsToken_FullMethodName         = "/velez_api.DmsAPI/DeleteDmsToken"
 	DmsAPI_GetDmsTokenCredentials_FullMethodName = "/velez_api.DmsAPI/GetDmsTokenCredentials"
@@ -46,6 +47,8 @@ type DmsAPIClient interface {
 	GetDmsInstance(ctx context.Context, in *GetDmsInstance_Request, opts ...grpc.CallOption) (*GetDmsInstance_Response, error)
 	DropDmsInstance(ctx context.Context, in *DropDmsInstance_Request, opts ...grpc.CallOption) (*DropDmsInstance_Response, error)
 	AddDmsToken(ctx context.Context, in *AddDmsToken_Request, opts ...grpc.CallOption) (*AddDmsToken_Response, error)
+	// PingDmsToken validates a provider API token without storing it.
+	PingDmsToken(ctx context.Context, in *PingDmsToken_Request, opts ...grpc.CallOption) (*PingDmsToken_Response, error)
 	ListDmsTokens(ctx context.Context, in *ListDmsTokens_Request, opts ...grpc.CallOption) (*ListDmsTokens_Response, error)
 	DeleteDmsToken(ctx context.Context, in *DeleteDmsToken_Request, opts ...grpc.CallOption) (*DeleteDmsToken_Response, error)
 	// GetDmsTokenCredentials is the only RPC that resolves a stored token's plaintext value.
@@ -110,6 +113,16 @@ func (c *dmsAPIClient) AddDmsToken(ctx context.Context, in *AddDmsToken_Request,
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(AddDmsToken_Response)
 	err := c.cc.Invoke(ctx, DmsAPI_AddDmsToken_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *dmsAPIClient) PingDmsToken(ctx context.Context, in *PingDmsToken_Request, opts ...grpc.CallOption) (*PingDmsToken_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PingDmsToken_Response)
+	err := c.cc.Invoke(ctx, DmsAPI_PingDmsToken_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -217,6 +230,8 @@ type DmsAPIServer interface {
 	GetDmsInstance(context.Context, *GetDmsInstance_Request) (*GetDmsInstance_Response, error)
 	DropDmsInstance(context.Context, *DropDmsInstance_Request) (*DropDmsInstance_Response, error)
 	AddDmsToken(context.Context, *AddDmsToken_Request) (*AddDmsToken_Response, error)
+	// PingDmsToken validates a provider API token without storing it.
+	PingDmsToken(context.Context, *PingDmsToken_Request) (*PingDmsToken_Response, error)
 	ListDmsTokens(context.Context, *ListDmsTokens_Request) (*ListDmsTokens_Response, error)
 	DeleteDmsToken(context.Context, *DeleteDmsToken_Request) (*DeleteDmsToken_Response, error)
 	// GetDmsTokenCredentials is the only RPC that resolves a stored token's plaintext value.
@@ -251,6 +266,9 @@ func (UnimplementedDmsAPIServer) DropDmsInstance(context.Context, *DropDmsInstan
 }
 func (UnimplementedDmsAPIServer) AddDmsToken(context.Context, *AddDmsToken_Request) (*AddDmsToken_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method AddDmsToken not implemented")
+}
+func (UnimplementedDmsAPIServer) PingDmsToken(context.Context, *PingDmsToken_Request) (*PingDmsToken_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method PingDmsToken not implemented")
 }
 func (UnimplementedDmsAPIServer) ListDmsTokens(context.Context, *ListDmsTokens_Request) (*ListDmsTokens_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ListDmsTokens not implemented")
@@ -386,6 +404,24 @@ func _DmsAPI_AddDmsToken_Handler(srv interface{}, ctx context.Context, dec func(
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(DmsAPIServer).AddDmsToken(ctx, req.(*AddDmsToken_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DmsAPI_PingDmsToken_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PingDmsToken_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DmsAPIServer).PingDmsToken(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DmsAPI_PingDmsToken_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DmsAPIServer).PingDmsToken(ctx, req.(*PingDmsToken_Request))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -578,6 +614,10 @@ var DmsAPI_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "AddDmsToken",
 			Handler:    _DmsAPI_AddDmsToken_Handler,
+		},
+		{
+			MethodName: "PingDmsToken",
+			Handler:    _DmsAPI_PingDmsToken_Handler,
 		},
 		{
 			MethodName: "ListDmsTokens",

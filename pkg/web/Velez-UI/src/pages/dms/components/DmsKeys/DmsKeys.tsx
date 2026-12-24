@@ -6,6 +6,7 @@ import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
 import {AddDmsTokenMutation, DeleteDmsTokenMutation, GetDmsTokenCredentialsMutation, ListDmsTokensQuery} from "@/processes/queries/dms.ts"
 import Button from "@/components/base/Button.tsx"
 import Input from "@/components/base/Input.tsx"
+import DmsTokenPing from "@/pages/dms/components/DmsTokenPing/DmsTokenPing.tsx"
 import SkeletonLoader from "@/components/base/SkeletonLoader.tsx"
 import QueryErrorState from "@/components/complex/QueryErrorState/QueryErrorState.tsx"
 import type {DmsTokenMeta} from "@/app/api/velez/dms_api.pb"
@@ -68,6 +69,7 @@ export default function DmsKeys({instanceName, engineType}: Props) {
         <h3>Add token</h3>
         <div className={cls.Form}>
             <Input label="API token" type="password" inputValue={token} onChange={setToken}/>
+            <DmsTokenPing engineType={engineType} token={token} disabled={add.isPending}/>
             <Input label="Label (optional)" inputValue={label} onChange={setLabel}/>
             <Button variant="primary" onClick={handleAdd} disabled={add.isPending}>Add token</Button>
         </div>

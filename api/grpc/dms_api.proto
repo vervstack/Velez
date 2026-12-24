@@ -45,6 +45,14 @@ service DmsAPI {
     };
   }
 
+  // PingDmsToken validates a provider API token without storing it.
+  rpc PingDmsToken(PingDmsToken.Request) returns (PingDmsToken.Response) {
+    option (google.api.http) = {
+      post: "/api/dms/token/ping"
+      body: "*"
+    };
+  }
+
   rpc ListDmsTokens(ListDmsTokens.Request) returns (ListDmsTokens.Response) {
     option (google.api.http) = {
       post: "/api/dms/token/list"
@@ -198,6 +206,17 @@ message AddDmsToken {
   message Response {
     DmsTokenMeta token = 1;
     repeated DmsZone zones = 2;
+  }
+}
+
+message PingDmsToken {
+  message Request {
+    string engine_type = 1;
+    string token = 2;
+  }
+
+  message Response {
+    repeated DmsZone zones = 1;
   }
 }
 

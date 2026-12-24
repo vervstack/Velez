@@ -254,6 +254,35 @@ func TestCreateLoaderContainerJob_Success(t *testing.T) {
 	if payload.GetContainerId() != testLoaderContID {
 		t.Errorf("expected container id 'loader123', got %q", payload.GetContainerId())
 	}
+
+	if len(docker.pullImageCalledWith) != 1 || docker.pullImageCalledWith[0] != loaderContainerImage {
+		t.Errorf("expected PullImage called with %q, got %v", loaderContainerImage, docker.pullImageCalledWith)
+	}
+}
+
+func TestCreateLoaderContainerJob_PullImageError(t *testing.T) {
+	payload := &velez_api.CopyToVolumeTaskPayload{VolumeName: testVolumeName}
+
+	docker := newFakeDocker()
+	docker.pullImageErr = errNoSpaceLeftOnDevice
+
+	nodeClients := newFakeNodeClients(docker)
+
+	j := &createLoaderContainerJob{nodeClients: nodeClients, req: payload, ctx: payload}
+
+	err := j.Do(context.Background())
+	if err == nil {
+		t.Fatal("expected an error when PullImage fails")
+	}
+
+	if len(docker.containerCreateSuffixes) != 0 {
+		t.Errorf("expected ContainerCreate not to be called when PullImage fails, got %v",
+			docker.containerCreateSuffixes)
+	}
+
+	if payload.GetContainerId() != "" {
+		t.Errorf("expected no container id set on failure, got %q", payload.GetContainerId())
+	}
 }
 
 // TestCreateLoaderContainerJob_ContainerCreateError is the required

@@ -428,8 +428,9 @@ func (f *fakeServicesStorage) Delete(_ context.Context, name string) error {
 type fakeDocker struct {
 	mu sync.Mutex
 
-	pullImageResp image.InspectResponse
-	pullImageErr  error
+	pullImageResp       image.InspectResponse
+	pullImageErr        error
+	pullImageCalledWith []string
 
 	containerCreateResp container.CreateResponse
 	// containerCreateSuffixes records the environment suffix each
@@ -465,7 +466,12 @@ func newFakeDocker() *fakeDocker {
 	return &fakeDocker{}
 }
 
-func (f *fakeDocker) PullImage(_ context.Context, _ string) (image.InspectResponse, error) {
+func (f *fakeDocker) PullImage(_ context.Context, name string) (image.InspectResponse, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+
+	f.pullImageCalledWith = append(f.pullImageCalledWith, name)
+
 	return f.pullImageResp, f.pullImageErr
 }
 

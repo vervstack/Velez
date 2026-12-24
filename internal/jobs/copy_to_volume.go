@@ -37,6 +37,7 @@ const (
 	// loaderContainerSuffix mirrors do_copy_to_volume.go's "<volume>_loader"
 	// container name.
 	loaderContainerSuffix = "_loader"
+	loaderContainerImage  = "alpine"
 
 	defaultVolumeFileMode = 0o644
 )
@@ -220,7 +221,7 @@ func (j *createLoaderContainerJob) Do(ctx context.Context) error {
 	name := j.req.GetVolumeName() + loaderContainerSuffix
 
 	cfg := &container.Config{
-		Image:    "alpine",
+		Image:    loaderContainerImage,
 		Hostname: name,
 		Cmd:      []string{containerSleepCommand, containerSleepDuration},
 	}
@@ -236,6 +237,11 @@ func (j *createLoaderContainerJob) Do(ctx context.Context) error {
 	platform := &v1.Platform{}
 
 	dockerClient := j.nodeClients.Docker()
+	// PullImage skips the pull when the image is already cached locally.
+	_, err := dockerClient.PullImage(ctx, loaderContainerImage)
+	if err != nil {
+		return rerrors.Wrap(err, "error pulling loader image")
+	}
 
 	// Throwaway volume-loader container - not owned by any environment.
 	created, err := dockerClient.ContainerCreate(ctx, cfg, hostCfg, netCfg, platform, name, "")

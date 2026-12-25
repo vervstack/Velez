@@ -24,6 +24,52 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type HaproxyEngine int32
+
+const (
+	HaproxyEngine_HAPROXY_ENGINE_POSTGRES HaproxyEngine = 0
+	HaproxyEngine_HAPROXY_ENGINE_COUCHDB  HaproxyEngine = 1
+)
+
+// Enum value maps for HaproxyEngine.
+var (
+	HaproxyEngine_name = map[int32]string{
+		0: "HAPROXY_ENGINE_POSTGRES",
+		1: "HAPROXY_ENGINE_COUCHDB",
+	}
+	HaproxyEngine_value = map[string]int32{
+		"HAPROXY_ENGINE_POSTGRES": 0,
+		"HAPROXY_ENGINE_COUCHDB":  1,
+	}
+)
+
+func (x HaproxyEngine) Enum() *HaproxyEngine {
+	p := new(HaproxyEngine)
+	*p = x
+	return p
+}
+
+func (x HaproxyEngine) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (HaproxyEngine) Descriptor() protoreflect.EnumDescriptor {
+	return file_haproxy_api_proto_enumTypes[0].Descriptor()
+}
+
+func (HaproxyEngine) Type() protoreflect.EnumType {
+	return &file_haproxy_api_proto_enumTypes[0]
+}
+
+func (x HaproxyEngine) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use HaproxyEngine.Descriptor instead.
+func (HaproxyEngine) EnumDescriptor() ([]byte, []int) {
+	return file_haproxy_api_proto_rawDescGZIP(), []int{0}
+}
+
 type PgBackend_Role int32
 
 const (
@@ -57,11 +103,11 @@ func (x PgBackend_Role) String() string {
 }
 
 func (PgBackend_Role) Descriptor() protoreflect.EnumDescriptor {
-	return file_haproxy_api_proto_enumTypes[0].Descriptor()
+	return file_haproxy_api_proto_enumTypes[1].Descriptor()
 }
 
 func (PgBackend_Role) Type() protoreflect.EnumType {
-	return &file_haproxy_api_proto_enumTypes[0]
+	return &file_haproxy_api_proto_enumTypes[1]
 }
 
 func (x PgBackend_Role) Number() protoreflect.EnumNumber {
@@ -73,16 +119,68 @@ func (PgBackend_Role) EnumDescriptor() ([]byte, []int) {
 	return file_haproxy_api_proto_rawDescGZIP(), []int{3, 0}
 }
 
+type CouchdbBackend_Role int32
+
+const (
+	CouchdbBackend_PRIMARY  CouchdbBackend_Role = 0
+	CouchdbBackend_BACKUP   CouchdbBackend_Role = 1
+	CouchdbBackend_BALANCED CouchdbBackend_Role = 2
+)
+
+// Enum value maps for CouchdbBackend_Role.
+var (
+	CouchdbBackend_Role_name = map[int32]string{
+		0: "PRIMARY",
+		1: "BACKUP",
+		2: "BALANCED",
+	}
+	CouchdbBackend_Role_value = map[string]int32{
+		"PRIMARY":  0,
+		"BACKUP":   1,
+		"BALANCED": 2,
+	}
+)
+
+func (x CouchdbBackend_Role) Enum() *CouchdbBackend_Role {
+	p := new(CouchdbBackend_Role)
+	*p = x
+	return p
+}
+
+func (x CouchdbBackend_Role) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (CouchdbBackend_Role) Descriptor() protoreflect.EnumDescriptor {
+	return file_haproxy_api_proto_enumTypes[2].Descriptor()
+}
+
+func (CouchdbBackend_Role) Type() protoreflect.EnumType {
+	return &file_haproxy_api_proto_enumTypes[2]
+}
+
+func (x CouchdbBackend_Role) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use CouchdbBackend_Role.Descriptor instead.
+func (CouchdbBackend_Role) EnumDescriptor() ([]byte, []int) {
+	return file_haproxy_api_proto_rawDescGZIP(), []int{4, 0}
+}
+
 type HaproxyInstance struct {
-	state            protoimpl.MessageState `protogen:"open.v1"`
-	Name             string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	MasterPgInstance string                 `protobuf:"bytes,2,opt,name=master_pg_instance,json=masterPgInstance,proto3" json:"master_pg_instance,omitempty"`
-	Port             uint32                 `protobuf:"varint,3,opt,name=port,proto3" json:"port,omitempty"`
-	Status           string                 `protobuf:"bytes,4,opt,name=status,proto3" json:"status,omitempty"`
-	CreatedAt        *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	Environment      string                 `protobuf:"bytes,6,opt,name=environment,proto3" json:"environment,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	state                protoimpl.MessageState `protogen:"open.v1"`
+	Name                 string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	MasterPgInstance     string                 `protobuf:"bytes,2,opt,name=master_pg_instance,json=masterPgInstance,proto3" json:"master_pg_instance,omitempty"`
+	Port                 uint32                 `protobuf:"varint,3,opt,name=port,proto3" json:"port,omitempty"`
+	Status               string                 `protobuf:"bytes,4,opt,name=status,proto3" json:"status,omitempty"`
+	CreatedAt            *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	Environment          string                 `protobuf:"bytes,6,opt,name=environment,proto3" json:"environment,omitempty"`
+	Engine               HaproxyEngine          `protobuf:"varint,7,opt,name=engine,proto3,enum=velez_api.HaproxyEngine" json:"engine,omitempty"`
+	CouchdbBackendNames  []string               `protobuf:"bytes,8,rep,name=couchdb_backend_names,json=couchdbBackendNames,proto3" json:"couchdb_backend_names,omitempty"`
+	ActiveCouchdbBackend string                 `protobuf:"bytes,9,opt,name=active_couchdb_backend,json=activeCouchdbBackend,proto3" json:"active_couchdb_backend,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *HaproxyInstance) Reset() {
@@ -153,6 +251,27 @@ func (x *HaproxyInstance) GetCreatedAt() *timestamppb.Timestamp {
 func (x *HaproxyInstance) GetEnvironment() string {
 	if x != nil {
 		return x.Environment
+	}
+	return ""
+}
+
+func (x *HaproxyInstance) GetEngine() HaproxyEngine {
+	if x != nil {
+		return x.Engine
+	}
+	return HaproxyEngine_HAPROXY_ENGINE_POSTGRES
+}
+
+func (x *HaproxyInstance) GetCouchdbBackendNames() []string {
+	if x != nil {
+		return x.CouchdbBackendNames
+	}
+	return nil
+}
+
+func (x *HaproxyInstance) GetActiveCouchdbBackend() string {
+	if x != nil {
+		return x.ActiveCouchdbBackend
 	}
 	return ""
 }
@@ -385,6 +504,120 @@ func (*PgBackend_VelezService) isPgBackend_Source() {}
 
 func (*PgBackend_Endpoint) isPgBackend_Source() {}
 
+type CouchdbBackend struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// Types that are valid to be assigned to Source:
+	//
+	//	*CouchdbBackend_VelezService
+	//	*CouchdbBackend_Endpoint
+	Source           isCouchdbBackend_Source  `protobuf_oneof:"source"`
+	Role             CouchdbBackend_Role      `protobuf:"varint,4,opt,name=role,proto3,enum=velez_api.CouchdbBackend_Role" json:"role,omitempty"`
+	ConnectionTarget *HaproxyConnectionTarget `protobuf:"bytes,5,opt,name=connection_target,json=connectionTarget,proto3" json:"connection_target,omitempty"`
+	Environment      *string                  `protobuf:"bytes,6,opt,name=environment,proto3,oneof" json:"environment,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *CouchdbBackend) Reset() {
+	*x = CouchdbBackend{}
+	mi := &file_haproxy_api_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CouchdbBackend) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CouchdbBackend) ProtoMessage() {}
+
+func (x *CouchdbBackend) ProtoReflect() protoreflect.Message {
+	mi := &file_haproxy_api_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CouchdbBackend.ProtoReflect.Descriptor instead.
+func (*CouchdbBackend) Descriptor() ([]byte, []int) {
+	return file_haproxy_api_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *CouchdbBackend) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CouchdbBackend) GetSource() isCouchdbBackend_Source {
+	if x != nil {
+		return x.Source
+	}
+	return nil
+}
+
+func (x *CouchdbBackend) GetVelezService() string {
+	if x != nil {
+		if x, ok := x.Source.(*CouchdbBackend_VelezService); ok {
+			return x.VelezService
+		}
+	}
+	return ""
+}
+
+func (x *CouchdbBackend) GetEndpoint() *HaproxyConnectionTarget_Endpoint {
+	if x != nil {
+		if x, ok := x.Source.(*CouchdbBackend_Endpoint); ok {
+			return x.Endpoint
+		}
+	}
+	return nil
+}
+
+func (x *CouchdbBackend) GetRole() CouchdbBackend_Role {
+	if x != nil {
+		return x.Role
+	}
+	return CouchdbBackend_PRIMARY
+}
+
+func (x *CouchdbBackend) GetConnectionTarget() *HaproxyConnectionTarget {
+	if x != nil {
+		return x.ConnectionTarget
+	}
+	return nil
+}
+
+func (x *CouchdbBackend) GetEnvironment() string {
+	if x != nil && x.Environment != nil {
+		return *x.Environment
+	}
+	return ""
+}
+
+type isCouchdbBackend_Source interface {
+	isCouchdbBackend_Source()
+}
+
+type CouchdbBackend_VelezService struct {
+	VelezService string `protobuf:"bytes,2,opt,name=velez_service,json=velezService,proto3,oneof"`
+}
+
+type CouchdbBackend_Endpoint struct {
+	Endpoint *HaproxyConnectionTarget_Endpoint `protobuf:"bytes,3,opt,name=endpoint,proto3,oneof"`
+}
+
+func (*CouchdbBackend_VelezService) isCouchdbBackend_Source() {}
+
+func (*CouchdbBackend_Endpoint) isCouchdbBackend_Source() {}
+
 type BootstrapVcnSidecar struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -393,7 +626,7 @@ type BootstrapVcnSidecar struct {
 
 func (x *BootstrapVcnSidecar) Reset() {
 	*x = BootstrapVcnSidecar{}
-	mi := &file_haproxy_api_proto_msgTypes[4]
+	mi := &file_haproxy_api_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -405,7 +638,7 @@ func (x *BootstrapVcnSidecar) String() string {
 func (*BootstrapVcnSidecar) ProtoMessage() {}
 
 func (x *BootstrapVcnSidecar) ProtoReflect() protoreflect.Message {
-	mi := &file_haproxy_api_proto_msgTypes[4]
+	mi := &file_haproxy_api_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -418,7 +651,7 @@ func (x *BootstrapVcnSidecar) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BootstrapVcnSidecar.ProtoReflect.Descriptor instead.
 func (*BootstrapVcnSidecar) Descriptor() ([]byte, []int) {
-	return file_haproxy_api_proto_rawDescGZIP(), []int{4}
+	return file_haproxy_api_proto_rawDescGZIP(), []int{5}
 }
 
 type ValidatePgBackend struct {
@@ -429,7 +662,7 @@ type ValidatePgBackend struct {
 
 func (x *ValidatePgBackend) Reset() {
 	*x = ValidatePgBackend{}
-	mi := &file_haproxy_api_proto_msgTypes[5]
+	mi := &file_haproxy_api_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -441,7 +674,7 @@ func (x *ValidatePgBackend) String() string {
 func (*ValidatePgBackend) ProtoMessage() {}
 
 func (x *ValidatePgBackend) ProtoReflect() protoreflect.Message {
-	mi := &file_haproxy_api_proto_msgTypes[5]
+	mi := &file_haproxy_api_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -454,7 +687,43 @@ func (x *ValidatePgBackend) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidatePgBackend.ProtoReflect.Descriptor instead.
 func (*ValidatePgBackend) Descriptor() ([]byte, []int) {
-	return file_haproxy_api_proto_rawDescGZIP(), []int{5}
+	return file_haproxy_api_proto_rawDescGZIP(), []int{6}
+}
+
+type ValidateCouchdbBackend struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ValidateCouchdbBackend) Reset() {
+	*x = ValidateCouchdbBackend{}
+	mi := &file_haproxy_api_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ValidateCouchdbBackend) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ValidateCouchdbBackend) ProtoMessage() {}
+
+func (x *ValidateCouchdbBackend) ProtoReflect() protoreflect.Message {
+	mi := &file_haproxy_api_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ValidateCouchdbBackend.ProtoReflect.Descriptor instead.
+func (*ValidateCouchdbBackend) Descriptor() ([]byte, []int) {
+	return file_haproxy_api_proto_rawDescGZIP(), []int{7}
 }
 
 type ValidateHaproxyTarget struct {
@@ -465,7 +734,7 @@ type ValidateHaproxyTarget struct {
 
 func (x *ValidateHaproxyTarget) Reset() {
 	*x = ValidateHaproxyTarget{}
-	mi := &file_haproxy_api_proto_msgTypes[6]
+	mi := &file_haproxy_api_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -477,7 +746,7 @@ func (x *ValidateHaproxyTarget) String() string {
 func (*ValidateHaproxyTarget) ProtoMessage() {}
 
 func (x *ValidateHaproxyTarget) ProtoReflect() protoreflect.Message {
-	mi := &file_haproxy_api_proto_msgTypes[6]
+	mi := &file_haproxy_api_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -490,7 +759,7 @@ func (x *ValidateHaproxyTarget) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidateHaproxyTarget.ProtoReflect.Descriptor instead.
 func (*ValidateHaproxyTarget) Descriptor() ([]byte, []int) {
-	return file_haproxy_api_proto_rawDescGZIP(), []int{6}
+	return file_haproxy_api_proto_rawDescGZIP(), []int{8}
 }
 
 type ListHaproxyInstances struct {
@@ -501,7 +770,7 @@ type ListHaproxyInstances struct {
 
 func (x *ListHaproxyInstances) Reset() {
 	*x = ListHaproxyInstances{}
-	mi := &file_haproxy_api_proto_msgTypes[7]
+	mi := &file_haproxy_api_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -513,7 +782,7 @@ func (x *ListHaproxyInstances) String() string {
 func (*ListHaproxyInstances) ProtoMessage() {}
 
 func (x *ListHaproxyInstances) ProtoReflect() protoreflect.Message {
-	mi := &file_haproxy_api_proto_msgTypes[7]
+	mi := &file_haproxy_api_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -526,7 +795,7 @@ func (x *ListHaproxyInstances) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListHaproxyInstances.ProtoReflect.Descriptor instead.
 func (*ListHaproxyInstances) Descriptor() ([]byte, []int) {
-	return file_haproxy_api_proto_rawDescGZIP(), []int{7}
+	return file_haproxy_api_proto_rawDescGZIP(), []int{9}
 }
 
 type DropHaproxyInstance struct {
@@ -537,7 +806,7 @@ type DropHaproxyInstance struct {
 
 func (x *DropHaproxyInstance) Reset() {
 	*x = DropHaproxyInstance{}
-	mi := &file_haproxy_api_proto_msgTypes[8]
+	mi := &file_haproxy_api_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -549,7 +818,7 @@ func (x *DropHaproxyInstance) String() string {
 func (*DropHaproxyInstance) ProtoMessage() {}
 
 func (x *DropHaproxyInstance) ProtoReflect() protoreflect.Message {
-	mi := &file_haproxy_api_proto_msgTypes[8]
+	mi := &file_haproxy_api_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -562,7 +831,7 @@ func (x *DropHaproxyInstance) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DropHaproxyInstance.ProtoReflect.Descriptor instead.
 func (*DropHaproxyInstance) Descriptor() ([]byte, []int) {
-	return file_haproxy_api_proto_rawDescGZIP(), []int{8}
+	return file_haproxy_api_proto_rawDescGZIP(), []int{10}
 }
 
 type SelectHaproxyMaster struct {
@@ -573,7 +842,7 @@ type SelectHaproxyMaster struct {
 
 func (x *SelectHaproxyMaster) Reset() {
 	*x = SelectHaproxyMaster{}
-	mi := &file_haproxy_api_proto_msgTypes[9]
+	mi := &file_haproxy_api_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -585,7 +854,7 @@ func (x *SelectHaproxyMaster) String() string {
 func (*SelectHaproxyMaster) ProtoMessage() {}
 
 func (x *SelectHaproxyMaster) ProtoReflect() protoreflect.Message {
-	mi := &file_haproxy_api_proto_msgTypes[9]
+	mi := &file_haproxy_api_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -598,7 +867,7 @@ func (x *SelectHaproxyMaster) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SelectHaproxyMaster.ProtoReflect.Descriptor instead.
 func (*SelectHaproxyMaster) Descriptor() ([]byte, []int) {
-	return file_haproxy_api_proto_rawDescGZIP(), []int{9}
+	return file_haproxy_api_proto_rawDescGZIP(), []int{11}
 }
 
 type CreateHaproxyInstance_Request struct {
@@ -612,16 +881,18 @@ type CreateHaproxyInstance_Request struct {
 	Box              *string                  `protobuf:"bytes,5,opt,name=box,proto3,oneof" json:"box,omitempty"`
 	ConnectionTarget *HaproxyConnectionTarget `protobuf:"bytes,6,opt,name=connection_target,json=connectionTarget,proto3" json:"connection_target,omitempty"`
 	// Defaults to true for older callers.
-	PublishPort        *bool        `protobuf:"varint,7,opt,name=publish_port,json=publishPort,proto3,oneof" json:"publish_port,omitempty"`
-	Backends           []*PgBackend `protobuf:"bytes,8,rep,name=backends,proto3" json:"backends,omitempty"`
-	SidecarContainerId *string      `protobuf:"bytes,9,opt,name=sidecar_container_id,json=sidecarContainerId,proto3,oneof" json:"sidecar_container_id,omitempty"`
+	PublishPort        *bool             `protobuf:"varint,7,opt,name=publish_port,json=publishPort,proto3,oneof" json:"publish_port,omitempty"`
+	Backends           []*PgBackend      `protobuf:"bytes,8,rep,name=backends,proto3" json:"backends,omitempty"`
+	SidecarContainerId *string           `protobuf:"bytes,9,opt,name=sidecar_container_id,json=sidecarContainerId,proto3,oneof" json:"sidecar_container_id,omitempty"`
+	Engine             HaproxyEngine     `protobuf:"varint,10,opt,name=engine,proto3,enum=velez_api.HaproxyEngine" json:"engine,omitempty"`
+	CouchdbBackends    []*CouchdbBackend `protobuf:"bytes,11,rep,name=couchdb_backends,json=couchdbBackends,proto3" json:"couchdb_backends,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
 }
 
 func (x *CreateHaproxyInstance_Request) Reset() {
 	*x = CreateHaproxyInstance_Request{}
-	mi := &file_haproxy_api_proto_msgTypes[10]
+	mi := &file_haproxy_api_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -633,7 +904,7 @@ func (x *CreateHaproxyInstance_Request) String() string {
 func (*CreateHaproxyInstance_Request) ProtoMessage() {}
 
 func (x *CreateHaproxyInstance_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_haproxy_api_proto_msgTypes[10]
+	mi := &file_haproxy_api_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -712,6 +983,20 @@ func (x *CreateHaproxyInstance_Request) GetSidecarContainerId() string {
 	return ""
 }
 
+func (x *CreateHaproxyInstance_Request) GetEngine() HaproxyEngine {
+	if x != nil {
+		return x.Engine
+	}
+	return HaproxyEngine_HAPROXY_ENGINE_POSTGRES
+}
+
+func (x *CreateHaproxyInstance_Request) GetCouchdbBackends() []*CouchdbBackend {
+	if x != nil {
+		return x.CouchdbBackends
+	}
+	return nil
+}
+
 type CreateHaproxyInstance_Response struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	EntityId      string                 `protobuf:"bytes,1,opt,name=entity_id,json=entityId,proto3" json:"entity_id,omitempty"`
@@ -722,7 +1007,7 @@ type CreateHaproxyInstance_Response struct {
 
 func (x *CreateHaproxyInstance_Response) Reset() {
 	*x = CreateHaproxyInstance_Response{}
-	mi := &file_haproxy_api_proto_msgTypes[11]
+	mi := &file_haproxy_api_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -734,7 +1019,7 @@ func (x *CreateHaproxyInstance_Response) String() string {
 func (*CreateHaproxyInstance_Response) ProtoMessage() {}
 
 func (x *CreateHaproxyInstance_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_haproxy_api_proto_msgTypes[11]
+	mi := &file_haproxy_api_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -774,7 +1059,7 @@ type HaproxyConnectionTarget_Endpoint struct {
 
 func (x *HaproxyConnectionTarget_Endpoint) Reset() {
 	*x = HaproxyConnectionTarget_Endpoint{}
-	mi := &file_haproxy_api_proto_msgTypes[12]
+	mi := &file_haproxy_api_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -786,7 +1071,7 @@ func (x *HaproxyConnectionTarget_Endpoint) String() string {
 func (*HaproxyConnectionTarget_Endpoint) ProtoMessage() {}
 
 func (x *HaproxyConnectionTarget_Endpoint) ProtoReflect() protoreflect.Message {
-	mi := &file_haproxy_api_proto_msgTypes[12]
+	mi := &file_haproxy_api_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -831,7 +1116,7 @@ type BootstrapVcnSidecar_Request struct {
 
 func (x *BootstrapVcnSidecar_Request) Reset() {
 	*x = BootstrapVcnSidecar_Request{}
-	mi := &file_haproxy_api_proto_msgTypes[13]
+	mi := &file_haproxy_api_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -843,7 +1128,7 @@ func (x *BootstrapVcnSidecar_Request) String() string {
 func (*BootstrapVcnSidecar_Request) ProtoMessage() {}
 
 func (x *BootstrapVcnSidecar_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_haproxy_api_proto_msgTypes[13]
+	mi := &file_haproxy_api_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -856,7 +1141,7 @@ func (x *BootstrapVcnSidecar_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BootstrapVcnSidecar_Request.ProtoReflect.Descriptor instead.
 func (*BootstrapVcnSidecar_Request) Descriptor() ([]byte, []int) {
-	return file_haproxy_api_proto_rawDescGZIP(), []int{4, 0}
+	return file_haproxy_api_proto_rawDescGZIP(), []int{5, 0}
 }
 
 func (x *BootstrapVcnSidecar_Request) GetName() string {
@@ -913,7 +1198,7 @@ type BootstrapVcnSidecar_Response struct {
 
 func (x *BootstrapVcnSidecar_Response) Reset() {
 	*x = BootstrapVcnSidecar_Response{}
-	mi := &file_haproxy_api_proto_msgTypes[14]
+	mi := &file_haproxy_api_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -925,7 +1210,7 @@ func (x *BootstrapVcnSidecar_Response) String() string {
 func (*BootstrapVcnSidecar_Response) ProtoMessage() {}
 
 func (x *BootstrapVcnSidecar_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_haproxy_api_proto_msgTypes[14]
+	mi := &file_haproxy_api_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -938,7 +1223,7 @@ func (x *BootstrapVcnSidecar_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BootstrapVcnSidecar_Response.ProtoReflect.Descriptor instead.
 func (*BootstrapVcnSidecar_Response) Descriptor() ([]byte, []int) {
-	return file_haproxy_api_proto_rawDescGZIP(), []int{4, 1}
+	return file_haproxy_api_proto_rawDescGZIP(), []int{5, 1}
 }
 
 func (x *BootstrapVcnSidecar_Response) GetContainerId() string {
@@ -979,7 +1264,7 @@ type ValidatePgBackend_Request struct {
 
 func (x *ValidatePgBackend_Request) Reset() {
 	*x = ValidatePgBackend_Request{}
-	mi := &file_haproxy_api_proto_msgTypes[15]
+	mi := &file_haproxy_api_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -991,7 +1276,7 @@ func (x *ValidatePgBackend_Request) String() string {
 func (*ValidatePgBackend_Request) ProtoMessage() {}
 
 func (x *ValidatePgBackend_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_haproxy_api_proto_msgTypes[15]
+	mi := &file_haproxy_api_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1004,7 +1289,7 @@ func (x *ValidatePgBackend_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidatePgBackend_Request.ProtoReflect.Descriptor instead.
 func (*ValidatePgBackend_Request) Descriptor() ([]byte, []int) {
-	return file_haproxy_api_proto_rawDescGZIP(), []int{5, 0}
+	return file_haproxy_api_proto_rawDescGZIP(), []int{6, 0}
 }
 
 func (x *ValidatePgBackend_Request) GetBackend() *PgBackend {
@@ -1031,7 +1316,7 @@ type ValidatePgBackend_Response struct {
 
 func (x *ValidatePgBackend_Response) Reset() {
 	*x = ValidatePgBackend_Response{}
-	mi := &file_haproxy_api_proto_msgTypes[16]
+	mi := &file_haproxy_api_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1043,7 +1328,7 @@ func (x *ValidatePgBackend_Response) String() string {
 func (*ValidatePgBackend_Response) ProtoMessage() {}
 
 func (x *ValidatePgBackend_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_haproxy_api_proto_msgTypes[16]
+	mi := &file_haproxy_api_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1056,7 +1341,7 @@ func (x *ValidatePgBackend_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidatePgBackend_Response.ProtoReflect.Descriptor instead.
 func (*ValidatePgBackend_Response) Descriptor() ([]byte, []int) {
-	return file_haproxy_api_proto_rawDescGZIP(), []int{5, 1}
+	return file_haproxy_api_proto_rawDescGZIP(), []int{6, 1}
 }
 
 func (x *ValidatePgBackend_Response) GetOk() bool {
@@ -1067,6 +1352,110 @@ func (x *ValidatePgBackend_Response) GetOk() bool {
 }
 
 func (x *ValidatePgBackend_Response) GetErrorMessage() string {
+	if x != nil {
+		return x.ErrorMessage
+	}
+	return ""
+}
+
+type ValidateCouchdbBackend_Request struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	Backend            *CouchdbBackend        `protobuf:"bytes,1,opt,name=backend,proto3" json:"backend,omitempty"`
+	SidecarContainerId *string                `protobuf:"bytes,2,opt,name=sidecar_container_id,json=sidecarContainerId,proto3,oneof" json:"sidecar_container_id,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *ValidateCouchdbBackend_Request) Reset() {
+	*x = ValidateCouchdbBackend_Request{}
+	mi := &file_haproxy_api_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ValidateCouchdbBackend_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ValidateCouchdbBackend_Request) ProtoMessage() {}
+
+func (x *ValidateCouchdbBackend_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_haproxy_api_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ValidateCouchdbBackend_Request.ProtoReflect.Descriptor instead.
+func (*ValidateCouchdbBackend_Request) Descriptor() ([]byte, []int) {
+	return file_haproxy_api_proto_rawDescGZIP(), []int{7, 0}
+}
+
+func (x *ValidateCouchdbBackend_Request) GetBackend() *CouchdbBackend {
+	if x != nil {
+		return x.Backend
+	}
+	return nil
+}
+
+func (x *ValidateCouchdbBackend_Request) GetSidecarContainerId() string {
+	if x != nil && x.SidecarContainerId != nil {
+		return *x.SidecarContainerId
+	}
+	return ""
+}
+
+type ValidateCouchdbBackend_Response struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Ok            bool                   `protobuf:"varint,1,opt,name=ok,proto3" json:"ok,omitempty"`
+	ErrorMessage  string                 `protobuf:"bytes,2,opt,name=error_message,json=errorMessage,proto3" json:"error_message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ValidateCouchdbBackend_Response) Reset() {
+	*x = ValidateCouchdbBackend_Response{}
+	mi := &file_haproxy_api_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ValidateCouchdbBackend_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ValidateCouchdbBackend_Response) ProtoMessage() {}
+
+func (x *ValidateCouchdbBackend_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_haproxy_api_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ValidateCouchdbBackend_Response.ProtoReflect.Descriptor instead.
+func (*ValidateCouchdbBackend_Response) Descriptor() ([]byte, []int) {
+	return file_haproxy_api_proto_rawDescGZIP(), []int{7, 1}
+}
+
+func (x *ValidateCouchdbBackend_Response) GetOk() bool {
+	if x != nil {
+		return x.Ok
+	}
+	return false
+}
+
+func (x *ValidateCouchdbBackend_Response) GetErrorMessage() string {
 	if x != nil {
 		return x.ErrorMessage
 	}
@@ -1085,7 +1474,7 @@ type ValidateHaproxyTarget_Request struct {
 
 func (x *ValidateHaproxyTarget_Request) Reset() {
 	*x = ValidateHaproxyTarget_Request{}
-	mi := &file_haproxy_api_proto_msgTypes[17]
+	mi := &file_haproxy_api_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1097,7 +1486,7 @@ func (x *ValidateHaproxyTarget_Request) String() string {
 func (*ValidateHaproxyTarget_Request) ProtoMessage() {}
 
 func (x *ValidateHaproxyTarget_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_haproxy_api_proto_msgTypes[17]
+	mi := &file_haproxy_api_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1110,7 +1499,7 @@ func (x *ValidateHaproxyTarget_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidateHaproxyTarget_Request.ProtoReflect.Descriptor instead.
 func (*ValidateHaproxyTarget_Request) Descriptor() ([]byte, []int) {
-	return file_haproxy_api_proto_rawDescGZIP(), []int{6, 0}
+	return file_haproxy_api_proto_rawDescGZIP(), []int{8, 0}
 }
 
 func (x *ValidateHaproxyTarget_Request) GetMasterPgInstance() string {
@@ -1145,7 +1534,7 @@ type ValidateHaproxyTarget_Response struct {
 
 func (x *ValidateHaproxyTarget_Response) Reset() {
 	*x = ValidateHaproxyTarget_Response{}
-	mi := &file_haproxy_api_proto_msgTypes[18]
+	mi := &file_haproxy_api_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1157,7 +1546,7 @@ func (x *ValidateHaproxyTarget_Response) String() string {
 func (*ValidateHaproxyTarget_Response) ProtoMessage() {}
 
 func (x *ValidateHaproxyTarget_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_haproxy_api_proto_msgTypes[18]
+	mi := &file_haproxy_api_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1170,7 +1559,7 @@ func (x *ValidateHaproxyTarget_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ValidateHaproxyTarget_Response.ProtoReflect.Descriptor instead.
 func (*ValidateHaproxyTarget_Response) Descriptor() ([]byte, []int) {
-	return file_haproxy_api_proto_rawDescGZIP(), []int{6, 1}
+	return file_haproxy_api_proto_rawDescGZIP(), []int{8, 1}
 }
 
 func (x *ValidateHaproxyTarget_Response) GetOk() bool {
@@ -1203,7 +1592,7 @@ type ListHaproxyInstances_Request struct {
 
 func (x *ListHaproxyInstances_Request) Reset() {
 	*x = ListHaproxyInstances_Request{}
-	mi := &file_haproxy_api_proto_msgTypes[19]
+	mi := &file_haproxy_api_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1215,7 +1604,7 @@ func (x *ListHaproxyInstances_Request) String() string {
 func (*ListHaproxyInstances_Request) ProtoMessage() {}
 
 func (x *ListHaproxyInstances_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_haproxy_api_proto_msgTypes[19]
+	mi := &file_haproxy_api_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1228,7 +1617,7 @@ func (x *ListHaproxyInstances_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListHaproxyInstances_Request.ProtoReflect.Descriptor instead.
 func (*ListHaproxyInstances_Request) Descriptor() ([]byte, []int) {
-	return file_haproxy_api_proto_rawDescGZIP(), []int{7, 0}
+	return file_haproxy_api_proto_rawDescGZIP(), []int{9, 0}
 }
 
 func (x *ListHaproxyInstances_Request) GetPaging() *Paging {
@@ -1249,7 +1638,7 @@ type ListHaproxyInstances_Response struct {
 
 func (x *ListHaproxyInstances_Response) Reset() {
 	*x = ListHaproxyInstances_Response{}
-	mi := &file_haproxy_api_proto_msgTypes[20]
+	mi := &file_haproxy_api_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1261,7 +1650,7 @@ func (x *ListHaproxyInstances_Response) String() string {
 func (*ListHaproxyInstances_Response) ProtoMessage() {}
 
 func (x *ListHaproxyInstances_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_haproxy_api_proto_msgTypes[20]
+	mi := &file_haproxy_api_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1274,7 +1663,7 @@ func (x *ListHaproxyInstances_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListHaproxyInstances_Response.ProtoReflect.Descriptor instead.
 func (*ListHaproxyInstances_Response) Descriptor() ([]byte, []int) {
-	return file_haproxy_api_proto_rawDescGZIP(), []int{7, 1}
+	return file_haproxy_api_proto_rawDescGZIP(), []int{9, 1}
 }
 
 func (x *ListHaproxyInstances_Response) GetInstances() []*HaproxyInstance {
@@ -1307,7 +1696,7 @@ type DropHaproxyInstance_Request struct {
 
 func (x *DropHaproxyInstance_Request) Reset() {
 	*x = DropHaproxyInstance_Request{}
-	mi := &file_haproxy_api_proto_msgTypes[21]
+	mi := &file_haproxy_api_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1319,7 +1708,7 @@ func (x *DropHaproxyInstance_Request) String() string {
 func (*DropHaproxyInstance_Request) ProtoMessage() {}
 
 func (x *DropHaproxyInstance_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_haproxy_api_proto_msgTypes[21]
+	mi := &file_haproxy_api_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1332,7 +1721,7 @@ func (x *DropHaproxyInstance_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DropHaproxyInstance_Request.ProtoReflect.Descriptor instead.
 func (*DropHaproxyInstance_Request) Descriptor() ([]byte, []int) {
-	return file_haproxy_api_proto_rawDescGZIP(), []int{8, 0}
+	return file_haproxy_api_proto_rawDescGZIP(), []int{10, 0}
 }
 
 func (x *DropHaproxyInstance_Request) GetName() string {
@@ -1352,7 +1741,7 @@ type DropHaproxyInstance_Response struct {
 
 func (x *DropHaproxyInstance_Response) Reset() {
 	*x = DropHaproxyInstance_Response{}
-	mi := &file_haproxy_api_proto_msgTypes[22]
+	mi := &file_haproxy_api_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1364,7 +1753,7 @@ func (x *DropHaproxyInstance_Response) String() string {
 func (*DropHaproxyInstance_Response) ProtoMessage() {}
 
 func (x *DropHaproxyInstance_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_haproxy_api_proto_msgTypes[22]
+	mi := &file_haproxy_api_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1377,7 +1766,7 @@ func (x *DropHaproxyInstance_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DropHaproxyInstance_Response.ProtoReflect.Descriptor instead.
 func (*DropHaproxyInstance_Response) Descriptor() ([]byte, []int) {
-	return file_haproxy_api_proto_rawDescGZIP(), []int{8, 1}
+	return file_haproxy_api_proto_rawDescGZIP(), []int{10, 1}
 }
 
 func (x *DropHaproxyInstance_Response) GetEntityId() string {
@@ -1395,16 +1784,17 @@ func (x *DropHaproxyInstance_Response) GetAction() string {
 }
 
 type SelectHaproxyMaster_Request struct {
-	state            protoimpl.MessageState `protogen:"open.v1"`
-	Name             string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	MasterPgInstance string                 `protobuf:"bytes,2,opt,name=master_pg_instance,json=masterPgInstance,proto3" json:"master_pg_instance,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	Name               string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	MasterPgInstance   string                 `protobuf:"bytes,2,opt,name=master_pg_instance,json=masterPgInstance,proto3" json:"master_pg_instance,omitempty"`
+	CouchdbBackendName string                 `protobuf:"bytes,3,opt,name=couchdb_backend_name,json=couchdbBackendName,proto3" json:"couchdb_backend_name,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *SelectHaproxyMaster_Request) Reset() {
 	*x = SelectHaproxyMaster_Request{}
-	mi := &file_haproxy_api_proto_msgTypes[23]
+	mi := &file_haproxy_api_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1416,7 +1806,7 @@ func (x *SelectHaproxyMaster_Request) String() string {
 func (*SelectHaproxyMaster_Request) ProtoMessage() {}
 
 func (x *SelectHaproxyMaster_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_haproxy_api_proto_msgTypes[23]
+	mi := &file_haproxy_api_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1429,7 +1819,7 @@ func (x *SelectHaproxyMaster_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SelectHaproxyMaster_Request.ProtoReflect.Descriptor instead.
 func (*SelectHaproxyMaster_Request) Descriptor() ([]byte, []int) {
-	return file_haproxy_api_proto_rawDescGZIP(), []int{9, 0}
+	return file_haproxy_api_proto_rawDescGZIP(), []int{11, 0}
 }
 
 func (x *SelectHaproxyMaster_Request) GetName() string {
@@ -1446,6 +1836,13 @@ func (x *SelectHaproxyMaster_Request) GetMasterPgInstance() string {
 	return ""
 }
 
+func (x *SelectHaproxyMaster_Request) GetCouchdbBackendName() string {
+	if x != nil {
+		return x.CouchdbBackendName
+	}
+	return ""
+}
+
 type SelectHaproxyMaster_Response struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	EntityId      string                 `protobuf:"bytes,1,opt,name=entity_id,json=entityId,proto3" json:"entity_id,omitempty"`
@@ -1456,7 +1853,7 @@ type SelectHaproxyMaster_Response struct {
 
 func (x *SelectHaproxyMaster_Response) Reset() {
 	*x = SelectHaproxyMaster_Response{}
-	mi := &file_haproxy_api_proto_msgTypes[24]
+	mi := &file_haproxy_api_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1468,7 +1865,7 @@ func (x *SelectHaproxyMaster_Response) String() string {
 func (*SelectHaproxyMaster_Response) ProtoMessage() {}
 
 func (x *SelectHaproxyMaster_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_haproxy_api_proto_msgTypes[24]
+	mi := &file_haproxy_api_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1481,7 +1878,7 @@ func (x *SelectHaproxyMaster_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SelectHaproxyMaster_Response.ProtoReflect.Descriptor instead.
 func (*SelectHaproxyMaster_Response) Descriptor() ([]byte, []int) {
-	return file_haproxy_api_proto_rawDescGZIP(), []int{9, 1}
+	return file_haproxy_api_proto_rawDescGZIP(), []int{11, 1}
 }
 
 func (x *SelectHaproxyMaster_Response) GetEntityId() string {
@@ -1502,7 +1899,7 @@ var File_haproxy_api_proto protoreflect.FileDescriptor
 
 const file_haproxy_api_proto_rawDesc = "" +
 	"\n" +
-	"\x11haproxy_api.proto\x12\tvelez_api\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\tnpm.proto\x1a\x12velez_common.proto\"\xdc\x01\n" +
+	"\x11haproxy_api.proto\x12\tvelez_api\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\tnpm.proto\x1a\x12velez_common.proto\"\xf8\x02\n" +
 	"\x0fHaproxyInstance\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12,\n" +
 	"\x12master_pg_instance\x18\x02 \x01(\tR\x10masterPgInstance\x12\x12\n" +
@@ -1510,8 +1907,11 @@ const file_haproxy_api_proto_rawDesc = "" +
 	"\x06status\x18\x04 \x01(\tR\x06status\x129\n" +
 	"\n" +
 	"created_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12 \n" +
-	"\venvironment\x18\x06 \x01(\tR\venvironment\"\xaa\x04\n" +
-	"\x15CreateHaproxyInstance\x1a\xcf\x03\n" +
+	"\venvironment\x18\x06 \x01(\tR\venvironment\x120\n" +
+	"\x06engine\x18\a \x01(\x0e2\x18.velez_api.HaproxyEngineR\x06engine\x122\n" +
+	"\x15couchdb_backend_names\x18\b \x03(\tR\x13couchdbBackendNames\x124\n" +
+	"\x16active_couchdb_backend\x18\t \x01(\tR\x14activeCouchdbBackend\"\xa2\x05\n" +
+	"\x15CreateHaproxyInstance\x1a\xc7\x04\n" +
 	"\aRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12,\n" +
 	"\x12master_pg_instance\x18\x02 \x01(\tR\x10masterPgInstance\x12\x17\n" +
@@ -1521,7 +1921,10 @@ const file_haproxy_api_proto_rawDesc = "" +
 	"\x11connection_target\x18\x06 \x01(\v2\".velez_api.HaproxyConnectionTargetR\x10connectionTarget\x12&\n" +
 	"\fpublish_port\x18\a \x01(\bH\x03R\vpublishPort\x88\x01\x01\x120\n" +
 	"\bbackends\x18\b \x03(\v2\x14.velez_api.PgBackendR\bbackends\x125\n" +
-	"\x14sidecar_container_id\x18\t \x01(\tH\x04R\x12sidecarContainerId\x88\x01\x01B\a\n" +
+	"\x14sidecar_container_id\x18\t \x01(\tH\x04R\x12sidecarContainerId\x88\x01\x01\x120\n" +
+	"\x06engine\x18\n" +
+	" \x01(\x0e2\x18.velez_api.HaproxyEngineR\x06engine\x12D\n" +
+	"\x10couchdb_backends\x18\v \x03(\v2\x19.velez_api.CouchdbBackendR\x0fcouchdbBackendsB\a\n" +
 	"\x05_portB\x0e\n" +
 	"\f_environmentB\x06\n" +
 	"\x04_boxB\x0f\n" +
@@ -1553,6 +1956,20 @@ const file_haproxy_api_proto_rawDesc = "" +
 	"\x06BACKUP\x10\x01\x12\f\n" +
 	"\bBALANCED\x10\x02B\b\n" +
 	"\x06sourceB\x0e\n" +
+	"\f_environment\"\x8b\x03\n" +
+	"\x0eCouchdbBackend\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12%\n" +
+	"\rvelez_service\x18\x02 \x01(\tH\x00R\fvelezService\x12I\n" +
+	"\bendpoint\x18\x03 \x01(\v2+.velez_api.HaproxyConnectionTarget.EndpointH\x00R\bendpoint\x122\n" +
+	"\x04role\x18\x04 \x01(\x0e2\x1e.velez_api.CouchdbBackend.RoleR\x04role\x12O\n" +
+	"\x11connection_target\x18\x05 \x01(\v2\".velez_api.HaproxyConnectionTargetR\x10connectionTarget\x12%\n" +
+	"\venvironment\x18\x06 \x01(\tH\x01R\venvironment\x88\x01\x01\"-\n" +
+	"\x04Role\x12\v\n" +
+	"\aPRIMARY\x10\x00\x12\n" +
+	"\n" +
+	"\x06BACKUP\x10\x01\x12\f\n" +
+	"\bBALANCED\x10\x02B\b\n" +
+	"\x06sourceB\x0e\n" +
 	"\f_environment\"\xfc\x02\n" +
 	"\x13BootstrapVcnSidecar\x1a\xc0\x01\n" +
 	"\aRequest\x12\x12\n" +
@@ -1571,6 +1988,14 @@ const file_haproxy_api_proto_rawDesc = "" +
 	"\x11ValidatePgBackend\x1a\x89\x01\n" +
 	"\aRequest\x12.\n" +
 	"\abackend\x18\x01 \x01(\v2\x14.velez_api.PgBackendR\abackend\x125\n" +
+	"\x14sidecar_container_id\x18\x02 \x01(\tH\x00R\x12sidecarContainerId\x88\x01\x01B\x17\n" +
+	"\x15_sidecar_container_id\x1a?\n" +
+	"\bResponse\x12\x0e\n" +
+	"\x02ok\x18\x01 \x01(\bR\x02ok\x12#\n" +
+	"\rerror_message\x18\x02 \x01(\tR\ferrorMessage\"\xea\x01\n" +
+	"\x16ValidateCouchdbBackend\x1a\x8e\x01\n" +
+	"\aRequest\x123\n" +
+	"\abackend\x18\x01 \x01(\v2\x19.velez_api.CouchdbBackendR\abackend\x125\n" +
 	"\x14sidecar_container_id\x18\x02 \x01(\tH\x00R\x12sidecarContainerId\x88\x01\x01B\x17\n" +
 	"\x15_sidecar_container_id\x1a?\n" +
 	"\bResponse\x12\x0e\n" +
@@ -1598,19 +2023,24 @@ const file_haproxy_api_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x1a?\n" +
 	"\bResponse\x12\x1b\n" +
 	"\tentity_id\x18\x01 \x01(\tR\bentityId\x12\x16\n" +
-	"\x06action\x18\x02 \x01(\tR\x06action\"\xa3\x01\n" +
-	"\x13SelectHaproxyMaster\x1aK\n" +
+	"\x06action\x18\x02 \x01(\tR\x06action\"\xd5\x01\n" +
+	"\x13SelectHaproxyMaster\x1a}\n" +
 	"\aRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12,\n" +
-	"\x12master_pg_instance\x18\x02 \x01(\tR\x10masterPgInstance\x1a?\n" +
+	"\x12master_pg_instance\x18\x02 \x01(\tR\x10masterPgInstance\x120\n" +
+	"\x14couchdb_backend_name\x18\x03 \x01(\tR\x12couchdbBackendName\x1a?\n" +
 	"\bResponse\x12\x1b\n" +
 	"\tentity_id\x18\x01 \x01(\tR\bentityId\x12\x16\n" +
-	"\x06action\x18\x02 \x01(\tR\x06action2\xf1\a\n" +
+	"\x06action\x18\x02 \x01(\tR\x06action*H\n" +
+	"\rHaproxyEngine\x12\x1b\n" +
+	"\x17HAPROXY_ENGINE_POSTGRES\x10\x00\x12\x1a\n" +
+	"\x16HAPROXY_ENGINE_COUCHDB\x10\x012\x95\t\n" +
 	"\n" +
 	"HaproxyAPI\x12\x8c\x01\n" +
 	"\x15CreateHaproxyInstance\x12(.velez_api.CreateHaproxyInstance.Request\x1a).velez_api.CreateHaproxyInstance.Response\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/haproxy/create\x12\x8d\x01\n" +
 	"\x13BootstrapVcnSidecar\x12&.velez_api.BootstrapVcnSidecar.Request\x1a'.velez_api.BootstrapVcnSidecar.Response\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/haproxy/vcn-bootstrap\x12\x8a\x01\n" +
-	"\x11ValidatePgBackend\x12$.velez_api.ValidatePgBackend.Request\x1a%.velez_api.ValidatePgBackend.Response\"(\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/api/haproxy/validate-backend\x12\x95\x01\n" +
+	"\x11ValidatePgBackend\x12$.velez_api.ValidatePgBackend.Request\x1a%.velez_api.ValidatePgBackend.Response\"(\x82\xd3\xe4\x93\x02\":\x01*\"\x1d/api/haproxy/validate-backend\x12\xa1\x01\n" +
+	"\x16ValidateCouchdbBackend\x12).velez_api.ValidateCouchdbBackend.Request\x1a*.velez_api.ValidateCouchdbBackend.Response\"0\x82\xd3\xe4\x93\x02*:\x01*\"%/api/haproxy/validate-couchdb-backend\x12\x95\x01\n" +
 	"\x15ValidateHaproxyTarget\x12(.velez_api.ValidateHaproxyTarget.Request\x1a).velez_api.ValidateHaproxyTarget.Response\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/haproxy/validate-target\x12\x87\x01\n" +
 	"\x14ListHaproxyInstances\x12'.velez_api.ListHaproxyInstances.Request\x1a(.velez_api.ListHaproxyInstances.Response\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/api/haproxy/list\x12\x84\x01\n" +
 	"\x13DropHaproxyInstance\x12&.velez_api.DropHaproxyInstance.Request\x1a'.velez_api.DropHaproxyInstance.Response\"\x1c\x82\xd3\xe4\x93\x02\x16:\x01*\"\x11/api/haproxy/drop\x12\x8d\x01\n" +
@@ -1628,74 +2058,89 @@ func file_haproxy_api_proto_rawDescGZIP() []byte {
 	return file_haproxy_api_proto_rawDescData
 }
 
-var file_haproxy_api_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_haproxy_api_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
+var file_haproxy_api_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_haproxy_api_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
 var file_haproxy_api_proto_goTypes = []any{
-	(PgBackend_Role)(0),                      // 0: velez_api.PgBackend.Role
-	(*HaproxyInstance)(nil),                  // 1: velez_api.HaproxyInstance
-	(*CreateHaproxyInstance)(nil),            // 2: velez_api.CreateHaproxyInstance
-	(*HaproxyConnectionTarget)(nil),          // 3: velez_api.HaproxyConnectionTarget
-	(*PgBackend)(nil),                        // 4: velez_api.PgBackend
-	(*BootstrapVcnSidecar)(nil),              // 5: velez_api.BootstrapVcnSidecar
-	(*ValidatePgBackend)(nil),                // 6: velez_api.ValidatePgBackend
-	(*ValidateHaproxyTarget)(nil),            // 7: velez_api.ValidateHaproxyTarget
-	(*ListHaproxyInstances)(nil),             // 8: velez_api.ListHaproxyInstances
-	(*DropHaproxyInstance)(nil),              // 9: velez_api.DropHaproxyInstance
-	(*SelectHaproxyMaster)(nil),              // 10: velez_api.SelectHaproxyMaster
-	(*CreateHaproxyInstance_Request)(nil),    // 11: velez_api.CreateHaproxyInstance.Request
-	(*CreateHaproxyInstance_Response)(nil),   // 12: velez_api.CreateHaproxyInstance.Response
-	(*HaproxyConnectionTarget_Endpoint)(nil), // 13: velez_api.HaproxyConnectionTarget.Endpoint
-	(*BootstrapVcnSidecar_Request)(nil),      // 14: velez_api.BootstrapVcnSidecar.Request
-	(*BootstrapVcnSidecar_Response)(nil),     // 15: velez_api.BootstrapVcnSidecar.Response
-	(*ValidatePgBackend_Request)(nil),        // 16: velez_api.ValidatePgBackend.Request
-	(*ValidatePgBackend_Response)(nil),       // 17: velez_api.ValidatePgBackend.Response
-	(*ValidateHaproxyTarget_Request)(nil),    // 18: velez_api.ValidateHaproxyTarget.Request
-	(*ValidateHaproxyTarget_Response)(nil),   // 19: velez_api.ValidateHaproxyTarget.Response
-	(*ListHaproxyInstances_Request)(nil),     // 20: velez_api.ListHaproxyInstances.Request
-	(*ListHaproxyInstances_Response)(nil),    // 21: velez_api.ListHaproxyInstances.Response
-	(*DropHaproxyInstance_Request)(nil),      // 22: velez_api.DropHaproxyInstance.Request
-	(*DropHaproxyInstance_Response)(nil),     // 23: velez_api.DropHaproxyInstance.Response
-	(*SelectHaproxyMaster_Request)(nil),      // 24: velez_api.SelectHaproxyMaster.Request
-	(*SelectHaproxyMaster_Response)(nil),     // 25: velez_api.SelectHaproxyMaster.Response
-	(*timestamppb.Timestamp)(nil),            // 26: google.protobuf.Timestamp
-	(*Port)(nil),                             // 27: velez_api.Port
-	(*Paging)(nil),                           // 28: velez_api.Paging
-	(*ProvisioningTask)(nil),                 // 29: velez_api.ProvisioningTask
+	(HaproxyEngine)(0),                       // 0: velez_api.HaproxyEngine
+	(PgBackend_Role)(0),                      // 1: velez_api.PgBackend.Role
+	(CouchdbBackend_Role)(0),                 // 2: velez_api.CouchdbBackend.Role
+	(*HaproxyInstance)(nil),                  // 3: velez_api.HaproxyInstance
+	(*CreateHaproxyInstance)(nil),            // 4: velez_api.CreateHaproxyInstance
+	(*HaproxyConnectionTarget)(nil),          // 5: velez_api.HaproxyConnectionTarget
+	(*PgBackend)(nil),                        // 6: velez_api.PgBackend
+	(*CouchdbBackend)(nil),                   // 7: velez_api.CouchdbBackend
+	(*BootstrapVcnSidecar)(nil),              // 8: velez_api.BootstrapVcnSidecar
+	(*ValidatePgBackend)(nil),                // 9: velez_api.ValidatePgBackend
+	(*ValidateCouchdbBackend)(nil),           // 10: velez_api.ValidateCouchdbBackend
+	(*ValidateHaproxyTarget)(nil),            // 11: velez_api.ValidateHaproxyTarget
+	(*ListHaproxyInstances)(nil),             // 12: velez_api.ListHaproxyInstances
+	(*DropHaproxyInstance)(nil),              // 13: velez_api.DropHaproxyInstance
+	(*SelectHaproxyMaster)(nil),              // 14: velez_api.SelectHaproxyMaster
+	(*CreateHaproxyInstance_Request)(nil),    // 15: velez_api.CreateHaproxyInstance.Request
+	(*CreateHaproxyInstance_Response)(nil),   // 16: velez_api.CreateHaproxyInstance.Response
+	(*HaproxyConnectionTarget_Endpoint)(nil), // 17: velez_api.HaproxyConnectionTarget.Endpoint
+	(*BootstrapVcnSidecar_Request)(nil),      // 18: velez_api.BootstrapVcnSidecar.Request
+	(*BootstrapVcnSidecar_Response)(nil),     // 19: velez_api.BootstrapVcnSidecar.Response
+	(*ValidatePgBackend_Request)(nil),        // 20: velez_api.ValidatePgBackend.Request
+	(*ValidatePgBackend_Response)(nil),       // 21: velez_api.ValidatePgBackend.Response
+	(*ValidateCouchdbBackend_Request)(nil),   // 22: velez_api.ValidateCouchdbBackend.Request
+	(*ValidateCouchdbBackend_Response)(nil),  // 23: velez_api.ValidateCouchdbBackend.Response
+	(*ValidateHaproxyTarget_Request)(nil),    // 24: velez_api.ValidateHaproxyTarget.Request
+	(*ValidateHaproxyTarget_Response)(nil),   // 25: velez_api.ValidateHaproxyTarget.Response
+	(*ListHaproxyInstances_Request)(nil),     // 26: velez_api.ListHaproxyInstances.Request
+	(*ListHaproxyInstances_Response)(nil),    // 27: velez_api.ListHaproxyInstances.Response
+	(*DropHaproxyInstance_Request)(nil),      // 28: velez_api.DropHaproxyInstance.Request
+	(*DropHaproxyInstance_Response)(nil),     // 29: velez_api.DropHaproxyInstance.Response
+	(*SelectHaproxyMaster_Request)(nil),      // 30: velez_api.SelectHaproxyMaster.Request
+	(*SelectHaproxyMaster_Response)(nil),     // 31: velez_api.SelectHaproxyMaster.Response
+	(*timestamppb.Timestamp)(nil),            // 32: google.protobuf.Timestamp
+	(*Port)(nil),                             // 33: velez_api.Port
+	(*Paging)(nil),                           // 34: velez_api.Paging
+	(*ProvisioningTask)(nil),                 // 35: velez_api.ProvisioningTask
 }
 var file_haproxy_api_proto_depIdxs = []int32{
-	26, // 0: velez_api.HaproxyInstance.created_at:type_name -> google.protobuf.Timestamp
-	13, // 1: velez_api.HaproxyConnectionTarget.public_endpoint:type_name -> velez_api.HaproxyConnectionTarget.Endpoint
-	13, // 2: velez_api.HaproxyConnectionTarget.tailscale_endpoint:type_name -> velez_api.HaproxyConnectionTarget.Endpoint
-	13, // 3: velez_api.PgBackend.endpoint:type_name -> velez_api.HaproxyConnectionTarget.Endpoint
-	0,  // 4: velez_api.PgBackend.role:type_name -> velez_api.PgBackend.Role
-	3,  // 5: velez_api.PgBackend.connection_target:type_name -> velez_api.HaproxyConnectionTarget
-	3,  // 6: velez_api.CreateHaproxyInstance.Request.connection_target:type_name -> velez_api.HaproxyConnectionTarget
-	4,  // 7: velez_api.CreateHaproxyInstance.Request.backends:type_name -> velez_api.PgBackend
-	27, // 8: velez_api.BootstrapVcnSidecar.Request.ports:type_name -> velez_api.Port
-	4,  // 9: velez_api.ValidatePgBackend.Request.backend:type_name -> velez_api.PgBackend
-	3,  // 10: velez_api.ValidateHaproxyTarget.Request.connection_target:type_name -> velez_api.HaproxyConnectionTarget
-	28, // 11: velez_api.ListHaproxyInstances.Request.paging:type_name -> velez_api.Paging
-	1,  // 12: velez_api.ListHaproxyInstances.Response.instances:type_name -> velez_api.HaproxyInstance
-	29, // 13: velez_api.ListHaproxyInstances.Response.provisioning:type_name -> velez_api.ProvisioningTask
-	11, // 14: velez_api.HaproxyAPI.CreateHaproxyInstance:input_type -> velez_api.CreateHaproxyInstance.Request
-	14, // 15: velez_api.HaproxyAPI.BootstrapVcnSidecar:input_type -> velez_api.BootstrapVcnSidecar.Request
-	16, // 16: velez_api.HaproxyAPI.ValidatePgBackend:input_type -> velez_api.ValidatePgBackend.Request
-	18, // 17: velez_api.HaproxyAPI.ValidateHaproxyTarget:input_type -> velez_api.ValidateHaproxyTarget.Request
-	20, // 18: velez_api.HaproxyAPI.ListHaproxyInstances:input_type -> velez_api.ListHaproxyInstances.Request
-	22, // 19: velez_api.HaproxyAPI.DropHaproxyInstance:input_type -> velez_api.DropHaproxyInstance.Request
-	24, // 20: velez_api.HaproxyAPI.SelectHaproxyMaster:input_type -> velez_api.SelectHaproxyMaster.Request
-	12, // 21: velez_api.HaproxyAPI.CreateHaproxyInstance:output_type -> velez_api.CreateHaproxyInstance.Response
-	15, // 22: velez_api.HaproxyAPI.BootstrapVcnSidecar:output_type -> velez_api.BootstrapVcnSidecar.Response
-	17, // 23: velez_api.HaproxyAPI.ValidatePgBackend:output_type -> velez_api.ValidatePgBackend.Response
-	19, // 24: velez_api.HaproxyAPI.ValidateHaproxyTarget:output_type -> velez_api.ValidateHaproxyTarget.Response
-	21, // 25: velez_api.HaproxyAPI.ListHaproxyInstances:output_type -> velez_api.ListHaproxyInstances.Response
-	23, // 26: velez_api.HaproxyAPI.DropHaproxyInstance:output_type -> velez_api.DropHaproxyInstance.Response
-	25, // 27: velez_api.HaproxyAPI.SelectHaproxyMaster:output_type -> velez_api.SelectHaproxyMaster.Response
-	21, // [21:28] is the sub-list for method output_type
-	14, // [14:21] is the sub-list for method input_type
-	14, // [14:14] is the sub-list for extension type_name
-	14, // [14:14] is the sub-list for extension extendee
-	0,  // [0:14] is the sub-list for field type_name
+	32, // 0: velez_api.HaproxyInstance.created_at:type_name -> google.protobuf.Timestamp
+	0,  // 1: velez_api.HaproxyInstance.engine:type_name -> velez_api.HaproxyEngine
+	17, // 2: velez_api.HaproxyConnectionTarget.public_endpoint:type_name -> velez_api.HaproxyConnectionTarget.Endpoint
+	17, // 3: velez_api.HaproxyConnectionTarget.tailscale_endpoint:type_name -> velez_api.HaproxyConnectionTarget.Endpoint
+	17, // 4: velez_api.PgBackend.endpoint:type_name -> velez_api.HaproxyConnectionTarget.Endpoint
+	1,  // 5: velez_api.PgBackend.role:type_name -> velez_api.PgBackend.Role
+	5,  // 6: velez_api.PgBackend.connection_target:type_name -> velez_api.HaproxyConnectionTarget
+	17, // 7: velez_api.CouchdbBackend.endpoint:type_name -> velez_api.HaproxyConnectionTarget.Endpoint
+	2,  // 8: velez_api.CouchdbBackend.role:type_name -> velez_api.CouchdbBackend.Role
+	5,  // 9: velez_api.CouchdbBackend.connection_target:type_name -> velez_api.HaproxyConnectionTarget
+	5,  // 10: velez_api.CreateHaproxyInstance.Request.connection_target:type_name -> velez_api.HaproxyConnectionTarget
+	6,  // 11: velez_api.CreateHaproxyInstance.Request.backends:type_name -> velez_api.PgBackend
+	0,  // 12: velez_api.CreateHaproxyInstance.Request.engine:type_name -> velez_api.HaproxyEngine
+	7,  // 13: velez_api.CreateHaproxyInstance.Request.couchdb_backends:type_name -> velez_api.CouchdbBackend
+	33, // 14: velez_api.BootstrapVcnSidecar.Request.ports:type_name -> velez_api.Port
+	6,  // 15: velez_api.ValidatePgBackend.Request.backend:type_name -> velez_api.PgBackend
+	7,  // 16: velez_api.ValidateCouchdbBackend.Request.backend:type_name -> velez_api.CouchdbBackend
+	5,  // 17: velez_api.ValidateHaproxyTarget.Request.connection_target:type_name -> velez_api.HaproxyConnectionTarget
+	34, // 18: velez_api.ListHaproxyInstances.Request.paging:type_name -> velez_api.Paging
+	3,  // 19: velez_api.ListHaproxyInstances.Response.instances:type_name -> velez_api.HaproxyInstance
+	35, // 20: velez_api.ListHaproxyInstances.Response.provisioning:type_name -> velez_api.ProvisioningTask
+	15, // 21: velez_api.HaproxyAPI.CreateHaproxyInstance:input_type -> velez_api.CreateHaproxyInstance.Request
+	18, // 22: velez_api.HaproxyAPI.BootstrapVcnSidecar:input_type -> velez_api.BootstrapVcnSidecar.Request
+	20, // 23: velez_api.HaproxyAPI.ValidatePgBackend:input_type -> velez_api.ValidatePgBackend.Request
+	22, // 24: velez_api.HaproxyAPI.ValidateCouchdbBackend:input_type -> velez_api.ValidateCouchdbBackend.Request
+	24, // 25: velez_api.HaproxyAPI.ValidateHaproxyTarget:input_type -> velez_api.ValidateHaproxyTarget.Request
+	26, // 26: velez_api.HaproxyAPI.ListHaproxyInstances:input_type -> velez_api.ListHaproxyInstances.Request
+	28, // 27: velez_api.HaproxyAPI.DropHaproxyInstance:input_type -> velez_api.DropHaproxyInstance.Request
+	30, // 28: velez_api.HaproxyAPI.SelectHaproxyMaster:input_type -> velez_api.SelectHaproxyMaster.Request
+	16, // 29: velez_api.HaproxyAPI.CreateHaproxyInstance:output_type -> velez_api.CreateHaproxyInstance.Response
+	19, // 30: velez_api.HaproxyAPI.BootstrapVcnSidecar:output_type -> velez_api.BootstrapVcnSidecar.Response
+	21, // 31: velez_api.HaproxyAPI.ValidatePgBackend:output_type -> velez_api.ValidatePgBackend.Response
+	23, // 32: velez_api.HaproxyAPI.ValidateCouchdbBackend:output_type -> velez_api.ValidateCouchdbBackend.Response
+	25, // 33: velez_api.HaproxyAPI.ValidateHaproxyTarget:output_type -> velez_api.ValidateHaproxyTarget.Response
+	27, // 34: velez_api.HaproxyAPI.ListHaproxyInstances:output_type -> velez_api.ListHaproxyInstances.Response
+	29, // 35: velez_api.HaproxyAPI.DropHaproxyInstance:output_type -> velez_api.DropHaproxyInstance.Response
+	31, // 36: velez_api.HaproxyAPI.SelectHaproxyMaster:output_type -> velez_api.SelectHaproxyMaster.Response
+	29, // [29:37] is the sub-list for method output_type
+	21, // [21:29] is the sub-list for method input_type
+	21, // [21:21] is the sub-list for extension type_name
+	21, // [21:21] is the sub-list for extension extendee
+	0,  // [0:21] is the sub-list for field type_name
 }
 
 func init() { file_haproxy_api_proto_init() }
@@ -1709,17 +2154,22 @@ func file_haproxy_api_proto_init() {
 		(*PgBackend_VelezService)(nil),
 		(*PgBackend_Endpoint)(nil),
 	}
-	file_haproxy_api_proto_msgTypes[10].OneofWrappers = []any{}
-	file_haproxy_api_proto_msgTypes[14].OneofWrappers = []any{}
-	file_haproxy_api_proto_msgTypes[15].OneofWrappers = []any{}
+	file_haproxy_api_proto_msgTypes[4].OneofWrappers = []any{
+		(*CouchdbBackend_VelezService)(nil),
+		(*CouchdbBackend_Endpoint)(nil),
+	}
+	file_haproxy_api_proto_msgTypes[12].OneofWrappers = []any{}
+	file_haproxy_api_proto_msgTypes[16].OneofWrappers = []any{}
 	file_haproxy_api_proto_msgTypes[17].OneofWrappers = []any{}
+	file_haproxy_api_proto_msgTypes[19].OneofWrappers = []any{}
+	file_haproxy_api_proto_msgTypes[21].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_haproxy_api_proto_rawDesc), len(file_haproxy_api_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   25,
+			NumEnums:      3,
+			NumMessages:   29,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

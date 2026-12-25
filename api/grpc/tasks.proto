@@ -670,6 +670,7 @@ message SelectHaproxyMasterTaskPayload {
   string environment = 2;
   string container_id = 3;
   uint32 port = 4;
+  HaproxyEngine engine = 5;
 }
 
 message DropHaproxyInstanceTaskPayload {

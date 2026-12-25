@@ -124,6 +124,7 @@ const (
 	HaproxyNetworkOwnerLabel    = "velez.haproxy-vcn-owner"
 	HaproxyNetworkIdsLabel      = "velez.haproxy-network-ids"
 	HaproxyPortReservationLabel = "velez.haproxy-port-reservation"
+	HaproxyEngineLabel          = "velez.haproxy-engine"
 
 	// WebServerInstanceLabel marks the nginx container and retained config volume.
 	WebServerInstanceLabel   = "velez.webserver"

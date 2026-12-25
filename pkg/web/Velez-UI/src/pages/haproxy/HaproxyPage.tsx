@@ -14,7 +14,7 @@ import {isInstanceProvisioning} from "@/processes/mappings/provisioning.ts"
 import {HAPROXY_INSTANCES_QUERY_KEY, useListHaproxyInstancesQuery} from "@/processes/queries/haproxy.ts"
 import ProvisioningRow from "@/widgets/ProvisioningRow/ProvisioningRow.tsx"
 
-const COLUMNS = ["Status", "Name", "Environment", "Port", "Master", "Actions"]
+const COLUMNS = ["Status", "Name", "Environment", "Port", "Type / Master", "Actions"]
 
 export default function HaproxyPage() {
     const [selectedName, setSelectedName] = useState("")

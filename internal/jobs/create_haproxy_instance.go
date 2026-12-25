@@ -326,6 +326,10 @@ func (j *deployHaproxyJob) Do(ctx context.Context) error {
 	}
 
 	port := uint32(domain.HaproxyDefaultPort)
+	if j.request.GetEngine() == velez_api.HaproxyEngine_HAPROXY_ENGINE_COUCHDB {
+		port = domain.HaproxyDefaultCouchdbPort
+	}
+
 	if j.request.Port != nil {
 		port = j.request.GetPort()
 	}
@@ -341,7 +345,7 @@ func (j *deployHaproxyJob) Do(ctx context.Context) error {
 		return rerrors.Wrap(err)
 	}
 
-	config, networkName, networkIds, err := j.prepareConfig(ctx, port)
+	config, networkName, networkIds, metaContent, err := j.prepareConfigForEngine(ctx, port)
 	if err != nil {
 		return rerrors.Wrap(err)
 	}
@@ -366,6 +370,10 @@ func (j *deployHaproxyJob) Do(ctx context.Context) error {
 	smerdRequest.Labels[labels.DisplayNameLabel] = name
 	smerdRequest.Labels[labels.HaproxyInstanceLabel] = name
 
+	if j.request.GetEngine() == velez_api.HaproxyEngine_HAPROXY_ENGINE_COUCHDB {
+		smerdRequest.Labels[labels.HaproxyEngineLabel] = domain.HaproxyCouchdbEngineLabel
+	}
+
 	if sidecarId != "" {
 		smerdRequest.Labels[labels.HaproxyNetworkOwnerLabel] = sidecarId
 	} else if len(smerdRequest.GetSettings().GetPorts()) == 0 {
@@ -385,6 +393,13 @@ func (j *deployHaproxyJob) Do(ctx context.Context) error {
 	err = j.configResolver.WriteFile(ctx, smerdRequest, domain.HaproxyConfigPath, config)
 	if err != nil {
 		return rerrors.Wrap(err, "error writing HAProxy config")
+	}
+
+	if len(metaContent) > 0 {
+		err = j.configResolver.WriteFile(ctx, smerdRequest, domain.HaproxyBackendsMetaPath, metaContent)
+		if err != nil {
+			return rerrors.Wrap(err, "error writing CouchDB backends metadata")
+		}
 	}
 
 	portReservationId := ""
@@ -541,6 +556,26 @@ func renderHaproxyBackends(port uint32, user string, servers []haproxyBackend) (
 	}
 
 	return config.Bytes(), nil
+}
+
+func (j *deployHaproxyJob) prepareConfigForEngine(
+	ctx context.Context, port uint32,
+) ([]byte, string, []string, []byte, error) {
+	if j.request.GetEngine() == velez_api.HaproxyEngine_HAPROXY_ENGINE_COUCHDB {
+		config, metaContent, networkIds, err := j.prepareCouchdbConfig(ctx, port)
+		if err != nil {
+			return nil, "", nil, nil, rerrors.Wrap(err)
+		}
+
+		return config, "", networkIds, metaContent, nil
+	}
+
+	config, networkName, networkIds, err := j.prepareConfig(ctx, port)
+	if err != nil {
+		return nil, "", nil, nil, rerrors.Wrap(err)
+	}
+
+	return config, networkName, networkIds, nil, nil
 }
 
 func (j *deployHaproxyJob) prepareConfig(ctx context.Context, port uint32) ([]byte, string, []string, error) {

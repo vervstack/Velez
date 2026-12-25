@@ -55,6 +55,10 @@ func (s *HaproxyServiceImpl) CreateInstance(ctx context.Context, req *velez_api.
 		return rerrors.Wrap(user_errors.ErrHaproxyInvalidPort)
 	}
 
+	if req.GetEngine() == velez_api.HaproxyEngine_HAPROXY_ENGINE_COUCHDB && len(req.GetCouchdbBackends()) == 0 {
+		return rerrors.Wrap(user_errors.New("Add at least one CouchDB backend"))
+	}
+
 	_, err = s.dataStorage.Services().GetByName(ctx, domain.HaproxyServiceName(req.GetName()))
 	if err == nil {
 		return rerrors.Wrap(user_errors.ErrHaproxyInstanceExists)
@@ -87,13 +91,22 @@ func (s *HaproxyServiceImpl) ValidateTarget(
 }
 
 func (s *HaproxyServiceImpl) SelectMaster(ctx context.Context, req *velez_api.SelectHaproxyMaster_Request) error {
-	if req.GetMasterPgInstance() == "" {
-		return rerrors.Wrap(user_errors.ErrHaproxyInvalidMaster)
-	}
-
 	ref, err := s.findInstance(ctx, req.GetName())
 	if err != nil {
 		return rerrors.Wrap(err)
+	}
+
+	engine := velez_api.HaproxyEngine_HAPROXY_ENGINE_POSTGRES
+	if ref.summary.Labels[labels.HaproxyEngineLabel] == domain.HaproxyCouchdbEngineLabel {
+		engine = velez_api.HaproxyEngine_HAPROXY_ENGINE_COUCHDB
+	}
+
+	if engine == velez_api.HaproxyEngine_HAPROXY_ENGINE_COUCHDB {
+		if req.GetCouchdbBackendName() == "" {
+			return rerrors.Wrap(user_errors.ErrHaproxyCouchdbBackendNotFound)
+		}
+	} else if req.GetMasterPgInstance() == "" {
+		return rerrors.Wrap(user_errors.ErrHaproxyInvalidMaster)
 	}
 
 	if ref.summary.State != "running" {
@@ -115,6 +128,7 @@ func (s *HaproxyServiceImpl) SelectMaster(ctx context.Context, req *velez_api.Se
 		Environment: ref.environment,
 		ContainerId: ref.summary.ID,
 		Port:        port,
+		Engine:      engine,
 	}
 
 	task, err := s.jobsEngine.EnqueueReplacing(ctx, req.GetName(), jobs.SelectHaproxyMasterAction, payload)
@@ -130,8 +144,20 @@ func (s *HaproxyServiceImpl) SelectMaster(ctx context.Context, req *velez_api.Se
 	}
 
 	if active.GetRequest().GetMasterPgInstance() != req.GetMasterPgInstance() ||
+		active.GetRequest().GetCouchdbBackendName() != req.GetCouchdbBackendName() ||
 		active.GetContainerId() != payload.GetContainerId() {
 		return rerrors.Wrap(user_errors.ErrHaproxySelectionBusy)
+	}
+
+	return nil
+}
+
+func (s *HaproxyServiceImpl) ValidateCouchdbBackend(
+	ctx context.Context, req *velez_api.ValidateCouchdbBackend_Request,
+) error {
+	err := jobs.ValidateCouchdbBackend(ctx, s.runtimes, s.docker, req)
+	if err != nil {
+		return rerrors.Wrap(err)
 	}
 
 	return nil

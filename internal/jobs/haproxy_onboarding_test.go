@@ -1,10 +1,10 @@
 package jobs
 
 import (
-	"encoding/json"
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/encoding/protojson"
 	protobuf "google.golang.org/protobuf/proto"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
@@ -29,12 +29,12 @@ func Test_HaproxyBackendTaskJsonRoundTrip(t *testing.T) {
 		},
 	}
 
-	data, err := json.Marshal(original)
+	data, err := protojson.Marshal(original)
 	require.NoError(t, err)
 
 	restored := &velez_api.CreateHaproxyInstanceTaskPayload{}
 
-	err = json.Unmarshal(data, restored)
+	err = protojson.Unmarshal(data, restored)
 	require.NoError(t, err)
 	require.True(t, protobuf.Equal(original, restored))
 }

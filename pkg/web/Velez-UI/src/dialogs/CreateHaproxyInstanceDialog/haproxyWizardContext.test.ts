@@ -1,6 +1,8 @@
 import {describe, expect, it} from "vitest"
 
+import {CouchdbBackendRole, HaproxyEngine} from "@/processes/api/haproxy.ts"
 import {
+    canProceedFromBackends,
     canProceedFromInstance,
     createRequest,
     type HaproxyWizardContext,
@@ -47,5 +49,20 @@ describe("HAProxy wizard requests", () => {
         for (const port of ["0", "-1", "1.5", "65536"]) {
             expect(canProceedFromInstance(context({isPortExposed: true, port}))).toBe(false)
         }
+    })
+
+    it("builds a CouchDB request with CouchDB backends and gates on non-empty backends", () => {
+        const couchdbBackends = [{name: "sc", endpoint: {host: "10.0.0.1", port: 5984}, role: CouchdbBackendRole.PRIMARY}]
+        const ctx = context({engine: HaproxyEngine.HAPROXY_ENGINE_COUCHDB, couchdbBackends})
+
+        expect(canProceedFromBackends(context({engine: HaproxyEngine.HAPROXY_ENGINE_COUCHDB}))).toBe(false)
+        expect(canProceedFromBackends(ctx)).toBe(true)
+        expect(canProceedFromBackends(context())).toBe(true)
+
+        const req = createRequest(ctx)
+        expect(req.engine).toBe(HaproxyEngine.HAPROXY_ENGINE_COUCHDB)
+        expect(req.couchdbBackends).toEqual(couchdbBackends)
+        expect(req.backends).toBeUndefined()
+        expect(req.masterPgInstance).toBeUndefined()
     })
 })

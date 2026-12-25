@@ -58,12 +58,15 @@ func (impl *Impl) ListHaproxyInstances(
 	out := make([]*pb.HaproxyInstance, 0, len(instances))
 	for _, instance := range instances {
 		item := &pb.HaproxyInstance{
-			Name:             instance.Name,
-			MasterPgInstance: instance.MasterPgInstance,
-			Port:             instance.Port,
-			Status:           instance.Status,
-			Environment:      instance.Environment,
-			CreatedAt:        timestamppb.New(instance.CreatedAt),
+			Name:                 instance.Name,
+			MasterPgInstance:     instance.MasterPgInstance,
+			Port:                 instance.Port,
+			Status:               instance.Status,
+			Environment:          instance.Environment,
+			CreatedAt:            timestamppb.New(instance.CreatedAt),
+			Engine:               instance.Engine,
+			CouchdbBackendNames:  instance.CouchdbBackendNames,
+			ActiveCouchdbBackend: instance.ActiveCouchdbBackend,
 		}
 
 		out = append(out, item)
@@ -123,6 +126,19 @@ func (impl *Impl) ValidatePgBackend(
 	err := impl.haproxyService.ValidatePgBackend(ctx, req)
 
 	resp := &pb.ValidatePgBackend_Response{Ok: err == nil}
+	if err != nil {
+		resp.ErrorMessage = err.Error()
+	}
+
+	return resp, nil
+}
+
+func (impl *Impl) ValidateCouchdbBackend(
+	ctx context.Context, req *pb.ValidateCouchdbBackend_Request,
+) (*pb.ValidateCouchdbBackend_Response, error) {
+	err := impl.haproxyService.ValidateCouchdbBackend(ctx, req)
+
+	resp := &pb.ValidateCouchdbBackend_Response{Ok: err == nil}
 	if err != nil {
 		resp.ErrorMessage = err.Error()
 	}

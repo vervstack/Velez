@@ -1,13 +1,13 @@
 package jobs
 
 import (
-	"encoding/json"
 	"strconv"
 	"testing"
 
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/go-connections/nat"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/encoding/protojson"
 	goproto "google.golang.org/protobuf/proto"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
@@ -99,12 +99,12 @@ func TestHaproxyTaskPreservesTargetAndUnpublishedPort(t *testing.T) {
 	}
 	payload := &velez_api.CreateHaproxyInstanceTaskPayload{Request: request}
 
-	data, err := json.Marshal(payload)
+	data, err := protojson.Marshal(payload)
 	require.NoError(t, err)
 
 	var restored velez_api.CreateHaproxyInstanceTaskPayload
 
-	err = json.Unmarshal(data, &restored)
+	err = protojson.Unmarshal(data, &restored)
 	require.NoError(t, err)
 
 	address, err := haproxyEndpointAddress(restored.GetRequest().GetConnectionTarget())

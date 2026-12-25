@@ -4,12 +4,13 @@ import type {
     CreateHaproxyInstanceRequest,
     DropHaproxyInstanceRequest,
     SelectHaproxyMasterRequest,
+    ValidateCouchdbBackendRequest,
     ValidatePgBackendRequest,
 } from "@/app/api/velez/haproxy_api.pb"
 import {type Port, PortProtocol} from "@/app/api/velez/velez_common.pb"
 import {ApiService} from "@/processes/ApiService.ts"
 
-export {PgBackendRole} from "@/app/api/velez/haproxy_api.pb"
+export {CouchdbBackendRole, HaproxyEngine, PgBackendRole} from "@/app/api/velez/haproxy_api.pb"
 
 export function createVcnSidecarPorts(isExposed: boolean, publishedPort?: number): Port[] {
     if (!isExposed) return []
@@ -37,6 +38,10 @@ class HaproxyService extends ApiService {
 
     validatePgBackend(req: ValidatePgBackendRequest) {
         return this.mutate((initReq) => HaproxyAPI.ValidatePgBackend(req, initReq), 95_000)
+    }
+
+    validateCouchdbBackend(req: ValidateCouchdbBackendRequest) {
+        return this.mutate((initReq) => HaproxyAPI.ValidateCouchdbBackend(req, initReq), 95_000)
     }
 
     dropHaproxyInstance(name: string) {

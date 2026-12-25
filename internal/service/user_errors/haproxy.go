@@ -16,4 +16,6 @@ var (
 	ErrHaproxySelectionBusy   = rerrors.New("another HAProxy master selection is in progress", codes.Aborted)
 	ErrHaproxyNotStable       = rerrors.NewUserError(
 		"the HAProxy container did not stay running", codes.FailedPrecondition)
+	ErrHaproxyCouchdbBackendNotFound = rerrors.NewUserError(
+		"backend is not configured on this HAProxy instance", codes.InvalidArgument)
 )

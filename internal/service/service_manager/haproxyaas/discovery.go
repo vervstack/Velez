@@ -2,6 +2,7 @@ package haproxyaas
 
 import (
 	"context"
+	"encoding/json"
 	"slices"
 	"strconv"
 	"strings"
@@ -164,13 +165,25 @@ func (s *HaproxyServiceImpl) ListInstances(
 	return instances, total, nil
 }
 
+type couchdbMetaSummary struct {
+	Active   string `json:"active"`
+	Backends []struct {
+		Name string `json:"name"`
+	} `json:"backends"`
+}
+
 func (s *HaproxyServiceImpl) describe(ctx context.Context, ref instanceRef) domain.HaproxyInstance {
+	isCouchdb := ref.summary.Labels[labels.HaproxyEngineLabel] == domain.HaproxyCouchdbEngineLabel
 	instance := domain.HaproxyInstance{
 		Name:        ref.name,
 		Port:        publishedPort(ref.summary),
 		Environment: ref.environment,
 		Status:      ref.summary.State,
 		CreatedAt:   time.Unix(ref.summary.Created, 0),
+	}
+
+	if isCouchdb {
+		instance.Engine = velez_api.HaproxyEngine_HAPROXY_ENGINE_COUCHDB
 	}
 
 	serviceName := domain.HaproxyServiceName(ref.name)
@@ -184,13 +197,44 @@ func (s *HaproxyServiceImpl) describe(ctx context.Context, ref instanceRef) doma
 
 	master, port := parseConfig(content)
 
-	instance.MasterPgInstance = master
+	if !isCouchdb {
+		instance.MasterPgInstance = master
+	}
 
 	if instance.Port == 0 {
 		instance.Port = port
 	}
 
+	if isCouchdb {
+		s.fillCouchdbMeta(ctx, serviceName, ref.environment, &instance)
+	}
+
 	return instance
+}
+
+func (s *HaproxyServiceImpl) fillCouchdbMeta(
+	ctx context.Context, serviceName, environment string, instance *domain.HaproxyInstance,
+) {
+	raw, err := s.configResolver.ReadFile(ctx, serviceName, environment, domain.HaproxyBackendsMetaPath)
+	if err != nil {
+		log.Ctx(ctx).Warn().Str("instance", instance.Name).Err(err).Msg("error reading CouchDB backends metadata")
+
+		return
+	}
+
+	var meta couchdbMetaSummary
+
+	err = json.Unmarshal(raw, &meta)
+	if err != nil {
+		log.Ctx(ctx).Warn().Str("instance", instance.Name).Err(err).Msg("error decoding CouchDB backends metadata")
+
+		return
+	}
+
+	instance.ActiveCouchdbBackend = meta.Active
+	for _, backend := range meta.Backends {
+		instance.CouchdbBackendNames = append(instance.CouchdbBackendNames, backend.Name)
+	}
 }
 
 func publishedPort(summary container.Summary) uint32 {

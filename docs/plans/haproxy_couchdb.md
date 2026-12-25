@@ -1,6 +1,8 @@
 # HAProxy for CouchDB — implementation plan and migration runbook
 
-Status: planned; product decisions locked 2026-12-25 (`docs/product-rules/haproxy.md`).
+Status: implemented (`CouchdbBackend` uses `protojson` `MarshalJSON`/`UnmarshalJSON`
+for jobs-engine `encoding/json` round-trips, like `PgBackend`). Product decisions
+locked 2026-12-25 (`docs/product-rules/haproxy.md`).
 User decisions:
 - All three roles supported for CouchDB backends: Primary (active), Backup, Balanced.
 - Dedicated `CouchdbBackend` message + role enum in proto (`PgBackend` untouched).

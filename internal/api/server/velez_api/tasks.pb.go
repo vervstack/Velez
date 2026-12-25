@@ -3174,6 +3174,7 @@ type SelectHaproxyMasterTaskPayload struct {
 	Environment   string                       `protobuf:"bytes,2,opt,name=environment,proto3" json:"environment,omitempty"`
 	ContainerId   string                       `protobuf:"bytes,3,opt,name=container_id,json=containerId,proto3" json:"container_id,omitempty"`
 	Port          uint32                       `protobuf:"varint,4,opt,name=port,proto3" json:"port,omitempty"`
+	Engine        HaproxyEngine                `protobuf:"varint,5,opt,name=engine,proto3,enum=velez_api.HaproxyEngine" json:"engine,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3234,6 +3235,13 @@ func (x *SelectHaproxyMasterTaskPayload) GetPort() uint32 {
 		return x.Port
 	}
 	return 0
+}
+
+func (x *SelectHaproxyMasterTaskPayload) GetEngine() HaproxyEngine {
+	if x != nil {
+		return x.Engine
+	}
+	return HaproxyEngine_HAPROXY_ENGINE_POSTGRES
 }
 
 type DropHaproxyInstanceTaskPayload struct {
@@ -4211,12 +4219,13 @@ const file_tasks_proto_rawDesc = "" +
 	"\x13port_reservation_id\x18\x03 \x01(\tR\x11portReservationId\x12*\n" +
 	"\x0epublished_port\x18\x04 \x01(\rH\x00R\rpublishedPort\x88\x01\x01\x126\n" +
 	"\x0eresolved_ports\x18\x05 \x03(\v2\x0f.velez_api.PortR\rresolvedPortsB\x11\n" +
-	"\x0f_published_port\"\xbb\x01\n" +
+	"\x0f_published_port\"\xed\x01\n" +
 	"\x1eSelectHaproxyMasterTaskPayload\x12@\n" +
 	"\arequest\x18\x01 \x01(\v2&.velez_api.SelectHaproxyMaster.RequestR\arequest\x12 \n" +
 	"\venvironment\x18\x02 \x01(\tR\venvironment\x12!\n" +
 	"\fcontainer_id\x18\x03 \x01(\tR\vcontainerId\x12\x12\n" +
-	"\x04port\x18\x04 \x01(\rR\x04port\"\x9a\x01\n" +
+	"\x04port\x18\x04 \x01(\rR\x04port\x120\n" +
+	"\x06engine\x18\x05 \x01(\x0e2\x18.velez_api.HaproxyEngineR\x06engine\"\x9a\x01\n" +
 	"\x1eDropHaproxyInstanceTaskPayload\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
 	"\venvironment\x18\x02 \x01(\tR\venvironment\x12.\n" +
@@ -4343,10 +4352,11 @@ var file_tasks_proto_goTypes = []any{
 	(*CreateHaproxyInstance_Request)(nil),           // 77: velez_api.CreateHaproxyInstance.Request
 	(*BootstrapVcnSidecar_Request)(nil),             // 78: velez_api.BootstrapVcnSidecar.Request
 	(*SelectHaproxyMaster_Request)(nil),             // 79: velez_api.SelectHaproxyMaster.Request
-	(*CreateWebServer_Request)(nil),                 // 80: velez_api.CreateWebServer.Request
-	(*Probe)(nil),                                   // 81: velez_api.Probe
-	(*Volume)(nil),                                  // 82: velez_api.Volume
-	(*BindMount)(nil),                               // 83: velez_api.BindMount
+	(HaproxyEngine)(0),                              // 80: velez_api.HaproxyEngine
+	(*CreateWebServer_Request)(nil),                 // 81: velez_api.CreateWebServer.Request
+	(*Probe)(nil),                                   // 82: velez_api.Probe
+	(*Volume)(nil),                                  // 83: velez_api.Volume
+	(*BindMount)(nil),                               // 84: velez_api.BindMount
 }
 var file_tasks_proto_depIdxs = []int32{
 	1,  // 0: velez_api.TaskStatus.status:type_name -> velez_api.TaskStatus.Status
@@ -4388,26 +4398,27 @@ var file_tasks_proto_depIdxs = []int32{
 	78, // 36: velez_api.BootstrapVcnSidecarTaskPayload.request:type_name -> velez_api.BootstrapVcnSidecar.Request
 	65, // 37: velez_api.BootstrapVcnSidecarTaskPayload.resolved_ports:type_name -> velez_api.Port
 	79, // 38: velez_api.SelectHaproxyMasterTaskPayload.request:type_name -> velez_api.SelectHaproxyMaster.Request
-	80, // 39: velez_api.CreateWebServerTaskPayload.request:type_name -> velez_api.CreateWebServer.Request
-	81, // 40: velez_api.OnboardWebServerTaskPayload.liveness_probe:type_name -> velez_api.Probe
-	81, // 41: velez_api.OnboardWebServerTaskPayload.readiness_probe:type_name -> velez_api.Probe
-	1,  // 42: velez_api.TaskStatus.JobStatus.status:type_name -> velez_api.TaskStatus.Status
-	65, // 43: velez_api.UpgradeSmerdTaskPayload.PortsOverride.ports:type_name -> velez_api.Port
-	82, // 44: velez_api.UpgradeSmerdTaskPayload.VolumesOverride.volumes:type_name -> velez_api.Volume
-	83, // 45: velez_api.UpgradeSmerdTaskPayload.VolumesOverride.bind_mounts:type_name -> velez_api.BindMount
-	44, // 46: velez_api.TasksApi.WatchTask:input_type -> velez_api.WatchTask.Request
-	57, // 47: velez_api.TasksApi.CreateSmerdStream:input_type -> velez_api.CreateSmerd.Request
-	45, // 48: velez_api.TasksApi.WatchServiceUpgrade:input_type -> velez_api.WatchServiceUpgrade.Request
-	42, // 49: velez_api.TasksApi.DismissTask:input_type -> velez_api.DismissTask.Request
-	5,  // 50: velez_api.TasksApi.WatchTask:output_type -> velez_api.TaskStatus
-	5,  // 51: velez_api.TasksApi.CreateSmerdStream:output_type -> velez_api.TaskStatus
-	5,  // 52: velez_api.TasksApi.WatchServiceUpgrade:output_type -> velez_api.TaskStatus
-	43, // 53: velez_api.TasksApi.DismissTask:output_type -> velez_api.DismissTask.Response
-	50, // [50:54] is the sub-list for method output_type
-	46, // [46:50] is the sub-list for method input_type
-	46, // [46:46] is the sub-list for extension type_name
-	46, // [46:46] is the sub-list for extension extendee
-	0,  // [0:46] is the sub-list for field type_name
+	80, // 39: velez_api.SelectHaproxyMasterTaskPayload.engine:type_name -> velez_api.HaproxyEngine
+	81, // 40: velez_api.CreateWebServerTaskPayload.request:type_name -> velez_api.CreateWebServer.Request
+	82, // 41: velez_api.OnboardWebServerTaskPayload.liveness_probe:type_name -> velez_api.Probe
+	82, // 42: velez_api.OnboardWebServerTaskPayload.readiness_probe:type_name -> velez_api.Probe
+	1,  // 43: velez_api.TaskStatus.JobStatus.status:type_name -> velez_api.TaskStatus.Status
+	65, // 44: velez_api.UpgradeSmerdTaskPayload.PortsOverride.ports:type_name -> velez_api.Port
+	83, // 45: velez_api.UpgradeSmerdTaskPayload.VolumesOverride.volumes:type_name -> velez_api.Volume
+	84, // 46: velez_api.UpgradeSmerdTaskPayload.VolumesOverride.bind_mounts:type_name -> velez_api.BindMount
+	44, // 47: velez_api.TasksApi.WatchTask:input_type -> velez_api.WatchTask.Request
+	57, // 48: velez_api.TasksApi.CreateSmerdStream:input_type -> velez_api.CreateSmerd.Request
+	45, // 49: velez_api.TasksApi.WatchServiceUpgrade:input_type -> velez_api.WatchServiceUpgrade.Request
+	42, // 50: velez_api.TasksApi.DismissTask:input_type -> velez_api.DismissTask.Request
+	5,  // 51: velez_api.TasksApi.WatchTask:output_type -> velez_api.TaskStatus
+	5,  // 52: velez_api.TasksApi.CreateSmerdStream:output_type -> velez_api.TaskStatus
+	5,  // 53: velez_api.TasksApi.WatchServiceUpgrade:output_type -> velez_api.TaskStatus
+	43, // 54: velez_api.TasksApi.DismissTask:output_type -> velez_api.DismissTask.Response
+	51, // [51:55] is the sub-list for method output_type
+	47, // [47:51] is the sub-list for method input_type
+	47, // [47:47] is the sub-list for extension type_name
+	47, // [47:47] is the sub-list for extension extendee
+	0,  // [0:47] is the sub-list for field type_name
 }
 
 func init() { file_tasks_proto_init() }

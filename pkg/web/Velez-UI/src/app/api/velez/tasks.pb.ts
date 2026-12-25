@@ -369,6 +369,7 @@ export type SelectHaproxyMasterTaskPayload = {
   environment?: string;
   containerId?: string;
   port?: number;
+  engine?: VelezApiHaproxyApi.HaproxyEngine;
 };
 
 export type DropHaproxyInstanceTaskPayload = {

@@ -19,7 +19,18 @@ type OneOf<T> =
         : never
       : never);
 
+export enum HaproxyEngine {
+  HAPROXY_ENGINE_POSTGRES = "HAPROXY_ENGINE_POSTGRES",
+  HAPROXY_ENGINE_COUCHDB = "HAPROXY_ENGINE_COUCHDB",
+}
+
 export enum PgBackendRole {
+  PRIMARY = "PRIMARY",
+  BACKUP = "BACKUP",
+  BALANCED = "BALANCED",
+}
+
+export enum CouchdbBackendRole {
   PRIMARY = "PRIMARY",
   BACKUP = "BACKUP",
   BALANCED = "BALANCED",
@@ -32,6 +43,9 @@ export type HaproxyInstance = {
   status?: string;
   createdAt?: GoogleProtobufTimestamp.Timestamp;
   environment?: string;
+  engine?: HaproxyEngine;
+  couchdbBackendNames?: string[];
+  activeCouchdbBackend?: string;
 };
 
 export type CreateHaproxyInstanceRequest = {
@@ -44,6 +58,8 @@ export type CreateHaproxyInstanceRequest = {
   publishPort?: boolean;
   backends?: PgBackend[];
   sidecarContainerId?: string;
+  engine?: HaproxyEngine;
+  couchdbBackends?: CouchdbBackend[];
 };
 
 export type CreateHaproxyInstanceResponse = {
@@ -78,6 +94,18 @@ export type PgBackend = BasePgBackend &
     endpoint: HaproxyConnectionTargetEndpoint;
   }>;
 
+type BaseCouchdbBackend = {
+  name?: string;
+  role?: CouchdbBackendRole;
+  connectionTarget?: HaproxyConnectionTarget;environment?: string;
+};
+
+export type CouchdbBackend = BaseCouchdbBackend &
+  OneOf<{
+    velezService: string;
+    endpoint: HaproxyConnectionTargetEndpoint;
+  }>;
+
 export type BootstrapVcnSidecarRequest = {
   name?: string;
   authKey?: string;
@@ -107,6 +135,18 @@ export type ValidatePgBackendResponse = {
 };
 
 export type ValidatePgBackend = Record<string, never>;
+
+export type ValidateCouchdbBackendRequest = {
+  backend?: CouchdbBackend;
+  sidecarContainerId?: string;
+};
+
+export type ValidateCouchdbBackendResponse = {
+  ok?: boolean;
+  errorMessage?: string;
+};
+
+export type ValidateCouchdbBackend = Record<string, never>;
 
 export type ValidateHaproxyTargetRequest = {
   masterPgInstance?: string;
@@ -148,6 +188,7 @@ export type DropHaproxyInstance = Record<string, never>;
 export type SelectHaproxyMasterRequest = {
   name?: string;
   masterPgInstance?: string;
+  couchdbBackendName?: string;
 };
 
 export type SelectHaproxyMasterResponse = {
@@ -166,6 +207,9 @@ export class HaproxyAPI {
   }
   static ValidatePgBackend(this:void, req: ValidatePgBackendRequest, initReq?: fm.InitReq): Promise<ValidatePgBackendResponse> {
     return fm.fetchRequest<ValidatePgBackendResponse>(`/api/haproxy/validate-backend`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static ValidateCouchdbBackend(this:void, req: ValidateCouchdbBackendRequest, initReq?: fm.InitReq): Promise<ValidateCouchdbBackendResponse> {
+    return fm.fetchRequest<ValidateCouchdbBackendResponse>(`/api/haproxy/validate-couchdb-backend`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
   }
   static ValidateHaproxyTarget(this:void, req: ValidateHaproxyTargetRequest, initReq?: fm.InitReq): Promise<ValidateHaproxyTargetResponse> {
     return fm.fetchRequest<ValidateHaproxyTargetResponse>(`/api/haproxy/validate-target`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});

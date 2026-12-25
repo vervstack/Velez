@@ -19,13 +19,14 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	HaproxyAPI_CreateHaproxyInstance_FullMethodName = "/velez_api.HaproxyAPI/CreateHaproxyInstance"
-	HaproxyAPI_BootstrapVcnSidecar_FullMethodName   = "/velez_api.HaproxyAPI/BootstrapVcnSidecar"
-	HaproxyAPI_ValidatePgBackend_FullMethodName     = "/velez_api.HaproxyAPI/ValidatePgBackend"
-	HaproxyAPI_ValidateHaproxyTarget_FullMethodName = "/velez_api.HaproxyAPI/ValidateHaproxyTarget"
-	HaproxyAPI_ListHaproxyInstances_FullMethodName  = "/velez_api.HaproxyAPI/ListHaproxyInstances"
-	HaproxyAPI_DropHaproxyInstance_FullMethodName   = "/velez_api.HaproxyAPI/DropHaproxyInstance"
-	HaproxyAPI_SelectHaproxyMaster_FullMethodName   = "/velez_api.HaproxyAPI/SelectHaproxyMaster"
+	HaproxyAPI_CreateHaproxyInstance_FullMethodName  = "/velez_api.HaproxyAPI/CreateHaproxyInstance"
+	HaproxyAPI_BootstrapVcnSidecar_FullMethodName    = "/velez_api.HaproxyAPI/BootstrapVcnSidecar"
+	HaproxyAPI_ValidatePgBackend_FullMethodName      = "/velez_api.HaproxyAPI/ValidatePgBackend"
+	HaproxyAPI_ValidateCouchdbBackend_FullMethodName = "/velez_api.HaproxyAPI/ValidateCouchdbBackend"
+	HaproxyAPI_ValidateHaproxyTarget_FullMethodName  = "/velez_api.HaproxyAPI/ValidateHaproxyTarget"
+	HaproxyAPI_ListHaproxyInstances_FullMethodName   = "/velez_api.HaproxyAPI/ListHaproxyInstances"
+	HaproxyAPI_DropHaproxyInstance_FullMethodName    = "/velez_api.HaproxyAPI/DropHaproxyInstance"
+	HaproxyAPI_SelectHaproxyMaster_FullMethodName    = "/velez_api.HaproxyAPI/SelectHaproxyMaster"
 )
 
 // HaproxyAPIClient is the client API for HaproxyAPI service.
@@ -37,6 +38,7 @@ type HaproxyAPIClient interface {
 	CreateHaproxyInstance(ctx context.Context, in *CreateHaproxyInstance_Request, opts ...grpc.CallOption) (*CreateHaproxyInstance_Response, error)
 	BootstrapVcnSidecar(ctx context.Context, in *BootstrapVcnSidecar_Request, opts ...grpc.CallOption) (*BootstrapVcnSidecar_Response, error)
 	ValidatePgBackend(ctx context.Context, in *ValidatePgBackend_Request, opts ...grpc.CallOption) (*ValidatePgBackend_Response, error)
+	ValidateCouchdbBackend(ctx context.Context, in *ValidateCouchdbBackend_Request, opts ...grpc.CallOption) (*ValidateCouchdbBackend_Response, error)
 	ValidateHaproxyTarget(ctx context.Context, in *ValidateHaproxyTarget_Request, opts ...grpc.CallOption) (*ValidateHaproxyTarget_Response, error)
 	ListHaproxyInstances(ctx context.Context, in *ListHaproxyInstances_Request, opts ...grpc.CallOption) (*ListHaproxyInstances_Response, error)
 	DropHaproxyInstance(ctx context.Context, in *DropHaproxyInstance_Request, opts ...grpc.CallOption) (*DropHaproxyInstance_Response, error)
@@ -75,6 +77,16 @@ func (c *haproxyAPIClient) ValidatePgBackend(ctx context.Context, in *ValidatePg
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(ValidatePgBackend_Response)
 	err := c.cc.Invoke(ctx, HaproxyAPI_ValidatePgBackend_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *haproxyAPIClient) ValidateCouchdbBackend(ctx context.Context, in *ValidateCouchdbBackend_Request, opts ...grpc.CallOption) (*ValidateCouchdbBackend_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ValidateCouchdbBackend_Response)
+	err := c.cc.Invoke(ctx, HaproxyAPI_ValidateCouchdbBackend_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -130,6 +142,7 @@ type HaproxyAPIServer interface {
 	CreateHaproxyInstance(context.Context, *CreateHaproxyInstance_Request) (*CreateHaproxyInstance_Response, error)
 	BootstrapVcnSidecar(context.Context, *BootstrapVcnSidecar_Request) (*BootstrapVcnSidecar_Response, error)
 	ValidatePgBackend(context.Context, *ValidatePgBackend_Request) (*ValidatePgBackend_Response, error)
+	ValidateCouchdbBackend(context.Context, *ValidateCouchdbBackend_Request) (*ValidateCouchdbBackend_Response, error)
 	ValidateHaproxyTarget(context.Context, *ValidateHaproxyTarget_Request) (*ValidateHaproxyTarget_Response, error)
 	ListHaproxyInstances(context.Context, *ListHaproxyInstances_Request) (*ListHaproxyInstances_Response, error)
 	DropHaproxyInstance(context.Context, *DropHaproxyInstance_Request) (*DropHaproxyInstance_Response, error)
@@ -152,6 +165,9 @@ func (UnimplementedHaproxyAPIServer) BootstrapVcnSidecar(context.Context, *Boots
 }
 func (UnimplementedHaproxyAPIServer) ValidatePgBackend(context.Context, *ValidatePgBackend_Request) (*ValidatePgBackend_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ValidatePgBackend not implemented")
+}
+func (UnimplementedHaproxyAPIServer) ValidateCouchdbBackend(context.Context, *ValidateCouchdbBackend_Request) (*ValidateCouchdbBackend_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ValidateCouchdbBackend not implemented")
 }
 func (UnimplementedHaproxyAPIServer) ValidateHaproxyTarget(context.Context, *ValidateHaproxyTarget_Request) (*ValidateHaproxyTarget_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method ValidateHaproxyTarget not implemented")
@@ -236,6 +252,24 @@ func _HaproxyAPI_ValidatePgBackend_Handler(srv interface{}, ctx context.Context,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(HaproxyAPIServer).ValidatePgBackend(ctx, req.(*ValidatePgBackend_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _HaproxyAPI_ValidateCouchdbBackend_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ValidateCouchdbBackend_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(HaproxyAPIServer).ValidateCouchdbBackend(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: HaproxyAPI_ValidateCouchdbBackend_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(HaproxyAPIServer).ValidateCouchdbBackend(ctx, req.(*ValidateCouchdbBackend_Request))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -330,6 +364,10 @@ var HaproxyAPI_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "ValidatePgBackend",
 			Handler:    _HaproxyAPI_ValidatePgBackend_Handler,
+		},
+		{
+			MethodName: "ValidateCouchdbBackend",
+			Handler:    _HaproxyAPI_ValidateCouchdbBackend_Handler,
 		},
 		{
 			MethodName: "ValidateHaproxyTarget",

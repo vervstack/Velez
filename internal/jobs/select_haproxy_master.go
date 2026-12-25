@@ -61,6 +61,35 @@ func (h *selectHaproxyMasterHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 		panic("select_haproxy_master: BuildJobs called with mismatched TaskContext type")
 	}
 
+	if payload.GetEngine() == velez_api.HaproxyEngine_HAPROXY_ENGINE_COUCHDB {
+		return []NamedJob{
+			{
+				Name: stepStageHaproxyConfig,
+				Job: &stageCouchdbHaproxyConfigJob{
+					payload:        payload,
+					runtimes:       h.runtimes,
+					configResolver: h.configResolver,
+				},
+			},
+			{
+				Name: stepCheckHaproxyConfig,
+				Job:  &checkHaproxyConfigJob{payload: payload, runtimes: h.runtimes},
+			},
+			{
+				Name: stepReloadHaproxy,
+				Job:  &reloadHaproxyJob{payload: payload, runtimes: h.runtimes, withCouchdbMeta: true},
+			},
+			{
+				Name: stepAwaitHaproxyStable,
+				Job: &awaitHaproxyStableJob{
+					runtimes:    h.runtimes,
+					environment: payload.GetEnvironment(),
+					containerId: payload.GetContainerId(),
+				},
+			},
+		}
+	}
+
 	return []NamedJob{
 		{
 			Name: stepValidateHaproxyMaster,
@@ -170,8 +199,9 @@ func (j *checkHaproxyConfigJob) Do(ctx context.Context) error {
 }
 
 type reloadHaproxyJob struct {
-	payload  *velez_api.SelectHaproxyMasterTaskPayload
-	runtimes container_runtime.RuntimeResolver
+	payload         *velez_api.SelectHaproxyMasterTaskPayload
+	runtimes        container_runtime.RuntimeResolver
+	withCouchdbMeta bool
 }
 
 func (j *reloadHaproxyJob) Do(ctx context.Context) error {
@@ -185,8 +215,16 @@ func (j *reloadHaproxyJob) Do(ctx context.Context) error {
 	// Keep the validated candidate so a retry after installing the config can
 	// repeat the atomic rename and signal the same container.
 	install := []string{
-		"sh", "-ec", `cp "$1" "$2"; mv -f "$2" "$3"`, "haproxy-config",
+		"sh", pgBackupShellOptions, `cp "$1" "$2"; mv -f "$2" "$3"`, "haproxy-config",
 		haproxyPendingConfigPath, haproxyInstallConfigPath, domain.HaproxyConfigPath,
+	}
+
+	if j.withCouchdbMeta {
+		install = []string{
+			"sh", pgBackupShellOptions, `cp "$1" "$2"; mv -f "$2" "$3"; cp "$4" "$5"; mv -f "$5" "$6"`, "haproxy-config",
+			haproxyPendingConfigPath, haproxyInstallConfigPath, domain.HaproxyConfigPath,
+			couchdbBackendsMetaPendingPath, couchdbBackendsMetaInstallPath, domain.HaproxyBackendsMetaPath,
+		}
 	}
 
 	err = execHaproxyConfigCommand(ctx, runtime, containerId, "0", install)

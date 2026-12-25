@@ -366,11 +366,13 @@ type CouchdbService interface {
 	) (*velez_api.DeleteCouchdbDatabase_Response, error)
 }
 
+//nolint:interfacebloat // instance lifecycle + backend validation seams of HAProxy service
 type HaproxyService interface {
 	BootstrapVcnSidecar(
 		ctx context.Context, req *velez_api.BootstrapVcnSidecar_Request,
 	) (*velez_api.BootstrapVcnSidecar_Response, error)
 	ValidatePgBackend(ctx context.Context, req *velez_api.ValidatePgBackend_Request) error
+	ValidateCouchdbBackend(ctx context.Context, req *velez_api.ValidateCouchdbBackend_Request) error
 	CreateInstance(ctx context.Context, req *velez_api.CreateHaproxyInstance_Request) error
 	ValidateTarget(ctx context.Context, req *velez_api.ValidateHaproxyTarget_Request) (string, error)
 	ListInstances(ctx context.Context, paging domain.Paging) ([]domain.HaproxyInstance, uint64, error)

@@ -8,8 +8,6 @@ import Button from "@/components/base/Button.tsx"
 import SkeletonLoader from "@/components/base/SkeletonLoader.tsx"
 import QueryErrorState from "@/components/complex/QueryErrorState/QueryErrorState.tsx"
 import {openOnboardDialog} from "@/dialogs/CreateServiceDialog/openOnboardDialog.tsx"
-import {openWebServerOnboardDialog} from "@/dialogs/CreateServiceDialog/openWebServerOnboardDialog.tsx"
-import {openOnboardCouchdbInstanceDialog} from "@/dialogs/OnboardCouchdbInstanceDialog/OnboardCouchdbInstanceDialog.tsx"
 import {openOnboardS3InstanceDialog} from "@/dialogs/OnboardS3InstanceDialog/OnboardS3InstanceDialog.tsx"
 import {openOnboardVcnNetworkDialog} from "@/dialogs/OnboardVcnNetworkDialog/OnboardVcnNetworkDialog.tsx"
 import {useOnboardingNetworkLookup} from "@/processes/onboarding/useOnboardingNetworkLookup.ts"
@@ -51,27 +49,13 @@ export default function AvailableOnboardings({serviceType}: Props) {
     }
 
     function handleOnboard(candidate: OnboardingCandidate) {
-        if (candidate.serviceType === "headscale") {
+        if (serviceType === "headscale" && candidate.serviceType === "headscale") {
             openOnboardVcnNetworkDialog(candidate)
             return
         }
 
-        if (candidate.serviceType === "couchdb") {
-            openOnboardCouchdbInstanceDialog(candidate)
-            return
-        }
-
-        if (candidate.serviceType === "s3") {
+        if (serviceType === "s3" && candidate.serviceType === "s3") {
             openOnboardS3InstanceDialog(candidate)
-            return
-        }
-
-        if (candidate.serviceType === "webserver") {
-            containerLookup.reset()
-            openWebServerOnboardDialog({
-                containerName: candidate.containerName ?? "",
-                environment: candidate.environment ?? "",
-            })
             return
         }
 

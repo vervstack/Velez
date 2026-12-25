@@ -74,6 +74,7 @@ export function runnerProviderOf(screen: ServiceScreen): RunnerProvider | undefi
 
 export function registerPatternOf(screen: ServiceScreen): RegisterPattern {
     if (screen === "postgres") return "postgres"
+    if (screen === "couchdb") return "couchdb"
     if (screen === "registry") return "registry"
     if (screen === "githubRunner" || screen === "gitlabRunner") return "runner"
     return "generic"
@@ -85,10 +86,13 @@ export function serviceTypeLabel(screen?: ServiceScreen): string {
     return PRODUCT_CARDS.find((card) => card.screen === screen)?.title ?? DEFAULT_SERVICE_TYPE
 }
 
-export const ADOPTABLE_SCREENS: ProductScreen[] = ["generic", "postgres", "registry", "githubRunner", "gitlabRunner"]
+export const ADOPTABLE_SCREENS: ProductScreen[] = [
+    "generic", "postgres", "couchdb", "registry", "githubRunner", "gitlabRunner",
+]
 
 const SUGGESTED_SCREEN_BY_PATTERN: Partial<Record<ServicePattern, ServiceScreen>> = {
     [ServicePattern.SERVICE_PATTERN_POSTGRES]: "postgres",
+    [ServicePattern.SERVICE_PATTERN_COUCHDB]: "couchdb",
     [ServicePattern.SERVICE_PATTERN_REGISTRY]: "registry",
     [ServicePattern.SERVICE_PATTERN_GITHUB_RUNNER]: "githubRunner",
     [ServicePattern.SERVICE_PATTERN_GITLAB_RUNNER]: "gitlabRunner",

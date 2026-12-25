@@ -285,4 +285,30 @@ describe("buildRegisterContainerRequest runner pattern", () => {
         expect(build({...githubRunner, provider: RunnerProvider.GITLAB, concurrent: "0"})).toBeNull()
         expect(buildRegisterContainerRequest(newForm({pattern: "runner"}))).toBeNull()
     })
+
+    it("builds a couchdb request with prefixed service name, credentials and bind-mount links", () => {
+        const req = buildRegisterContainerRequest(newForm({
+            pattern: "couchdb",
+            serviceName: "obsidian-couchdb",
+            couchdbLogin: {username: " admin ", password: "secret"},
+        }))
+
+        expect(req?.serviceName).toBe("couchdb_obsidian-couchdb")
+        expect(req?.couchdb).toEqual({
+            instanceName: "obsidian-couchdb",
+            adminUsername: "admin",
+            adminPassword: "secret",
+        })
+        expect(req?.generic).toBeUndefined()
+        expect(req?.bindMountLinks).toEqual([{source: "/srv/a", volumeName: "app_data"}])
+    })
+
+    it("rejects a couchdb request whose bare instance name is invalid", () => {
+        expect(buildRegisterContainerRequest(newForm({
+            pattern: "couchdb", serviceName: "couchdb_",
+        }))).toBeNull()
+        expect(buildRegisterContainerRequest(newForm({
+            pattern: "couchdb", serviceName: "Bad Name",
+        }))).toBeNull()
+    })
 })

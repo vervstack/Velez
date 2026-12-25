@@ -2,11 +2,11 @@ import {afterEach, beforeEach, describe, expect, it, vi} from "vitest"
 import {fireEvent, render, screen} from "@testing-library/react"
 
 import type {DockerContainer} from "@/app/api/velez"
-import {openOnboardCouchdbInstanceDialog} from "@/dialogs/OnboardCouchdbInstanceDialog/OnboardCouchdbInstanceDialog.tsx"
+import {openOnboardDialog} from "@/dialogs/CreateServiceDialog/openOnboardDialog.tsx"
 import {useOnboardingNetworkLookup} from "@/processes/onboarding/useOnboardingNetworkLookup.ts"
 import NetworkGroup from "@/pages/services/parts/NetworkGroup/NetworkGroup.tsx"
 
-vi.mock("@/dialogs/OnboardCouchdbInstanceDialog/OnboardCouchdbInstanceDialog.tsx", () => ({openOnboardCouchdbInstanceDialog: vi.fn()}))
+vi.mock("@/dialogs/CreateServiceDialog/openOnboardDialog.tsx", () => ({openOnboardDialog: vi.fn()}))
 vi.mock("@/processes/onboarding/useOnboardingNetworkLookup.ts", () => ({useOnboardingNetworkLookup: vi.fn()}))
 
 beforeEach(() => {
@@ -44,14 +44,16 @@ describe("NetworkGroup", () => {
         expect(screen.queryByRole("button", {name: "Onboard"})).not.toBeInTheDocument()
     })
 
-    it("opens the candidate dialog from the root card", () => {
-        const candidate = {containerId: "root", serviceType: "couchdb"}
+    it("opens the full onboarding wizard from the root card", () => {
+        const candidate = {containerId: "root", serviceType: "couchdb", environment: "production"}
         vi.mocked(useOnboardingNetworkLookup).mockReturnValue({
             candidateFor: id => id === "root" ? candidate : undefined,
             sidecarNamesFor: () => [], networkOwnerNameFor: () => undefined,
         })
         renderGroup({id: "root", name: "couchdb"}, [{id: "s1", name: "app"}])
         fireEvent.click(screen.getByRole("button", {name: "Onboard"}))
-        expect(openOnboardCouchdbInstanceDialog).toHaveBeenCalledWith(candidate)
+        expect(openOnboardDialog).toHaveBeenCalledWith(
+            expect.objectContaining({id: "root"}), [], "production",
+        )
     })
 })

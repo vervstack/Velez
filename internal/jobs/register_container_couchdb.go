@@ -165,6 +165,8 @@ func (j *verifyCouchdbOnboardJob) Do(ctx context.Context) error {
 		return rerrors.Wrap(err)
 	}
 
+	_ = j.secrets.Delete(ctx, domain.CouchdbPendingPasswordSecretRef(bareName))
+
 	return nil
 }
 

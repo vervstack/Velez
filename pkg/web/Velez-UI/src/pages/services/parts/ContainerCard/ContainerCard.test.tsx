@@ -5,12 +5,10 @@ import {ServicePattern} from "@/app/api/velez"
 import type {DockerContainer} from "@/app/api/velez"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
 import {openOnboardDialog} from "@/dialogs/CreateServiceDialog/openOnboardDialog.tsx"
-import {openOnboardCouchdbInstanceDialog} from "@/dialogs/OnboardCouchdbInstanceDialog/OnboardCouchdbInstanceDialog.tsx"
 import {useOnboardingNetworkLookup} from "@/processes/onboarding/useOnboardingNetworkLookup.ts"
 import ContainerCard from "@/pages/services/parts/ContainerCard/ContainerCard.tsx"
 
 vi.mock("@/processes/onboarding/useOnboardingNetworkLookup.ts", () => ({useOnboardingNetworkLookup: vi.fn()}))
-vi.mock("@/dialogs/OnboardCouchdbInstanceDialog/OnboardCouchdbInstanceDialog.tsx", () => ({openOnboardCouchdbInstanceDialog: vi.fn()}))
 vi.mock("@/app/hooks/dialog/Dialog.tsx", () => ({useDialog: vi.fn()}))
 vi.mock("@/dialogs/CreateServiceDialog/openOnboardDialog.tsx", () => ({openOnboardDialog: vi.fn()}))
 vi.mock("@/processes/queries/containers.ts", () => ({
@@ -46,10 +44,10 @@ describe("ContainerCard", () => {
         vi.mocked(useOnboardingNetworkLookup).mockReturnValue({
             candidateFor: () => candidate, sidecarNamesFor: () => [], networkOwnerNameFor: () => undefined,
         })
-        const {onOpen} = renderCard({id: "root"}, true)
+        const container = {id: "root"}
+        const {onOpen} = renderCard(container, true)
         fireEvent.click(screen.getByRole("button", {name: "Onboard"}))
-        expect(openOnboardCouchdbInstanceDialog).toHaveBeenCalledWith(candidate)
-        expect(openOnboardDialog).not.toHaveBeenCalled()
+        expect(openOnboardDialog).toHaveBeenCalledWith(container, [], undefined)
         expect(onOpen).not.toHaveBeenCalled()
     })
 
@@ -114,7 +112,7 @@ describe("ContainerCard", () => {
 
         fireEvent.click(screen.getByRole("button", {name: "Onboard"}))
 
-        expect(openOnboardDialog).toHaveBeenCalledWith(container)
+        expect(openOnboardDialog).toHaveBeenCalledWith(container, [], undefined)
         expect(onOpen).not.toHaveBeenCalled()
     })
 

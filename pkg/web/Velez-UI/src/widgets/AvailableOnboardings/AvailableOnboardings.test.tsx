@@ -3,29 +3,19 @@ import {fireEvent, render, screen, waitFor, within} from "@testing-library/react
 import {afterEach, beforeEach, describe, expect, it, vi} from "vitest"
 
 import type {DockerContainer, OnboardingCandidate} from "@/app/api/velez"
-// eslint-disable-next-line @typescript-eslint/no-restricted-imports -- Task stream status enum only
-import {TaskStatusStatus} from "@/app/api/velez/tasks.pb.ts"
 import Dialog, {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {queryClient} from "@/app/queryClient.ts"
 import {openOnboardDialog} from "@/dialogs/CreateServiceDialog/openOnboardDialog.tsx"
-import {openOnboardCouchdbInstanceDialog} from "@/dialogs/OnboardCouchdbInstanceDialog/OnboardCouchdbInstanceDialog.tsx"
 import AvailableOnboardings from "@/widgets/AvailableOnboardings/AvailableOnboardings.tsx"
 import {useOnboardingNetworkLookup} from "@/processes/onboarding/useOnboardingNetworkLookup.ts"
 import {serviceService} from "@/processes/api/service.ts"
-import {WatchTaskStream} from "@/processes/api/tasks.ts"
 import {FetchContainer} from "@/processes/api/velez.ts"
-import {webServerService} from "@/processes/api/webserver.ts"
 
 vi.mock("@/processes/onboarding/useOnboardingNetworkLookup.ts", () => ({useOnboardingNetworkLookup: vi.fn()}))
 vi.mock("@/dialogs/CreateServiceDialog/openOnboardDialog.tsx", () => ({openOnboardDialog: vi.fn()}))
-vi.mock("@/dialogs/OnboardCouchdbInstanceDialog/OnboardCouchdbInstanceDialog.tsx", () => ({openOnboardCouchdbInstanceDialog: vi.fn()}))
 vi.mock("@/processes/api/service.ts", () => ({serviceService: {listOnboardingCandidates: vi.fn()}}))
-vi.mock("@/processes/api/tasks.ts", () => ({WatchTaskStream: vi.fn()}))
 vi.mock("@/processes/api/velez.ts", () => ({FetchContainer: vi.fn()}))
-vi.mock("@/processes/api/webserver.ts", () => ({
-    webServerService: {onboardWebServer: vi.fn(), getOnboardPreview: vi.fn()},
-}))
 
 const postgres: OnboardingCandidate = {
     containerId: "123456789abc123456789abc",
@@ -80,15 +70,18 @@ describe("AvailableOnboardings", () => {
         expect(screen.getAllByRole("article")).toHaveLength(2)
     })
 
-    it("shows CouchDB candidates on Services and opens their onboarding dialog", async () => {
+    it("shows CouchDB candidates on Services and opens the full wizard", async () => {
         const couchdb = {...postgres, containerId: "couchdb-id", containerName: "couchdb", serviceType: "couchdb"}
+        const container: DockerContainer = {id: "couchdb-id", name: "couchdb"}
+        vi.mocked(FetchContainer).mockResolvedValue(container)
         renderOnboardings([couchdb])
 
         const row = await screen.findByRole("article")
         expect(within(row).getByText("couchdb")).toBeInTheDocument()
         fireEvent.click(within(row).getByRole("button", {name: "Onboard"}))
 
-        expect(openOnboardCouchdbInstanceDialog).toHaveBeenCalledWith(couchdb)
+        await waitFor(() => expect(openOnboardDialog).toHaveBeenCalledWith(container, [], "production"))
+        expect(FetchContainer).toHaveBeenCalledWith("couchdb-id", "production")
     })
 
     it("highlights sidecars alongside a candidate onboarding action", async () => {
@@ -159,45 +152,14 @@ describe("AvailableOnboardings", () => {
         expect(openOnboardDialog).not.toHaveBeenCalled()
     })
 
-    it("prefills WebServer onboarding and refetches when the onboarding task reports a stale candidate", async () => {
-        const staleMessage = "This container is no longer eligible for onboarding"
+    it("opens the full wizard for WebServer candidates on Services too", async () => {
         const webServer = {...postgres, containerName: "proxy", image: "nginx:stable", serviceType: "webserver"}
-        vi.mocked(webServerService.getOnboardPreview).mockResolvedValue({blocks: []})
-        vi.mocked(webServerService.onboardWebServer).mockResolvedValue({entityId: "proxy", action: "onboard_webserver"})
-        vi.mocked(WatchTaskStream).mockImplementation(async function failOnboarding(_request, onStatus) {
-            onStatus({status: TaskStatusStatus.FAILED, error: staleMessage})
-        })
+        const container: DockerContainer = {id: webServer.containerId, name: "proxy"}
+        vi.mocked(FetchContainer).mockResolvedValue(container)
         renderOnboardings([webServer])
 
         fireEvent.click(await screen.findByRole("button", {name: "Onboard"}))
-        vi.mocked(serviceService.listOnboardingCandidates).mockResolvedValue([])
 
-        // Details step is pre-filled from the candidate.
-        expect(await screen.findByText("Environment production", {exact: false, selector: "p"})).toBeInTheDocument()
-        expect(screen.queryByText("Docker container name", {selector: "label"})).not.toBeInTheDocument()
-        fireEvent.click(screen.getByRole("button", {name: "Next"}))
-        fireEvent.click(screen.getByRole("button", {name: "Next"}))
-
-        // Review step shows the diff panes and carries the restart choice.
-        expect(await screen.findByText("Container JSON")).toBeInTheDocument()
-        fireEvent.click(screen.getByRole("switch"))
-        // The candidate row behind the dialog also has an "Onboard" button - use the wizard footer one.
-        const onboardButtons = screen.getAllByRole("button", {name: "Onboard"})
-        fireEvent.click(onboardButtons[onboardButtons.length - 1])
-
-        expect(await screen.findByText(staleMessage)).toBeInTheDocument()
-        expect(FetchContainer).not.toHaveBeenCalled()
-        expect(webServerService.onboardWebServer).toHaveBeenCalledWith({
-            containerName: "proxy",
-            name: "proxy",
-            environment: "production",
-            restartNow: true,
-            livenessProbe: undefined,
-            readinessProbe: undefined,
-        })
-        await waitFor(() => {
-            expect(screen.queryByRole("region", {name: "Available onboardings"})).not.toBeInTheDocument()
-        })
-        expect(serviceService.listOnboardingCandidates).toHaveBeenCalledTimes(2)
+        await waitFor(() => expect(openOnboardDialog).toHaveBeenCalledWith(container, [], "production"))
     })
 })

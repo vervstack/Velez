@@ -16,6 +16,7 @@ import {
 import {registerPatternOf, runnerProviderOf} from "@/dialogs/CreateServiceDialog/processes/serviceScreen.ts"
 import GenericAdoptScreen from "@/dialogs/CreateServiceDialog/screens/GenericAdoptScreen/GenericAdoptScreen.tsx"
 import PostgresAdoptScreen from "@/dialogs/CreateServiceDialog/screens/PostgresAdoptScreen/PostgresAdoptScreen.tsx"
+import CouchdbAdoptScreen from "@/dialogs/CreateServiceDialog/screens/CouchdbAdoptScreen/CouchdbAdoptScreen.tsx"
 import RegistryAdoptScreen from "@/dialogs/CreateServiceDialog/screens/RegistryAdoptScreen/RegistryAdoptScreen.tsx"
 import RunnerAdoptScreen from "@/dialogs/CreateServiceDialog/screens/RunnerAdoptScreen/RunnerAdoptScreen.tsx"
 import {runnersService} from "@/processes/api/runners.ts"
@@ -96,6 +97,9 @@ export default function OnboardReviewScreen(props: StepScreenProps<OnboardContex
     function renderForm() {
         if (screen === "postgres") {
             return <PostgresAdoptScreen container={context.container} onFormChange={handleFormChange}/>
+        }
+        if (screen === "couchdb") {
+            return <CouchdbAdoptScreen container={context.container} onFormChange={handleFormChange}/>
         }
         if (screen === "registry") {
             return <RegistryAdoptScreen container={context.container} onFormChange={handleFormChange}/>

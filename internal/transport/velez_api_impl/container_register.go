@@ -26,10 +26,6 @@ func (impl *Impl) RegisterContainer(
 		return nil, rerrors.Wrap(user_errors.ErrRegisterContainerIdRequired)
 	}
 
-	if req.GetCouchdb() != nil {
-		return impl.registerCouchdb(ctx, req)
-	}
-
 	if req.GetS3() != nil {
 		return impl.registerGarage(ctx, req)
 	}
@@ -96,6 +92,8 @@ func (impl *Impl) RegisterContainer(
 		payload.PgSuperuser = req.GetPg().GetSuperuser()
 	}
 
+	applyCouchdbPattern(payload, req)
+
 	if isRunner {
 		fillRunnerPayload(payload, req.GetRunner())
 	}
@@ -144,6 +142,11 @@ func (impl *Impl) RegisterContainer(
 		payload.RegistryPendingSecretOwner = entityId
 	}
 
+	err = impl.putPendingCouchdbPassword(ctx, req)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
 	err = impl.putPendingOnboardPreview(ctx, payload, entityId, onboardSnapshot)
 	if err != nil {
 		return nil, rerrors.Wrap(err)
@@ -155,6 +158,7 @@ func (impl *Impl) RegisterContainer(
 		impl.dropPendingRunnerSecrets(ctx, entityId)
 		impl.dropPendingRegistrySecret(ctx, entityId)
 		impl.dropPendingOnboardPreview(ctx, entityId)
+		impl.dropPendingCouchdbPassword(ctx, couchdbBareName(req.GetServiceName()))
 
 		return nil, rerrors.Wrap(err, "error enqueuing register_container task")
 	}
@@ -376,6 +380,13 @@ func validateRegisterPatterns(req *velez_api.RegisterContainer_Request) error {
 
 	if req.GetRegistry() != nil {
 		err := validateRegistryPattern(req.GetRegistry())
+		if err != nil {
+			return rerrors.Wrap(err)
+		}
+	}
+
+	if req.GetCouchdb() != nil {
+		err := validateCouchdbPattern(req.GetCouchdb())
 		if err != nil {
 			return rerrors.Wrap(err)
 		}

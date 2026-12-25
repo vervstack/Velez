@@ -127,13 +127,22 @@ func resolveMemberId(members []container.InspectResponse, requested, fallback st
 }
 
 func previewPattern(req *velez_api.PreviewRegisterContainer_Request) velez_api.ServicePattern {
+	register := req.GetRegisterRequest()
+
 	switch {
-	case req.GetPg() != nil:
+	case req.GetPg() != nil || register.GetPg() != nil:
 		return velez_api.ServicePattern_SERVICE_PATTERN_POSTGRES
-	case req.GetRegistry() != nil:
+	case req.GetRegistry() != nil || register.GetRegistry() != nil:
 		return velez_api.ServicePattern_SERVICE_PATTERN_REGISTRY
-	case req.GetRunner() != nil:
-		if req.GetRunner().GetProvider() == velez_api.RunnerProvider_GITLAB {
+	case register.GetCouchdb() != nil:
+		return velez_api.ServicePattern_SERVICE_PATTERN_COUCHDB
+	case req.GetRunner() != nil || register.GetRunner() != nil:
+		runner := req.GetRunner()
+		if runner == nil {
+			runner = register.GetRunner()
+		}
+
+		if runner.GetProvider() == velez_api.RunnerProvider_GITLAB {
 			return velez_api.ServicePattern_SERVICE_PATTERN_GITLAB_RUNNER
 		}
 

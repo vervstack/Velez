@@ -9,7 +9,6 @@ import {
     suggestedPatternHint,
 } from "@/processes/mappings/containers";
 import {useOnboardingNetworkLookup} from "@/processes/onboarding/useOnboardingNetworkLookup.ts";
-import {openCandidateOnboardingDialog} from "@/processes/onboarding/openCandidateOnboarding.ts";
 import Button from "@/components/base/Button.tsx";
 import StatusDot from "@/components/base/StatusDot";
 import ServiceChip from "@/components/base/chips/ServiceChip";
@@ -38,8 +37,7 @@ export default function ContainerCard({container, onOpen, onFilterByService, isR
     }
 
     function handleRegister() {
-        if (candidate) openCandidateOnboardingDialog(candidate, container);
-        else openOnboardDialog(container);
+        openOnboardDialog(container, [], candidate?.environment);
     }
 
     const isLeftover = Boolean(container.replacedByContainerId)

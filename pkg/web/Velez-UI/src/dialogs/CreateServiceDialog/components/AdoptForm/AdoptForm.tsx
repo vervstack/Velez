@@ -1,6 +1,6 @@
 import {useEffect, useMemo, useState} from "react"
 
-import {validateDockerName} from "@/processes/mappings/instanceName.ts"
+import {validateDockerName, validateInstanceName} from "@/processes/mappings/instanceName.ts"
 import cls from "@/dialogs/CreateServiceDialog/components/AdoptForm/AdoptForm.module.css"
 import type {DockerContainer} from "@/app/api/velez"
 import {useEnvironmentStore} from "@/app/hooks/environment/Environment.ts"
@@ -24,6 +24,7 @@ import {isGenericOnly, roleIdsOf, serviceIdOf} from "@/dialogs/CreateServiceDial
 import {elevatedAccessStateOf} from "@/dialogs/CreateServiceDialog/processes/elevatedAccess.ts"
 import {currentTagOf, imageTagToSend, repositoryOf} from "@/dialogs/CreateServiceDialog/processes/imageVersion.ts"
 import {bindMountsOf, resolveLinks} from "@/dialogs/CreateServiceDialog/processes/bindMounts.ts"
+import CouchdbLoginFields from "@/dialogs/CreateServiceDialog/components/CouchdbLoginFields/CouchdbLoginFields.tsx"
 import {
     buildRegisterContainerRequest,
     RegisterPattern,
@@ -42,6 +43,8 @@ interface Props {
     container: DockerContainer
     pattern: RegisterPattern
     isPgLoginRequired?: boolean
+    isCouchdbUsernameRequired?: boolean
+    isCouchdbPasswordRequired?: boolean
     isRegistryLoginRequired?: boolean
     initialRunner?: RunnerForm
     isRegistrationTokenFound?: boolean
@@ -52,6 +55,8 @@ export default function AdoptForm({
     container,
     pattern,
     isPgLoginRequired = false,
+    isCouchdbUsernameRequired = false,
+    isCouchdbPasswordRequired = false,
     isRegistryLoginRequired = false,
     initialRunner,
     isRegistrationTokenFound = false,
@@ -67,6 +72,8 @@ export default function AdoptForm({
     const [portRows, setPortRows] = useState<PortMappingRow[]>(() => portMappingRowsOf(container))
     const [superuser, setSuperuser] = useState("")
     const [password, setPassword] = useState("")
+    const [couchdbUsername, setCouchdbUsername] = useState("")
+    const [couchdbPassword, setCouchdbPassword] = useState("")
     const [registryUsername, setRegistryUsername] = useState("")
     const [registryPassword, setRegistryPassword] = useState("")
     const [runner, setRunner] = useState<RunnerForm | undefined>(initialRunner)
@@ -102,9 +109,17 @@ export default function AdoptForm({
         return !result || result.port !== row.newHost || !result.isValid
     })
 
+    const couchdbBareName = serviceName.trim().replace(/^couchdb_/i, "")
+    const isCouchdbNameInvalid = pattern === "couchdb" &&
+        (!couchdbBareName || validateInstanceName(couchdbBareName) !== undefined)
+    const isCouchdbCredentialsMissing = pattern === "couchdb" &&
+        ((isCouchdbUsernameRequired && !couchdbUsername.trim()) ||
+            (isCouchdbPasswordRequired && !couchdbPassword))
+
     const request = useMemo(() => {
-        if (isRowsInvalid || hasUncheckedPorts || elevatedAccess.isBlocked || (isLinkingShown && links.some((link) =>
-            !link.isKeptAsBind && (!link.volumeName.trim() || validateDockerName(link.volumeName.trim()))))) return null
+        if (isRowsInvalid || hasUncheckedPorts || elevatedAccess.isBlocked || isCouchdbNameInvalid ||
+            isCouchdbCredentialsMissing || (isLinkingShown && links.some((link) =>
+                !link.isKeptAsBind && (!link.volumeName.trim() || validateDockerName(link.volumeName.trim()))))) return null
 
         return buildRegisterContainerRequest({
             containerId: container.id ?? "",
@@ -112,6 +127,7 @@ export default function AdoptForm({
             serviceName,
             pattern,
             pgLogin: isPgLoginRequired ? {superuser, password} : undefined,
+            couchdbLogin: pattern === "couchdb" ? {username: couchdbUsername, password: couchdbPassword} : undefined,
             registryLogin: isRegistryLoginRequired
                 ? {username: registryUsername, password: registryPassword}
                 : undefined,
@@ -125,6 +141,7 @@ export default function AdoptForm({
             ...roleIds,
         })
     }, [container.id, environment, serviceName, pattern, isPgLoginRequired, superuser, password,
+        isCouchdbNameInvalid, isCouchdbCredentialsMissing, couchdbUsername, couchdbPassword,
         roleIds.rootContainerId, roleIds.serviceContainerId, isRegistryLoginRequired, registryUsername,
         registryPassword, runner, links, isClusterMode, isPortsEditable, parsedPorts, isRowsInvalid, hasUncheckedPorts, selectedTag,
         container.imageName, elevatedAccess.isBlocked, isElevatedAccessSent, isLinkingShown])
@@ -169,6 +186,14 @@ export default function AdoptForm({
                         password={password}
                         onSuperuserChange={setSuperuser}
                         onPasswordChange={setPassword}
+                    />
+                )}
+                {pattern === "couchdb" && (
+                    <CouchdbLoginFields
+                        username={couchdbUsername}
+                        password={couchdbPassword}
+                        onUsernameChange={setCouchdbUsername}
+                        onPasswordChange={setCouchdbPassword}
                     />
                 )}
                 {isRegistryLoginRequired && (

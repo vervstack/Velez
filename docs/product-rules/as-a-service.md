@@ -127,19 +127,29 @@ engine, the feature plan must say so explicitly and the user must approve the cu
     sidecar card shows which host container it shares network with instead of a
     competing Onboard button.
   - `NetworkGroup` does not render a single group-header Onboard button and
-    does not hide the candidate's per-card Onboard button. Clicking a
-    candidate's Onboard opens the matching onboarding dialog for that
-    container (CouchDB → `OnboardCouchdbInstanceDialog`, S3 → S3 dialog,
-    Headscale → VCN dialog, otherwise the generic onboarding dialog).
+    does not hide the candidate's per-card Onboard button.
+  - Clicking Onboard for any container on `/services` (a container card or an
+    unscoped `<AvailableOnboardings/>` row) always opens the full multi-step
+    onboarding wizard (`openOnboardDialog`: Containers → Type → Review →
+    Vervonomicon target-YAML preview → progress). It never starts registration
+    directly and never replaces the wizard with a short single-purpose form.
+    Scoped `<AvailableOnboardings serviceType="..."/>` widgets on the Headscale
+    and S3 pages keep their specialized flows.
   - Sidecars are onboarded together with the workload container by the
     existing `registerContainer` network-group handling (sidecar adoption and
     namespace re-attachment); they are highlighted in the UI, not offered as
     separate standalone candidates.
-- Onboarding pre-fills a suggested bare instance name, reads credentials from
-  container env when available, otherwise prompts for admin credentials and
-  verifies them against the live engine API before adopting anything.
-- In single-node mode the user explicitly confirms that the container will be
-  recreated under Velez management while preserving its data volume and ports.
+- In the wizard, CouchDB is an adoptable product type (`couchdb`, suggested
+  from `SERVICE_PATTERN_COUCHDB`). Its Review step offers the same port and
+  bind-mount link choices (`bind_mount_links`) as other adoptable types and
+  reads `COUCHDB_USER`/`COUCHDB_PASSWORD` from container env when available,
+  prompting only for credentials missing from env.
+- CouchDB registration through the wizard submits the `couchdb` pattern with
+  `serviceName = couchdb_<instanceName>`, explicit `bindMountLinks`, and the
+  `previewToken` from `PreviewRegisterContainer`. The backend verifies admin
+  credentials against the live CouchDB API before recreating anything and
+  stores the exact previewed vervonomicon descriptor (`previewToken` snapshot)
+  rather than rebuilding a different one after the fact.
 
 ---
 
@@ -230,14 +240,33 @@ Do not build new infrastructure for any of the items below.
 **Onboarding & recreation**
 
 - [ ] Verify the candidate appears on both the Services page and the service's
-      list page, and the Services-page button opens the correct onboarding dialog.
+      list page, and the Services-page button opens the full multi-step
+      onboarding wizard (`openOnboardDialog`, ending in the Vervonomicon
+      `targetYaml` preview), never a direct-start shortcut.
 - [ ] Onboard a real running container with both a named data volume and a
       published host port; verify its pre-existing data survives recreation.
 - [ ] Verify the published port survives and check `exposedPort` and `externalUrl`
       after onboarding. `applyRegisterOverrides` clears all ports when
       `KeepPortMapping` is false and `req.Ports` is empty
       (`internal/jobs/register_container_links.go`).
-- [ ] Verify bind mounts are preserved via `bind_mount_links` or explicitly rejected.
+- [ ] Payload ↔ job-graph contract rule: every onboarding path enqueuing
+      `RegisterContainerAction` must build a `RegisterContainerTaskPayload`
+      that satisfies the preconditions of the exact job chain `BuildJobs`
+      selects for it, in single-node mode as well as cluster mode. Never
+      reject, strip, or omit a request field (such as `bind_mount_links`,
+      `ports`, or `preview_token`) in a transport branch when the selected job
+      chain still validates or consumes that field downstream — conversely, a
+      custom transport branch must run on a matching custom job chain
+      (`BuildJobs` dispatch). Any bespoke AAS branch that bypasses standard
+      `RegisterContainer` wiring requires a test that runs the selected job
+      preconditions on a real-shaped container inspect with bind mounts and
+      published ports (not only pure-helper unit tests with mocked dialogs).
+- [ ] Onboard a container with **host bind mounts** in single-node mode (either
+      linked to named volumes backed by the same host path or kept as binds via
+      `is_kept_as_bind`) and confirm `inspect_container` passes, the data in the
+      host directories survives recreation, and the recreated mounts match the
+      Vervonomicon preview. Also repeat with a sidecar sharing its network
+      namespace.
 - [ ] Verify attached networks and recreate-sensitive settings live. Recreation
       only re-attaches the environment network plus descriptor `extra_networks`;
       arbitrary pre-existing Docker networks (custom networks, aliases, static IPs),

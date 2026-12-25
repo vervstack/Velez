@@ -19,7 +19,7 @@ interface Props {
 }
 
 export default function AvailableOnboardings({serviceType}: Props) {
-    const {sidecarNamesFor} = useOnboardingNetworkLookup()
+    const {sidecarNamesFor, sidecarContainersFor} = useOnboardingNetworkLookup()
     const headingId = useId()
     const query = useListOnboardingCandidatesQuery()
     const candidates = useMemo(function filterCandidates() {
@@ -61,7 +61,7 @@ export default function AvailableOnboardings({serviceType}: Props) {
 
         containerLookup.mutate(candidate, {
             onSuccess(container) {
-                openOnboardDialog(container, [], candidate.environment ?? "")
+                openOnboardDialog(container, sidecarContainersFor(candidate.containerId), candidate.environment ?? "")
             },
             onError(error) {
                 handleOnboardingError(parseGrpcError(error).message)

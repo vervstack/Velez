@@ -21,3 +21,35 @@ func imageWithTag(image, tag string) (string, error) {
 
 	return reference.FamiliarString(tagged), nil
 }
+
+func targetImageOf(req registerRequestAccessor) string {
+	withTarget, ok := req.(interface{ GetTargetImage() string })
+	if !ok {
+		return ""
+	}
+
+	return withTarget.GetTargetImage()
+}
+
+// resolveImage applies the optional repository override and tag on top of current image.
+func resolveImage(image, targetImage, tag string) (string, error) {
+	base := image
+	if targetImage != "" {
+		base = targetImage
+	}
+
+	if tag != "" {
+		return imageWithTag(base, tag)
+	}
+
+	if targetImage == "" {
+		return image, nil
+	}
+
+	named, err := reference.ParseNormalizedNamed(base)
+	if err != nil {
+		return "", rerrors.Wrap(err, "error parsing image reference")
+	}
+
+	return reference.FamiliarString(named), nil
+}

@@ -11,7 +11,8 @@ vi.mock("@/processes/onboarding/useOnboardingNetworkLookup.ts", () => ({useOnboa
 
 beforeEach(() => {
     vi.mocked(useOnboardingNetworkLookup).mockReturnValue({
-        candidateFor: () => undefined, sidecarNamesFor: () => [], networkOwnerNameFor: () => undefined,
+        candidateFor: () => undefined, sidecarNamesFor: () => [], sidecarContainersFor: () => [],
+        networkOwnerNameFor: () => undefined,
     })
 })
 
@@ -48,7 +49,7 @@ describe("NetworkGroup", () => {
         const candidate = {containerId: "root", serviceType: "couchdb", environment: "production"}
         vi.mocked(useOnboardingNetworkLookup).mockReturnValue({
             candidateFor: id => id === "root" ? candidate : undefined,
-            sidecarNamesFor: () => [], networkOwnerNameFor: () => undefined,
+            sidecarNamesFor: () => [], sidecarContainersFor: () => [], networkOwnerNameFor: () => undefined,
         })
         renderGroup({id: "root", name: "couchdb"}, [{id: "s1", name: "app"}])
         fireEvent.click(screen.getByRole("button", {name: "Onboard"}))

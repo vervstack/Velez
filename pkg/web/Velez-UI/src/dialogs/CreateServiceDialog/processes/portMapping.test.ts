@@ -2,7 +2,6 @@ import {describe, expect, it} from "vitest"
 
 import {PortProtocol} from "@/app/api/velez"
 import {
-    describeRowOutcome,
     hasVolumes,
     parsePortMappingRows,
     PortMappingRow,
@@ -12,7 +11,7 @@ import {
 } from "@/dialogs/CreateServiceDialog/processes/portMapping.ts"
 
 function row(newHost: string, overrides: Partial<PortMappingRow> = {}): PortMappingRow {
-    return {containerPort: 5432, protocol: PortProtocol.tcp, currentHost: 15432, newHost, ...overrides}
+    return {containerPort: 5432, protocol: PortProtocol.tcp, currentHost: 15432, newHost, isExported: true, ...overrides}
 }
 
 describe("portMapping", () => {
@@ -31,7 +30,7 @@ describe("portMapping", () => {
         const container = {ports: [{servicePortNumber: 5432, exposedTo: 15432, protocol: PortProtocol.udp}]}
 
         expect(portMappingRowsOf(container)).toEqual([
-            {containerPort: 5432, protocol: PortProtocol.udp, currentHost: 15432, newHost: "15432"},
+            {containerPort: 5432, protocol: PortProtocol.udp, currentHost: 15432, newHost: "15432", isExported: true},
         ])
     })
 
@@ -80,11 +79,10 @@ describe("portMapping", () => {
         expect(hasVolumes({})).toBe(false)
     })
 
-    it("describes each outcome", () => {
-        expect(describeRowOutcome(row("15432")))
-            .toBe("Port 15432 is kept: the service is stopped completely (not deleted) until you finish onboarding.")
-        expect(describeRowOutcome(row("15433")))
-            .toBe("Port 15432 -> 15433: the old container is paused until you finish onboarding.")
-        expect(describeRowOutcome(row(""))).toBe("Port 5432 will not be published.")
+    it("omits ports whose export toggle is off without losing the typed host port", () => {
+        const unexported = row("15433", {isExported: false})
+
+        expect(rowOutcomeOf(unexported)).toBe("unpublished")
+        expect(parsePortMappingRows([unexported])).toEqual([])
     })
 })

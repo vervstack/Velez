@@ -159,6 +159,7 @@ func validateRecreateFreeRequest(
 	hasRecreateSettings := hasRecreateLinks ||
 		len(req.GetPorts()) != 0 ||
 		req.ImageTag != nil ||
+		req.ImageName != nil ||
 		req.GetKeepPortMapping()
 
 	if !isGeneric || hasRecreateSettings {

@@ -328,6 +328,9 @@ message RegisterContainer {
     bool is_elevated_access_allowed = 14;
     // Opaque proof binding registration to a preview. Optional for older clients.
     string preview_token = 16;
+    // image_name overrides the image repository/reference of the registered container. When combined with
+    // image_tag, image_tag sets the tag on image_name. Unset keeps the container's current repository.
+    optional string image_name = 18;
 
     message BindMountLink {
       string source = 1; // host path of the bind mount being linked

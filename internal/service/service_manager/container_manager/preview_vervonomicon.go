@@ -43,6 +43,7 @@ func (c *ContainerServiceImpl) addVervonomiconPreview(
 
 	opts := vervonomicon.OnboardOptions{
 		ServiceName: req.GetServiceName(), Environment: req.GetEnvironment(), ImageTag: req.GetImageTag(),
+		ImageName:      req.GetImageName(),
 		IsKeepingPorts: req.GetKeepPortMapping(), IsCluster: c.vervonomicons.IsStatefull(),
 		Ports: req.GetPorts(), BindMountLinks: req.GetBindMountLinks(),
 	}

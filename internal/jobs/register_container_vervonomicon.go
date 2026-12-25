@@ -71,6 +71,7 @@ func (j *registerVervonomiconJob) Do(ctx context.Context) error {
 		ServiceName: j.payload.GetServiceName(), Environment: j.payload.GetEnvironment(),
 		IsKeepingPorts: j.payload.GetIsOnboardKeepingPorts(), IsCluster: j.payload.GetIsOnboardCluster(),
 		ImageTag: j.payload.GetImageTag(), BindMountLinks: j.payload.GetBindMountLinks(), Ports: j.payload.GetPorts(),
+		ImageName: j.payload.GetTargetImage(),
 	}
 
 	files, err = vervonomicon.OnboardFiles(files, service, root, opts)

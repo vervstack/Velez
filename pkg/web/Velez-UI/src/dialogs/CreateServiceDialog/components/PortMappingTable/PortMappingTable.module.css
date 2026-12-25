@@ -1,39 +1,58 @@
 .PortMappingTableContainer {
     display: flex;
     flex-direction: column;
-    gap: 0.625rem;
+    gap: 0.5rem;
 
-    & .Grid {
-        display: grid;
-        grid-template-columns: auto auto 1fr;
-        align-items: center;
-        gap: 0.5rem 1.25rem;
-    }
-
-    & .Title {
+    & .SectionTitle {
         font-family: var(--font-mono);
-        font-size: 1rem;
+        font-size: 0.6875rem;
         color: var(--fg-dim);
         text-transform: uppercase;
         letter-spacing: 0.0275rem;
     }
 
-    & .Cell {
-        font-family: var(--font-mono);
-        font-size: 1rem;
-        color: var(--fg-mid);
+    & .Grid {
+        display: grid;
+        grid-template-columns: 7rem 6rem 4rem 8rem;
+        align-items: center;
+        gap: 0.5rem 1rem;
+        padding: 0.625rem 0.75rem;
+        border: 0.0625rem solid var(--border);
+        border-radius: var(--border-radius);
+        width: fit-content;
     }
 
-    & .NotesWrapper {
+    & .Title {
+        font-family: var(--font-mono);
+        font-size: 0.6875rem;
+        color: var(--fg-dim);
+        text-transform: uppercase;
+    }
+
+    & .Cell {
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        color: var(--fg);
+    }
+
+    & .CheckCell {
         display: flex;
-        flex-direction: column;
-        gap: 0.375rem;
+        align-items: center;
+    }
+
+    & .PortCell {
+        width: 8rem;
+    }
+
+    & .Muted {
+        font-size: 0.75rem;
+        color: var(--fg-dim);
     }
 
     & .Note {
-        font-size: 1.0875rem;
-        line-height: 1.4;
-        color: var(--fg-mid);
+        font-size: 0.75rem;
+        line-height: 1.35;
+        color: var(--fg-dim);
     }
 
     & .Danger {

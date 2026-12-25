@@ -30,7 +30,8 @@ function renderCard(container: DockerContainer, isRegisterHidden = false) {
 
 beforeEach(() => {
     vi.mocked(useOnboardingNetworkLookup).mockReturnValue({
-        candidateFor: () => undefined, sidecarNamesFor: () => [], networkOwnerNameFor: () => undefined,
+        candidateFor: () => undefined, sidecarNamesFor: () => [], sidecarContainersFor: () => [],
+        networkOwnerNameFor: () => undefined,
     })
 })
 
@@ -41,20 +42,22 @@ afterEach(() => {
 describe("ContainerCard", () => {
     it("offers candidate onboarding inside a network group without navigating", () => {
         const candidate = {containerId: "root", serviceType: "couchdb"}
+        const sidecar = {id: "s1", name: "vpn"}
         vi.mocked(useOnboardingNetworkLookup).mockReturnValue({
-            candidateFor: () => candidate, sidecarNamesFor: () => [], networkOwnerNameFor: () => undefined,
+            candidateFor: () => candidate, sidecarNamesFor: () => ["vpn"],
+            sidecarContainersFor: () => [sidecar], networkOwnerNameFor: () => undefined,
         })
         const container = {id: "root"}
         const {onOpen} = renderCard(container, true)
         fireEvent.click(screen.getByRole("button", {name: "Onboard"}))
-        expect(openOnboardDialog).toHaveBeenCalledWith(container, [], undefined)
+        expect(openOnboardDialog).toHaveBeenCalledWith(container, [sidecar], undefined)
         expect(onOpen).not.toHaveBeenCalled()
     })
 
     it("shows sidecars onboarded together without navigating when the note is clicked", () => {
         vi.mocked(useOnboardingNetworkLookup).mockReturnValue({
             candidateFor: () => undefined, sidecarNamesFor: () => ["obsidian-couchdb-ts"],
-            networkOwnerNameFor: () => undefined,
+            sidecarContainersFor: () => [], networkOwnerNameFor: () => undefined,
         })
         const {onOpen} = renderCard({id: "root"})
         fireEvent.click(screen.getByText(/obsidian-couchdb-ts.*onboarded together/))
@@ -63,7 +66,8 @@ describe("ContainerCard", () => {
 
     it("shows the network host without an Onboard action on a sidecar", () => {
         vi.mocked(useOnboardingNetworkLookup).mockReturnValue({
-            candidateFor: () => undefined, sidecarNamesFor: () => [], networkOwnerNameFor: () => "obsidian-couchdb",
+            candidateFor: () => undefined, sidecarNamesFor: () => [],
+            sidecarContainersFor: () => [], networkOwnerNameFor: () => "obsidian-couchdb",
         })
         renderCard({id: "sidecar", networkOwnerContainerId: "root"}, true)
         expect(screen.getByText("Shares network with obsidian-couchdb")).toBeInTheDocument()

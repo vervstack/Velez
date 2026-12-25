@@ -46,21 +46,21 @@ describe("bindMounts", () => {
         const links = resolveLinks(mounts, "svc", {"/y": "custom"}, {})
 
         expect(links).toEqual([
-            {source: "/a", destination: "/x", volumeName: "svc_x", isKeptAsBind: false},
-            {source: "/b", destination: "/y", volumeName: "custom", isKeptAsBind: false},
+            {source: "/a", destination: "/x", volumeName: "svc_x", isKeptAsBind: true},
+            {source: "/b", destination: "/y", volumeName: "custom", isKeptAsBind: true},
         ])
     })
 
-    it("keeps system paths as binds by default and lets an override flip the choice", () => {
+    it("keeps binds by default and forces system paths to stay binds even when an override tries to link them", () => {
         const mounts = [
             {source: "/var/run/docker.sock", destination: "/docker.sock"},
             {source: "/srv/data", destination: "/data"},
             {source: "/dev/net/tun", destination: "/dev/net/tun"},
         ]
 
-        const links = resolveLinks(mounts, "svc", {}, {"/data": true, "/dev/net/tun": false})
+        const links = resolveLinks(mounts, "svc", {}, {"/data": false, "/dev/net/tun": false})
 
-        expect(links.map((link) => link.isKeptAsBind)).toEqual([true, true, false])
+        expect(links.map((link) => link.isKeptAsBind)).toEqual([true, false, true])
     })
 
     it.each(["/dev", "/dev/net/tun", "/proc/1", "/sys/fs", "/run", "/run/user/1", "/var/run/docker.sock", "/x/a.sock"])(

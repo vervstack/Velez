@@ -6,6 +6,7 @@ export interface PortMappingRow {
     protocol: PortProtocol
     currentHost: number
     newHost: string
+    isExported: boolean
 }
 
 export type RowOutcome = "kept" | "changed" | "unpublished"
@@ -24,13 +25,14 @@ export function portMappingRowsOf(container: DockerContainer): PortMappingRow[] 
             protocol: port.protocol ?? PortProtocol.tcp,
             currentHost,
             newHost: String(currentHost),
+            isExported: true,
         }
     })
 }
 
 export function rowOutcomeOf(row: PortMappingRow): RowOutcome {
     const value = row.newHost.trim()
-    if (value === "") return "unpublished"
+    if (!row.isExported || value === "") return "unpublished"
     return Number(value) === row.currentHost ? "kept" : "changed"
 }
 
@@ -46,6 +48,7 @@ export function parsePortMappingRows(rows: PortMappingRow[]): Port[] | null {
     const seen = new Set<number>()
 
     for (const row of rows) {
+        if (!row.isExported) continue
         const raw = row.newHost.trim()
         if (raw === "") continue
 
@@ -63,13 +66,3 @@ export function hasVolumes(container: DockerContainer): boolean {
     return (container.mounts?.length ?? 0) > 0
 }
 
-export function describeRowOutcome(row: PortMappingRow): string {
-    const outcome = rowOutcomeOf(row)
-    if (outcome === "kept") {
-        return `Port ${row.currentHost} is kept: the service is stopped completely (not deleted) until you finish onboarding.`
-    }
-    if (outcome === "changed") {
-        return `Port ${row.currentHost} -> ${row.newHost.trim()}: the old container is paused until you finish onboarding.`
-    }
-    return `Port ${row.containerPort} will not be published.`
-}

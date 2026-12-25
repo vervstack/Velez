@@ -23,10 +23,14 @@ export function useOnboardingNetworkLookup() {
     const sidecarNamesFor = useCallback(function sidecarNamesFor(containerId?: string) {
         return sidecarNamesForContainer(containers ?? [], containerId)
     }, [containers])
+    const sidecarContainersFor = useCallback(function sidecarContainersFor(containerId?: string) {
+        if (!containerId) return []
+        return (containers ?? []).filter((container) => container.networkOwnerContainerId === containerId)
+    }, [containers])
     const networkOwnerNameFor = useCallback(function networkOwnerNameFor(container: DockerContainer) {
         if (!container.networkOwnerContainerId) return undefined
         return containers?.find(owner => owner.id === container.networkOwnerContainerId)?.name
     }, [containers])
 
-    return {candidateFor, sidecarNamesFor, networkOwnerNameFor}
+    return {candidateFor, sidecarNamesFor, sidecarContainersFor, networkOwnerNameFor}
 }

@@ -98,6 +98,7 @@ func (j *checkOnboardPreviewJob) Do(ctx context.Context) error {
 
 	opts := vervonomicon.OnboardOptions{
 		ServiceName: j.payload.GetServiceName(), Environment: j.payload.GetEnvironment(), ImageTag: j.payload.GetImageTag(),
+		ImageName:      j.payload.GetTargetImage(),
 		IsKeepingPorts: j.payload.GetKeepPortMapping(), IsCluster: j.payload.GetIsOnboardCluster(),
 		Ports: j.payload.GetPorts(), BindMountLinks: j.payload.GetBindMountLinks(),
 	}

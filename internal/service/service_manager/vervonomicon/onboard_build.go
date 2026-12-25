@@ -25,11 +25,37 @@ var invalidOnboardVolumeName = regexp.MustCompile(`[^a-zA-Z0-9_.-]+`)
 type OnboardOptions struct {
 	ServiceName    string
 	Environment    string
+	ImageName      string
 	ImageTag       string
 	IsKeepingPorts bool
 	IsCluster      bool
 	Ports          []*pb.Port
 	BindMountLinks []*pb.RegisterContainer_Request_BindMountLink
+}
+
+func onboardImage(current, imageName, tag string) (string, error) {
+	if imageName == "" && tag == "" {
+		return current, nil
+	}
+
+	base := current
+	if imageName != "" {
+		base = imageName
+	}
+
+	named, err := reference.ParseNormalizedNamed(base)
+	if err != nil {
+		return "", rerrors.Wrap(err)
+	}
+
+	if tag != "" {
+		named, err = reference.WithTag(reference.TrimNamed(named), tag)
+		if err != nil {
+			return "", rerrors.Wrap(err)
+		}
+	}
+
+	return reference.FamiliarString(named), nil
 }
 
 // OnboardFiles builds the same deployment for preview and registration.
@@ -45,19 +71,12 @@ func OnboardFiles(
 
 	info.Config = &config
 
-	if opts.ImageTag != "" {
-		named, err := reference.ParseNormalizedNamed(config.Image)
-		if err != nil {
-			return nil, rerrors.Wrap(err)
-		}
-
-		tagged, err := reference.WithTag(reference.TrimNamed(named), opts.ImageTag)
-		if err != nil {
-			return nil, rerrors.Wrap(err)
-		}
-
-		config.Image = reference.FamiliarString(tagged)
+	image, err := onboardImage(config.Image, opts.ImageName, opts.ImageTag)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
 	}
+
+	config.Image = image
 
 	info.ContainerJSONBase = &container.ContainerJSONBase{}
 	if serviceInfo.ContainerJSONBase != nil {

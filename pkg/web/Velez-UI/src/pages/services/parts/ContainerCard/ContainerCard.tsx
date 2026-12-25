@@ -23,7 +23,7 @@ interface Props {
 }
 
 export default function ContainerCard({container, onOpen, onFilterByService, isRegisterHidden = false}: Props) {
-    const {candidateFor, sidecarNamesFor, networkOwnerNameFor} = useOnboardingNetworkLookup();
+    const {candidateFor, sidecarNamesFor, sidecarContainersFor, networkOwnerNameFor} = useOnboardingNetworkLookup();
     const candidate = candidateFor(container.id);
     const sidecars = sidecarNamesFor(container.id);
     const ownerName = networkOwnerNameFor(container);
@@ -37,7 +37,7 @@ export default function ContainerCard({container, onOpen, onFilterByService, isR
     }
 
     function handleRegister() {
-        openOnboardDialog(container, [], candidate?.environment);
+        openOnboardDialog(container, sidecarContainersFor(container.id), candidate?.environment);
     }
 
     const isLeftover = Boolean(container.replacedByContainerId)

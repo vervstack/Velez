@@ -1872,7 +1872,10 @@ type RegisterContainer_Request struct {
 	// upgrades honour it). cluster: the image repository is added to the whitelist store before the recreate.
 	IsElevatedAccessAllowed bool `protobuf:"varint,14,opt,name=is_elevated_access_allowed,json=isElevatedAccessAllowed,proto3" json:"is_elevated_access_allowed,omitempty"`
 	// Opaque proof binding registration to a preview. Optional for older clients.
-	PreviewToken  string `protobuf:"bytes,16,opt,name=preview_token,json=previewToken,proto3" json:"preview_token,omitempty"`
+	PreviewToken string `protobuf:"bytes,16,opt,name=preview_token,json=previewToken,proto3" json:"preview_token,omitempty"`
+	// image_name overrides the image repository/reference of the registered container. When combined with
+	// image_tag, image_tag sets the tag on image_name. Unset keeps the container's current repository.
+	ImageName     *string `protobuf:"bytes,18,opt,name=image_name,json=imageName,proto3,oneof" json:"image_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2041,6 +2044,13 @@ func (x *RegisterContainer_Request) GetIsElevatedAccessAllowed() bool {
 func (x *RegisterContainer_Request) GetPreviewToken() string {
 	if x != nil {
 		return x.PreviewToken
+	}
+	return ""
+}
+
+func (x *RegisterContainer_Request) GetImageName() string {
+	if x != nil && x.ImageName != nil {
+		return *x.ImageName
 	}
 	return ""
 }
@@ -4367,8 +4377,8 @@ const file_velez_api_proto_rawDesc = "" +
 	"\fcontainer_id\x18\x01 \x01(\tR\vcontainerId\x12 \n" +
 	"\venvironment\x18\x02 \x01(\tR\venvironment\x1a\n" +
 	"\n" +
-	"\bResponse\"\xc2\x10\n" +
-	"\x11RegisterContainer\x1a\xeb\x0f\n" +
+	"\bResponse\"\xf5\x10\n" +
+	"\x11RegisterContainer\x1a\x9e\x10\n" +
 	"\aRequest\x12!\n" +
 	"\fcontainer_id\x18\x01 \x01(\tR\vcontainerId\x12 \n" +
 	"\venvironment\x18\x02 \x01(\tR\venvironment\x12!\n" +
@@ -4387,7 +4397,9 @@ const file_velez_api_proto_rawDesc = "" +
 	"\x14service_container_id\x18\f \x01(\tR\x12serviceContainerId\x12*\n" +
 	"\x11root_container_id\x18\r \x01(\tR\x0frootContainerId\x12;\n" +
 	"\x1ais_elevated_access_allowed\x18\x0e \x01(\bR\x17isElevatedAccessAllowed\x12#\n" +
-	"\rpreview_token\x18\x10 \x01(\tR\fpreviewToken\x1a\x84\x01\n" +
+	"\rpreview_token\x18\x10 \x01(\tR\fpreviewToken\x12\"\n" +
+	"\n" +
+	"image_name\x18\x12 \x01(\tH\x02R\timageName\x88\x01\x01\x1a\x84\x01\n" +
 	"\rBindMountLink\x12\x16\n" +
 	"\x06source\x18\x01 \x01(\tR\x06source\x12$\n" +
 	"\vvolume_name\x18\x02 \x01(\tH\x00R\n" +
@@ -4432,7 +4444,8 @@ const file_velez_api_proto_rawDesc = "" +
 	"\x13_registration_tokenB\t\n" +
 	"\apatternB\f\n" +
 	"\n" +
-	"_image_tag\x1a?\n" +
+	"_image_tagB\r\n" +
+	"\v_image_name\x1a?\n" +
 	"\bResponse\x12\x1b\n" +
 	"\tentity_id\x18\x01 \x01(\tR\bentityId\x12\x16\n" +
 	"\x06action\x18\x02 \x01(\tR\x06action\"\xc5\x06\n" +

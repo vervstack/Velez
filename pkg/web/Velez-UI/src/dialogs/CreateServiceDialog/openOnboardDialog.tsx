@@ -57,7 +57,7 @@ export function openOnboardDialog(
         header: {icon: "⇪", eyebrow: "Onboard container", eyebrowDetail: container.name},
         railLabel: "Onboarding",
         size: "large",
-        initialStepIndex: networkMembers.length > 0 ? 0 : 1,
+        initialStepIndex: 0,
         confirmFinish: OnboardConfirm,
         shouldConfirmFinish: shouldConfirmOnboard,
         finalStep: OnboardProgress,

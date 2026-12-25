@@ -38,3 +38,24 @@ func Test_ImageWithTag(t *testing.T) {
 		})
 	}
 }
+
+func Test_resolveImage(t *testing.T) {
+	got, err := resolveImage("couchdb:3.5.1", "", "")
+	require.NoError(t, err)
+	require.Equal(t, "couchdb:3.5.1", got)
+
+	got, err = resolveImage("couchdb:3.5.1", "", "3.4")
+	require.NoError(t, err)
+	require.Equal(t, "couchdb:3.4", got)
+
+	got, err = resolveImage("couchdb:3.5.1", "ghcr.io/org/couchdb", "nightly")
+	require.NoError(t, err)
+	require.Equal(t, "ghcr.io/org/couchdb:nightly", got)
+
+	got, err = resolveImage("couchdb:latest", "ghcr.io/org/couchdb:2.0", "")
+	require.NoError(t, err)
+	require.Equal(t, "ghcr.io/org/couchdb:2.0", got)
+
+	_, err = resolveImage("couchdb:latest", "bad@@ref", "")
+	require.Error(t, err)
+}

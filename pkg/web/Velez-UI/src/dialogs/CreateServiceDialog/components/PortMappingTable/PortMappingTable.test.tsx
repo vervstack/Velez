@@ -15,4 +15,17 @@ describe("PortMappingTable", () => {
         expect(screen.getByText("Port 0 is outside this node's allowed pool")).toBeInTheDocument()
         await waitFor(() => expect(onPortValidityChange).toHaveBeenCalledWith(0, "0", false))
     })
+
+    it("lets the user turn off exporting a port", () => {
+        const onRowsChange = vi.fn()
+        const rows = portMappingRowsOf({ports: [{servicePortNumber: 5984, exposedTo: 5984}]})
+        renderWithPortQueries(<PortMappingTable rows={rows} hasVolumes={false} isInvalid={false}
+            onRowsChange={onRowsChange} onPortValidityChange={vi.fn()}/>)
+
+        const checkbox = screen.getByRole("checkbox")
+        expect(checkbox).toBeChecked()
+        checkbox.click()
+
+        expect(onRowsChange).toHaveBeenCalledWith([{...rows[0], isExported: false}])
+    })
 })

@@ -1,17 +1,15 @@
 import {afterEach, describe, expect, it, vi, type Mock} from "vitest"
-import {fireEvent, screen} from "@testing-library/react"
+import {fireEvent, screen, waitFor} from "@testing-library/react"
 
 import {renderWithPortQueries as render} from "@/testing/renderWithPortQueries.tsx"
 import type {DockerContainer} from "@/app/api/velez"
 import {IsStatefullModeEnabled} from "@/processes/queries/control_plane.ts"
-import {useImageVersionsQuery} from "@/processes/queries/containers.ts"
 import AdoptForm from "@/dialogs/CreateServiceDialog/components/AdoptForm/AdoptForm.tsx"
 import {AdoptGroup, AdoptGroupContext} from "@/dialogs/CreateServiceDialog/hooks/AdoptGroup.ts"
 import type {OnboardFormState} from "@/dialogs/CreateServiceDialog/processes/onboardContext.ts"
 import {initialRoles, pickService} from "@/dialogs/CreateServiceDialog/processes/registerRoles.ts"
 
 vi.mock("@/processes/queries/control_plane.ts", () => ({IsStatefullModeEnabled: vi.fn()}))
-vi.mock("@/processes/queries/containers.ts", () => ({useImageVersionsQuery: vi.fn()}))
 
 const CONTAINER: DockerContainer = {
     id: "c1",
@@ -25,19 +23,23 @@ interface RenderOptions {
     isClusterMode: boolean
     container?: DockerContainer
     group?: AdoptGroup
+    pattern?: "generic" | "couchdb"
+    initialCouchdbUsername?: string
+    initialCouchdbPassword?: string
 }
 
-function renderForm({isClusterMode, container = CONTAINER, group}: RenderOptions) {
+function renderForm({
+    isClusterMode, container = CONTAINER, group, pattern = "generic",
+    initialCouchdbUsername, initialCouchdbPassword,
+}: RenderOptions) {
     vi.mocked(IsStatefullModeEnabled).mockReturnValue(isClusterMode)
-    vi.mocked(useImageVersionsQuery).mockReturnValue(
-        {isLoading: false, isError: false, data: {tags: []}} as Partial<ReturnType<typeof useImageVersionsQuery>> as
-            ReturnType<typeof useImageVersionsQuery>
-    )
 
     const onFormChange = vi.fn<(form: OnboardFormState) => void>()
     render(
         <AdoptGroupContext.Provider value={group ?? null}>
-            <AdoptForm container={container} pattern="generic" onFormChange={onFormChange}/>
+            <AdoptForm container={container} pattern={pattern}
+                initialCouchdbUsername={initialCouchdbUsername} initialCouchdbPassword={initialCouchdbPassword}
+                onFormChange={onFormChange}/>
         </AdoptGroupContext.Provider>
     )
     return {onFormChange}
@@ -45,6 +47,11 @@ function renderForm({isClusterMode, container = CONTAINER, group}: RenderOptions
 
 function lastForm(onFormChange: Mock<(form: OnboardFormState) => void>): OnboardFormState {
     return onFormChange.mock.calls[onFormChange.mock.calls.length - 1][0]
+}
+
+function portExportCheckbox(): HTMLElement {
+    const boxes = screen.getAllByRole("checkbox")
+    return boxes[boxes.length - 1]
 }
 
 afterEach(() => {
@@ -58,22 +65,28 @@ describe("AdoptForm", () => {
         expect(screen.getByRole("note")).toHaveTextContent("The container will be recreated")
         expect(screen.getByText("Host new")).toBeInTheDocument()
         expect(screen.getByDisplayValue("15432")).toBeInTheDocument()
-        expect(screen.getByText(/Port 15432 is kept: the service is stopped completely/)).toBeInTheDocument()
+        expect(screen.getByText("Export")).toBeInTheDocument()
+        expect(portExportCheckbox()).toBeChecked()
     })
 
-    it("explains a paused old container when the host port is changed", () => {
-        renderForm({isClusterMode: false})
+    it("updates the exported host port and omits unexported ports from the request", async () => {
+        const {onFormChange} = renderForm({isClusterMode: false})
 
         fireEvent.change(screen.getByDisplayValue("15432"), {target: {value: "15433"}})
+        await waitFor(() => {
+            expect(lastForm(onFormChange).request?.ports?.[0])
+                .toMatchObject({servicePortNumber: 5432, exposedTo: 15433})
+        }, {timeout: 1500})
 
-        expect(screen.getByText("Port 15432 -> 15433: the old container is paused until you finish onboarding."))
-            .toBeInTheDocument()
+        fireEvent.click(portExportCheckbox())
+        expect(lastForm(onFormChange).request?.ports).toEqual([])
+        expect(screen.getByText("Not exported")).toBeInTheDocument()
     })
 
-    it("warns that a container with volumes is stopped before the new one starts", () => {
+    it("notes that a container with volumes is stopped before the new one starts", () => {
         renderForm({isClusterMode: false})
 
-        expect(screen.getByText(/This container has volumes: it is stopped \(not paused\)/)).toBeInTheDocument()
+        expect(screen.getByText(/Container has volumes: it is stopped/)).toBeInTheDocument()
     })
 
     it("reports no request when the new host port is invalid", () => {
@@ -82,7 +95,7 @@ describe("AdoptForm", () => {
         fireEvent.change(screen.getByDisplayValue("15432"), {target: {value: "70000"}})
 
         expect(lastForm(onFormChange).request).toBeNull()
-        expect(screen.getByText(/Each host port must be a whole number/)).toBeInTheDocument()
+        expect(screen.getByText(/Each exported host port must be 1–65535/)).toBeInTheDocument()
     })
 
     it("says the container stays running and hides the port table in cluster mode", () => {
@@ -113,7 +126,10 @@ describe("AdoptForm", () => {
         expect(screen.getByText("/var/lib/postgresql/data")).toBeInTheDocument()
         const values = screen.getAllByRole("textbox").map((input) => (input as HTMLInputElement).value)
         expect(values).toContain("db")
-        expect(values).toContain("db_var_lib_postgresql_data")
+        expect(values).not.toContain("db_var_lib_postgresql_data")
+
+        fireEvent.click(screen.getByRole("checkbox"))
+        expect(screen.getByDisplayValue("db_var_lib_postgresql_data")).toBeInTheDocument()
     })
 
     it("reports a recreation with published ports on a single-node setup", () => {
@@ -190,7 +206,7 @@ describe("AdoptForm", () => {
         expect(screen.queryByText("/srv/pg")).not.toBeInTheDocument()
         expect(lastForm(onFormChange).request).toHaveProperty(
             "bindMountLinks",
-            [{source: "/srv/web", volumeName: "app_etc_nginx"}],
+            [{source: "/srv/web", isKeptAsBind: true}],
         )
     })
 
@@ -230,27 +246,66 @@ describe("AdoptForm", () => {
         }
         const {onFormChange} = renderForm({isClusterMode: true, container})
 
-        expect(screen.getByRole("checkbox", {name: "Keep as bind mount"})).toBeChecked()
+        const checkbox = screen.getByRole("checkbox")
+        expect(checkbox).not.toBeChecked()
+        expect(checkbox).toBeDisabled()
         expect(lastForm(onFormChange).request).toHaveProperty(
             "bindMountLinks",
             [{source: "/var/run/docker.sock", isKeptAsBind: true}],
         )
     })
 
-    it("sends a link by volume name once keeping the bind mount is switched off", () => {
+    it("keeps bind mounts as binds by default and links a volume once the flag is turned on", () => {
         const {onFormChange} = renderForm({isClusterMode: true})
 
-        fireEvent.click(screen.getByRole("checkbox", {name: "Keep as bind mount"}))
         expect(lastForm(onFormChange).request).toHaveProperty(
             "bindMountLinks",
             [{source: "/srv/pg", isKeptAsBind: true}],
         )
+        expect(screen.queryByDisplayValue("db_var_lib_postgresql_data")).not.toBeInTheDocument()
 
-        fireEvent.click(screen.getByRole("checkbox", {name: "Keep as bind mount"}))
+        fireEvent.click(screen.getByRole("checkbox"))
         expect(lastForm(onFormChange).request).toHaveProperty(
             "bindMountLinks",
             [{source: "/srv/pg", volumeName: "db_var_lib_postgresql_data"}],
         )
+
+        fireEvent.click(screen.getByRole("checkbox"))
+        expect(lastForm(onFormChange).request).toHaveProperty(
+            "bindMountLinks",
+            [{source: "/srv/pg", isKeptAsBind: true}],
+        )
+    })
+
+    it("prefills couchdb admin credentials and includes them in the couchdb request", () => {
+        const {onFormChange} = renderForm({
+            isClusterMode: true,
+            pattern: "couchdb",
+            initialCouchdbUsername: "admin",
+            initialCouchdbPassword: "secret-pw",
+        })
+
+        expect(screen.getByDisplayValue("admin")).toBeInTheDocument()
+        expect(screen.getByDisplayValue("secret-pw")).toBeInTheDocument()
+        expect(lastForm(onFormChange).request?.couchdb).toMatchObject({
+            adminUsername: "admin",
+            adminPassword: "secret-pw",
+        })
+    })
+
+    it("sends imageName and imageTag only after the user edits image or version", () => {
+        const {onFormChange} = renderForm({isClusterMode: true})
+
+        expect(lastForm(onFormChange).request).not.toHaveProperty("imageName")
+        expect(lastForm(onFormChange).request).not.toHaveProperty("imageTag")
+
+        fireEvent.change(screen.getByDisplayValue("postgres"), {target: {value: "ghcr.io/org/postgres"}})
+        fireEvent.change(screen.getByDisplayValue("16"), {target: {value: "17.2"}})
+
+        expect(lastForm(onFormChange).request).toMatchObject({
+            imageName: "ghcr.io/org/postgres",
+            imageTag: "17.2",
+        })
     })
 })
 

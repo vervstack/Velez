@@ -7,7 +7,11 @@ import {
     RegisterRoles,
     serviceIdOf,
 } from "@/dialogs/CreateServiceDialog/processes/registerRoles.ts"
-import {ADOPTABLE_SCREENS, ProductScreen} from "@/dialogs/CreateServiceDialog/processes/serviceScreen.ts"
+import {
+    ADOPTABLE_SCREENS,
+    ProductScreen,
+    suggestedScreenOf,
+} from "@/dialogs/CreateServiceDialog/processes/serviceScreen.ts"
 
 export interface OnboardFormState {
     request: RegisterContainerRequest | null
@@ -39,10 +43,22 @@ export interface OnboardContext {
 }
 
 export function initialOnboardContext(container: DockerContainer, networkMembers: DockerContainer[]): OnboardContext {
+    const containerId = container.id ?? ""
+    const seen = new Set<string>([containerId])
+    const members = networkMembers.filter((member) => {
+        const memberId = member.id ?? ""
+        if (!memberId || seen.has(memberId)) return false
+        seen.add(memberId)
+        return true
+    })
+    const suggested = suggestedScreenOf(container.suggestedPattern)
+    const isSuggestedAdoptable = suggested !== undefined && (ADOPTABLE_SCREENS as string[]).includes(suggested)
+
     return {
         container,
-        containers: [container, ...networkMembers],
-        roles: initialRoles(container.id ?? ""),
+        containers: [container, ...members],
+        ...(isSuggestedAdoptable ? {screen: suggested as ProductScreen} : {}),
+        roles: initialRoles(containerId),
     }
 }
 

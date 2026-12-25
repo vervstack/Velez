@@ -10,10 +10,10 @@ const LINKS = [
         volumeName: "db_var_lib_postgresql_data",
         isKeptAsBind: false,
     },
-    {source: "/srv/conf", destination: "/etc/app", volumeName: "db_etc_app", isKeptAsBind: false},
+    {source: "/srv/conf", destination: "/etc/app", volumeName: "db_etc_app", isKeptAsBind: true},
 ]
 
-const SOCKET_LINK = {
+const SYSTEM_LINK = {
     source: "/var/run/docker.sock",
     destination: "/docker.sock",
     volumeName: "db_docker.sock",
@@ -28,47 +28,42 @@ function renderLinks(links = LINKS) {
 }
 
 describe("BindMountLinks", () => {
-    it("shows every bind mount source and destination with its prefilled volume name", () => {
+    it("renders container path, host path and volume name only for links converted to a volume", () => {
         renderLinks()
 
+        expect(screen.getByText("Container path")).toBeInTheDocument()
+        expect(screen.getByText("Host path")).toBeInTheDocument()
+        expect(screen.getByText("Create named volume")).toBeInTheDocument()
         expect(screen.getByText("/srv/pg")).toBeInTheDocument()
         expect(screen.getByText("/var/lib/postgresql/data")).toBeInTheDocument()
-        expect(screen.getByText("/srv/conf")).toBeInTheDocument()
-        expect(screen.getByText("/etc/app")).toBeInTheDocument()
         expect(screen.getAllByRole("textbox").map((input) => (input as HTMLInputElement).value))
-            .toEqual(["db_var_lib_postgresql_data", "db_etc_app"])
-    })
-
-    it("explains linking, keeping and system paths", () => {
-        renderLinks()
-
-        expect(screen.getByText(/nothing is copied/)).toBeInTheDocument()
-        expect(screen.getByText(/System paths such as \/dev and \/var\/run are kept/)).toBeInTheDocument()
+            .toEqual(["db_var_lib_postgresql_data"])
     })
 
     it("reports the edited volume name against the mount target", () => {
         const {onVolumeNameChange} = renderLinks()
 
-        fireEvent.change(screen.getAllByRole("textbox")[1], {target: {value: "conf"}})
+        fireEvent.change(screen.getAllByRole("textbox")[0], {target: {value: "custom_pg"}})
 
-        expect(onVolumeNameChange).toHaveBeenCalledWith("/etc/app", "conf")
+        expect(onVolumeNameChange).toHaveBeenCalledWith("/var/lib/postgresql/data", "custom_pg")
     })
 
-    it("hides the volume name of a mount that is kept as a bind mount", () => {
-        renderLinks([SOCKET_LINK, LINKS[0]])
-
-        expect(screen.getAllByRole("textbox")).toHaveLength(1)
-        const [keptCheckbox, plainCheckbox] = screen.getAllByRole("checkbox", {name: "Keep as bind mount"})
-
-        expect(keptCheckbox).toBeChecked()
-        expect(plainCheckbox).not.toBeChecked()
-    })
-
-    it("reports the keep toggle against the mount target", () => {
+    it("toggles create-volume and asks to keep the bind mount off when unchecked", () => {
         const {onKeptChange} = renderLinks()
 
-        fireEvent.click(screen.getAllByRole("checkbox", {name: "Keep as bind mount"})[1])
+        const checkboxes = screen.getAllByRole("checkbox")
+        expect(checkboxes[0]).toBeChecked()
+        expect(checkboxes[1]).not.toBeChecked()
 
-        expect(onKeptChange).toHaveBeenCalledWith("/etc/app", true)
+        fireEvent.click(checkboxes[1])
+        expect(onKeptChange).toHaveBeenCalledWith("/etc/app", false)
+    })
+
+    it("disables create-volume for system paths", () => {
+        renderLinks([SYSTEM_LINK])
+
+        expect(screen.getByRole("checkbox")).toBeDisabled()
+        expect(screen.getByRole("checkbox")).not.toBeChecked()
+        expect(screen.queryByRole("textbox")).not.toBeInTheDocument()
     })
 })

@@ -1928,6 +1928,10 @@
         "previewToken": {
           "type": "string",
           "description": "Opaque proof binding registration to a preview. Optional for older clients."
+        },
+        "imageName": {
+          "type": "string",
+          "description": "image_name overrides the image repository/reference of the registered container. When combined with\nimage_tag, image_tag sets the tag on image_name. Unset keeps the container's current repository."
         }
       }
     },

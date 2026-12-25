@@ -86,6 +86,7 @@ func (impl *Impl) RegisterContainer(
 	}
 
 	payload.ImageTag = req.ImageTag
+	payload.TargetImage = req.ImageName
 
 	if isPg {
 		payload.Pattern = velez_api.ServicePattern_SERVICE_PATTERN_POSTGRES

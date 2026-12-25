@@ -165,7 +165,7 @@ type BaseRegisterContainerRequest = {
   serviceContainerId?: string;
   rootContainerId?: string;
   isElevatedAccessAllowed?: boolean;
-  previewToken?: string;imageTag?: string;
+  previewToken?: string;imageTag?: string;imageName?: string;
 };
 
 export type RegisterContainerRequest = BaseRegisterContainerRequest &

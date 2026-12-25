@@ -42,6 +42,6 @@ export function resolveLinks(
         ...mount,
         volumeName: overridesByDestination[mount.destination]
             ?? defaultLinkVolumeName(serviceName, mount.destination),
-        isKeptAsBind: keptOverridesByDestination[mount.destination] ?? isSystemPath(mount.source),
+        isKeptAsBind: isSystemPath(mount.source) || (keptOverridesByDestination[mount.destination] ?? true),
     }))
 }

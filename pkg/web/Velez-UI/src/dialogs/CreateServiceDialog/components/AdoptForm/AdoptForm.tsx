@@ -22,7 +22,7 @@ import RunnerFields from "@/dialogs/CreateServiceDialog/components/RunnerFields/
 import type {OnboardFormState} from "@/dialogs/CreateServiceDialog/processes/onboardContext.ts"
 import {isGenericOnly, roleIdsOf, serviceIdOf} from "@/dialogs/CreateServiceDialog/processes/registerRoles.ts"
 import {elevatedAccessStateOf} from "@/dialogs/CreateServiceDialog/processes/elevatedAccess.ts"
-import {currentTagOf, imageTagToSend, repositoryOf} from "@/dialogs/CreateServiceDialog/processes/imageVersion.ts"
+import {currentTagOf, repositoryOf} from "@/dialogs/CreateServiceDialog/processes/imageVersion.ts"
 import {bindMountsOf, resolveLinks} from "@/dialogs/CreateServiceDialog/processes/bindMounts.ts"
 import CouchdbLoginFields from "@/dialogs/CreateServiceDialog/components/CouchdbLoginFields/CouchdbLoginFields.tsx"
 import {
@@ -45,6 +45,8 @@ interface Props {
     isPgLoginRequired?: boolean
     isCouchdbUsernameRequired?: boolean
     isCouchdbPasswordRequired?: boolean
+    initialCouchdbUsername?: string
+    initialCouchdbPassword?: string
     isRegistryLoginRequired?: boolean
     initialRunner?: RunnerForm
     isRegistrationTokenFound?: boolean
@@ -57,6 +59,8 @@ export default function AdoptForm({
     isPgLoginRequired = false,
     isCouchdbUsernameRequired = false,
     isCouchdbPasswordRequired = false,
+    initialCouchdbUsername = "",
+    initialCouchdbPassword = "",
     isRegistryLoginRequired = false,
     initialRunner,
     isRegistrationTokenFound = false,
@@ -72,12 +76,13 @@ export default function AdoptForm({
     const [portRows, setPortRows] = useState<PortMappingRow[]>(() => portMappingRowsOf(container))
     const [superuser, setSuperuser] = useState("")
     const [password, setPassword] = useState("")
-    const [couchdbUsername, setCouchdbUsername] = useState("")
-    const [couchdbPassword, setCouchdbPassword] = useState("")
+    const [couchdbUsername, setCouchdbUsername] = useState(initialCouchdbUsername)
+    const [couchdbPassword, setCouchdbPassword] = useState(initialCouchdbPassword)
     const [registryUsername, setRegistryUsername] = useState("")
     const [registryPassword, setRegistryPassword] = useState("")
     const [runner, setRunner] = useState<RunnerForm | undefined>(initialRunner)
-    const [selectedTag, setSelectedTag] = useState<string | undefined>(undefined)
+    const [imageDraft, setImageDraft] = useState(() => repositoryOf(container.imageName ?? ""))
+    const [tagDraft, setTagDraft] = useState(() => currentTagOf(container.imageName ?? ""))
 
     const environment = useEnvironmentStore((state) => group?.environment ?? state.selectedEnvironment)
     const isClusterMode = IsStatefullModeEnabled()
@@ -104,7 +109,7 @@ export default function AdoptForm({
     const isPortsEditable = !isClusterMode && hasPublishedPorts && !isRolesChanged
     const isRowsInvalid = isPortsEditable && parsedPorts === null
     const hasUncheckedPorts = isPortsEditable && portRows.some((row, index) => {
-        if (row.newHost === "") return false
+        if (!row.isExported || row.newHost === "") return false
         const result = portValidity[index]
         return !result || result.port !== row.newHost || !result.isValid
     })
@@ -116,9 +121,14 @@ export default function AdoptForm({
         ((isCouchdbUsernameRequired && !couchdbUsername.trim()) ||
             (isCouchdbPasswordRequired && !couchdbPassword))
 
+    const currentRepo = repositoryOf(container.imageName ?? "")
+    const currentTag = currentTagOf(container.imageName ?? "")
+    const isImageEdited = imageDraft.trim() !== currentRepo || tagDraft.trim() !== currentTag
+    const isImageInvalid = !isRolesChanged && !imageDraft.trim()
+
     const request = useMemo(() => {
         if (isRowsInvalid || hasUncheckedPorts || elevatedAccess.isBlocked || isCouchdbNameInvalid ||
-            isCouchdbCredentialsMissing || (isLinkingShown && links.some((link) =>
+            isImageInvalid || isCouchdbCredentialsMissing || (isLinkingShown && links.some((link) =>
                 !link.isKeptAsBind && (!link.volumeName.trim() || validateDockerName(link.volumeName.trim()))))) return null
 
         return buildRegisterContainerRequest({
@@ -136,15 +146,16 @@ export default function AdoptForm({
             isClusterMode,
             isKeepingPorts: false,
             ports: isPortsEditable ? (parsedPorts ?? []) : [],
-            imageTag: selectedTag && imageTagToSend(selectedTag, currentTagOf(container.imageName ?? "")),
+            imageName: isImageEdited ? imageDraft.trim() : undefined,
+            imageTag: isImageEdited && tagDraft.trim() ? tagDraft.trim() : undefined,
             isElevatedAccessAllowed: isElevatedAccessSent,
             ...roleIds,
         })
     }, [container.id, environment, serviceName, pattern, isPgLoginRequired, superuser, password,
         isCouchdbNameInvalid, isCouchdbCredentialsMissing, couchdbUsername, couchdbPassword,
         roleIds.rootContainerId, roleIds.serviceContainerId, isRegistryLoginRequired, registryUsername,
-        registryPassword, runner, links, isClusterMode, isPortsEditable, parsedPorts, isRowsInvalid, hasUncheckedPorts, selectedTag,
-        container.imageName, elevatedAccess.isBlocked, isElevatedAccessSent, isLinkingShown])
+        registryPassword, runner, links, isClusterMode, isPortsEditable, parsedPorts, isRowsInvalid, hasUncheckedPorts,
+        imageDraft, tagDraft, isImageEdited, isImageInvalid, elevatedAccess.isBlocked, isElevatedAccessSent, isLinkingShown])
 
     function handleVolumeNameChange(destination: string, volumeName: string) {
         setLinkOverrides({...linkOverrides, [destination]: volumeName})
@@ -163,10 +174,10 @@ export default function AdoptForm({
             <div className={cls.FieldsWrapper}>
                 {!isRolesChanged && (
                     <ImageVersionPicker
-                        containerId={container.id ?? ""}
-                        image={container.imageName ?? ""}
-                        value={selectedTag}
-                        onChange={setSelectedTag}
+                        image={imageDraft}
+                        tag={tagDraft}
+                        onImageChange={setImageDraft}
+                        onTagChange={setTagDraft}
                     />
                 )}
                 <ElevatedAccessChips access={serviceContainer.elevatedAccess} isRecreating={isRecreating}/>
@@ -177,9 +188,11 @@ export default function AdoptForm({
                         onChange={setIsElevatedAccessAllowed}
                     />
                 )}
-                <Input label="Service name" inputValue={serviceName} onChange={setServiceName}
-                       onLeave={() => setIsNameTouched(true)}
-                       error={isNameTouched && !serviceName.trim() ? "Service name is required" : undefined}/>
+                <div className={cls.NarrowField}>
+                    <Input label="Service name" inputValue={serviceName} onChange={setServiceName}
+                           onLeave={() => setIsNameTouched(true)}
+                           error={isNameTouched && !serviceName.trim() ? "Service name is required" : undefined}/>
+                </div>
                 {isPgLoginRequired && (
                     <PgLoginFields
                         superuser={superuser}

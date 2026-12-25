@@ -1,5 +1,6 @@
 import {describe, expect, it} from "vitest"
 
+import {ServicePattern} from "@/app/api/velez"
 import type {DockerContainer} from "@/app/api/velez"
 import {
     enabledScreensOf,
@@ -30,6 +31,14 @@ describe("initialOnboardContext", () => {
         expect(context.containers).toEqual([root, sidecar])
         expect(context.roles).toEqual({rootId: "root"})
         expect(context.screen).toBeUndefined()
+    })
+
+    it("autoselects the suggested adoptable screen for a well-known image", () => {
+        const couchdb = {...root, suggestedPattern: ServicePattern.SERVICE_PATTERN_COUCHDB}
+        const context = initialOnboardContext(couchdb, [])
+
+        expect(context.screen).toBe("couchdb")
+        expect(selectedScreenOf(context)).toBe("couchdb")
     })
 })
 

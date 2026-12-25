@@ -139,11 +139,40 @@ engine, the feature plan must say so explicitly and the user must approve the cu
     existing `registerContainer` network-group handling (sidecar adoption and
     namespace re-attachment); they are highlighted in the UI, not offered as
     separate standalone candidates.
+  - The wizard always opens on step 1 (**Containers**, `initialStepIndex: 0`)
+    and `context.containers` includes both the clicked container and its
+    sidecars (`sidecarContainersFor` from `useOnboardingNetworkLookup`), so the
+    user can review/pick network root and service roles before choosing a type.
+  - A well-known image with a known `suggestedPattern` (e.g. CouchDB) is
+    **autoselected** on the Type step (`initialOnboardContext.screen`), not only
+    hinted at; the user can still pick another type.
+- Review-step layout and controls for adoptable patterns:
+  - `Image` and `Version` are editable free-form text inputs (`image_name` and
+    `image_tag` on `RegisterContainer.Request`, carried as `target_image` on
+    the task payload so `inspect_container` does not overwrite them) and are
+    sent only when changed from the current repo/tag. Live substring search of
+    local vs external registry tags is tracked separately in Trello #173
+    (`https://trello.com/c/nhSYDi13`).
+  - Bind mounts render as a clean table: **Container path | Host path | Create
+    named volume**. Direct host binding is the default (`isKeptAsBind: true`).
+    Enabling "Create named volume" reveals an editable volume-name field
+    prefilled with `defaultLinkVolumeName`. System paths (`.sock`, `/dev`, …)
+    stay binds with the checkbox disabled. Volume links omit `volumeName` when
+    `isKeptAsBind` is true.
+  - Ports render as a compact table: **Container port | Host now | Export |
+    Host new** with fixed-width inputs and no per-row warning prose. Turning
+    `Export` off omits that port from `req.Ports` (`ports: []` unpublishes all).
+    Port availability checks must send auth (`checkPortAvailability` passes
+    `GetInitReq()`); a missing auth header surfaces as HTTP 403 and a false
+    "Unable to check port availability" error. The container's own current
+    occupied port is accepted via `isCurrentPort`.
 - In the wizard, CouchDB is an adoptable product type (`couchdb`, suggested
   from `SERVICE_PATTERN_COUCHDB`). Its Review step offers the same port and
   bind-mount link choices (`bind_mount_links`) as other adoptable types and
-  reads `COUCHDB_USER`/`COUCHDB_PASSWORD` from container env when available,
-  prompting only for credentials missing from env.
+  prefills the admin username/password inputs from `COUCHDB_USER`/
+  `COUCHDB_PASSWORD` in container env (`initialCouchdbUsername` /
+  `initialCouchdbPassword`); blank fields still fall back to env on the backend.
+  Credential and service-name text inputs are width-bounded (`max-width: 26rem`).
 - CouchDB registration through the wizard submits the `couchdb` pattern with
   `serviceName = couchdb_<instanceName>`, explicit `bindMountLinks`, and the
   `previewToken` from `PreviewRegisterContainer`. The backend verifies admin
@@ -241,8 +270,13 @@ Do not build new infrastructure for any of the items below.
 
 - [ ] Verify the candidate appears on both the Services page and the service's
       list page, and the Services-page button opens the full multi-step
-      onboarding wizard (`openOnboardDialog`, ending in the Vervonomicon
-      `targetYaml` preview), never a direct-start shortcut.
+      onboarding wizard (`openOnboardDialog`, starting on step 1 Containers with
+      sidecars listed and ending in the Vervonomicon `targetYaml` preview), never
+      a direct-start shortcut. Well-known `suggestedPattern` images arrive with
+      Type already autoselected, and a changed Image/Version shows up in
+      `targetYaml` and the recreated container. Port availability requests
+      return 200 (not 403) and keeping port 5984 on CouchDB reports no false
+      availability error; turning `Export` off unpublishes that port.
 - [ ] Onboard a real running container with both a named data volume and a
       published host port; verify its pre-existing data survives recreation.
 - [ ] Verify the published port survives and check `exposedPort` and `externalUrl`

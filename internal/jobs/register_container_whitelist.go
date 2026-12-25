@@ -133,18 +133,7 @@ func (j *whitelistImageJob) Rollback(ctx context.Context) error {
 }
 
 func (j *whitelistImageJob) serviceImage() (string, error) {
-	image := j.container.GetImageName()
-
-	if j.req.GetImageTag() == "" {
-		return image, nil
-	}
-
-	tagged, err := imageWithTag(image, j.req.GetImageTag())
-	if err != nil {
-		return "", rerrors.Wrap(err)
-	}
-
-	return tagged, nil
+	return resolveImage(j.container.GetImageName(), targetImageOf(j.req), j.req.GetImageTag())
 }
 
 func (j *whitelistImageJob) addRepository(ctx context.Context, image string) error {

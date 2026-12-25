@@ -1393,8 +1393,11 @@ type RegisterContainerTaskPayload struct {
 	IsOnboardOptionsRecorded   bool   `protobuf:"varint,37,opt,name=is_onboard_options_recorded,json=isOnboardOptionsRecorded,proto3" json:"is_onboard_options_recorded,omitempty"`
 	IsOnboardCluster           bool   `protobuf:"varint,38,opt,name=is_onboard_cluster,json=isOnboardCluster,proto3" json:"is_onboard_cluster,omitempty"`
 	IsOnboardKeepingPorts      bool   `protobuf:"varint,39,opt,name=is_onboard_keeping_ports,json=isOnboardKeepingPorts,proto3" json:"is_onboard_keeping_ports,omitempty"`
-	unknownFields              protoimpl.UnknownFields
-	sizeCache                  protoimpl.SizeCache
+	// target_image is the optional image repository/reference override from RegisterContainer.Request.image_name
+	// (kept separate from image_name, which inspect_container fills from the original container inspect).
+	TargetImage   *string `protobuf:"bytes,41,opt,name=target_image,json=targetImage,proto3,oneof" json:"target_image,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RegisterContainerTaskPayload) Reset() {
@@ -1698,6 +1701,13 @@ func (x *RegisterContainerTaskPayload) GetIsOnboardKeepingPorts() bool {
 		return x.IsOnboardKeepingPorts
 	}
 	return false
+}
+
+func (x *RegisterContainerTaskPayload) GetTargetImage() string {
+	if x != nil && x.TargetImage != nil {
+		return *x.TargetImage
+	}
+	return ""
 }
 
 // CreateRegistryInstanceTaskPayload is the task context for the
@@ -4007,7 +4017,7 @@ const file_tasks_proto_rawDesc = "" +
 	"\x11_old_container_idB\x0f\n" +
 	"\r_container_idB\x11\n" +
 	"\x0f_ports_overrideB\x13\n" +
-	"\x11_volumes_override\"\xd0\x0f\n" +
+	"\x11_volumes_override\"\x89\x10\n" +
 	"\x1cRegisterContainerTaskPayload\x12!\n" +
 	"\fcontainer_id\x18\x01 \x01(\tR\vcontainerId\x12 \n" +
 	"\venvironment\x18\x02 \x01(\tR\venvironment\x12!\n" +
@@ -4051,9 +4061,11 @@ const file_tasks_proto_rawDesc = "" +
 	"\x1conboard_preview_secret_owner\x18$ \x01(\tR\x19onboardPreviewSecretOwner\x12=\n" +
 	"\x1bis_onboard_options_recorded\x18% \x01(\bR\x18isOnboardOptionsRecorded\x12,\n" +
 	"\x12is_onboard_cluster\x18& \x01(\bR\x10isOnboardCluster\x127\n" +
-	"\x18is_onboard_keeping_ports\x18' \x01(\bR\x15isOnboardKeepingPortsB\f\n" +
+	"\x18is_onboard_keeping_ports\x18' \x01(\bR\x15isOnboardKeepingPorts\x12&\n" +
+	"\ftarget_image\x18) \x01(\tH\x01R\vtargetImage\x88\x01\x01B\f\n" +
 	"\n" +
-	"_image_tagJ\x04\b\f\x10\rR\vpg_password\"\xfa\x04\n" +
+	"_image_tagB\x0f\n" +
+	"\r_target_imageJ\x04\b\f\x10\rR\vpg_password\"\xfa\x04\n" +
 	"!CreateRegistryInstanceTaskPayload\x12C\n" +
 	"\arequest\x18\x01 \x01(\v2).velez_api.CreateRegistryInstance.RequestR\arequest\x12\x1f\n" +
 	"\busername\x18\x02 \x01(\tH\x00R\busername\x88\x01\x01\x12\x1f\n" +

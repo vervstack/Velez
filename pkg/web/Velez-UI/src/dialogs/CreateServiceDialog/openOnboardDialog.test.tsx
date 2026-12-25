@@ -18,10 +18,10 @@ afterEach(() => {
 })
 
 describe("openOnboardDialog", () => {
-    it("starts on the type step for a single container", () => {
+    it("starts on the containers step for a single container", () => {
         openOnboardDialog(app)
 
-        expect(openedProps().initialStepIndex).toBe(1)
+        expect(openedProps().initialStepIndex).toBe(0)
     })
 
     it("starts on the containers step for a network group", () => {

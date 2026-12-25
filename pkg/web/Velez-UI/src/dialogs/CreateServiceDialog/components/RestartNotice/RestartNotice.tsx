@@ -12,7 +12,7 @@ interface Props {
 
 export default function RestartNotice({isClusterMode}: Props) {
     return (
-        <div className={cn(cls.RestartNoticeContainer, isClusterMode ? cls.Info : cls.Danger)} role="note">
+        <div className={cn(cls.RestartNoticeContainer, cls.Info)} role="note">
             {isClusterMode ? CLUSTER_TEXT : SINGLE_NODE_TEXT}
         </div>
     )

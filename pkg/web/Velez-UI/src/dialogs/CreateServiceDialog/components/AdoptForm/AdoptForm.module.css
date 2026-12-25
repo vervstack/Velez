@@ -8,4 +8,8 @@
         flex-direction: column;
         gap: 0.875rem;
     }
+
+    & .NarrowField {
+        max-width: 26rem;
+    }
 }

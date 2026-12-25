@@ -38,7 +38,8 @@ function renderOnboardings(candidates: OnboardingCandidate[] = [postgres]) {
 
 beforeEach(() => {
     vi.mocked(useOnboardingNetworkLookup).mockReturnValue({
-        candidateFor: () => undefined, sidecarNamesFor: () => [], networkOwnerNameFor: () => undefined,
+        candidateFor: () => undefined, sidecarNamesFor: () => [], sidecarContainersFor: () => [],
+        networkOwnerNameFor: () => undefined,
     })
 })
 
@@ -88,7 +89,7 @@ describe("AvailableOnboardings", () => {
         vi.mocked(useOnboardingNetworkLookup).mockReturnValue({
             candidateFor: () => undefined,
             sidecarNamesFor: id => id === "couchdb-id" ? ["obsidian-couchdb-ts"] : [],
-            networkOwnerNameFor: () => undefined,
+            sidecarContainersFor: () => [], networkOwnerNameFor: () => undefined,
         })
         renderOnboardings([{...postgres, containerId: "couchdb-id", serviceType: "couchdb"}])
         const row = await screen.findByRole("article")

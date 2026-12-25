@@ -442,6 +442,10 @@ message RegisterContainerTaskPayload {
   bool is_onboard_options_recorded = 37;
   bool is_onboard_cluster = 38;
   bool is_onboard_keeping_ports = 39;
+
+  // target_image is the optional image repository/reference override from RegisterContainer.Request.image_name
+  // (kept separate from image_name, which inspect_container fills from the original container inspect).
+  optional string target_image = 41;
 }
 
 // CreateRegistryInstanceTaskPayload is the task context for the

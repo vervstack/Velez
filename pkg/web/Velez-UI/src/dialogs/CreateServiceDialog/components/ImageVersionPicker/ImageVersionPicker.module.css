@@ -1,18 +1,11 @@
 .ImageVersionPickerContainer {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
+    width: 100%;
+    max-width: 34rem;
 
     & .Row {
         display: grid;
-        grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 2fr) minmax(7rem, 1fr);
         gap: 0.75rem;
         align-items: start;
-    }
-
-    & .Hint {
-        font-size: 0.75rem;
-        line-height: 1.4;
-        color: var(--fg-mid);
     }
 }

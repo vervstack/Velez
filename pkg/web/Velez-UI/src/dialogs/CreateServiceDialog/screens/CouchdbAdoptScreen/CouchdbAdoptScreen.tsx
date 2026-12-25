@@ -39,6 +39,8 @@ export default function CouchdbAdoptScreen({container, onFormChange}: Props) {
             pattern="couchdb"
             isCouchdbUsernameRequired={!data.env?.COUCHDB_USER}
             isCouchdbPasswordRequired={!data.env?.COUCHDB_PASSWORD}
+            initialCouchdbUsername={data.env?.COUCHDB_USER ?? ""}
+            initialCouchdbPassword={data.env?.COUCHDB_PASSWORD ?? ""}
             onFormChange={onFormChange}
         />
     )

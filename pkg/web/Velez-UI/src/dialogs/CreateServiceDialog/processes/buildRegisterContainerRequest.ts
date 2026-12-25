@@ -51,6 +51,7 @@ export interface RegisterContainerForm {
     isClusterMode: boolean
     isKeepingPorts: boolean
     ports: Port[]
+    imageName?: string
     imageTag?: string
     rootContainerId?: string
     serviceContainerId?: string
@@ -120,6 +121,7 @@ function elevatedAccessFieldOf(form: RegisterContainerForm) {
 
 function isInvalid(form: RegisterContainerForm): boolean {
     if (!form.containerId || !form.serviceName.trim()) return true
+    if (form.imageName !== undefined && !form.imageName.trim()) return true
     if (hasBlankLinkName(form)) return true
     if (isPgLoginIncomplete(form)) return true
     if (isRegistryLoginIncomplete(form)) return true
@@ -156,6 +158,7 @@ export function buildRegisterContainerRequest(form: RegisterContainerForm): Regi
         containerId: form.containerId,
         environment: form.environment || undefined,
         serviceName: form.serviceName.trim(),
+        ...(form.imageName ? {imageName: form.imageName.trim()} : {}),
         ...(form.imageTag === undefined ? {} : {imageTag: form.imageTag}),
         bindMountLinks: bindMountLinksOf(form),
         ...elevatedAccessFieldOf(form),

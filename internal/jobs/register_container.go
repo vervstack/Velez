@@ -817,11 +817,9 @@ func (j *bindExistingContainerJob) Do(ctx context.Context) error {
 
 	spec := registeredContainerSpec(containerName, j.req.GetEnvironment(), j.req.GetServiceName(), info)
 
-	if j.req.GetImageTag() != "" {
-		spec.ImageName, err = imageWithTag(spec.GetImageName(), j.req.GetImageTag())
-		if err != nil {
-			return rerrors.Wrap(err)
-		}
+	spec.ImageName, err = resolveImage(spec.GetImageName(), targetImageOf(j.req), j.req.GetImageTag())
+	if err != nil {
+		return rerrors.Wrap(err)
 	}
 
 	spec.Settings.Volumes = registerVolumes(info, plan.linked)
@@ -1054,13 +1052,9 @@ func (j *recreateWithLabelsJob) Do(ctx context.Context) error {
 		return rerrors.Wrap(user_errors.ErrOnboardingCandidateStale)
 	}
 
-	image := j.container.GetImageName()
-
-	if j.req.GetImageTag() != "" {
-		image, err = imageWithTag(image, j.req.GetImageTag())
-		if err != nil {
-			return rerrors.Wrap(err)
-		}
+	image, err := resolveImage(j.container.GetImageName(), targetImageOf(j.req), j.req.GetImageTag())
+	if err != nil {
+		return rerrors.Wrap(err)
 	}
 
 	upgradeReq := &velez_api.UpgradeSmerd_Request{

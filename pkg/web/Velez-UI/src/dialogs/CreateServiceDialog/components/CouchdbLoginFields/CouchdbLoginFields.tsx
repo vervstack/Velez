@@ -2,8 +2,8 @@ import {Input} from "@vervstack/chures"
 
 import cls from "@/dialogs/CreateServiceDialog/components/CouchdbLoginFields/CouchdbLoginFields.module.css"
 
-const HINT = "Admin credentials are verified against the running CouchDB before anything is changed. " +
-    "Fields left blank use the container's COUCHDB_USER / COUCHDB_PASSWORD or the defaults."
+const HINT = "Prefilled from the container's COUCHDB_USER / COUCHDB_PASSWORD env when present and verified before " +
+    "anything changes. Fields left blank fall back to those env values."
 
 interface Props {
     username: string

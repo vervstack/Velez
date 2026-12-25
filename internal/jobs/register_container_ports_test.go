@@ -52,3 +52,16 @@ func Test_FindForeignOccupiedPort(t *testing.T) {
 		})
 	}
 }
+
+func Test_portBindingsFromPorts(t *testing.T) {
+	t.Parallel()
+
+	exposed := uint32(5985)
+	out := portBindingsFromPorts([]*velez_api.Port{
+		{ServicePortNumber: 5984, ExposedTo: &exposed, Protocol: velez_api.Port_tcp},
+		{ServicePortNumber: 53, Protocol: velez_api.Port_udp},
+	})
+
+	require.Equal(t, "5985", out["5984/tcp"][0].HostPort)
+	require.Equal(t, "", out["53/udp"][0].HostPort)
+}

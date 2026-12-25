@@ -217,6 +217,7 @@ export type RegisterContainerTaskPayload = {
   isOnboardCluster?: boolean;
   isOnboardKeepingPorts?: boolean;
   targetImage?: string;
+  replaceRootPorts?: boolean;
 };
 
 export type CreateRegistryInstanceTaskPayload = {

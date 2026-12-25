@@ -470,8 +470,10 @@ type OnboardPreviewBlock struct {
 	// HostConfig.RestartPolicy.Name, HostConfig.Resources. Empty when the
 	// block has no single source line (e.g. network sidecars).
 	ContainerJsonPath string `protobuf:"bytes,7,opt,name=container_json_path,json=containerJsonPath,proto3" json:"container_json_path,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Optional custom label shown next to a non-red kept block (empty keeps the default hint).
+	Hint          string `protobuf:"bytes,8,opt,name=hint,proto3" json:"hint,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *OnboardPreviewBlock) Reset() {
@@ -549,6 +551,13 @@ func (x *OnboardPreviewBlock) GetTargetSummary() string {
 func (x *OnboardPreviewBlock) GetContainerJsonPath() string {
 	if x != nil {
 		return x.ContainerJsonPath
+	}
+	return ""
+}
+
+func (x *OnboardPreviewBlock) GetHint() string {
+	if x != nil {
+		return x.Hint
 	}
 	return ""
 }
@@ -2818,7 +2827,7 @@ const file_webserver_api_proto_rawDesc = "" +
 	"\bResponse\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1b\n" +
 	"\tentity_id\x18\x02 \x01(\tR\bentityId\x12\x16\n" +
-	"\x06action\x18\x03 \x01(\tR\x06action\"\x88\x02\n" +
+	"\x06action\x18\x03 \x01(\tR\x06action\"\x9c\x02\n" +
 	"\x13OnboardPreviewBlock\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x18\n" +
@@ -2827,7 +2836,8 @@ const file_webserver_api_proto_rawDesc = "" +
 	"\n" +
 	"field_path\x18\x05 \x01(\tR\tfieldPath\x12%\n" +
 	"\x0etarget_summary\x18\x06 \x01(\tR\rtargetSummary\x12.\n" +
-	"\x13container_json_path\x18\a \x01(\tR\x11containerJsonPath\"\x87\x03\n" +
+	"\x13container_json_path\x18\a \x01(\tR\x11containerJsonPath\x12\x12\n" +
+	"\x04hint\x18\b \x01(\tR\x04hint\"\x87\x03\n" +
 	"\x11GetOnboardPreview\x1a\x8c\x02\n" +
 	"\aRequest\x12%\n" +
 	"\x0econtainer_name\x18\x01 \x01(\tR\rcontainerName\x12%\n" +

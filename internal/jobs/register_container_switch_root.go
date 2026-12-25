@@ -338,6 +338,30 @@ func (j *switchRootJob) createNewRoot(
 	stamped := switchedRootLabels(j.payload.GetServiceName(), plan, oldRoot.ID)
 	createReq := newRootCreateRequest(plan.NewRootName, stamped, oldRoot, newRoot)
 
+	if j.payload.GetReplaceRootPorts() {
+		createReq.HostConfig.PortBindings = portBindingsFromPorts(j.payload.GetPorts())
+		createReq.HostConfig.PublishAllPorts = false
+
+		if createReq.Config.ExposedPorts == nil {
+			createReq.Config.ExposedPorts = nat.PortSet{}
+		}
+
+		for port := range createReq.HostConfig.PortBindings {
+			createReq.Config.ExposedPorts[port] = struct{}{}
+		}
+	}
+
+	rootLinks := linksForContainer(j.payload.GetBindMountLinks(), plan.NewRootId, false)
+
+	rootBinds, err := rewriteBindsForLinks(
+		newRoot.HostConfig.Binds, newRoot.Mounts, j.payload.GetServiceName(), rootLinks,
+	)
+	if err != nil {
+		return "", rerrors.Wrap(err, "error resolving new root bind mounts")
+	}
+
+	createReq.HostConfig.Binds = rootBinds
+
 	created, err := runtime.ContainerCreate(ctx, createReq)
 	if err != nil {
 		return "", rerrors.Wrap(err, "error creating the new network root")

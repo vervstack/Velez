@@ -446,6 +446,7 @@ message RegisterContainerTaskPayload {
   // target_image is the optional image repository/reference override from RegisterContainer.Request.image_name
   // (kept separate from image_name, which inspect_container fills from the original container inspect).
   optional string target_image = 41;
+  bool replace_root_ports = 42;
 }
 
 // CreateRegistryInstanceTaskPayload is the task context for the

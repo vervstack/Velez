@@ -118,6 +118,7 @@ export type RegisterContainerRequestBindMountLink = {
   source?: string;
   volumeName?: string;
   isKeptAsBind?: boolean;
+  containerId?: string;
 };
 
 export type RegisterContainerRequestS3Pattern = {
@@ -165,7 +166,8 @@ type BaseRegisterContainerRequest = {
   serviceContainerId?: string;
   rootContainerId?: string;
   isElevatedAccessAllowed?: boolean;
-  previewToken?: string;imageTag?: string;imageName?: string;
+  previewToken?: string;
+  replaceRootPorts?: boolean;imageTag?: string;imageName?: string;
 };
 
 export type RegisterContainerRequest = BaseRegisterContainerRequest &

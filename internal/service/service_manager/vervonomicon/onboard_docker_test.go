@@ -68,7 +68,7 @@ func TestOnboardFilesWithRealDocker(t *testing.T) {
 	require.Equal(t, "sleep 300", descriptor.Deployment.App.Command)
 }
 
-func TestOnboardUnsupportedHostSettingsWithRealDocker(t *testing.T) {
+func TestOnboardRuntimeKeptHostSettingsWithRealDocker(t *testing.T) {
 	t.Parallel()
 
 	cli, err := client.NewClientWithOpts(client.FromEnv, client.WithAPIVersionNegotiation())
@@ -106,8 +106,8 @@ func TestOnboardUnsupportedHostSettingsWithRealDocker(t *testing.T) {
 	unsupported := map[string]bool{}
 
 	for _, block := range blocks {
-		if block.GetStatus() == pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_UNSUPPORTED {
-			unsupported[block.GetTitle()] = true
+		if block.GetStatus() == pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE {
+			unsupported[block.GetTitle()] = block.GetHint() == runtimeKeptHint
 		}
 	}
 
@@ -117,7 +117,7 @@ func TestOnboardUnsupportedHostSettingsWithRealDocker(t *testing.T) {
 	require.True(t, unsupported["Devices"])
 }
 
-func TestOnboardUnsupportedNamespacesWithRealDocker(t *testing.T) {
+func TestOnboardRuntimeKeptNamespacesWithRealDocker(t *testing.T) {
 	t.Parallel()
 
 	cli, err := client.NewClientWithOpts(client.FromEnv, client.WithAPIVersionNegotiation())
@@ -143,7 +143,8 @@ func TestOnboardUnsupportedNamespacesWithRealDocker(t *testing.T) {
 	paths := map[string]bool{}
 
 	for _, block := range blocks {
-		if block.GetStatus() == pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_UNSUPPORTED {
+		if block.GetStatus() == pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE &&
+			block.GetHint() == runtimeKeptHint {
 			paths[block.GetContainerJsonPath()] = true
 		}
 	}

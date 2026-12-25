@@ -39,6 +39,22 @@ import {
 
 const BLOCK_REASON = "Allow elevated access to onboard this container."
 
+function mergedPortRows(members: DockerContainer[]): PortMappingRow[] {
+    const seen = new Set<string>()
+    const rows: PortMappingRow[] = []
+
+    for (const member of members) {
+        for (const row of portMappingRowsOf(member)) {
+            const key = `${row.protocol}:${row.containerPort}`
+            if (seen.has(key)) continue
+            seen.add(key)
+            rows.push(row)
+        }
+    }
+
+    return rows
+}
+
 interface Props {
     container: DockerContainer
     pattern: RegisterPattern
@@ -69,11 +85,18 @@ export default function AdoptForm({
     const group = useAdoptGroup()
     const [isNameTouched, setIsNameTouched] = useState(false)
     const [localServiceName, setLocalServiceName] = useState(container.name ?? "")
-    const [linkOverrides, setLinkOverrides] = useState<Record<string, string>>({})
-    const [keptOverrides, setKeptOverrides] = useState<Record<string, boolean>>({})
+    const [linkOverrides, setLinkOverrides] = useState<Record<string, Record<string, string>>>({})
+    const [keptOverrides, setKeptOverrides] = useState<Record<string, Record<string, boolean>>>({})
     const [isElevatedAccessAllowed, setIsElevatedAccessAllowed] = useState(false)
     const [portValidity, setPortValidity] = useState<Record<number, {port: string, isValid: boolean}>>({})
-    const [portRows, setPortRows] = useState<PortMappingRow[]>(() => portMappingRowsOf(container))
+    const [portRows, setPortRows] = useState<PortMappingRow[]>(() => {
+        if (!group) return mergedPortRows([container])
+        const roleIds = roleIdsOf(group.roles, group.originalRootId)
+        if (!roleIds.rootContainerId && !roleIds.serviceContainerId) return mergedPortRows([container])
+        const rootMember = group.containers.find((member) => member.id === group.roles.rootId) ?? container
+        const serviceMember = group.containers.find((member) => member.id === serviceIdOf(group.roles)) ?? container
+        return mergedPortRows(rootMember.id === serviceMember.id ? [serviceMember] : [rootMember, serviceMember])
+    })
     const [superuser, setSuperuser] = useState("")
     const [password, setPassword] = useState("")
     const [couchdbUsername, setCouchdbUsername] = useState(initialCouchdbUsername)
@@ -94,19 +117,41 @@ export default function AdoptForm({
     const isRoleChange = Boolean(roleIds.rootContainerId || roleIds.serviceContainerId)
     const isRecreating = !isClusterMode || Boolean(roleIds.rootContainerId)
     const serviceContainer = group?.containers.find((member) => member.id === serviceIdOf(group.roles)) ?? container
-    const isLinkingShown = !isRoleChange || isClusterMode
 
-    const links = useMemo(
-        () => resolveLinks(bindMountsOf(serviceContainer), serviceName, linkOverrides, keptOverrides),
-        [serviceContainer, serviceName, linkOverrides, keptOverrides],
-    )
+    const memberLinksList = useMemo(() => {
+        const rootMember = group?.containers.find((member) => member.id === group.roles.rootId) ?? serviceContainer
+        const showAllMembers = isRoleChange && !isClusterMode
+        const members = showAllMembers
+            ? [rootMember, ...(serviceContainer.id !== rootMember.id ? [serviceContainer] : [])]
+            : [serviceContainer]
+
+        return members.map((member) => {
+            const id = member.id ?? ""
+            const resolved = resolveLinks(
+                bindMountsOf(member), serviceName, linkOverrides[id] ?? {}, keptOverrides[id] ?? {},
+            )
+            return {
+                member,
+                links: resolved.map((link) => showAllMembers ? {...link, containerId: id} : link),
+            }
+        })
+    }, [group?.containers, group?.roles.rootId, isRoleChange, isClusterMode, serviceContainer, serviceName, linkOverrides, keptOverrides])
+
+    const links = useMemo(() => {
+        if (!isRoleChange || isClusterMode) {
+            const serviceLinks = memberLinksList.find((entry) => entry.member.id === serviceContainer.id)?.links
+                ?? memberLinksList[0]?.links ?? []
+            return serviceLinks.map(({source, destination, volumeName, isKeptAsBind}) => ({source, destination, volumeName, isKeptAsBind}))
+        }
+        return memberLinksList.flatMap((entry) => entry.links)
+    }, [memberLinksList, isRoleChange, isClusterMode, serviceContainer.id])
     const elevatedAccess = elevatedAccessStateOf(serviceContainer, isRecreating, isElevatedAccessAllowed)
     const isElevatedAccessSent = elevatedAccess.isAllowRequired && isElevatedAccessAllowed
     const blockReason = elevatedAccess.isBlocked ? BLOCK_REASON : undefined
     const parsedPorts = useMemo(() => parsePortMappingRows(portRows), [portRows])
 
     const hasPublishedPorts = portRows.length > 0
-    const isPortsEditable = !isClusterMode && hasPublishedPorts && !isRoleChange
+    const isPortsEditable = !isClusterMode && hasPublishedPorts
     const isRowsInvalid = isPortsEditable && parsedPorts === null
     const hasUncheckedPorts = isPortsEditable && portRows.some((row, index) => {
         if (!row.isExported || row.newHost === "") return false
@@ -128,8 +173,8 @@ export default function AdoptForm({
 
     const request = useMemo(() => {
         if (isRowsInvalid || hasUncheckedPorts || elevatedAccess.isBlocked || isCouchdbNameInvalid ||
-            isImageInvalid || isCouchdbCredentialsMissing || (isLinkingShown && links.some((link) =>
-                !link.isKeptAsBind && (!link.volumeName.trim() || validateDockerName(link.volumeName.trim()))))) return null
+            isImageInvalid || isCouchdbCredentialsMissing || links.some((link) =>
+                !link.isKeptAsBind && (!link.volumeName.trim() || validateDockerName(link.volumeName.trim())))) return null
 
         return buildRegisterContainerRequest({
             containerId: originalRootId,
@@ -142,9 +187,10 @@ export default function AdoptForm({
                 ? {username: registryUsername, password: registryPassword}
                 : undefined,
             runner,
-            links: isLinkingShown ? links : [],
+            links,
             isClusterMode,
             isKeepingPorts: !isPortsEditable,
+            replaceRootPorts: isRoleChange && !isClusterMode,
             ports: isPortsEditable ? (parsedPorts ?? []) : [],
             imageName: isImageEdited ? imageDraft.trim() : undefined,
             imageTag: isImageEdited && tagDraft.trim() ? tagDraft.trim() : undefined,
@@ -155,14 +201,16 @@ export default function AdoptForm({
         isCouchdbNameInvalid, isCouchdbCredentialsMissing, couchdbUsername, couchdbPassword,
         roleIds.rootContainerId, roleIds.serviceContainerId, isRegistryLoginRequired, registryUsername,
         registryPassword, runner, links, isClusterMode, isPortsEditable, parsedPorts, isRowsInvalid, hasUncheckedPorts,
-        imageDraft, tagDraft, isImageEdited, isImageInvalid, elevatedAccess.isBlocked, isElevatedAccessSent, isLinkingShown])
+        imageDraft, tagDraft, isImageEdited, isImageInvalid, elevatedAccess.isBlocked, isElevatedAccessSent, isRoleChange])
 
-    function handleVolumeNameChange(destination: string, volumeName: string) {
-        setLinkOverrides({...linkOverrides, [destination]: volumeName})
+    function handleVolumeNameChange(memberId: string, destination: string, volumeName: string) {
+        const current = linkOverrides[memberId] ?? {}
+        setLinkOverrides({...linkOverrides, [memberId]: {...current, [destination]: volumeName}})
     }
 
-    function handleKeptChange(destination: string, isKept: boolean) {
-        setKeptOverrides({...keptOverrides, [destination]: isKept})
+    function handleKeptChange(memberId: string, destination: string, isKept: boolean) {
+        const current = keptOverrides[memberId] ?? {}
+        setKeptOverrides({...keptOverrides, [memberId]: {...current, [destination]: isKept}})
     }
 
     useEffect(() => {
@@ -222,13 +270,20 @@ export default function AdoptForm({
                         onChange={setRunner}
                     />
                 )}
-                {isLinkingShown && links.length > 0 && (
-                    <BindMountLinks
-                        links={links}
-                        onVolumeNameChange={handleVolumeNameChange}
-                        onKeptChange={handleKeptChange}
-                    />
-                )}
+                {memberLinksList.map(({member, links: memberLinks}) => memberLinks.length > 0 && (
+                    <div key={member.id ?? member.name} className={cls.MemberLinksBlock}>
+                        {isRoleChange && !isClusterMode && (
+                            <h4 className={cls.MemberLinksTitle}>{`Volumes — ${member.name ?? ""}`}</h4>
+                        )}
+                        <BindMountLinks
+                            links={memberLinks}
+                            onVolumeNameChange={(destination, volumeName) =>
+                                handleVolumeNameChange(member.id ?? "", destination, volumeName)}
+                            onKeptChange={(destination, isKept) =>
+                                handleKeptChange(member.id ?? "", destination, isKept)}
+                        />
+                    </div>
+                ))}
                 {isPortsEditable && (
                     <PortMappingTable
                         rows={portRows}

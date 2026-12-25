@@ -10,6 +10,7 @@ export interface PreviewBlock {
     fieldPath?: string
     targetSummary?: string
     containerJsonPath?: string
+    hint?: string
 }
 
 interface Props {
@@ -420,13 +421,13 @@ export default function WebServerOnboardReview({blocks, targetYaml}: Props) {
                     isUnsupported ? cls.UnsupportedLine : isKept ? cls.KeptLine : ""} ${
                     hovered === line.blockIndex ? cls.Highlighted : ""}`}
                 data-json-block={line.blockIndex}
-                title={isUnsupported ? "onboarding not supported" : undefined}
+                title={isUnsupported ? "onboarding not supported" : isKept && block.hint ? block.hint : undefined}
                 onMouseEnter={() => setHovered(line.blockIndex)}
                 onMouseLeave={() => setHovered(null)}
             >
                 {isMapped && <span className={cls.Chip} style={chipStyle}/>}
                 <span className={cls.LineText}>{line.text}</span>
-                {isKept && <small className={cls.KeptHint}>kept on container, not in vervonomicon</small>}
+                {isKept && <small className={cls.KeptHint}>{block.hint || "kept on container, not in vervonomicon"}</small>}
             </div>
         )
     }

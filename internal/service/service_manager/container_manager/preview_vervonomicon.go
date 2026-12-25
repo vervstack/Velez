@@ -51,7 +51,7 @@ func (c *ContainerServiceImpl) addVervonomiconPreview(
 		opts.Environment = environments.DefaultEnvironmentName
 	}
 
-	if req.GetRootContainerId() != "" || req.GetServiceContainerId() != "" {
+	if (req.GetRootContainerId() != "" || req.GetServiceContainerId() != "") && !req.GetReplaceRootPorts() {
 		opts.IsKeepingPorts = true
 	}
 

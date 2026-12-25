@@ -168,16 +168,32 @@ engine, the feature plan must say so explicitly and the user must approve the cu
     service container id so switching service resets form drafts. The
     `RegisterContainer.Request.container_id` stays the originally requested
     container (`originalRootId`); role changes travel in `root_container_id` /
-    `service_container_id`. On role changes ports stay on the network root
-    (`keep_port_mapping: true`, no port overrides) and single-node service binds
-    stay as-is (links omitted).
+    `service_container_id`. On single-node role changes: ports render as ONE
+    merged table (deduped root + service ports) with per-row Export toggle and
+    Host new input; `ports` are published by the network root
+    (`replace_root_ports: true` replaces the root's PortBindings, empty ports
+    unpublish all, because all containers share one network namespace). Volumes
+    render one table per member (Root and Service, headed `Volumes — <name>`),
+    each `bind_mount_links` entry tagged with `container_id` (empty = service
+    container, keeping untagged calls backward compatible). Converting a bind to
+    a named volume creates a bind-backed named volume on that member's source
+    path and rewrites that member's `Binds` on recreation. Cluster-mode role
+    changes still edit service links only and keep ports unchanged.
   - Backend role changes (`root_container_id` / `service_container_id` set) allow
-    `generic`, `couchdb` and `postgres` patterns, image/tag overrides and kept
-    bind mounts; `runner`/`registry` patterns, explicit `ports` overrides and
-    single-node bind-to-named-volume conversions remain rejected. Single-node
-    service-member recreation (`recreateSidecarsJob` / `switchRootJob`) stamps
-    `registeredLabels(serviceName, pattern)` (not hardcoded `UNSPECIFIED`) and
-    applies the service image override on the service member.
+    `generic`, `couchdb` and `postgres` patterns, image/tag overrides and member
+    bind links (kept or linked to named volumes); `runner`/`registry` patterns
+    remain unsupported on role changes, and port overrides on cluster-mode role
+    changes remain rejected. Single-node service-member recreation
+    (`recreateSidecarsJob` / `switchRootJob`) stamps
+    `registeredLabels(serviceName, pattern)` and applies the service image
+    override on the service member.
+  - Vervonomicon diff blocks (`OnboardDiffBlocks`) mark fields that single-node
+    recreation preserves by cloning the container spec (`Entrypoint`, `User`,
+    `WorkingDir`, `HostConfig` fields and kept host binds where Create named
+    volume is false) with the non-red
+    `ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE` status and custom hint
+    `"Supported by default container runtime"`, instead of red `UNSUPPORTED`.
+    Only truly unrepresented settings stay `UNSUPPORTED`.
 - Review-step layout and controls for adoptable patterns:
   - `Image` and `Version` are editable free-form text inputs (`image_name` and
     `image_tag` on `RegisterContainer.Request`, carried as `target_image` on

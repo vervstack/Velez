@@ -227,6 +227,8 @@ message OnboardPreviewBlock {
   // HostConfig.RestartPolicy.Name, HostConfig.Resources. Empty when the
   // block has no single source line (e.g. network sidecars).
   string container_json_path = 7;
+  // Optional custom label shown next to a non-red kept block (empty keeps the default hint).
+  string hint = 8;
 }
 
 message GetOnboardPreview {

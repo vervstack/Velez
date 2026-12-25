@@ -124,7 +124,7 @@ export default function OnboardReviewScreen(props: StepScreenProps<OnboardContex
     return (
         <AdoptGroupContext.Provider value={group}>
             <div className={cls.OnboardReviewScreenContainer}>
-                <div key={serviceContainer.id ?? ""}>{renderForm()}</div>
+                <div key={`${context.roles.rootId}:${serviceContainer.id ?? ""}`}>{renderForm()}</div>
                 {form?.credentialsError && (
                     <p className={cls.CredentialsError} role="alert">{form.credentialsError}</p>
                 )}

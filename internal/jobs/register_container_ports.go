@@ -2,8 +2,10 @@ package jobs
 
 import (
 	"slices"
+	"strconv"
 
 	"github.com/docker/docker/api/types/container"
+	"github.com/docker/go-connections/nat"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/docker/dockerutils/parser"
@@ -44,4 +46,26 @@ func currentHostPorts(info container.InspectResponse) []*velez_api.Port {
 	}
 
 	return parser.ToPortsFromInspect(info)
+}
+
+func portBindingsFromPorts(ports []*velez_api.Port) nat.PortMap {
+	out := nat.PortMap{}
+
+	for _, p := range ports {
+		proto := "tcp"
+		if p.GetProtocol().String() == "udp" {
+			proto = "udp"
+		}
+
+		key := nat.Port(strconv.FormatUint(uint64(p.GetServicePortNumber()), 10) + "/" + proto)
+		binding := nat.PortBinding{}
+
+		if p.ExposedTo != nil {
+			binding.HostPort = strconv.FormatUint(uint64(p.GetExposedTo()), 10)
+		}
+
+		out[key] = append(out[key], binding)
+	}
+
+	return out
 }

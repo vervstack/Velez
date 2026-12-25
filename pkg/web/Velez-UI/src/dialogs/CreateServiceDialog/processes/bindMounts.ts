@@ -8,6 +8,7 @@ export interface BindMount {
 export interface ResolvedLink extends BindMount {
     volumeName: string
     isKeptAsBind: boolean
+    containerId?: string
 }
 
 const INVALID_VOLUME_NAME_CHARS = /[^a-zA-Z0-9_.-]+/g

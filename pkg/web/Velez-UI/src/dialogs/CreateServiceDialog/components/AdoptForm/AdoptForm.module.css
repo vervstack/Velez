@@ -12,4 +12,16 @@
     & .NarrowField {
         max-width: 26rem;
     }
+
+    & .MemberLinksBlock {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    & .MemberLinksTitle {
+        margin: 0;
+        font-size: 0.85rem;
+        color: var(--fg-dim);
+    }
 }

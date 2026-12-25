@@ -20,6 +20,9 @@ const (
 	onboardMapped      = pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_MAPPED
 	onboardUnsupported = pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_UNSUPPORTED
 	onboardEphemeral   = pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_EPHEMERAL
+	onboardKept        = pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE
+
+	runtimeKeptHint = "Supported by default container runtime"
 )
 
 type onboardBlocks struct{ items []*pb.OnboardPreviewBlock }
@@ -40,6 +43,12 @@ func OnboardDiffBlocks(
 	blocks.addNetworks(network)
 	blocks.addPorts(network, descriptor)
 	blocks.addMounts(service, opts)
+
+	for _, block := range blocks.items {
+		if block.GetStatus() == onboardKept && block.GetHint() == "" {
+			block.Hint = runtimeKeptHint
+		}
+	}
 
 	return blocks.items
 }
@@ -62,7 +71,7 @@ func (b *onboardBlocks) addConfig(service container.InspectResponse, descriptor 
 
 	if len(service.Config.Entrypoint) > 0 {
 		b.add("entrypoint", "Entrypoint", strings.Join(service.Config.Entrypoint, " "), "",
-			"Config.Entrypoint", onboardUnsupported)
+			"Config.Entrypoint", onboardKept)
 	}
 
 	if len(service.Config.Cmd) > 0 {
@@ -127,8 +136,13 @@ func (b *onboardBlocks) addMounts(info container.InspectResponse, opts OnboardOp
 	for _, point := range info.Mounts {
 		name, status := point.Name, onboardMapped
 		if point.Type == mount.TypeBind {
-			name, status = point.Source, onboardUnsupported
+			name, status = point.Source, onboardKept
+
 			for _, link := range opts.BindMountLinks {
+				if link.GetContainerId() != "" && link.GetContainerId() != info.ID {
+					continue
+				}
+
 				if link.GetSource() == point.Source && !link.GetIsKeptAsBind() {
 					status = onboardMapped
 				}
@@ -172,54 +186,54 @@ func (b *onboardBlocks) addHostSettings(info container.InspectResponse) {
 	}
 
 	if host.Privileged {
-		b.add("security", "Privileged", "true", "", "HostConfig.Privileged", onboardUnsupported)
+		b.add("security", "Privileged", "true", "", "HostConfig.Privileged", onboardKept)
 	}
 
 	if host.ReadonlyRootfs {
-		b.add("security", "Read-only root", "true", "", "HostConfig.ReadonlyRootfs", onboardUnsupported)
+		b.add("security", "Read-only root", "true", "", "HostConfig.ReadonlyRootfs", onboardKept)
 	}
 
 	if len(host.CapAdd) > 0 {
-		b.add("security", "Added capabilities", strings.Join(host.CapAdd, ", "), "", "HostConfig.CapAdd", onboardUnsupported)
+		b.add("security", "Added capabilities", strings.Join(host.CapAdd, ", "), "", "HostConfig.CapAdd", onboardKept)
 	}
 
 	if len(host.CapDrop) > 0 {
 		b.add("security", "Dropped capabilities", strings.Join(host.CapDrop, ", "), "",
-			"HostConfig.CapDrop", onboardUnsupported)
+			"HostConfig.CapDrop", onboardKept)
 	}
 
 	if len(host.Devices) > 0 {
-		b.add("devices", "Devices", fmt.Sprint(host.Devices), "", "HostConfig.Devices", onboardUnsupported)
+		b.add("devices", "Devices", fmt.Sprint(host.Devices), "", "HostConfig.Devices", onboardKept)
 	}
 
 	if len(host.DeviceRequests) > 0 {
 		b.add("devices", "Device requests", fmt.Sprint(host.DeviceRequests), "",
-			"HostConfig.DeviceRequests", onboardUnsupported)
+			"HostConfig.DeviceRequests", onboardKept)
 	}
 
 	if len(host.SecurityOpt) > 0 {
 		b.add("security", "Security options", strings.Join(host.SecurityOpt, ", "), "",
-			"HostConfig.SecurityOpt", onboardUnsupported)
+			"HostConfig.SecurityOpt", onboardKept)
 	}
 
 	if len(host.DNS) > 0 {
-		b.add("network", "DNS servers", strings.Join(host.DNS, ", "), "", "HostConfig.Dns", onboardUnsupported)
+		b.add("network", "DNS servers", strings.Join(host.DNS, ", "), "", "HostConfig.Dns", onboardKept)
 	}
 
 	if len(host.ExtraHosts) > 0 {
-		b.add("network", "Extra hosts", strings.Join(host.ExtraHosts, ", "), "", "HostConfig.ExtraHosts", onboardUnsupported)
+		b.add("network", "Extra hosts", strings.Join(host.ExtraHosts, ", "), "", "HostConfig.ExtraHosts", onboardKept)
 	}
 
 	if len(host.Sysctls) > 0 {
-		b.add("security", "Sysctls", fmt.Sprint(host.Sysctls), "", "HostConfig.Sysctls", onboardUnsupported)
+		b.add("security", "Sysctls", fmt.Sprint(host.Sysctls), "", "HostConfig.Sysctls", onboardKept)
 	}
 
 	if info.Config != nil && info.Config.User != "" {
-		b.add("user", "User", info.Config.User, "", "Config.User", onboardUnsupported)
+		b.add("user", "User", info.Config.User, "", "Config.User", onboardKept)
 	}
 
 	if info.Config != nil && info.Config.WorkingDir != "" {
-		b.add("workingdir", "Working directory", info.Config.WorkingDir, "", "Config.WorkingDir", onboardUnsupported)
+		b.add("workingdir", "Working directory", info.Config.WorkingDir, "", "Config.WorkingDir", onboardKept)
 	}
 
 	b.addDroppedHostFields(reflect.ValueOf(*host), "HostConfig")
@@ -253,7 +267,7 @@ func (b *onboardBlocks) addDroppedHostFields(value reflect.Value, prefix string)
 			continue
 		}
 
-		b.add("host", name, "Configured", "", path, onboardUnsupported)
+		b.add("host", name, "Configured", "", path, onboardKept)
 	}
 }
 

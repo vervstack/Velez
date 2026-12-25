@@ -77,8 +77,8 @@ func (impl *Impl) RegisterContainer(
 		IsElevatedAccessAllowed:  req.GetIsElevatedAccessAllowed(),
 		IsOnboardOptionsRecorded: true,
 		IsOnboardCluster:         impl.vervServices.IsStatefull(),
-		IsOnboardKeepingPorts: req.GetKeepPortMapping() || req.GetRootContainerId() != "" ||
-			req.GetServiceContainerId() != "",
+		IsOnboardKeepingPorts: (req.GetKeepPortMapping() || req.GetRootContainerId() != "" ||
+			req.GetServiceContainerId() != "") && !req.GetReplaceRootPorts(),
 	}
 
 	if payload.GetEnvironment() == "" {
@@ -87,6 +87,7 @@ func (impl *Impl) RegisterContainer(
 
 	payload.ImageTag = req.ImageTag
 	payload.TargetImage = req.ImageName
+	payload.ReplaceRootPorts = req.GetReplaceRootPorts()
 
 	if isPg {
 		payload.Pattern = velez_api.ServicePattern_SERVICE_PATTERN_POSTGRES

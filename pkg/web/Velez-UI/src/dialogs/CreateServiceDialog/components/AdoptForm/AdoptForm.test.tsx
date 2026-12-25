@@ -153,9 +153,12 @@ describe("AdoptForm", () => {
         expect(lastForm(onFormChange).request).toBeNull()
     })
 
-    it("hides the links and port options once another container becomes the service", () => {
+    it("shows per-container volume tables and merged ports on a single-node role change", () => {
         const group: AdoptGroup = {
-            containers: [CONTAINER, {id: "c2", name: "app", imageName: "nginx:1"}],
+            containers: [
+                CONTAINER,
+                {id: "c2", name: "app", imageName: "nginx:1", mounts: [{type: "bind", source: "/srv/app", destination: "/app"}]},
+            ],
             originalRootId: "c1",
             roles: pickService(initialRoles("c1"), "c2"),
             serviceName: "app",
@@ -164,13 +167,13 @@ describe("AdoptForm", () => {
 
         const {onFormChange} = renderForm({isClusterMode: false, group})
 
-        expect(screen.queryByText("Host new")).not.toBeInTheDocument()
-        expect(screen.queryByText("/srv/pg")).not.toBeInTheDocument()
-        expect(screen.queryByText(/publishes no ports/)).not.toBeInTheDocument()
+        expect(screen.getByText("Volumes — db")).toBeInTheDocument()
+        expect(screen.getByText("Volumes — app")).toBeInTheDocument()
+        expect(screen.getByText("Host new")).toBeInTheDocument()
         expect(lastForm(onFormChange).request).not.toBeNull()
     })
 
-    it("ignores hidden volume links when another container becomes the service on a single node", () => {
+    it("sends member-tagged links and root port replacement on a single-node role change", () => {
         const group: AdoptGroup = {
             containers: [CONTAINER, {...CONTAINER, id: "c2", name: "app"}],
             originalRootId: "c1",
@@ -180,8 +183,13 @@ describe("AdoptForm", () => {
         }
         const {onFormChange} = renderForm({isClusterMode: false, group})
 
-        expect(screen.queryByText("/srv/pg")).not.toBeInTheDocument()
-        expect(lastForm(onFormChange).request).toMatchObject({serviceName: "_foo"})
+        expect(screen.getAllByText("/srv/pg").length).toBe(2)
+        const request = lastForm(onFormChange).request
+        expect(request).toMatchObject({serviceName: "_foo", replaceRootPorts: true, keepPortMapping: false})
+        expect(request?.bindMountLinks).toEqual(expect.arrayContaining([
+            expect.objectContaining({source: "/srv/pg", isKeptAsBind: true, containerId: "c1"}),
+            expect.objectContaining({source: "/srv/pg", isKeptAsBind: true, containerId: "c2"}),
+        ]))
     })
 
     it("lists the links of the service container and sends them in cluster mode", () => {
@@ -323,9 +331,10 @@ describe("AdoptForm", () => {
             containerId: "c1",
             rootContainerId: "ts",
             serviceContainerId: "c1",
-            keepPortMapping: true,
-            ports: [],
-            bindMountLinks: [],
+            keepPortMapping: false,
+            replaceRootPorts: true,
+            ports: [{servicePortNumber: 5432, exposedTo: 15432, protocol: "tcp"}],
+            bindMountLinks: [{source: "/srv/pg", isKeptAsBind: true, containerId: "c1"}],
         })
     })
 })

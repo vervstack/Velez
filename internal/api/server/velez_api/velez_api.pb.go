@@ -1875,9 +1875,12 @@ type RegisterContainer_Request struct {
 	PreviewToken string `protobuf:"bytes,16,opt,name=preview_token,json=previewToken,proto3" json:"preview_token,omitempty"`
 	// image_name overrides the image repository/reference of the registered container. When combined with
 	// image_tag, image_tag sets the tag on image_name. Unset keeps the container's current repository.
-	ImageName     *string `protobuf:"bytes,18,opt,name=image_name,json=imageName,proto3,oneof" json:"image_name,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ImageName *string `protobuf:"bytes,18,opt,name=image_name,json=imageName,proto3,oneof" json:"image_name,omitempty"`
+	// On role changes (root_container_id / service_container_id set), replace the network root's published
+	// ports with ports (empty ports unpublishes all). False keeps the ports moved from the previous root.
+	ReplaceRootPorts bool `protobuf:"varint,19,opt,name=replace_root_ports,json=replaceRootPorts,proto3" json:"replace_root_ports,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *RegisterContainer_Request) Reset() {
@@ -2055,6 +2058,13 @@ func (x *RegisterContainer_Request) GetImageName() string {
 	return ""
 }
 
+func (x *RegisterContainer_Request) GetReplaceRootPorts() bool {
+	if x != nil {
+		return x.ReplaceRootPorts
+	}
+	return false
+}
+
 type isRegisterContainer_Request_Pattern interface {
 	isRegisterContainer_Request_Pattern()
 }
@@ -2154,7 +2164,9 @@ type RegisterContainer_Request_BindMountLink struct {
 	VolumeName *string                `protobuf:"bytes,2,opt,name=volume_name,json=volumeName,proto3,oneof" json:"volume_name,omitempty"` // default: derived from service name + container target path
 	// true = keep as a plain bind mount (read-only flag and propagation intact), no volume is created.
 	// Refused together with volume_name.
-	IsKeptAsBind  bool `protobuf:"varint,3,opt,name=is_kept_as_bind,json=isKeptAsBind,proto3" json:"is_kept_as_bind,omitempty"`
+	IsKeptAsBind bool `protobuf:"varint,3,opt,name=is_kept_as_bind,json=isKeptAsBind,proto3" json:"is_kept_as_bind,omitempty"`
+	// container_id is the group member this bind mount belongs to. Empty means the service container.
+	ContainerId   string `protobuf:"bytes,4,opt,name=container_id,json=containerId,proto3" json:"container_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2208,6 +2220,13 @@ func (x *RegisterContainer_Request_BindMountLink) GetIsKeptAsBind() bool {
 		return x.IsKeptAsBind
 	}
 	return false
+}
+
+func (x *RegisterContainer_Request_BindMountLink) GetContainerId() string {
+	if x != nil {
+		return x.ContainerId
+	}
+	return ""
 }
 
 type RegisterContainer_Request_S3Pattern struct {
@@ -4377,8 +4396,8 @@ const file_velez_api_proto_rawDesc = "" +
 	"\fcontainer_id\x18\x01 \x01(\tR\vcontainerId\x12 \n" +
 	"\venvironment\x18\x02 \x01(\tR\venvironment\x1a\n" +
 	"\n" +
-	"\bResponse\"\xf5\x10\n" +
-	"\x11RegisterContainer\x1a\x9e\x10\n" +
+	"\bResponse\"\xc6\x11\n" +
+	"\x11RegisterContainer\x1a\xef\x10\n" +
 	"\aRequest\x12!\n" +
 	"\fcontainer_id\x18\x01 \x01(\tR\vcontainerId\x12 \n" +
 	"\venvironment\x18\x02 \x01(\tR\venvironment\x12!\n" +
@@ -4399,12 +4418,14 @@ const file_velez_api_proto_rawDesc = "" +
 	"\x1ais_elevated_access_allowed\x18\x0e \x01(\bR\x17isElevatedAccessAllowed\x12#\n" +
 	"\rpreview_token\x18\x10 \x01(\tR\fpreviewToken\x12\"\n" +
 	"\n" +
-	"image_name\x18\x12 \x01(\tH\x02R\timageName\x88\x01\x01\x1a\x84\x01\n" +
+	"image_name\x18\x12 \x01(\tH\x02R\timageName\x88\x01\x01\x12,\n" +
+	"\x12replace_root_ports\x18\x13 \x01(\bR\x10replaceRootPorts\x1a\xa7\x01\n" +
 	"\rBindMountLink\x12\x16\n" +
 	"\x06source\x18\x01 \x01(\tR\x06source\x12$\n" +
 	"\vvolume_name\x18\x02 \x01(\tH\x00R\n" +
 	"volumeName\x88\x01\x01\x12%\n" +
-	"\x0fis_kept_as_bind\x18\x03 \x01(\bR\fisKeptAsBindB\x0e\n" +
+	"\x0fis_kept_as_bind\x18\x03 \x01(\bR\fisKeptAsBind\x12!\n" +
+	"\fcontainer_id\x18\x04 \x01(\tR\vcontainerIdB\x0e\n" +
 	"\f_volume_name\x1aQ\n" +
 	"\tS3Pattern\x12#\n" +
 	"\rinstance_name\x18\x01 \x01(\tR\finstanceName\x12\x1f\n" +

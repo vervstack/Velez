@@ -644,7 +644,8 @@ func (j *inspectContainerToRegisterJob) Do(ctx context.Context) error {
 		j.dataStorage.IsStatefull(), j.root.GetRootContainerId(), j.root.GetPreviousRootContainerId(),
 	)
 	if !plan.IsRootRegistered && isMountsLinked {
-		_, err = resolveBindMountLinks(j.req.GetServiceName(), info.Mounts, j.req.GetBindMountLinks())
+		_, err = resolveBindMountLinks(j.req.GetServiceName(), info.Mounts,
+			linksForContainer(j.req.GetBindMountLinks(), j.req.GetContainerId(), true))
 		if err != nil {
 			return rerrors.Wrap(err)
 		}
@@ -810,7 +811,9 @@ func (j *bindExistingContainerJob) Do(ctx context.Context) error {
 		return rerrors.Wrap(user_errors.ErrOnboardingCandidateStale)
 	}
 
-	plan, err := resolveBindMountLinks(j.req.GetServiceName(), info.Mounts, j.req.GetBindMountLinks())
+	links := linksForContainer(j.req.GetBindMountLinks(), serviceContainerId, true)
+
+	plan, err := resolveBindMountLinks(j.req.GetServiceName(), info.Mounts, links)
 	if err != nil {
 		return rerrors.Wrap(err)
 	}

@@ -102,7 +102,7 @@ func (j *checkOnboardPreviewJob) Do(ctx context.Context) error {
 		IsKeepingPorts: j.payload.GetKeepPortMapping(), IsCluster: j.payload.GetIsOnboardCluster(),
 		Ports: j.payload.GetPorts(), BindMountLinks: j.payload.GetBindMountLinks(),
 	}
-	if register.GetRootContainerId() != "" || register.GetServiceContainerId() != "" {
+	if (register.GetRootContainerId() != "" || register.GetServiceContainerId() != "") && !register.GetReplaceRootPorts() {
 		opts.IsKeepingPorts = true
 	}
 

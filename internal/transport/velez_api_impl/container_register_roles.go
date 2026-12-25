@@ -148,28 +148,18 @@ func findContainerByIdPrefix(containers []*velez_api.DockerContainer, idPrefix s
 	return nil
 }
 
-// validateRecreateFreeRequest refuses what a role-change request can't apply when the service member is
-// recreated by sidecar recreation: runner/registry overlays, port overrides (ports stay on the network root),
-// and single-node bind-to-volume conversions. CouchDB/Postgres patterns, image overrides and kept binds work.
+// validateRecreateFreeRequest refuses runner/registry pattern overlays on role changes and port overrides in
+// cluster mode (cluster binds existing containers without recreating the root). CouchDB/Postgres/Generic
+// patterns, image overrides and member bind links are applied during role-change recreation.
 func validateRecreateFreeRequest(
 	req *velez_api.RegisterContainer_Request, unsupportedErr error, isClusterMode bool,
 ) error {
 	isSupportedPattern := req.GetRegistry() == nil && req.GetRunner() == nil
-	hasVolumeConversions := !isClusterMode && hasNonKeptLinks(req.GetBindMountLinks())
+	hasClusterPorts := isClusterMode && (len(req.GetPorts()) != 0 || req.GetReplaceRootPorts())
 
-	if !isSupportedPattern || len(req.GetPorts()) != 0 || hasVolumeConversions {
+	if !isSupportedPattern || hasClusterPorts {
 		return rerrors.Wrap(unsupportedErr)
 	}
 
 	return nil
-}
-
-func hasNonKeptLinks(links []*velez_api.RegisterContainer_Request_BindMountLink) bool {
-	for _, link := range links {
-		if !link.GetIsKeptAsBind() {
-			return true
-		}
-	}
-
-	return false
 }

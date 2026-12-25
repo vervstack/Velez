@@ -136,10 +136,24 @@ func (g registerSidecarGroup) GetImageTag() string {
 	return g.payload.GetImageTag()
 }
 
+func (g registerSidecarGroup) GetBindMountLinks() []*velez_api.RegisterContainer_Request_BindMountLink {
+	return g.payload.GetBindMountLinks()
+}
+
+func replaceRootPortsOf(req any) bool {
+	withFlag, ok := req.(interface{ GetReplaceRootPorts() bool })
+
+	return ok && withFlag.GetReplaceRootPorts()
+}
+
 // rootUpgradeRequest is the register request for a network root that is not
 // the service: its published ports and volumes stay as they are.
 type rootUpgradeRequest struct {
 	serviceName string
+	containerID string
+	ports       []*velez_api.Port
+	keepPorts   bool
+	links       []*bindMountLink
 }
 
 func (r rootUpgradeRequest) GetServiceName() string {
@@ -147,15 +161,19 @@ func (r rootUpgradeRequest) GetServiceName() string {
 }
 
 func (r rootUpgradeRequest) GetKeepPortMapping() bool {
-	return true
+	return r.keepPorts
 }
 
 func (r rootUpgradeRequest) GetPorts() []*velez_api.Port {
-	return nil
+	return r.ports
 }
 
 func (r rootUpgradeRequest) GetBindMountLinks() []*bindMountLink {
-	return nil
+	return r.links
+}
+
+func (r rootUpgradeRequest) GetContainerId() string {
+	return r.containerID
 }
 
 // recreateRootAsSidecar recreates the network root as a labelled sidecar of
@@ -199,7 +217,15 @@ func (j *recreateWithLabelsJob) recreateRootAsSidecar(ctx context.Context) error
 		IsOldContainerKept: true,
 	}
 
-	err = applyRegisterOverrides(payload, info, rootUpgradeRequest{serviceName: j.req.GetServiceName()})
+	rootOverride := rootUpgradeRequest{
+		serviceName: j.req.GetServiceName(),
+		containerID: j.root.GetRootContainerId(),
+		ports:       j.req.GetPorts(),
+		keepPorts:   !replaceRootPortsOf(j.req),
+		links:       linksForContainer(j.req.GetBindMountLinks(), j.root.GetRootContainerId(), false),
+	}
+
+	err = applyRegisterOverrides(payload, info, rootOverride)
 	if err != nil {
 		return rerrors.Wrap(err)
 	}

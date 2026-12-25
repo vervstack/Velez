@@ -55,6 +55,7 @@ export interface RegisterContainerForm {
     imageTag?: string
     rootContainerId?: string
     serviceContainerId?: string
+    replaceRootPorts?: boolean
     isElevatedAccessAllowed?: boolean
 }
 
@@ -110,9 +111,11 @@ function hasBlankLinkName(form: RegisterContainerForm): boolean {
 }
 
 function bindMountLinksOf(form: RegisterContainerForm) {
-    return form.links.map((link) => link.isKeptAsBind
-        ? {source: link.source, isKeptAsBind: true}
-        : {source: link.source, volumeName: link.volumeName.trim()})
+    return form.links.map((link) => ({
+        source: link.source,
+        ...(link.isKeptAsBind ? {isKeptAsBind: true} : {volumeName: link.volumeName.trim()}),
+        ...(link.containerId ? {containerId: link.containerId} : {}),
+    }))
 }
 
 function elevatedAccessFieldOf(form: RegisterContainerForm) {
@@ -139,6 +142,7 @@ export function buildRegisterContainerRequest(form: RegisterContainerForm): Regi
         serviceName: form.serviceName.trim(),
         ...(form.rootContainerId ? {rootContainerId: form.rootContainerId} : {}),
         ...(form.serviceContainerId ? {serviceContainerId: form.serviceContainerId} : {}),
+        ...(form.replaceRootPorts ? {replaceRootPorts: true} : {}),
         ...(form.imageName ? {imageName: form.imageName.trim()} : {}),
         ...(form.imageTag === undefined ? {} : {imageTag: form.imageTag}),
         bindMountLinks: bindMountLinksOf(form),

@@ -362,3 +362,26 @@ func Test_UpgradeSmerdTaskPayload_EmptyPortsOverrideSurvivesJsonRoundTrip(t *tes
 	require.NotNil(t, restored.GetPortsOverride())
 	require.Nil(t, restored.GetVolumesOverride())
 }
+
+func Test_rewriteBindsForLinks_ReplacesOnlyLinkedSources(t *testing.T) {
+	t.Parallel()
+
+	binds := []string{"/srv/data:/opt/data:ro", "/srv/etc:/opt/etc"}
+	mounts := []container.MountPoint{
+		{Type: mount.TypeBind, Source: "/srv/data", Destination: "/opt/data"},
+		{Type: mount.TypeBind, Source: "/srv/etc", Destination: "/opt/etc"},
+	}
+	couchVol := "couch_vol"
+	links := []*bindMountLink{
+		{Source: "/srv/data", IsKeptAsBind: false, VolumeName: &couchVol},
+		{Source: "/srv/etc", IsKeptAsBind: true},
+	}
+
+	out, err := rewriteBindsForLinks(binds, mounts, "svc", links)
+	require.NoError(t, err)
+	require.Equal(t, []string{"couch_vol:/opt/data:ro", "/srv/etc:/opt/etc"}, out)
+
+	untouched, err := rewriteBindsForLinks(binds, mounts, "svc", nil)
+	require.NoError(t, err)
+	require.Equal(t, binds, untouched)
+}

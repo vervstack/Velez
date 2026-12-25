@@ -303,12 +303,18 @@ func (j *recreateSidecarsJob) recreate(
 		return rerrors.Wrap(err, "error resolving service member image")
 	}
 
+	memberBinds, err := memberBindsForLinks(j.group, name, source)
+	if err != nil {
+		return rerrors.Wrap(err, "error resolving member bind mounts")
+	}
+
 	transform := func(config *container.Config, host *container.HostConfig) {
 		config.Labels = maps.Clone(config.Labels)
 		if config.Labels == nil {
 			config.Labels = make(map[string]string)
 		}
 
+		host.Binds = memberBinds
 		config.Image = memberImage
 
 		maps.Copy(config.Labels, stampedLabels)
@@ -428,4 +434,28 @@ func (j *recreateSidecarsJob) restoreAside(
 	}
 
 	return true, nil
+}
+
+func memberBindsForLinks(
+	group sidecarGroupAccessor, name string, source container.InspectResponse,
+) ([]string, error) {
+	if source.HostConfig == nil {
+		return nil, nil
+	}
+
+	withLinks, ok := group.(interface {
+		GetBindMountLinks() []*velez_api.RegisterContainer_Request_BindMountLink
+	})
+	if !ok {
+		return source.HostConfig.Binds, nil
+	}
+
+	isServiceMember := false
+	if member, ok := group.(serviceMemberAccessor); ok && member.GetServiceMemberName() == name {
+		isServiceMember = true
+	}
+
+	links := linksForContainer(withLinks.GetBindMountLinks(), source.ID, isServiceMember)
+
+	return rewriteBindsForLinks(source.HostConfig.Binds, source.Mounts, group.GetServiceName(), links)
 }

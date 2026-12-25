@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"regexp"
+	"sort"
 	"strings"
 
 	"github.com/docker/docker/api/types/container"
@@ -185,11 +186,16 @@ func applyRegisterOverrides(
 
 	payload.PortsOverride = &velez_api.UpgradeSmerdTaskPayload_PortsOverride{Ports: ports}
 
-	if len(req.GetBindMountLinks()) == 0 {
+	links := req.GetBindMountLinks()
+	if withID, ok := req.(interface{ GetContainerId() string }); ok {
+		links = linksForContainer(links, withID.GetContainerId(), true)
+	}
+
+	if len(links) == 0 {
 		return nil
 	}
 
-	plan, err := resolveBindMountLinks(req.GetServiceName(), info.Mounts, req.GetBindMountLinks())
+	plan, err := resolveBindMountLinks(req.GetServiceName(), info.Mounts, links)
 	if err != nil {
 		return rerrors.Wrap(err)
 	}
@@ -220,16 +226,47 @@ func (j *linkBindMountsJob) Do(ctx context.Context) error {
 		return rerrors.Wrap(err, "error resolving container runtime")
 	}
 
-	info, found, err := runtime.InspectAny(ctx, j.req.GetContainerId())
+	byTarget := make(map[string][]*bindMountLink)
+
+	for _, link := range j.req.GetBindMountLinks() {
+		target := link.GetContainerId()
+		if target == "" {
+			target = j.req.GetContainerId()
+		}
+
+		byTarget[target] = append(byTarget[target], link)
+	}
+
+	targets := make([]string, 0, len(byTarget))
+	for target := range byTarget {
+		targets = append(targets, target)
+	}
+
+	sort.Strings(targets)
+
+	for _, target := range targets {
+		err = j.ensureTargetVolumes(ctx, runtime, target, byTarget[target])
+		if err != nil {
+			return rerrors.Wrap(err)
+		}
+	}
+
+	return nil
+}
+
+func (j *linkBindMountsJob) ensureTargetVolumes(
+	ctx context.Context, runtime container_runtime.ContainerRuntime, target string, links []*bindMountLink,
+) error {
+	info, found, err := runtime.InspectAny(ctx, target)
 	if err != nil {
-		return rerrors.Wrap(err, "error inspecting container")
+		return rerrors.Wrap(err, "error inspecting link target container")
 	}
 
 	if !found {
-		return rerrors.Wrap(user_errors.ErrOnboardingCandidateStale)
+		return rerrors.Wrap(user_errors.ErrRegisterContainerNotFound, target)
 	}
 
-	plan, err := resolveBindMountLinks(j.req.GetServiceName(), info.Mounts, j.req.GetBindMountLinks())
+	plan, err := resolveBindMountLinks(j.req.GetServiceName(), info.Mounts, links)
 	if err != nil {
 		return rerrors.Wrap(err)
 	}
@@ -242,4 +279,52 @@ func (j *linkBindMountsJob) Do(ctx context.Context) error {
 	}
 
 	return nil
+}
+
+func linksForContainer(links []*bindMountLink, targetID string, includeUntagged bool) []*bindMountLink {
+	out := make([]*bindMountLink, 0, len(links))
+
+	for _, link := range links {
+		if link.GetContainerId() == targetID || (includeUntagged && link.GetContainerId() == "") {
+			out = append(out, link)
+		}
+	}
+
+	return out
+}
+
+// rewriteBindsForLinks replaces the host source of linked bind specs with their named volume, keeping
+// destination and mode suffixes. No links means binds stay untouched.
+func rewriteBindsForLinks(
+	binds []string, mounts []container.MountPoint, serviceName string, links []*bindMountLink,
+) ([]string, error) {
+	if len(links) == 0 {
+		return binds, nil
+	}
+
+	plan, err := resolveBindMountLinks(serviceName, mounts, links)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
+	}
+
+	volumeBySource := make(map[string]string, len(plan.linked))
+	for _, l := range plan.linked {
+		volumeBySource[l.source] = l.volumeName
+	}
+
+	out := make([]string, len(binds))
+	copy(out, binds)
+
+	for i, spec := range binds {
+		source, _, hasColon := strings.Cut(spec, ":")
+		if !hasColon {
+			continue
+		}
+
+		if volume, found := volumeBySource[source]; found {
+			out[i] = volume + strings.TrimPrefix(spec, source)
+		}
+	}
+
+	return out, nil
 }

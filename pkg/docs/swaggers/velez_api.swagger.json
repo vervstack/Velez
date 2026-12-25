@@ -855,6 +855,10 @@
         "isKeptAsBind": {
           "type": "boolean",
           "description": "true = keep as a plain bind mount (read-only flag and propagation intact), no volume is created.\nRefused together with volume_name."
+        },
+        "containerId": {
+          "type": "string",
+          "description": "container_id is the group member this bind mount belongs to. Empty means the service container."
         }
       }
     },
@@ -1710,6 +1714,10 @@
         "containerJsonPath": {
           "type": "string",
           "description": "Path into the docker inspect JSON this block was derived from, e.g.\nConfig.Image, HostConfig.PortBindings.\"80/tcp\", Config.Env,\nConfig.Labels.\"com.docker.compose.project\", Mounts,\nHostConfig.RestartPolicy.Name, HostConfig.Resources. Empty when the\nblock has no single source line (e.g. network sidecars)."
+        },
+        "hint": {
+          "type": "string",
+          "description": "Optional custom label shown next to a non-red kept block (empty keeps the default hint)."
         }
       }
     },
@@ -1932,6 +1940,10 @@
         "imageName": {
           "type": "string",
           "description": "image_name overrides the image repository/reference of the registered container. When combined with\nimage_tag, image_tag sets the tag on image_name. Unset keeps the container's current repository."
+        },
+        "replaceRootPorts": {
+          "type": "boolean",
+          "description": "On role changes (root_container_id / service_container_id set), replace the network root's published\nports with ports (empty ports unpublishes all). False keeps the ports moved from the previous root."
         }
       }
     },

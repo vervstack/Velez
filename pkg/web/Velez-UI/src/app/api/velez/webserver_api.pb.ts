@@ -120,6 +120,7 @@ export type OnboardPreviewBlock = {
   fieldPath?: string;
   targetSummary?: string;
   containerJsonPath?: string;
+  hint?: string;
 };
 
 export type GetOnboardPreviewRequest = {

@@ -2,6 +2,7 @@ package container_runtime
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/docker/docker/api/types/container"
@@ -955,6 +956,31 @@ func TestLabelBasedRuntime_Exec_OwnedRunningContainer_ReturnsOutput(t *testing.T
 	require.NoError(t, err)
 	require.Equal(t, 0, exitCode)
 	require.Contains(t, string(out), "hello")
+}
+
+func TestLabelBasedRuntime_Exec_LargeMultiFrameOutput_ReturnsCleanBytes(t *testing.T) {
+	t.Parallel()
+
+	api := test_helper.NewRealDockerAPI(t)
+	name := test_helper.UniqueName(t, testSmerdName)
+
+	id := createRealContainer(t, api, testSuffix, nil, name)
+
+	err := api.ContainerStart(context.Background(), id, container.StartOptions{})
+	require.NoError(t, err)
+
+	runtime := newLabelRuntime(api, testSuffix, nil)
+
+	execCfg := container.ExecOptions{
+		Cmd:          []string{"sh", "-c", "awk 'BEGIN { for (i=0; i<200; i++) printf \"%08300d\", 0 }'"},
+		AttachStdout: true,
+		AttachStderr: true,
+	}
+
+	out, exitCode, err := runtime.Exec(context.Background(), name, execCfg)
+	require.NoError(t, err)
+	require.Equal(t, 0, exitCode)
+	require.Equal(t, strings.Repeat("0", 200*8300), string(out))
 }
 
 // cfg's own non-zero exit code is reported via exitCode, not err - Exec never

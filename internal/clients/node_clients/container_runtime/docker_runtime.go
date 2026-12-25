@@ -16,6 +16,7 @@ import (
 	"github.com/docker/docker/api/types/filters"
 	"github.com/docker/docker/api/types/network"
 	"github.com/docker/docker/client"
+	"github.com/docker/docker/pkg/stdcopy"
 	"go.redsock.ru/rerrors"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
@@ -503,7 +504,11 @@ func (r *dockerRuntime) Exec(
 
 	dataOut := bytes.NewBuffer(nil)
 
-	_, err = io.Copy(dataOut, attachResp.Reader)
+	if cfg.Tty {
+		_, err = io.Copy(dataOut, attachResp.Reader)
+	} else {
+		_, err = stdcopy.StdCopy(dataOut, dataOut, attachResp.Reader)
+	}
 	if err != nil {
 		return nil, 0, rerrors.Wrap(err, "error during copying bytes from attached to container exec")
 	}

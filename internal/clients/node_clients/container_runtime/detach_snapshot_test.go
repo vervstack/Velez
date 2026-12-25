@@ -2,7 +2,10 @@ package container_runtime
 
 import (
 	"context"
+	"fmt"
 	"maps"
+	"net"
+	"strconv"
 	"testing"
 
 	"github.com/docker/docker/api/types/container"
@@ -42,7 +45,7 @@ func Test_DetachAdoptedContainer_PreservesLiveFilesystemAndPublishedPort(t *test
 
 	hostConfig := &container.HostConfig{
 		Binds:        []string{volume + ":/garage-data"},
-		PortBindings: nat.PortMap{port: {{}}},
+		PortBindings: nat.PortMap{port: {{HostPort: freeDetachTestHostPort(t)}}},
 	}
 
 	created, err := api.ContainerCreate(ctx, config, hostConfig, nil, nil, name)
@@ -121,4 +124,27 @@ func Test_DetachAdoptedContainer_PreservesLiveFilesystemAndPublishedPort(t *test
 	content, err = runtime.CopyFromContainer(ctx, detached.ID, dataPath)
 	require.NoError(t, err)
 	require.Equal(t, "stored data", string(content))
+}
+
+// freeDetachTestHostPort picks a host port below Linux's ephemeral source-port range (32768+), which Docker's
+// own empty-HostPort allocation scans first and then collides with host outbound sockets.
+func freeDetachTestHostPort(t *testing.T) string {
+	t.Helper()
+
+	listenConfig := net.ListenConfig{}
+
+	for candidate := 20000; candidate < 29000; candidate++ {
+		listener, err := listenConfig.Listen(t.Context(), "tcp4", fmt.Sprintf(":%d", candidate))
+		if err != nil {
+			continue
+		}
+
+		_ = listener.Close()
+
+		return strconv.Itoa(candidate)
+	}
+
+	t.Fatal("no free host port available in 20000-28999")
+
+	return ""
 }

@@ -1,5 +1,8 @@
+import cn from "classnames"
+
 import cls from "@/dialogs/CreateServiceDialog/screens/PickerScreen/PickerScreen.module.css"
 import Badge from "@/components/base/Badge.tsx"
+import Button from "@/components/base/Button.tsx"
 import Choice from "@/components/base/Choice.tsx"
 import InfoMark from "@/components/base/InfoMark.tsx"
 import {
@@ -29,7 +32,8 @@ export default function PickerScreen({suggestedScreen, enabledScreens, selectedS
         const isSuggested = card.screen === suggestedScreen
         const isDisabled = enabledScreens !== undefined && !enabledScreens.includes(card.screen)
         const info = disabledInfo?.[card.screen]
-        const tooltip = isDisabled ? (info?.tooltip ?? DISABLED_NOTE) : undefined
+        const tooltip = isDisabled ? (info?.tooltip ?? DISABLED_NOTE) : ""
+        const hasOverlay = isDisabled && (tooltip !== "" || Boolean(info?.onSwitch))
 
         function handleClick() {
             onSelect(card.screen)
@@ -38,7 +42,8 @@ export default function PickerScreen({suggestedScreen, enabledScreens, selectedS
         const CardIcon = card.icon
 
         return (
-            <div key={card.screen} className={cls.CardWrapper} title={tooltip}>
+            <div key={card.screen} className={cn(cls.CardWrapper, hasOverlay && cls.HasOverlay)}
+                 title={tooltip || undefined}>
                 {isSuggested && <Badge label="Suggested" dim="var(--cyan-dim)"/>}
                 <Choice
                     title={card.title}
@@ -49,15 +54,15 @@ export default function PickerScreen({suggestedScreen, enabledScreens, selectedS
                     disabled={isDisabled}
                     onClick={handleClick}
                 />
-                {isDisabled && (
+                {hasOverlay && (
                     <div className={cls.DisabledMeta}>
-                        <div className={cls.InfoMarkWrapper}>
-                            <InfoMark tooltip={tooltip}/>
-                        </div>
+                        {tooltip && (
+                            <div className={cls.InfoMarkWrapper}>
+                                <InfoMark tooltip={tooltip}/>
+                            </div>
+                        )}
                         {info?.onSwitch && (
-                            <button type="button" className={cls.SwitchButton} onClick={info.onSwitch}>
-                                Switch
-                            </button>
+                            <Button variant="secondary" sm borderless onClick={info.onSwitch}>Switch</Button>
                         )}
                     </div>
                 )}

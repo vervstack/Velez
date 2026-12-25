@@ -15,7 +15,6 @@ import {
     ADOPTABLE_SCREENS,
     PRODUCT_CARDS,
     ProductScreen,
-    serviceTypeLabel,
 } from "@/dialogs/CreateServiceDialog/processes/serviceScreen.ts"
 import PickerScreen, {DisabledCardInfo} from "@/dialogs/CreateServiceDialog/screens/PickerScreen/PickerScreen.tsx"
 
@@ -49,10 +48,7 @@ export default function OnboardTypeScreen(props: StepScreenProps<OnboardContext>
 
         const candidate = packCandidateForScreen(context, card.screen)
         if (!candidate) {
-            const available = suggestedScreen ? `Generic and ${serviceTypeLabel(suggestedScreen)}` : "Generic"
-            disabledInfo[card.screen] = {
-                tooltip: `Only ${available} is available for the service container ${serviceContainer.name ?? ""}`,
-            }
+            disabledInfo[card.screen] = {tooltip: ""}
             continue
         }
 

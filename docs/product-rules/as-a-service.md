@@ -158,9 +158,10 @@ engine, the feature plan must say so explicitly and the user must approve the cu
     `context.containers` (the pack scan) is disabled with tooltip "This type is
     available if you switch service container to `<name>`" and a **Switch**
     button that sets that container as the service role and navigates back to
-    step 1 (Containers). Cards with no matching container in the pack explain
-    in a tooltip that only Generic and the service container's type are
-    available. Well-known service container ⇒ only its type and Generic are
+    step 1 (Containers). The tooltip icon and Switch button render inside the
+    card (overlaid at its bottom-right, not in a row below it). Cards with no
+    matching container in the pack are simply disabled with no extra tooltip.
+    Well-known service container ⇒ only its type and Generic are
     selectable (e.g. CouchDB ⇒ `generic` + `couchdb`, never registry/runner/pg).
   - Review renders the adopt form (image, credentials from env, bind mounts)
     from the **service container** (`serviceContainerOf(context)`), keyed by

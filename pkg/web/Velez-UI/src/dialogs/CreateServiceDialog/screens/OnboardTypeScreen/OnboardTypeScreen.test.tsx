@@ -57,6 +57,8 @@ describe("OnboardTypeScreen", () => {
         expect(document.querySelector('[data-tooltip-content="This type is available if you switch service container to couchdb"]'))
             .not.toBeNull()
 
+        expect(screen.queryAllByRole("button", {name: "Switch"})).toHaveLength(1)
+
         fireEvent.click(screen.getByRole("button", {name: "Switch"}))
 
         expect(updateContext).toHaveBeenCalledWith({

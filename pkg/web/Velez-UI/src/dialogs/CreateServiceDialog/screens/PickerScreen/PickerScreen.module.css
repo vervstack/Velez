@@ -8,14 +8,19 @@
         position: relative;
         display: flex;
         flex-direction: column;
-        gap: 0.25rem;
+
+        &.HasOverlay > button {
+            padding-bottom: 2.6rem;
+        }
 
         & .DisabledMeta {
+            position: absolute;
+            right: 0.75rem;
+            bottom: 0.65rem;
+            z-index: 1;
             display: flex;
             align-items: center;
-            justify-content: flex-end;
             gap: 0.5rem;
-            min-height: 1.5rem;
         }
 
         & .InfoMarkWrapper {
@@ -23,15 +28,5 @@
             height: 1rem;
         }
 
-        & .SwitchButton {
-            cursor: pointer;
-            padding: 0.15rem 0.65rem;
-            border: 1px solid var(--cyan-dim, #2dd4bf44);
-            border-radius: 4px;
-            background: transparent;
-            color: var(--cyan, #2dd4bf);
-            font-family: var(--font-sans);
-            font-size: 0.75rem;
-        }
     }
 }

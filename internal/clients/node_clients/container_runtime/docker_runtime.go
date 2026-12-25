@@ -509,6 +509,7 @@ func (r *dockerRuntime) Exec(
 	} else {
 		_, err = stdcopy.StdCopy(dataOut, dataOut, attachResp.Reader)
 	}
+
 	if err != nil {
 		return nil, 0, rerrors.Wrap(err, "error during copying bytes from attached to container exec")
 	}

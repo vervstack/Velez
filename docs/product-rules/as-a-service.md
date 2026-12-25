@@ -378,7 +378,9 @@ Do not build new infrastructure for any of the items below.
       redeploy recreates it (`recreateSidecarsJob`).
 - [ ] Check whether `Get...Credentials` returns the VPN/Makosh endpoint or only
       internal and published external URLs; document any gap.
-- [ ] For HTTP engines, verify HAProxy exposure via `ServiceProxyButton`.
+- [ ] For HTTP engine inbound load-balancing, use HAProxy with an HTTP check
+      (`docs/product-rules/haproxy.md`); `ServiceProxyButton` only sets outbound
+      `HTTPS_PROXY` on the service container.
 - [ ] Verify Drop removes sidecar state volumes (e.g. `<service>-ts-sidecar`)
       as well as the engine data volume. `VervServicesService.Remove` drops
       containers carrying `VERV_SERVICE`, including sidecars.

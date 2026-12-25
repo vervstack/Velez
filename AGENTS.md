@@ -191,6 +191,8 @@ list/filter paths:
   [docs/product-rules/secrets.md](docs/product-rules/secrets.md).
 - DMS (Domain Management Service) rules (non-container service, multi-engine, Cloudflare first):
   [docs/product-rules/dms.md](docs/product-rules/dms.md).
+- HAProxy rules (PostgreSQL and CouchDB balancers, traffic-only CouchDB active switch):
+  [docs/product-rules/haproxy.md](docs/product-rules/haproxy.md).
 
 ## Code Style
 

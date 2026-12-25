@@ -945,9 +945,11 @@
         "ONBOARD_PREVIEW_STATUS_MAPPED",
         "ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE",
         "ONBOARD_PREVIEW_STATUS_UNSUPPORTED",
-        "ONBOARD_PREVIEW_STATUS_EPHEMERAL"
+        "ONBOARD_PREVIEW_STATUS_EPHEMERAL",
+        "ONBOARD_PREVIEW_STATUS_NOT_EXPORTED"
       ],
-      "default": "ONBOARD_PREVIEW_STATUS_UNSPECIFIED"
+      "default": "ONBOARD_PREVIEW_STATUS_UNSPECIFIED",
+      "description": " - ONBOARD_PREVIEW_STATUS_NOT_EXPORTED: Port was intentionally left unpublished (export toggled off); shown as a warning, not an error."
     },
     "velez_apiOnboardWebServerRequest": {
       "type": "object",

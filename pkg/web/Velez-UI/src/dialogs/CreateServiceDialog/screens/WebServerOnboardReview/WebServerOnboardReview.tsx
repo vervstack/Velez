@@ -2,6 +2,8 @@ import {useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Rea
 
 import cls from "./WebServerOnboardReview.module.css"
 
+const NOT_EXPORTED_TOOLTIP = "You disabled port export — this port will not be published on the host"
+
 export interface PreviewBlock {
     kind?: string
     title?: string
@@ -21,6 +23,7 @@ interface Props {
 const mapped = "ONBOARD_PREVIEW_STATUS_MAPPED"
 const kept = "ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE"
 const unsupported = "ONBOARD_PREVIEW_STATUS_UNSUPPORTED"
+const notExported = "ONBOARD_PREVIEW_STATUS_NOT_EXPORTED"
 
 const kindColors: Record<string, string> = {
     image: "#7db8dc", command: "#b48fd1", ports: "#7fc97f", env: "#a68fd1",
@@ -410,6 +413,7 @@ export default function WebServerOnboardReview({blocks, targetYaml}: Props) {
         const block = visibleBlocks[line.blockIndex]
         const color = kindColors[block.kind?.toLowerCase() ?? ""] ?? "#8f96b8"
         const isUnsupported = block.status === unsupported
+        const isNotExported = block.status === notExported
         const isKept = block.status === kept
         const isMapped = block.status === mapped
         const chipStyle = {"--chip-color": color} as CSSProperties
@@ -418,13 +422,16 @@ export default function WebServerOnboardReview({blocks, targetYaml}: Props) {
             <div
                 key={index}
                 className={`${cls.JsonLine} ${cls.GutterLine} ${
-                    isUnsupported ? cls.UnsupportedLine : isKept ? cls.KeptLine : ""} ${
+                    isUnsupported ? cls.UnsupportedLine : isKept || isNotExported ? cls.KeptLine : ""} ${
                     hovered === line.blockIndex ? cls.Highlighted : ""}`}
                 data-json-block={line.blockIndex}
                 title={isUnsupported ? "onboarding not supported" : isKept && block.hint ? block.hint : undefined}
                 onMouseEnter={() => setHovered(line.blockIndex)}
                 onMouseLeave={() => setHovered(null)}
             >
+                {isNotExported && (
+                    <span className={cls.PortWarning} title={NOT_EXPORTED_TOOLTIP}>▲</span>
+                )}
                 {isMapped && <span className={cls.Chip} style={chipStyle}/>}
                 <span className={cls.LineText}>{line.text}</span>
                 {isKept && <small className={cls.KeptHint}>{block.hint || "kept on container, not in vervonomicon"}</small>}

@@ -114,7 +114,7 @@ func (b *onboardBlocks) addPorts(info container.InspectResponse, descriptor verv
 	slices.Sort(ports)
 
 	for _, port := range ports {
-		status := onboardUnsupported
+		status := pb.OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_NOT_EXPORTED
 
 		if descriptor.Deployment.Published != nil {
 			for _, target := range *descriptor.Deployment.Published {

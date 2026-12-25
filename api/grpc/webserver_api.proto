@@ -212,6 +212,8 @@ enum OnboardPreviewStatus {
   ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE = 2;
   ONBOARD_PREVIEW_STATUS_UNSUPPORTED = 3;
   ONBOARD_PREVIEW_STATUS_EPHEMERAL = 4;
+  // Port was intentionally left unpublished (export toggled off); shown as a warning, not an error.
+  ONBOARD_PREVIEW_STATUS_NOT_EXPORTED = 5;
 }
 
 message OnboardPreviewBlock {

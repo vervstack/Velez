@@ -158,14 +158,18 @@ export default function StepsDialog<TContext extends object>(
             />
 
             {showFinalStep && FinalStepComponent && (
-                <FinalStepComponent context={context} onClose={CloseDialog} onBack={handleBack}/>
+                <div className={cls.FinalStepWrapper}>
+                    <FinalStepComponent context={context} onClose={CloseDialog} onBack={handleBack}/>
+                </div>
             )}
             {isConfirmingFinish && ConfirmFinishComponent && (
-                <ConfirmFinishComponent
-                    context={context}
-                    onConfirm={handleConfirmFinish}
-                    onCancel={handleCancelFinish}
-                />
+                <div className={cls.ConfirmOverlay}>
+                    <ConfirmFinishComponent
+                        context={context}
+                        onConfirm={handleConfirmFinish}
+                        onCancel={handleCancelFinish}
+                    />
+                </div>
             )}
                 <div className={cls.StepsDialogForm} hidden={showFinalStep || isConfirmingFinish}>
                     <div className={cls.StepsDialogBody}>

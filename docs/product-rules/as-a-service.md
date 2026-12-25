@@ -194,6 +194,17 @@ engine, the feature plan must say so explicitly and the user must approve the cu
     `ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE` status and custom hint
     `"Supported by default container runtime"`, instead of red `UNSUPPORTED`.
     Only truly unrepresented settings stay `UNSUPPORTED`.
+    Only truly unrepresented settings stay `UNSUPPORTED`. A port left out of
+    `published` because the user toggled Export off gets the dedicated status
+    `ONBOARD_PREVIEW_STATUS_NOT_EXPORTED` (amber warning triangle with tooltip
+    "You disabled port export — this port will not be published on the host"),
+    never red UNSUPPORTED and never counted as an onboarding risk.
+  - Finish confirmation renders centered in an overlay covering the wizard and
+    `OnboardConfirm` is ONE combined card (risk, root-switch and restart notes
+    together) whose confirm button calls `onConfirm` once directly — never
+    chures `ConfirmDialog` chained steps, because chures `ConfirmDialog` invokes
+    `onClose` after `onConfirm` and its unpositioned wrapper collapses inside a
+    flex dialog body.
 - Review-step layout and controls for adoptable patterns:
   - `Image` and `Version` are editable free-form text inputs (`image_name` and
     `image_tag` on `RegisterContainer.Request`, carried as `target_image` on

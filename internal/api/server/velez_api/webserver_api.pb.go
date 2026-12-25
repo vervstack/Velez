@@ -32,6 +32,8 @@ const (
 	OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE OnboardPreviewStatus = 2
 	OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_UNSUPPORTED         OnboardPreviewStatus = 3
 	OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_EPHEMERAL           OnboardPreviewStatus = 4
+	// Port was intentionally left unpublished (export toggled off); shown as a warning, not an error.
+	OnboardPreviewStatus_ONBOARD_PREVIEW_STATUS_NOT_EXPORTED OnboardPreviewStatus = 5
 )
 
 // Enum value maps for OnboardPreviewStatus.
@@ -42,6 +44,7 @@ var (
 		2: "ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE",
 		3: "ONBOARD_PREVIEW_STATUS_UNSUPPORTED",
 		4: "ONBOARD_PREVIEW_STATUS_EPHEMERAL",
+		5: "ONBOARD_PREVIEW_STATUS_NOT_EXPORTED",
 	}
 	OnboardPreviewStatus_value = map[string]int32{
 		"ONBOARD_PREVIEW_STATUS_UNSPECIFIED":         0,
@@ -49,6 +52,7 @@ var (
 		"ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE": 2,
 		"ONBOARD_PREVIEW_STATUS_UNSUPPORTED":         3,
 		"ONBOARD_PREVIEW_STATUS_EPHEMERAL":           4,
+		"ONBOARD_PREVIEW_STATUS_NOT_EXPORTED":        5,
 	}
 )
 
@@ -2929,13 +2933,14 @@ const file_webserver_api_proto_rawDesc = "" +
 	"\t_schedule\x1aN\n" +
 	"\bResponse\x12\x1b\n" +
 	"\tcron_name\x18\x01 \x01(\tR\bcronName\x12%\n" +
-	"\x0ecert_directory\x18\x02 \x01(\tR\rcertDirectory*\xdf\x01\n" +
+	"\x0ecert_directory\x18\x02 \x01(\tR\rcertDirectory*\x88\x02\n" +
 	"\x14OnboardPreviewStatus\x12&\n" +
 	"\"ONBOARD_PREVIEW_STATUS_UNSPECIFIED\x10\x00\x12!\n" +
 	"\x1dONBOARD_PREVIEW_STATUS_MAPPED\x10\x01\x12.\n" +
 	"*ONBOARD_PREVIEW_STATUS_KEPT_NOT_DECLARABLE\x10\x02\x12&\n" +
 	"\"ONBOARD_PREVIEW_STATUS_UNSUPPORTED\x10\x03\x12$\n" +
-	" ONBOARD_PREVIEW_STATUS_EPHEMERAL\x10\x04*\x97\x01\n" +
+	" ONBOARD_PREVIEW_STATUS_EPHEMERAL\x10\x04\x12'\n" +
+	"#ONBOARD_PREVIEW_STATUS_NOT_EXPORTED\x10\x05*\x97\x01\n" +
 	"\x17WebServerConfigSaveMode\x12+\n" +
 	"'WEB_SERVER_CONFIG_SAVE_MODE_UNSPECIFIED\x10\x00\x12(\n" +
 	"$WEB_SERVER_CONFIG_SAVE_MODE_VALIDATE\x10\x01\x12%\n" +

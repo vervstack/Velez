@@ -86,14 +86,42 @@ func isRegisteredServiceMember(containerLabels map[string]string, serviceName st
 	return !isSidecar && hasDisplayName && containerLabels[labels.VervServiceLabel] == serviceName
 }
 
+type servicePatternAccessor interface {
+	GetPattern() velez_api.ServicePattern
+}
+
+type serviceImageAccessor interface {
+	GetTargetImage() string
+	GetImageTag() string
+}
+
 // memberLabelsFor picks the labels the recreated member name is stamped with.
 func memberLabelsFor(group sidecarGroupAccessor, name string) map[string]string {
 	member, ok := group.(serviceMemberAccessor)
 	if ok && member.GetServiceMemberName() == name {
-		return serviceMemberLabels(group.GetServiceName())
+		pattern := velez_api.ServicePattern_SERVICE_PATTERN_UNSPECIFIED
+		if patternGroup, hasPattern := group.(servicePatternAccessor); hasPattern {
+			pattern = patternGroup.GetPattern()
+		}
+
+		return registeredLabels(group.GetServiceName(), pattern)
 	}
 
 	return sidecarLabels(group.GetServiceName())
+}
+
+func serviceMemberImage(group sidecarGroupAccessor, name, currentImage string) (string, error) {
+	member, ok := group.(serviceMemberAccessor)
+	if !ok || member.GetServiceMemberName() != name {
+		return currentImage, nil
+	}
+
+	imageGroup, hasImage := group.(serviceImageAccessor)
+	if !hasImage {
+		return currentImage, nil
+	}
+
+	return resolveImage(currentImage, imageGroup.GetTargetImage(), imageGroup.GetImageTag())
 }
 
 // isRegisteredMemberOf reports whether containerLabels are what memberLabelsFor
@@ -269,11 +297,19 @@ func (j *recreateSidecarsJob) recreate(
 	}
 
 	stampedLabels := memberLabelsFor(j.group, name)
+
+	memberImage, err := serviceMemberImage(j.group, name, source.Config.Image)
+	if err != nil {
+		return rerrors.Wrap(err, "error resolving service member image")
+	}
+
 	transform := func(config *container.Config, host *container.HostConfig) {
 		config.Labels = maps.Clone(config.Labels)
 		if config.Labels == nil {
 			config.Labels = make(map[string]string)
 		}
+
+		config.Image = memberImage
 
 		maps.Copy(config.Labels, stampedLabels)
 

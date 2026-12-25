@@ -2,6 +2,7 @@ import type {ComponentType} from 'react';
 
 export type StepScreenProps<TContext> = TContext & {
     goNext?(): void;
+    goToStep?(index: number): void;
     updateContext(partial: Partial<TContext>): void;
 };
 

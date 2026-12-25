@@ -11,17 +11,25 @@ import {
 
 const DISABLED_NOTE = "Not available for existing containers yet"
 
+export interface DisabledCardInfo {
+    tooltip: string
+    onSwitch?: () => void
+}
+
 interface Props {
     suggestedScreen?: ServiceScreen
     enabledScreens?: ProductScreen[]
     selectedScreen?: ProductScreen
+    disabledInfo?: Partial<Record<ProductScreen, DisabledCardInfo>>
     onSelect(screen: ProductScreen): void
 }
 
-export default function PickerScreen({suggestedScreen, enabledScreens, selectedScreen, onSelect}: Props) {
+export default function PickerScreen({suggestedScreen, enabledScreens, selectedScreen, disabledInfo, onSelect}: Props) {
     function renderCard(card: ProductCard) {
         const isSuggested = card.screen === suggestedScreen
         const isDisabled = enabledScreens !== undefined && !enabledScreens.includes(card.screen)
+        const info = disabledInfo?.[card.screen]
+        const tooltip = isDisabled ? (info?.tooltip ?? DISABLED_NOTE) : undefined
 
         function handleClick() {
             onSelect(card.screen)
@@ -30,7 +38,7 @@ export default function PickerScreen({suggestedScreen, enabledScreens, selectedS
         const CardIcon = card.icon
 
         return (
-            <div key={card.screen} className={cls.CardWrapper}>
+            <div key={card.screen} className={cls.CardWrapper} title={tooltip}>
                 {isSuggested && <Badge label="Suggested" dim="var(--cyan-dim)"/>}
                 <Choice
                     title={card.title}
@@ -42,8 +50,15 @@ export default function PickerScreen({suggestedScreen, enabledScreens, selectedS
                     onClick={handleClick}
                 />
                 {isDisabled && (
-                    <div className={cls.InfoMarkWrapper}>
-                        <InfoMark tooltip={DISABLED_NOTE}/>
+                    <div className={cls.DisabledMeta}>
+                        <div className={cls.InfoMarkWrapper}>
+                            <InfoMark tooltip={tooltip}/>
+                        </div>
+                        {info?.onSwitch && (
+                            <button type="button" className={cls.SwitchButton} onClick={info.onSwitch}>
+                                Switch
+                            </button>
+                        )}
                     </div>
                 )}
             </div>

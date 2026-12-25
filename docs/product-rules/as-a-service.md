@@ -146,6 +146,37 @@ engine, the feature plan must say so explicitly and the user must approve the cu
   - A well-known image with a known `suggestedPattern` (e.g. CouchDB) is
     **autoselected** on the Type step (`initialOnboardContext.screen`), not only
     hinted at; the user can still pick another type.
+  - Service type availability is driven by the container marked **Service**
+    (`serviceIdOf(roles)`), never by the network root / originally clicked host
+    container. The host (network root) can be any group member (for example a
+    Tailscale sidecar). Changing only the network root never forces `generic`.
+  - On the Type step the selectable options are **Generic** (always) plus the
+    adoptable pattern matching the **service container's** `suggestedPattern`
+    (when the roles were changed away from the original container, only
+    `couchdb` and `postgres` typed patterns are supported alongside Generic).
+    All other pattern cards are disabled: a card matching another container in
+    `context.containers` (the pack scan) is disabled with tooltip "This type is
+    available if you switch service container to `<name>`" and a **Switch**
+    button that sets that container as the service role and navigates back to
+    step 1 (Containers). Cards with no matching container in the pack explain
+    in a tooltip that only Generic and the service container's type are
+    available. Well-known service container ⇒ only its type and Generic are
+    selectable (e.g. CouchDB ⇒ `generic` + `couchdb`, never registry/runner/pg).
+  - Review renders the adopt form (image, credentials from env, bind mounts)
+    from the **service container** (`serviceContainerOf(context)`), keyed by
+    service container id so switching service resets form drafts. The
+    `RegisterContainer.Request.container_id` stays the originally requested
+    container (`originalRootId`); role changes travel in `root_container_id` /
+    `service_container_id`. On role changes ports stay on the network root
+    (`keep_port_mapping: true`, no port overrides) and single-node service binds
+    stay as-is (links omitted).
+  - Backend role changes (`root_container_id` / `service_container_id` set) allow
+    `generic`, `couchdb` and `postgres` patterns, image/tag overrides and kept
+    bind mounts; `runner`/`registry` patterns, explicit `ports` overrides and
+    single-node bind-to-named-volume conversions remain rejected. Single-node
+    service-member recreation (`recreateSidecarsJob` / `switchRootJob`) stamps
+    `registeredLabels(serviceName, pattern)` (not hardcoded `UNSPECIFIED`) and
+    applies the service image override on the service member.
 - Review-step layout and controls for adoptable patterns:
   - `Image` and `Version` are editable free-form text inputs (`image_name` and
     `image_tag` on `RegisterContainer.Request`, carried as `target_image` on

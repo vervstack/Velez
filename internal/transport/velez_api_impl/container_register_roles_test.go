@@ -134,6 +134,7 @@ func Test_ValidateRecreateFreeRequest(t *testing.T) {
 
 	tag := "1.0"
 	links := []*velez_api.RegisterContainer_Request_BindMountLink{{}}
+	keptLinks := []*velez_api.RegisterContainer_Request_BindMountLink{{IsKeptAsBind: true}}
 
 	cases := []struct {
 		name      string
@@ -149,10 +150,27 @@ func Test_ValidateRecreateFreeRequest(t *testing.T) {
 		}, false, true},
 		{"pg pattern", &velez_api.RegisterContainer_Request{
 			Pattern: &velez_api.RegisterContainer_Request_Pg{Pg: &velez_api.RegisterContainer_Request_PgPattern{}},
+		}, false, true},
+		{"couchdb pattern", &velez_api.RegisterContainer_Request{
+			Pattern: &velez_api.RegisterContainer_Request_Couchdb{
+				Couchdb: &velez_api.RegisterContainer_Request_CouchdbPattern{},
+			},
+		}, false, true},
+		{"registry pattern", &velez_api.RegisterContainer_Request{
+			Pattern: &velez_api.RegisterContainer_Request_Registry{
+				Registry: &velez_api.RegisterContainer_Request_RegistryPattern{},
+			},
+		}, false, false},
+		{"runner pattern", &velez_api.RegisterContainer_Request{
+			Pattern: &velez_api.RegisterContainer_Request_Runner{
+				Runner: &velez_api.RegisterContainer_Request_RunnerPattern{},
+			},
 		}, false, false},
 		{"ports", &velez_api.RegisterContainer_Request{Ports: []*velez_api.Port{{}}}, false, false},
-		{"image tag", &velez_api.RegisterContainer_Request{ImageTag: &tag}, false, false},
-		{"keep port mapping", &velez_api.RegisterContainer_Request{KeepPortMapping: true}, false, false},
+		{"image tag", &velez_api.RegisterContainer_Request{ImageTag: &tag}, false, true},
+		{"image name", &velez_api.RegisterContainer_Request{ImageName: &tag}, false, true},
+		{"keep port mapping", &velez_api.RegisterContainer_Request{KeepPortMapping: true}, false, true},
+		{"kept links in single-node mode", &velez_api.RegisterContainer_Request{BindMountLinks: keptLinks}, false, true},
 		{"bind mount links in single-node mode", &velez_api.RegisterContainer_Request{BindMountLinks: links}, false, false},
 		{"bind mount links in cluster mode", &velez_api.RegisterContainer_Request{BindMountLinks: links}, true, true},
 		{"ports in cluster mode", &velez_api.RegisterContainer_Request{Ports: []*velez_api.Port{{}}}, true, false},

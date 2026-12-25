@@ -28,8 +28,9 @@ export function pickRoot(roles: RegisterRoles, containerId: string, memberIds: s
     return {rootId: containerId, explicitServiceId: service}
 }
 
-export function isGenericOnly(roles: RegisterRoles, originalRootId: string): boolean {
-    return roles.rootId !== originalRootId || serviceIdOf(roles) !== originalRootId
+export function hasRoleChange(roles: RegisterRoles, originalRootId: string): boolean {
+    return roleIdsOf(roles, originalRootId).rootContainerId !== undefined
+        || roleIdsOf(roles, originalRootId).serviceContainerId !== undefined
 }
 
 export function roleIdsOf(roles: RegisterRoles, originalRootId: string): RoleIds {

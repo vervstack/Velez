@@ -11,6 +11,7 @@ import {
     OnboardFormState,
     runnerCredentialsSignature,
     selectedScreenOf,
+    serviceContainerOf,
     serviceNameOf,
 } from "@/dialogs/CreateServiceDialog/processes/onboardContext.ts"
 import {registerPatternOf, runnerProviderOf} from "@/dialogs/CreateServiceDialog/processes/serviceScreen.ts"
@@ -80,6 +81,8 @@ export default function OnboardReviewScreen(props: StepScreenProps<OnboardContex
         updateContext({serviceNameDraft: name})
     }
 
+    const serviceContainer = serviceContainerOf(context)
+
     const group: AdoptGroup = {
         containers: context.containers,
         originalRootId: context.container.id ?? "",
@@ -96,24 +99,24 @@ export default function OnboardReviewScreen(props: StepScreenProps<OnboardContex
 
     function renderForm() {
         if (screen === "postgres") {
-            return <PostgresAdoptScreen container={context.container} onFormChange={handleFormChange}/>
+            return <PostgresAdoptScreen container={serviceContainer} onFormChange={handleFormChange}/>
         }
         if (screen === "couchdb") {
-            return <CouchdbAdoptScreen container={context.container} onFormChange={handleFormChange}/>
+            return <CouchdbAdoptScreen container={serviceContainer} onFormChange={handleFormChange}/>
         }
         if (screen === "registry") {
-            return <RegistryAdoptScreen container={context.container} onFormChange={handleFormChange}/>
+            return <RegistryAdoptScreen container={serviceContainer} onFormChange={handleFormChange}/>
         }
         if (screen === "githubRunner" || screen === "gitlabRunner") {
             return (
                 <RunnerAdoptScreen
-                    container={context.container}
+                    container={serviceContainer}
                     initialProvider={runnerProviderOf(screen)}
                     onFormChange={handleFormChange}
                 />
             )
         }
-        return <GenericAdoptScreen container={context.container} onFormChange={handleFormChange}/>
+        return <GenericAdoptScreen container={serviceContainer} onFormChange={handleFormChange}/>
     }
 
     if (screen === undefined) return null
@@ -121,7 +124,7 @@ export default function OnboardReviewScreen(props: StepScreenProps<OnboardContex
     return (
         <AdoptGroupContext.Provider value={group}>
             <div className={cls.OnboardReviewScreenContainer}>
-                {renderForm()}
+                <div key={serviceContainer.id ?? ""}>{renderForm()}</div>
                 {form?.credentialsError && (
                     <p className={cls.CredentialsError} role="alert">{form.credentialsError}</p>
                 )}

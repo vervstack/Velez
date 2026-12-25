@@ -2,6 +2,7 @@ import {afterEach, describe, expect, it, vi} from "vitest"
 import {useState} from "react"
 import {render, screen, waitFor} from "@testing-library/react"
 
+import {ServicePattern} from "@/app/api/velez"
 import type {DockerContainer} from "@/app/api/velez"
 import type {OnboardContext, OnboardFormState} from "@/dialogs/CreateServiceDialog/processes/onboardContext.ts"
 import {initialOnboardContext, isReviewReady} from "@/dialogs/CreateServiceDialog/processes/onboardContext.ts"
@@ -40,7 +41,9 @@ const githubRunnerForm: OnboardFormState = {
     hasPublishedPorts: false,
 }
 
-const container: DockerContainer = {id: "c1", name: "runner"}
+const container: DockerContainer = {
+    id: "c1", name: "runner", suggestedPattern: ServicePattern.SERVICE_PATTERN_GITHUB_RUNNER,
+}
 
 function renderReviewScreen() {
     const updateContext = vi.fn()

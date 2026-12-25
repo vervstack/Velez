@@ -153,7 +153,7 @@ describe("AdoptForm", () => {
         expect(lastForm(onFormChange).request).toBeNull()
     })
 
-    it("hides the image tag, links and port options once another container becomes the service", () => {
+    it("hides the links and port options once another container becomes the service", () => {
         const group: AdoptGroup = {
             containers: [CONTAINER, {id: "c2", name: "app", imageName: "nginx:1"}],
             originalRootId: "c1",
@@ -305,6 +305,27 @@ describe("AdoptForm", () => {
         expect(lastForm(onFormChange).request).toMatchObject({
             imageName: "ghcr.io/org/postgres",
             imageTag: "17.2",
+        })
+    })
+    it("sends the original root as container_id with role ids and service settings when roles are split", () => {
+        const group: AdoptGroup = {
+            containers: [CONTAINER, {id: "ts", name: "ts", imageName: "tailscale:1"}],
+            originalRootId: "c1",
+            roles: {rootId: "ts", explicitServiceId: "c1"},
+            serviceName: "app",
+            onServiceNameChange: vi.fn(),
+        }
+        const service = {...CONTAINER, name: "couchdb", imageName: "couchdb:3"}
+
+        const {onFormChange} = renderForm({isClusterMode: false, container: service, group})
+
+        expect(lastForm(onFormChange).request).toMatchObject({
+            containerId: "c1",
+            rootContainerId: "ts",
+            serviceContainerId: "c1",
+            keepPortMapping: true,
+            ports: [],
+            bindMountLinks: [],
         })
     })
 })

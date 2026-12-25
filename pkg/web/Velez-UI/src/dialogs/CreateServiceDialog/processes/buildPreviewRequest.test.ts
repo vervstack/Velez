@@ -34,11 +34,11 @@ describe("buildPreviewRequest", () => {
         expect(buildPreviewRequest(newForm({pattern: "runner"}))).toHaveProperty("runner", {})
     })
 
-    it("sends the service container id and forces generic when another member is the service", () => {
+    it("sends the service container id and keeps the chosen pattern when another member is the service", () => {
         const req = buildPreviewRequest(newForm({pattern: "postgres", roles: pickService(initialRoles("a"), "b")}))
 
-        expect(req).toMatchObject({containerId: "a", serviceContainerId: "b", generic: {}})
-        expect(req).not.toHaveProperty("pg")
+        expect(req).toMatchObject({containerId: "a", serviceContainerId: "b", pg: {}})
+        expect(req).not.toHaveProperty("generic")
         expect(req).not.toHaveProperty("rootContainerId")
     })
 

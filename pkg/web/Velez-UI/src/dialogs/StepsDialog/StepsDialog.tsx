@@ -130,6 +130,12 @@ export default function StepsDialog<TContext extends object>(
         setStepIndex(stepIndex - 1);
     }
 
+    function handleGoToStep(index: number) {
+        if (index >= 0 && index < steps.length) {
+            setStepIndex(index);
+        }
+    }
+
     function handleStepSelect(index: number) {
         if (index < stepIndex && !effectiveIsLoading) {
             setStepIndex(index);
@@ -172,7 +178,8 @@ export default function StepsDialog<TContext extends object>(
                         />
 
                         <div className={cls.StepsDialogWrapper}>
-                            <StepComponent {...context} updateContext={updateContext} goNext={handleNext}/>
+                            <StepComponent {...context} updateContext={updateContext} goNext={handleNext}
+                                           goToStep={handleGoToStep}/>
                         </div>
                     </div>
 

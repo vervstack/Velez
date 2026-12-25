@@ -59,8 +59,8 @@ var (
 	// for a service container other than the network root combined with a
 	// non-generic pattern or recreate settings.
 	ErrRegisterServiceContainerUnsupported = rerrors.New(
-		"a service container other than the network root supports only the generic pattern "+
-			"without ports, keep_port_mapping, image_tag or (outside cluster mode) bind mount links",
+		"a service container other than the network root supports generic, couchdb or postgres patterns "+
+			"with ports kept on the network root (no port overrides, runner/registry patterns or single-node volume links)",
 		codes.InvalidArgument,
 	)
 
@@ -74,8 +74,8 @@ var (
 	// ErrRegisterRootSwitchUnsupported is returned by RegisterContainer for a network root switch combined with a
 	// non-generic pattern or recreate settings.
 	ErrRegisterRootSwitchUnsupported = rerrors.New(
-		"switching the network root supports only the generic pattern "+
-			"without ports, keep_port_mapping, image_tag or (outside cluster mode) bind mount links",
+		"switching the network root supports generic, couchdb or postgres patterns "+
+			"with ports kept on the network root (no port overrides, runner/registry patterns or single-node volume links)",
 		codes.InvalidArgument,
 	)
 

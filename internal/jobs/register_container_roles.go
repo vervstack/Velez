@@ -124,6 +124,18 @@ func (g registerSidecarGroup) GetServiceMemberName() string {
 	return g.payload.GetContainerName()
 }
 
+func (g registerSidecarGroup) GetPattern() velez_api.ServicePattern {
+	return g.payload.GetPattern()
+}
+
+func (g registerSidecarGroup) GetTargetImage() string {
+	return g.payload.GetTargetImage()
+}
+
+func (g registerSidecarGroup) GetImageTag() string {
+	return g.payload.GetImageTag()
+}
+
 // rootUpgradeRequest is the register request for a network root that is not
 // the service: its published ports and volumes stay as they are.
 type rootUpgradeRequest struct {

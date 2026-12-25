@@ -130,34 +130,15 @@ function isInvalid(form: RegisterContainerForm): boolean {
     return !form.isClusterMode && form.isKeepingPorts && form.ports.length > 0
 }
 
-function hasRoleChange(form: RegisterContainerForm): boolean {
-    return Boolean(form.rootContainerId || form.serviceContainerId)
-}
-
-function buildRoleChangeRequest(form: RegisterContainerForm): RegisterContainerRequest | null {
-    if (!form.containerId || !form.serviceName.trim()) return null
-    if (form.isClusterMode && hasBlankLinkName(form)) return null
-
-    return {
-        containerId: form.containerId,
-        environment: form.environment || undefined,
-        serviceName: form.serviceName.trim(),
-        ...(form.rootContainerId ? {rootContainerId: form.rootContainerId} : {}),
-        ...(form.serviceContainerId ? {serviceContainerId: form.serviceContainerId} : {}),
-        ...(form.isClusterMode ? {bindMountLinks: bindMountLinksOf(form)} : {}),
-        ...elevatedAccessFieldOf(form),
-        generic: {},
-    }
-}
-
 export function buildRegisterContainerRequest(form: RegisterContainerForm): RegisterContainerRequest | null {
-    if (hasRoleChange(form)) return buildRoleChangeRequest(form)
     if (isInvalid(form)) return null
 
     const base = {
         containerId: form.containerId,
         environment: form.environment || undefined,
         serviceName: form.serviceName.trim(),
+        ...(form.rootContainerId ? {rootContainerId: form.rootContainerId} : {}),
+        ...(form.serviceContainerId ? {serviceContainerId: form.serviceContainerId} : {}),
         ...(form.imageName ? {imageName: form.imageName.trim()} : {}),
         ...(form.imageTag === undefined ? {} : {imageTag: form.imageTag}),
         bindMountLinks: bindMountLinksOf(form),

@@ -164,22 +164,28 @@ describe("buildRegisterContainerRequest kept bind mounts and elevated access", (
 })
 
 describe("buildRegisterContainerRequest role change", () => {
-    it("sends the role ids and drops links, ports and the image tag", () => {
+    it("sends the role ids with kept ports and the service pattern's settings", () => {
         const req = buildRegisterContainerRequest(newForm({
             rootContainerId: "b",
             serviceContainerId: "c",
-            ports: [PORT],
-            imageTag: "1.27.2",
+            pattern: "postgres",
+            pgLogin: {superuser: "postgres", password: "pw"},
+            links: [],
+            isKeepingPorts: true,
+            ports: [],
+            imageTag: "16.2",
         }))
 
-        expect(req).toEqual({
+        expect(req).toMatchObject({
             containerId: "abc",
-            environment: undefined,
-            serviceName: "app",
             rootContainerId: "b",
             serviceContainerId: "c",
-            generic: {},
+            keepPortMapping: true,
+            ports: [],
+            imageTag: "16.2",
+            pg: {superuser: "postgres", password: "pw"},
         })
+        expect(req).not.toHaveProperty("generic")
     })
 
     it("sends only the service id when the root is kept", () => {
@@ -189,21 +195,23 @@ describe("buildRegisterContainerRequest role change", () => {
         expect(req).not.toHaveProperty("rootContainerId")
     })
 
-    it("forces the generic pattern even when another one was chosen", () => {
+    it("keeps a couchdb pattern on a role change", () => {
         const req = buildRegisterContainerRequest(newForm({
             rootContainerId: "b",
-            pattern: "postgres",
-            pgLogin: {superuser: "", password: ""},
+            pattern: "couchdb",
+            couchdbLogin: {username: "admin", password: "secret"},
+            links: [],
+            isKeepingPorts: true,
         }))
 
-        expect(req?.generic).toEqual({})
-        expect(req?.pg).toBeUndefined()
+        expect(req?.couchdb?.instanceName).toBe("app")
+        expect(req?.serviceName).toBe("couchdb_app")
     })
 
-    it("ignores unresolved links and kept ports but still needs a name", () => {
+    it("still validates blank volume names and service name", () => {
         const links = [{source: "/srv/a", destination: "/data", volumeName: " ", isKeptAsBind: false}]
 
-        expect(buildRegisterContainerRequest(newForm({rootContainerId: "b", links}))).not.toBeNull()
+        expect(buildRegisterContainerRequest(newForm({rootContainerId: "b", links}))).toBeNull()
         expect(buildRegisterContainerRequest(newForm({rootContainerId: "b", serviceName: " "}))).toBeNull()
     })
 

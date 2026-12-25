@@ -2,24 +2,29 @@ import {useEffect} from "react"
 
 import cls from "@/dialogs/CreateServiceDialog/screens/OnboardTypeScreen/OnboardTypeScreen.module.css"
 import {StepScreenProps} from "@/dialogs/StepsDialog/Step.ts"
-import TypeHint from "@/dialogs/CreateServiceDialog/components/TypeHint/TypeHint.tsx"
 import {
     enabledScreensOf,
-    isRolesChanged,
     OnboardContext,
+    packCandidateForScreen,
     selectedScreenOf,
+    serviceContainerOf,
+    serviceTypeScreenOf,
 } from "@/dialogs/CreateServiceDialog/processes/onboardContext.ts"
-import {ProductScreen, suggestedScreenOf} from "@/dialogs/CreateServiceDialog/processes/serviceScreen.ts"
-import PickerScreen from "@/dialogs/CreateServiceDialog/screens/PickerScreen/PickerScreen.tsx"
-
-const HINT_TEXT = "Choose the type of this service to continue."
-const GENERIC_ONLY_NOTE = "The service or network root differs from the original container, "
-    + "so only the Generic type is available and ports, bind-mount links and the image tag stay as they are."
+import {pickService} from "@/dialogs/CreateServiceDialog/processes/registerRoles.ts"
+import {
+    ADOPTABLE_SCREENS,
+    PRODUCT_CARDS,
+    ProductScreen,
+    serviceTypeLabel,
+} from "@/dialogs/CreateServiceDialog/processes/serviceScreen.ts"
+import PickerScreen, {DisabledCardInfo} from "@/dialogs/CreateServiceDialog/screens/PickerScreen/PickerScreen.tsx"
 
 export default function OnboardTypeScreen(props: StepScreenProps<OnboardContext>) {
-    const {updateContext, ...context} = props
+    const {updateContext, goToStep, ...context} = props
     const selectedScreen = selectedScreenOf(context)
-    const isChanged = isRolesChanged(context)
+    const enabledScreens = enabledScreensOf(context)
+    const suggestedScreen = serviceTypeScreenOf(context)
+    const serviceContainer = serviceContainerOf(context)
 
     useEffect(() => {
         if (selectedScreen !== context.screen) {
@@ -31,14 +36,46 @@ export default function OnboardTypeScreen(props: StepScreenProps<OnboardContext>
         updateContext({screen})
     }
 
+    function handleSwitchService(containerId: string, screen: ProductScreen) {
+        const roles = pickService(context.roles, containerId)
+        updateContext({roles, screen, form: undefined})
+        goToStep?.(0)
+    }
+
+    const disabledInfo: Partial<Record<ProductScreen, DisabledCardInfo>> = {}
+
+    for (const card of PRODUCT_CARDS) {
+        if (enabledScreens.includes(card.screen) || !(ADOPTABLE_SCREENS as string[]).includes(card.screen)) continue
+
+        const candidate = packCandidateForScreen(context, card.screen)
+        if (!candidate) {
+            const available = suggestedScreen ? `Generic and ${serviceTypeLabel(suggestedScreen)}` : "Generic"
+            disabledInfo[card.screen] = {
+                tooltip: `Only ${available} is available for the service container ${serviceContainer.name ?? ""}`,
+            }
+            continue
+        }
+
+        const candidateId = candidate.id ?? ""
+        const switchedContext = {...context, roles: pickService(context.roles, candidateId)}
+        const canSwitch = enabledScreensOf(switchedContext).includes(card.screen)
+
+        disabledInfo[card.screen] = {
+            tooltip: `This type is available if you switch service container to ${candidate.name ?? ""}`,
+            onSwitch: canSwitch ? () => handleSwitchService(candidateId, card.screen) : undefined,
+        }
+    }
+
     return (
         <div className={cls.OnboardTypeScreenContainer}>
-            <TypeHint isVisible={selectedScreen === undefined} text={HINT_TEXT}/>
-            {isChanged && <p className={cls.Note}>{GENERIC_ONLY_NOTE}</p>}
+            <p className={cls.Note}>
+                Type is matched to the service container: <strong>{serviceContainer.name}</strong>.
+            </p>
             <PickerScreen
-                suggestedScreen={isChanged ? undefined : suggestedScreenOf(context.container.suggestedPattern)}
-                enabledScreens={enabledScreensOf(context)}
+                suggestedScreen={suggestedScreen}
+                enabledScreens={enabledScreens}
                 selectedScreen={selectedScreen}
+                disabledInfo={disabledInfo}
                 onSelect={handleSelect}
             />
         </div>

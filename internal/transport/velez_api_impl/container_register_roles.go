@@ -148,23 +148,28 @@ func findContainerByIdPrefix(containers []*velez_api.DockerContainer, idPrefix s
 	return nil
 }
 
-// validateRecreateFreeRequest refuses what a request that only relabels and rejoins containers can't take: the
-// patterns and recreate settings apply to a container recreated in place.
+// validateRecreateFreeRequest refuses what a role-change request can't apply when the service member is
+// recreated by sidecar recreation: runner/registry overlays, port overrides (ports stay on the network root),
+// and single-node bind-to-volume conversions. CouchDB/Postgres patterns, image overrides and kept binds work.
 func validateRecreateFreeRequest(
 	req *velez_api.RegisterContainer_Request, unsupportedErr error, isClusterMode bool,
 ) error {
-	isGeneric := req.GetPg() == nil && req.GetRegistry() == nil && req.GetRunner() == nil
-	// in cluster mode the links describe the volumes of the service container's deployment spec
-	hasRecreateLinks := !isClusterMode && len(req.GetBindMountLinks()) != 0
-	hasRecreateSettings := hasRecreateLinks ||
-		len(req.GetPorts()) != 0 ||
-		req.ImageTag != nil ||
-		req.ImageName != nil ||
-		req.GetKeepPortMapping()
+	isSupportedPattern := req.GetRegistry() == nil && req.GetRunner() == nil
+	hasVolumeConversions := !isClusterMode && hasNonKeptLinks(req.GetBindMountLinks())
 
-	if !isGeneric || hasRecreateSettings {
+	if !isSupportedPattern || len(req.GetPorts()) != 0 || hasVolumeConversions {
 		return rerrors.Wrap(unsupportedErr)
 	}
 
 	return nil
+}
+
+func hasNonKeptLinks(links []*velez_api.RegisterContainer_Request_BindMountLink) bool {
+	for _, link := range links {
+		if !link.GetIsKeptAsBind() {
+			return true
+		}
+	}
+
+	return false
 }

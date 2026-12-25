@@ -1,12 +1,12 @@
 import {describe, expect, it} from "vitest"
 
 import {ServicePattern} from "@/app/api/velez"
+import {hasRoleChange} from "@/dialogs/CreateServiceDialog/processes/registerRoles.ts"
 import type {DockerContainer} from "@/app/api/velez"
 import {
     enabledScreensOf,
     initialOnboardContext,
     isReviewReady,
-    isRolesChanged,
     isRootChanged,
     isTypeStepReady,
     nameOfContainer,
@@ -15,7 +15,6 @@ import {
     selectedScreenOf,
     serviceNameOf,
 } from "@/dialogs/CreateServiceDialog/processes/onboardContext.ts"
-import {ADOPTABLE_SCREENS} from "@/dialogs/CreateServiceDialog/processes/serviceScreen.ts"
 
 const root: DockerContainer = {id: "root", name: "app", networks: [{networkName: "bridge"}, {networkName: "backend"}]}
 const sidecar: DockerContainer = {id: "side", name: "vpn", networkOwnerContainerId: "root"}
@@ -64,9 +63,9 @@ describe("serviceNameOf", () => {
 
 describe("role flags", () => {
     const cases = [
-        {name: "untouched", roles: {rootId: "root"}, isRootChanged: false, isRolesChanged: false},
-        {name: "service moved", roles: {rootId: "root", explicitServiceId: "side"}, isRootChanged: false, isRolesChanged: true},
-        {name: "root moved", roles: {rootId: "side"}, isRootChanged: true, isRolesChanged: true},
+        {name: "untouched", roles: {rootId: "root"}, isRootChanged: false, hasRoleChange: false},
+        {name: "service moved", roles: {rootId: "root", explicitServiceId: "side"}, isRootChanged: false, hasRoleChange: true},
+        {name: "root moved", roles: {rootId: "side"}, isRootChanged: true, hasRoleChange: true},
     ]
 
     for (const tc of cases) {
@@ -74,33 +73,45 @@ describe("role flags", () => {
             const context = newContext({roles: tc.roles})
 
             expect(isRootChanged(context)).toBe(tc.isRootChanged)
-            expect(isRolesChanged(context)).toBe(tc.isRolesChanged)
+            expect(hasRoleChange(context.roles, context.container.id ?? "")).toBe(tc.hasRoleChange)
         })
     }
 })
 
 describe("screens", () => {
-    it("enables every adoptable screen while the roles are untouched", () => {
-        expect(enabledScreensOf(newContext())).toEqual(ADOPTABLE_SCREENS)
+    const couchRoot = {...root, suggestedPattern: ServicePattern.SERVICE_PATTERN_COUCHDB}
+
+    it("enables generic plus the service container's suggested pattern and no other types", () => {
+        expect(enabledScreensOf(newContext())).toEqual(["generic"])
+        expect(enabledScreensOf(initialOnboardContext(couchRoot, [sidecar]))).toEqual(["generic", "couchdb"])
     })
 
-    it("enables only generic once the roles change", () => {
-        expect(enabledScreensOf(newContext({roles: {rootId: "side"}}))).toEqual(["generic"])
+    it("keeps couchdb enabled when the root moves to the sidecar and couchdb stays the service", () => {
+        const context = initialOnboardContext(couchRoot, [sidecar])
+        context.roles = {rootId: "side", explicitServiceId: "root"}
+        context.containers = [couchRoot, sidecar]
+
+        expect(enabledScreensOf(context)).toEqual(["generic", "couchdb"])
+        expect(selectedScreenOf({...context, screen: undefined})).toBe("couchdb")
     })
 
-    it("keeps the chosen screen while it is enabled", () => {
-        expect(selectedScreenOf(newContext({screen: "postgres"}))).toBe("postgres")
+    it("keeps couchdb service when the user marks couchdb as service after switching root to tailscale", () => {
+        const context = initialOnboardContext(couchRoot, [sidecar])
+        context.roles = {rootId: "side", explicitServiceId: "root"}
+
+        expect(selectedScreenOf(context)).toBe("couchdb")
     })
 
-    it("selects nothing without a choice among several screens", () => {
-        const context = newContext()
+    it("selects generic when the service container's image has no known pattern", () => {
+        const context = newContext({roles: {rootId: "side"}, screen: undefined})
 
-        expect(selectedScreenOf(context)).toBeUndefined()
-        expect(isTypeStepReady(context)).toBe(false)
+        expect(enabledScreensOf(context)).toEqual(["generic"])
+        expect(selectedScreenOf(context)).toBe("generic")
+        expect(isTypeStepReady(context)).toBe(true)
     })
 
-    it("selects the sole enabled screen and drops a stale choice", () => {
-        const context = newContext({roles: {rootId: "side"}, screen: "postgres"})
+    it("drops a stale screen choice that is no longer enabled", () => {
+        const context = newContext({screen: "postgres"})
 
         expect(selectedScreenOf(context)).toBe("generic")
         expect(isTypeStepReady(context)).toBe(true)

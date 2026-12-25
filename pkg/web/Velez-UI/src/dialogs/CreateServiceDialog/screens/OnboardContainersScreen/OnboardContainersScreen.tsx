@@ -18,11 +18,11 @@ export default function OnboardContainersScreen(props: StepScreenProps<OnboardCo
     const memberIds = containers.map((member) => member.id ?? "")
 
     function handlePickRoot(containerId: string) {
-        updateContext({roles: pickRoot(roles, containerId, memberIds)})
+        updateContext({roles: pickRoot(roles, containerId, memberIds), screen: undefined, form: undefined})
     }
 
     function handlePickService(containerId: string) {
-        updateContext({roles: pickService(roles, containerId)})
+        updateContext({roles: pickService(roles, containerId), screen: undefined, form: undefined})
     }
 
     function renderRow(member: DockerContainer) {

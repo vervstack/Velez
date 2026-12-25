@@ -20,7 +20,7 @@ import RegistryLoginFields from "@/dialogs/CreateServiceDialog/components/Regist
 import RestartNotice from "@/dialogs/CreateServiceDialog/components/RestartNotice/RestartNotice.tsx"
 import RunnerFields from "@/dialogs/CreateServiceDialog/components/RunnerFields/RunnerFields.tsx"
 import type {OnboardFormState} from "@/dialogs/CreateServiceDialog/processes/onboardContext.ts"
-import {isGenericOnly, roleIdsOf, serviceIdOf} from "@/dialogs/CreateServiceDialog/processes/registerRoles.ts"
+import {roleIdsOf, serviceIdOf} from "@/dialogs/CreateServiceDialog/processes/registerRoles.ts"
 import {elevatedAccessStateOf} from "@/dialogs/CreateServiceDialog/processes/elevatedAccess.ts"
 import {currentTagOf, repositoryOf} from "@/dialogs/CreateServiceDialog/processes/imageVersion.ts"
 import {bindMountsOf, resolveLinks} from "@/dialogs/CreateServiceDialog/processes/bindMounts.ts"
@@ -89,12 +89,12 @@ export default function AdoptForm({
 
     const serviceName = group ? group.serviceName : localServiceName
     const setServiceName = group ? group.onServiceNameChange : setLocalServiceName
-    const originalRootId = container.id ?? ""
-    const isRolesChanged = group ? isGenericOnly(group.roles, originalRootId) : false
+    const originalRootId = group?.originalRootId ?? (container.id ?? "")
     const roleIds = group ? roleIdsOf(group.roles, originalRootId) : {}
+    const isRoleChange = Boolean(roleIds.rootContainerId || roleIds.serviceContainerId)
     const isRecreating = !isClusterMode || Boolean(roleIds.rootContainerId)
     const serviceContainer = group?.containers.find((member) => member.id === serviceIdOf(group.roles)) ?? container
-    const isLinkingShown = !isRolesChanged || isClusterMode
+    const isLinkingShown = !isRoleChange || isClusterMode
 
     const links = useMemo(
         () => resolveLinks(bindMountsOf(serviceContainer), serviceName, linkOverrides, keptOverrides),
@@ -106,7 +106,7 @@ export default function AdoptForm({
     const parsedPorts = useMemo(() => parsePortMappingRows(portRows), [portRows])
 
     const hasPublishedPorts = portRows.length > 0
-    const isPortsEditable = !isClusterMode && hasPublishedPorts && !isRolesChanged
+    const isPortsEditable = !isClusterMode && hasPublishedPorts && !isRoleChange
     const isRowsInvalid = isPortsEditable && parsedPorts === null
     const hasUncheckedPorts = isPortsEditable && portRows.some((row, index) => {
         if (!row.isExported || row.newHost === "") return false
@@ -124,7 +124,7 @@ export default function AdoptForm({
     const currentRepo = repositoryOf(container.imageName ?? "")
     const currentTag = currentTagOf(container.imageName ?? "")
     const isImageEdited = imageDraft.trim() !== currentRepo || tagDraft.trim() !== currentTag
-    const isImageInvalid = !isRolesChanged && !imageDraft.trim()
+    const isImageInvalid = !imageDraft.trim()
 
     const request = useMemo(() => {
         if (isRowsInvalid || hasUncheckedPorts || elevatedAccess.isBlocked || isCouchdbNameInvalid ||
@@ -132,7 +132,7 @@ export default function AdoptForm({
                 !link.isKeptAsBind && (!link.volumeName.trim() || validateDockerName(link.volumeName.trim()))))) return null
 
         return buildRegisterContainerRequest({
-            containerId: container.id ?? "",
+            containerId: originalRootId,
             environment,
             serviceName,
             pattern,
@@ -142,16 +142,16 @@ export default function AdoptForm({
                 ? {username: registryUsername, password: registryPassword}
                 : undefined,
             runner,
-            links,
+            links: isLinkingShown ? links : [],
             isClusterMode,
-            isKeepingPorts: false,
+            isKeepingPorts: !isPortsEditable,
             ports: isPortsEditable ? (parsedPorts ?? []) : [],
             imageName: isImageEdited ? imageDraft.trim() : undefined,
             imageTag: isImageEdited && tagDraft.trim() ? tagDraft.trim() : undefined,
             isElevatedAccessAllowed: isElevatedAccessSent,
             ...roleIds,
         })
-    }, [container.id, environment, serviceName, pattern, isPgLoginRequired, superuser, password,
+    }, [originalRootId, environment, serviceName, pattern, isPgLoginRequired, superuser, password,
         isCouchdbNameInvalid, isCouchdbCredentialsMissing, couchdbUsername, couchdbPassword,
         roleIds.rootContainerId, roleIds.serviceContainerId, isRegistryLoginRequired, registryUsername,
         registryPassword, runner, links, isClusterMode, isPortsEditable, parsedPorts, isRowsInvalid, hasUncheckedPorts,
@@ -172,14 +172,12 @@ export default function AdoptForm({
     return (
         <div className={cls.AdoptFormContainer}>
             <div className={cls.FieldsWrapper}>
-                {!isRolesChanged && (
-                    <ImageVersionPicker
-                        image={imageDraft}
-                        tag={tagDraft}
-                        onImageChange={setImageDraft}
-                        onTagChange={setTagDraft}
-                    />
-                )}
+                <ImageVersionPicker
+                    image={imageDraft}
+                    tag={tagDraft}
+                    onImageChange={setImageDraft}
+                    onTagChange={setTagDraft}
+                />
                 <ElevatedAccessChips access={serviceContainer.elevatedAccess} isRecreating={isRecreating}/>
                 {elevatedAccess.isAllowRequired && (
                     <ElevatedAccessAllow
@@ -242,7 +240,7 @@ export default function AdoptForm({
                         }))}
                     />
                 )}
-                {!isRolesChanged && !hasPublishedPorts && <NoPortsNotice/>}
+                {!hasPublishedPorts && <NoPortsNotice/>}
                 <RestartNotice isClusterMode={!isRecreating}/>
             </div>
         </div>

@@ -2,8 +2,8 @@ import type {DockerContainer, RegisterContainerRequest, RegisterContainerRequest
 import type {PreviewBlock} from "@/dialogs/CreateServiceDialog/screens/WebServerOnboardReview/WebServerOnboardReview.tsx"
 import {RunnerProvider} from "@/app/api/velez"
 import {
+    hasRoleChange,
     initialRoles,
-    isGenericOnly,
     RegisterRoles,
     serviceIdOf,
 } from "@/dialogs/CreateServiceDialog/processes/registerRoles.ts"
@@ -74,19 +74,45 @@ export function isRootChanged(context: OnboardContext): boolean {
     return context.roles.rootId !== context.container.id
 }
 
-export function isRolesChanged(context: OnboardContext): boolean {
-    return isGenericOnly(context.roles, context.container.id ?? "")
+const ROLE_CHANGE_TYPED_SCREENS: ProductScreen[] = ["postgres", "couchdb"]
+
+export function serviceContainerOf(context: OnboardContext): DockerContainer {
+    const serviceId = serviceIdOf(context.roles)
+    return context.containers.find((member) => member.id === serviceId) ?? context.container
+}
+
+export function serviceTypeScreenOf(context: OnboardContext): ProductScreen | undefined {
+    const suggested = suggestedScreenOf(serviceContainerOf(context).suggestedPattern)
+    if (suggested !== undefined && (ADOPTABLE_SCREENS as string[]).includes(suggested)) {
+        return suggested as ProductScreen
+    }
+    return undefined
 }
 
 export function enabledScreensOf(context: OnboardContext): ProductScreen[] {
-    return isRolesChanged(context) ? ["generic"] : ADOPTABLE_SCREENS
+    const typed = serviceTypeScreenOf(context)
+    if (typed === undefined) return ["generic"]
+    if (hasRoleChange(context.roles, context.container.id ?? "") && !ROLE_CHANGE_TYPED_SCREENS.includes(typed)) {
+        return ["generic"]
+    }
+    return ["generic", typed]
 }
 
 export function selectedScreenOf(context: OnboardContext): ProductScreen | undefined {
     const enabled = enabledScreensOf(context)
     if (context.screen !== undefined && enabled.includes(context.screen)) return context.screen
-    if (enabled.length === 1) return enabled[0]
-    return undefined
+    const typed = serviceTypeScreenOf(context)
+    if (typed !== undefined && enabled.includes(typed)) return typed
+    return "generic"
+}
+
+export function packCandidateForScreen(
+    context: OnboardContext, screen: ProductScreen,
+): DockerContainer | undefined {
+    if (screen === "generic" || !(ADOPTABLE_SCREENS as string[]).includes(screen)) return undefined
+    const serviceId = serviceIdOf(context.roles)
+    return context.containers.find((member) =>
+        member.id !== serviceId && suggestedScreenOf(member.suggestedPattern) === screen)
 }
 
 export function isTypeStepReady(context: OnboardContext): boolean {

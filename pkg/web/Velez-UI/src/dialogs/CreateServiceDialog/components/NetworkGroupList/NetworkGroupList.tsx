@@ -9,7 +9,7 @@ import type {AdoptGroup} from "@/dialogs/CreateServiceDialog/hooks/AdoptGroup.ts
 import {RegisterPattern} from "@/dialogs/CreateServiceDialog/processes/buildRegisterContainerRequest.ts"
 import {buildPreviewRequest} from "@/dialogs/CreateServiceDialog/processes/buildPreviewRequest.ts"
 import {previewOfContainer} from "@/dialogs/CreateServiceDialog/processes/registerPreview.ts"
-import {isGenericOnly, serviceIdOf} from "@/dialogs/CreateServiceDialog/processes/registerRoles.ts"
+import {serviceIdOf} from "@/dialogs/CreateServiceDialog/processes/registerRoles.ts"
 import {ServiceScreen, serviceTypeLabel} from "@/dialogs/CreateServiceDialog/processes/serviceScreen.ts"
 
 interface Props {
@@ -32,8 +32,7 @@ export default function NetworkGroupList({group, pattern, serviceScreen}: Props)
     const query = useRegisterPreviewQuery(request)
 
     const serviceId = serviceIdOf(roles)
-    const isGeneric = isGenericOnly(roles, originalRootId)
-    const typeLabel = serviceTypeLabel(isGeneric ? "generic" : serviceScreen)
+    const typeLabel = serviceTypeLabel(serviceScreen)
     const serviceLabel = serviceName.trim() || "the service"
 
     function renderItem(container: DockerContainer) {

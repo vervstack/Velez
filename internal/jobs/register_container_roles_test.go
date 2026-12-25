@@ -122,6 +122,42 @@ func Test_MemberLabelsFor_StampsServiceMemberWithoutSidecarMarker(t *testing.T) 
 	require.Equal(t, sidecarLabels(testGroupService), plain)
 }
 
+func Test_MemberLabelsFor_UsesPatternForServiceMember(t *testing.T) {
+	t.Parallel()
+
+	group := registerSidecarGroup{payload: &velez_api.RegisterContainerTaskPayload{
+		ServiceName:       testGroupService,
+		ContainerName:     testRolesService,
+		RootContainerName: testRolesRoot,
+		Pattern:           velez_api.ServicePattern_SERVICE_PATTERN_COUCHDB,
+	}}
+
+	member := memberLabelsFor(group, testRolesService)
+	require.Equal(t, registeredLabels(testGroupService, velez_api.ServicePattern_SERVICE_PATTERN_COUCHDB), member)
+	require.Equal(t, sidecarLabels(testGroupService), memberLabelsFor(group, testRolesRoot))
+}
+
+func Test_ServiceMemberImage_OverridesOnlyServiceMember(t *testing.T) {
+	t.Parallel()
+
+	target := "couchdb"
+	tag := "3.4"
+	group := registerSidecarGroup{payload: &velez_api.RegisterContainerTaskPayload{
+		RootContainerName: testRolesRoot,
+		ContainerName:     testRolesService,
+		TargetImage:       &target,
+		ImageTag:          &tag,
+	}}
+
+	image, err := serviceMemberImage(group, testRolesService, "couchdb:3.3")
+	require.NoError(t, err)
+	require.Equal(t, "couchdb:3.4", image)
+
+	other, err := serviceMemberImage(group, testRolesOther, "couchdb:3.3")
+	require.NoError(t, err)
+	require.Equal(t, "couchdb:3.3", other)
+}
+
 func Test_MemberLabelsFor_RootIsServiceStampsEverySidecarPlain(t *testing.T) {
 	t.Parallel()
 

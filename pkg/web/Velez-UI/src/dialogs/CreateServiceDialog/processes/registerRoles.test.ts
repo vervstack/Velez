@@ -2,7 +2,7 @@ import {describe, expect, it} from "vitest"
 
 import {
     initialRoles,
-    isGenericOnly,
+    hasRoleChange,
     pickRoot,
     pickService,
     roleIdsOf,
@@ -17,7 +17,7 @@ describe("registerRoles", () => {
 
         expect(roles.rootId).toBe("a")
         expect(serviceIdOf(roles)).toBe("a")
-        expect(isGenericOnly(roles, "a")).toBe(false)
+        expect(hasRoleChange(roles, "a")).toBe(false)
         expect(roleIdsOf(roles, "a")).toEqual({})
     })
 
@@ -26,7 +26,7 @@ describe("registerRoles", () => {
 
         expect(roles.rootId).toBe("a")
         expect(serviceIdOf(roles)).toBe("b")
-        expect(isGenericOnly(roles, "a")).toBe(true)
+        expect(hasRoleChange(roles, "a")).toBe(true)
         expect(roleIdsOf(roles, "a")).toEqual({serviceContainerId: "b"})
     })
 
@@ -41,7 +41,7 @@ describe("registerRoles", () => {
         const roles = pickRoot(initialRoles("a"), "b", MEMBERS)
 
         expect(serviceIdOf(roles)).toBe("b")
-        expect(isGenericOnly(roles, "a")).toBe(true)
+        expect(hasRoleChange(roles, "a")).toBe(true)
         expect(roleIdsOf(roles, "a")).toEqual({rootContainerId: "b"})
     })
 
@@ -66,12 +66,12 @@ describe("registerRoles", () => {
         expect(serviceIdOf(roles)).toBe("b")
     })
 
-    it("is generic-only after switching the root and back-to-original sends nothing", () => {
+    it("reports role change after switching the root and back-to-original sends nothing", () => {
         const switched = pickRoot(initialRoles("a"), "b", MEMBERS)
         const restored = pickRoot(switched, "a", MEMBERS)
 
-        expect(isGenericOnly(switched, "a")).toBe(true)
-        expect(isGenericOnly(restored, "a")).toBe(false)
+        expect(hasRoleChange(switched, "a")).toBe(true)
+        expect(hasRoleChange(restored, "a")).toBe(false)
         expect(roleIdsOf(restored, "a")).toEqual({})
     })
 
@@ -79,6 +79,6 @@ describe("registerRoles", () => {
         const roles = pickRoot({rootId: "c", explicitServiceId: "a"}, "b", MEMBERS)
 
         expect(roleIdsOf(roles, "a")).toEqual({rootContainerId: "b", serviceContainerId: "a"})
-        expect(isGenericOnly(roles, "a")).toBe(true)
+        expect(hasRoleChange(roles, "a")).toBe(true)
     })
 })

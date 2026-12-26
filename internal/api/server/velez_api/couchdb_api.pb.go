@@ -437,6 +437,116 @@ func (*DeleteCouchdbDatabase) Descriptor() ([]byte, []int) {
 	return file_couchdb_api_proto_rawDescGZIP(), []int{8}
 }
 
+// SetupCouchdbReplication configures a continuous pull replication on the local
+// target instance from source_url. See docs/product-rules/couchdb-replication.md.
+type SetupCouchdbReplication struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetupCouchdbReplication) Reset() {
+	*x = SetupCouchdbReplication{}
+	mi := &file_couchdb_api_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetupCouchdbReplication) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetupCouchdbReplication) ProtoMessage() {}
+
+func (x *SetupCouchdbReplication) ProtoReflect() protoreflect.Message {
+	mi := &file_couchdb_api_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetupCouchdbReplication.ProtoReflect.Descriptor instead.
+func (*SetupCouchdbReplication) Descriptor() ([]byte, []int) {
+	return file_couchdb_api_proto_rawDescGZIP(), []int{9}
+}
+
+type GetCouchdbReplicationStatus struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetCouchdbReplicationStatus) Reset() {
+	*x = GetCouchdbReplicationStatus{}
+	mi := &file_couchdb_api_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetCouchdbReplicationStatus) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetCouchdbReplicationStatus) ProtoMessage() {}
+
+func (x *GetCouchdbReplicationStatus) ProtoReflect() protoreflect.Message {
+	mi := &file_couchdb_api_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetCouchdbReplicationStatus.ProtoReflect.Descriptor instead.
+func (*GetCouchdbReplicationStatus) Descriptor() ([]byte, []int) {
+	return file_couchdb_api_proto_rawDescGZIP(), []int{10}
+}
+
+type DeleteCouchdbReplication struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteCouchdbReplication) Reset() {
+	*x = DeleteCouchdbReplication{}
+	mi := &file_couchdb_api_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteCouchdbReplication) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteCouchdbReplication) ProtoMessage() {}
+
+func (x *DeleteCouchdbReplication) ProtoReflect() protoreflect.Message {
+	mi := &file_couchdb_api_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteCouchdbReplication.ProtoReflect.Descriptor instead.
+func (*DeleteCouchdbReplication) Descriptor() ([]byte, []int) {
+	return file_couchdb_api_proto_rawDescGZIP(), []int{11}
+}
+
 type CreateCouchdbInstance_Request struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	Name            string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -452,7 +562,7 @@ type CreateCouchdbInstance_Request struct {
 
 func (x *CreateCouchdbInstance_Request) Reset() {
 	*x = CreateCouchdbInstance_Request{}
-	mi := &file_couchdb_api_proto_msgTypes[9]
+	mi := &file_couchdb_api_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -464,7 +574,7 @@ func (x *CreateCouchdbInstance_Request) String() string {
 func (*CreateCouchdbInstance_Request) ProtoMessage() {}
 
 func (x *CreateCouchdbInstance_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_couchdb_api_proto_msgTypes[9]
+	mi := &file_couchdb_api_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -539,7 +649,7 @@ type CreateCouchdbInstance_Response struct {
 
 func (x *CreateCouchdbInstance_Response) Reset() {
 	*x = CreateCouchdbInstance_Response{}
-	mi := &file_couchdb_api_proto_msgTypes[10]
+	mi := &file_couchdb_api_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -551,7 +661,7 @@ func (x *CreateCouchdbInstance_Response) String() string {
 func (*CreateCouchdbInstance_Response) ProtoMessage() {}
 
 func (x *CreateCouchdbInstance_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_couchdb_api_proto_msgTypes[10]
+	mi := &file_couchdb_api_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -589,7 +699,7 @@ type ListCouchdbInstances_Request struct {
 
 func (x *ListCouchdbInstances_Request) Reset() {
 	*x = ListCouchdbInstances_Request{}
-	mi := &file_couchdb_api_proto_msgTypes[11]
+	mi := &file_couchdb_api_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -601,7 +711,7 @@ func (x *ListCouchdbInstances_Request) String() string {
 func (*ListCouchdbInstances_Request) ProtoMessage() {}
 
 func (x *ListCouchdbInstances_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_couchdb_api_proto_msgTypes[11]
+	mi := &file_couchdb_api_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -628,7 +738,7 @@ type ListCouchdbInstances_Response struct {
 
 func (x *ListCouchdbInstances_Response) Reset() {
 	*x = ListCouchdbInstances_Response{}
-	mi := &file_couchdb_api_proto_msgTypes[12]
+	mi := &file_couchdb_api_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -640,7 +750,7 @@ func (x *ListCouchdbInstances_Response) String() string {
 func (*ListCouchdbInstances_Response) ProtoMessage() {}
 
 func (x *ListCouchdbInstances_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_couchdb_api_proto_msgTypes[12]
+	mi := &file_couchdb_api_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -686,7 +796,7 @@ type DropCouchdbInstance_Request struct {
 
 func (x *DropCouchdbInstance_Request) Reset() {
 	*x = DropCouchdbInstance_Request{}
-	mi := &file_couchdb_api_proto_msgTypes[13]
+	mi := &file_couchdb_api_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -698,7 +808,7 @@ func (x *DropCouchdbInstance_Request) String() string {
 func (*DropCouchdbInstance_Request) ProtoMessage() {}
 
 func (x *DropCouchdbInstance_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_couchdb_api_proto_msgTypes[13]
+	mi := &file_couchdb_api_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -731,7 +841,7 @@ type DropCouchdbInstance_Response struct {
 
 func (x *DropCouchdbInstance_Response) Reset() {
 	*x = DropCouchdbInstance_Response{}
-	mi := &file_couchdb_api_proto_msgTypes[14]
+	mi := &file_couchdb_api_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -743,7 +853,7 @@ func (x *DropCouchdbInstance_Response) String() string {
 func (*DropCouchdbInstance_Response) ProtoMessage() {}
 
 func (x *DropCouchdbInstance_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_couchdb_api_proto_msgTypes[14]
+	mi := &file_couchdb_api_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -782,7 +892,7 @@ type GetCouchdbInstanceCredentials_Request struct {
 
 func (x *GetCouchdbInstanceCredentials_Request) Reset() {
 	*x = GetCouchdbInstanceCredentials_Request{}
-	mi := &file_couchdb_api_proto_msgTypes[15]
+	mi := &file_couchdb_api_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -794,7 +904,7 @@ func (x *GetCouchdbInstanceCredentials_Request) String() string {
 func (*GetCouchdbInstanceCredentials_Request) ProtoMessage() {}
 
 func (x *GetCouchdbInstanceCredentials_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_couchdb_api_proto_msgTypes[15]
+	mi := &file_couchdb_api_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -832,7 +942,7 @@ type GetCouchdbInstanceCredentials_Response struct {
 
 func (x *GetCouchdbInstanceCredentials_Response) Reset() {
 	*x = GetCouchdbInstanceCredentials_Response{}
-	mi := &file_couchdb_api_proto_msgTypes[16]
+	mi := &file_couchdb_api_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -844,7 +954,7 @@ func (x *GetCouchdbInstanceCredentials_Response) String() string {
 func (*GetCouchdbInstanceCredentials_Response) ProtoMessage() {}
 
 func (x *GetCouchdbInstanceCredentials_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_couchdb_api_proto_msgTypes[16]
+	mi := &file_couchdb_api_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -918,7 +1028,7 @@ type ListCouchdbDatabases_Request struct {
 
 func (x *ListCouchdbDatabases_Request) Reset() {
 	*x = ListCouchdbDatabases_Request{}
-	mi := &file_couchdb_api_proto_msgTypes[17]
+	mi := &file_couchdb_api_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -930,7 +1040,7 @@ func (x *ListCouchdbDatabases_Request) String() string {
 func (*ListCouchdbDatabases_Request) ProtoMessage() {}
 
 func (x *ListCouchdbDatabases_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_couchdb_api_proto_msgTypes[17]
+	mi := &file_couchdb_api_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -963,7 +1073,7 @@ type ListCouchdbDatabases_Response struct {
 
 func (x *ListCouchdbDatabases_Response) Reset() {
 	*x = ListCouchdbDatabases_Response{}
-	mi := &file_couchdb_api_proto_msgTypes[18]
+	mi := &file_couchdb_api_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -975,7 +1085,7 @@ func (x *ListCouchdbDatabases_Response) String() string {
 func (*ListCouchdbDatabases_Response) ProtoMessage() {}
 
 func (x *ListCouchdbDatabases_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_couchdb_api_proto_msgTypes[18]
+	mi := &file_couchdb_api_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1016,7 +1126,7 @@ type CreateCouchdbDatabase_Request struct {
 
 func (x *CreateCouchdbDatabase_Request) Reset() {
 	*x = CreateCouchdbDatabase_Request{}
-	mi := &file_couchdb_api_proto_msgTypes[19]
+	mi := &file_couchdb_api_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1028,7 +1138,7 @@ func (x *CreateCouchdbDatabase_Request) String() string {
 func (*CreateCouchdbDatabase_Request) ProtoMessage() {}
 
 func (x *CreateCouchdbDatabase_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_couchdb_api_proto_msgTypes[19]
+	mi := &file_couchdb_api_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1073,7 +1183,7 @@ type CreateCouchdbDatabase_Response struct {
 
 func (x *CreateCouchdbDatabase_Response) Reset() {
 	*x = CreateCouchdbDatabase_Response{}
-	mi := &file_couchdb_api_proto_msgTypes[20]
+	mi := &file_couchdb_api_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1085,7 +1195,7 @@ func (x *CreateCouchdbDatabase_Response) String() string {
 func (*CreateCouchdbDatabase_Response) ProtoMessage() {}
 
 func (x *CreateCouchdbDatabase_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_couchdb_api_proto_msgTypes[20]
+	mi := &file_couchdb_api_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1111,7 +1221,7 @@ type DeleteCouchdbDatabase_Request struct {
 
 func (x *DeleteCouchdbDatabase_Request) Reset() {
 	*x = DeleteCouchdbDatabase_Request{}
-	mi := &file_couchdb_api_proto_msgTypes[21]
+	mi := &file_couchdb_api_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1123,7 +1233,7 @@ func (x *DeleteCouchdbDatabase_Request) String() string {
 func (*DeleteCouchdbDatabase_Request) ProtoMessage() {}
 
 func (x *DeleteCouchdbDatabase_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_couchdb_api_proto_msgTypes[21]
+	mi := &file_couchdb_api_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1161,7 +1271,7 @@ type DeleteCouchdbDatabase_Response struct {
 
 func (x *DeleteCouchdbDatabase_Response) Reset() {
 	*x = DeleteCouchdbDatabase_Response{}
-	mi := &file_couchdb_api_proto_msgTypes[22]
+	mi := &file_couchdb_api_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1173,7 +1283,7 @@ func (x *DeleteCouchdbDatabase_Response) String() string {
 func (*DeleteCouchdbDatabase_Response) ProtoMessage() {}
 
 func (x *DeleteCouchdbDatabase_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_couchdb_api_proto_msgTypes[22]
+	mi := &file_couchdb_api_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1187,6 +1297,440 @@ func (x *DeleteCouchdbDatabase_Response) ProtoReflect() protoreflect.Message {
 // Deprecated: Use DeleteCouchdbDatabase_Response.ProtoReflect.Descriptor instead.
 func (*DeleteCouchdbDatabase_Response) Descriptor() ([]byte, []int) {
 	return file_couchdb_api_proto_rawDescGZIP(), []int{8, 1}
+}
+
+type SetupCouchdbReplication_Request struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Local Velez CouchDB service or instance name that pulls the data.
+	TargetInstance string `protobuf:"bytes,1,opt,name=target_instance,json=targetInstance,proto3" json:"target_instance,omitempty"`
+	// Base HTTP URL of the source CouchDB as reachable from the target container.
+	// Must not embed user:pass userinfo.
+	SourceUrl      string  `protobuf:"bytes,2,opt,name=source_url,json=sourceUrl,proto3" json:"source_url,omitempty"`
+	SourceUsername *string `protobuf:"bytes,3,opt,name=source_username,json=sourceUsername,proto3,oneof" json:"source_username,omitempty"`
+	// Required on first setup unless already stored for this target.
+	SourcePassword *string `protobuf:"bytes,4,opt,name=source_password,json=sourcePassword,proto3,oneof" json:"source_password,omitempty"`
+	// Default true when omitted: syncs _security ACLs and replicates _users.
+	ReplicateSecurity *bool `protobuf:"varint,5,opt,name=replicate_security,json=replicateSecurity,proto3,oneof" json:"replicate_security,omitempty"`
+	// Optional subset of non-system source DBs; empty means all of them.
+	Databases     []string `protobuf:"bytes,6,rep,name=databases,proto3" json:"databases,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetupCouchdbReplication_Request) Reset() {
+	*x = SetupCouchdbReplication_Request{}
+	mi := &file_couchdb_api_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetupCouchdbReplication_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetupCouchdbReplication_Request) ProtoMessage() {}
+
+func (x *SetupCouchdbReplication_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_couchdb_api_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetupCouchdbReplication_Request.ProtoReflect.Descriptor instead.
+func (*SetupCouchdbReplication_Request) Descriptor() ([]byte, []int) {
+	return file_couchdb_api_proto_rawDescGZIP(), []int{9, 0}
+}
+
+func (x *SetupCouchdbReplication_Request) GetTargetInstance() string {
+	if x != nil {
+		return x.TargetInstance
+	}
+	return ""
+}
+
+func (x *SetupCouchdbReplication_Request) GetSourceUrl() string {
+	if x != nil {
+		return x.SourceUrl
+	}
+	return ""
+}
+
+func (x *SetupCouchdbReplication_Request) GetSourceUsername() string {
+	if x != nil && x.SourceUsername != nil {
+		return *x.SourceUsername
+	}
+	return ""
+}
+
+func (x *SetupCouchdbReplication_Request) GetSourcePassword() string {
+	if x != nil && x.SourcePassword != nil {
+		return *x.SourcePassword
+	}
+	return ""
+}
+
+func (x *SetupCouchdbReplication_Request) GetReplicateSecurity() bool {
+	if x != nil && x.ReplicateSecurity != nil {
+		return *x.ReplicateSecurity
+	}
+	return false
+}
+
+func (x *SetupCouchdbReplication_Request) GetDatabases() []string {
+	if x != nil {
+		return x.Databases
+	}
+	return nil
+}
+
+type SetupCouchdbReplication_Response struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EntityId      string                 `protobuf:"bytes,1,opt,name=entity_id,json=entityId,proto3" json:"entity_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetupCouchdbReplication_Response) Reset() {
+	*x = SetupCouchdbReplication_Response{}
+	mi := &file_couchdb_api_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetupCouchdbReplication_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetupCouchdbReplication_Response) ProtoMessage() {}
+
+func (x *SetupCouchdbReplication_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_couchdb_api_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetupCouchdbReplication_Response.ProtoReflect.Descriptor instead.
+func (*SetupCouchdbReplication_Response) Descriptor() ([]byte, []int) {
+	return file_couchdb_api_proto_rawDescGZIP(), []int{9, 1}
+}
+
+func (x *SetupCouchdbReplication_Response) GetEntityId() string {
+	if x != nil {
+		return x.EntityId
+	}
+	return ""
+}
+
+type GetCouchdbReplicationStatus_Request struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	TargetInstance string                 `protobuf:"bytes,1,opt,name=target_instance,json=targetInstance,proto3" json:"target_instance,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *GetCouchdbReplicationStatus_Request) Reset() {
+	*x = GetCouchdbReplicationStatus_Request{}
+	mi := &file_couchdb_api_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetCouchdbReplicationStatus_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetCouchdbReplicationStatus_Request) ProtoMessage() {}
+
+func (x *GetCouchdbReplicationStatus_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_couchdb_api_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetCouchdbReplicationStatus_Request.ProtoReflect.Descriptor instead.
+func (*GetCouchdbReplicationStatus_Request) Descriptor() ([]byte, []int) {
+	return file_couchdb_api_proto_rawDescGZIP(), []int{10, 0}
+}
+
+func (x *GetCouchdbReplicationStatus_Request) GetTargetInstance() string {
+	if x != nil {
+		return x.TargetInstance
+	}
+	return ""
+}
+
+type GetCouchdbReplicationStatus_Response struct {
+	state             protoimpl.MessageState                        `protogen:"open.v1"`
+	Configured        bool                                          `protobuf:"varint,1,opt,name=configured,proto3" json:"configured,omitempty"`
+	SourceUrl         string                                        `protobuf:"bytes,2,opt,name=source_url,json=sourceUrl,proto3" json:"source_url,omitempty"`
+	ReplicateSecurity bool                                          `protobuf:"varint,3,opt,name=replicate_security,json=replicateSecurity,proto3" json:"replicate_security,omitempty"`
+	Databases         []*GetCouchdbReplicationStatus_DatabaseStatus `protobuf:"bytes,4,rep,name=databases,proto3" json:"databases,omitempty"`
+	InSync            bool                                          `protobuf:"varint,5,opt,name=in_sync,json=inSync,proto3" json:"in_sync,omitempty"`
+	LastError         string                                        `protobuf:"bytes,6,opt,name=last_error,json=lastError,proto3" json:"last_error,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *GetCouchdbReplicationStatus_Response) Reset() {
+	*x = GetCouchdbReplicationStatus_Response{}
+	mi := &file_couchdb_api_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetCouchdbReplicationStatus_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetCouchdbReplicationStatus_Response) ProtoMessage() {}
+
+func (x *GetCouchdbReplicationStatus_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_couchdb_api_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetCouchdbReplicationStatus_Response.ProtoReflect.Descriptor instead.
+func (*GetCouchdbReplicationStatus_Response) Descriptor() ([]byte, []int) {
+	return file_couchdb_api_proto_rawDescGZIP(), []int{10, 1}
+}
+
+func (x *GetCouchdbReplicationStatus_Response) GetConfigured() bool {
+	if x != nil {
+		return x.Configured
+	}
+	return false
+}
+
+func (x *GetCouchdbReplicationStatus_Response) GetSourceUrl() string {
+	if x != nil {
+		return x.SourceUrl
+	}
+	return ""
+}
+
+func (x *GetCouchdbReplicationStatus_Response) GetReplicateSecurity() bool {
+	if x != nil {
+		return x.ReplicateSecurity
+	}
+	return false
+}
+
+func (x *GetCouchdbReplicationStatus_Response) GetDatabases() []*GetCouchdbReplicationStatus_DatabaseStatus {
+	if x != nil {
+		return x.Databases
+	}
+	return nil
+}
+
+func (x *GetCouchdbReplicationStatus_Response) GetInSync() bool {
+	if x != nil {
+		return x.InSync
+	}
+	return false
+}
+
+func (x *GetCouchdbReplicationStatus_Response) GetLastError() string {
+	if x != nil {
+		return x.LastError
+	}
+	return ""
+}
+
+type GetCouchdbReplicationStatus_DatabaseStatus struct {
+	state                 protoimpl.MessageState `protogen:"open.v1"`
+	Name                  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	SourceDocCount        uint64                 `protobuf:"varint,2,opt,name=source_doc_count,json=sourceDocCount,proto3" json:"source_doc_count,omitempty"`
+	TargetDocCount        uint64                 `protobuf:"varint,3,opt,name=target_doc_count,json=targetDocCount,proto3" json:"target_doc_count,omitempty"`
+	ReplicationConfigured bool                   `protobuf:"varint,4,opt,name=replication_configured,json=replicationConfigured,proto3" json:"replication_configured,omitempty"`
+	ReplicationState      string                 `protobuf:"bytes,5,opt,name=replication_state,json=replicationState,proto3" json:"replication_state,omitempty"`
+	SecurityInSync        bool                   `protobuf:"varint,6,opt,name=security_in_sync,json=securityInSync,proto3" json:"security_in_sync,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
+}
+
+func (x *GetCouchdbReplicationStatus_DatabaseStatus) Reset() {
+	*x = GetCouchdbReplicationStatus_DatabaseStatus{}
+	mi := &file_couchdb_api_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetCouchdbReplicationStatus_DatabaseStatus) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetCouchdbReplicationStatus_DatabaseStatus) ProtoMessage() {}
+
+func (x *GetCouchdbReplicationStatus_DatabaseStatus) ProtoReflect() protoreflect.Message {
+	mi := &file_couchdb_api_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetCouchdbReplicationStatus_DatabaseStatus.ProtoReflect.Descriptor instead.
+func (*GetCouchdbReplicationStatus_DatabaseStatus) Descriptor() ([]byte, []int) {
+	return file_couchdb_api_proto_rawDescGZIP(), []int{10, 2}
+}
+
+func (x *GetCouchdbReplicationStatus_DatabaseStatus) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *GetCouchdbReplicationStatus_DatabaseStatus) GetSourceDocCount() uint64 {
+	if x != nil {
+		return x.SourceDocCount
+	}
+	return 0
+}
+
+func (x *GetCouchdbReplicationStatus_DatabaseStatus) GetTargetDocCount() uint64 {
+	if x != nil {
+		return x.TargetDocCount
+	}
+	return 0
+}
+
+func (x *GetCouchdbReplicationStatus_DatabaseStatus) GetReplicationConfigured() bool {
+	if x != nil {
+		return x.ReplicationConfigured
+	}
+	return false
+}
+
+func (x *GetCouchdbReplicationStatus_DatabaseStatus) GetReplicationState() string {
+	if x != nil {
+		return x.ReplicationState
+	}
+	return ""
+}
+
+func (x *GetCouchdbReplicationStatus_DatabaseStatus) GetSecurityInSync() bool {
+	if x != nil {
+		return x.SecurityInSync
+	}
+	return false
+}
+
+type DeleteCouchdbReplication_Request struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	TargetInstance string                 `protobuf:"bytes,1,opt,name=target_instance,json=targetInstance,proto3" json:"target_instance,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *DeleteCouchdbReplication_Request) Reset() {
+	*x = DeleteCouchdbReplication_Request{}
+	mi := &file_couchdb_api_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteCouchdbReplication_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteCouchdbReplication_Request) ProtoMessage() {}
+
+func (x *DeleteCouchdbReplication_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_couchdb_api_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteCouchdbReplication_Request.ProtoReflect.Descriptor instead.
+func (*DeleteCouchdbReplication_Request) Descriptor() ([]byte, []int) {
+	return file_couchdb_api_proto_rawDescGZIP(), []int{11, 0}
+}
+
+func (x *DeleteCouchdbReplication_Request) GetTargetInstance() string {
+	if x != nil {
+		return x.TargetInstance
+	}
+	return ""
+}
+
+type DeleteCouchdbReplication_Response struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EntityId      string                 `protobuf:"bytes,1,opt,name=entity_id,json=entityId,proto3" json:"entity_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteCouchdbReplication_Response) Reset() {
+	*x = DeleteCouchdbReplication_Response{}
+	mi := &file_couchdb_api_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteCouchdbReplication_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteCouchdbReplication_Response) ProtoMessage() {}
+
+func (x *DeleteCouchdbReplication_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_couchdb_api_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteCouchdbReplication_Response.ProtoReflect.Descriptor instead.
+func (*DeleteCouchdbReplication_Response) Descriptor() ([]byte, []int) {
+	return file_couchdb_api_proto_rawDescGZIP(), []int{11, 1}
+}
+
+func (x *DeleteCouchdbReplication_Response) GetEntityId() string {
+	if x != nil {
+		return x.EntityId
+	}
+	return ""
 }
 
 var File_couchdb_api_proto protoreflect.FileDescriptor
@@ -1275,7 +1819,47 @@ const file_couchdb_api_proto_rawDesc = "" +
 	"\rinstance_name\x18\x01 \x01(\tR\finstanceName\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x1a\n" +
 	"\n" +
-	"\bResponse2\x9f\b\n" +
+	"\bResponse\"\x83\x03\n" +
+	"\x17SetupCouchdbReplication\x1a\xbe\x02\n" +
+	"\aRequest\x12'\n" +
+	"\x0ftarget_instance\x18\x01 \x01(\tR\x0etargetInstance\x12\x1d\n" +
+	"\n" +
+	"source_url\x18\x02 \x01(\tR\tsourceUrl\x12,\n" +
+	"\x0fsource_username\x18\x03 \x01(\tH\x00R\x0esourceUsername\x88\x01\x01\x12,\n" +
+	"\x0fsource_password\x18\x04 \x01(\tH\x01R\x0esourcePassword\x88\x01\x01\x122\n" +
+	"\x12replicate_security\x18\x05 \x01(\bH\x02R\x11replicateSecurity\x88\x01\x01\x12\x1c\n" +
+	"\tdatabases\x18\x06 \x03(\tR\tdatabasesB\x12\n" +
+	"\x10_source_usernameB\x12\n" +
+	"\x10_source_passwordB\x15\n" +
+	"\x13_replicate_security\x1a'\n" +
+	"\bResponse\x12\x1b\n" +
+	"\tentity_id\x18\x01 \x01(\tR\bentityId\"\xe2\x04\n" +
+	"\x1bGetCouchdbReplicationStatus\x1a2\n" +
+	"\aRequest\x12'\n" +
+	"\x0ftarget_instance\x18\x01 \x01(\tR\x0etargetInstance\x1a\x85\x02\n" +
+	"\bResponse\x12\x1e\n" +
+	"\n" +
+	"configured\x18\x01 \x01(\bR\n" +
+	"configured\x12\x1d\n" +
+	"\n" +
+	"source_url\x18\x02 \x01(\tR\tsourceUrl\x12-\n" +
+	"\x12replicate_security\x18\x03 \x01(\bR\x11replicateSecurity\x12S\n" +
+	"\tdatabases\x18\x04 \x03(\v25.velez_api.GetCouchdbReplicationStatus.DatabaseStatusR\tdatabases\x12\x17\n" +
+	"\ain_sync\x18\x05 \x01(\bR\x06inSync\x12\x1d\n" +
+	"\n" +
+	"last_error\x18\x06 \x01(\tR\tlastError\x1a\x86\x02\n" +
+	"\x0eDatabaseStatus\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12(\n" +
+	"\x10source_doc_count\x18\x02 \x01(\x04R\x0esourceDocCount\x12(\n" +
+	"\x10target_doc_count\x18\x03 \x01(\x04R\x0etargetDocCount\x125\n" +
+	"\x16replication_configured\x18\x04 \x01(\bR\x15replicationConfigured\x12+\n" +
+	"\x11replication_state\x18\x05 \x01(\tR\x10replicationState\x12(\n" +
+	"\x10security_in_sync\x18\x06 \x01(\bR\x0esecurityInSync\"w\n" +
+	"\x18DeleteCouchdbReplication\x1a2\n" +
+	"\aRequest\x12'\n" +
+	"\x0ftarget_instance\x18\x01 \x01(\tR\x0etargetInstance\x1a'\n" +
+	"\bResponse\x12\x1b\n" +
+	"\tentity_id\x18\x01 \x01(\tR\bentityId2\x90\f\n" +
 	"\n" +
 	"CouchdbAPI\x12\x8c\x01\n" +
 	"\x15CreateCouchdbInstance\x12(.velez_api.CreateCouchdbInstance.Request\x1a).velez_api.CreateCouchdbInstance.Response\"\x1e\x82\xd3\xe4\x93\x02\x18:\x01*\"\x13/api/couchdb/create\x12\x87\x01\n" +
@@ -1284,7 +1868,10 @@ const file_couchdb_api_proto_rawDesc = "" +
 	"\x1dGetCouchdbInstanceCredentials\x120.velez_api.GetCouchdbInstanceCredentials.Request\x1a1.velez_api.GetCouchdbInstanceCredentials.Response\"'\x82\xd3\xe4\x93\x02!\x12\x1f/api/couchdb/{name}/credentials\x12\x90\x01\n" +
 	"\x14ListCouchdbDatabases\x12'.velez_api.ListCouchdbDatabases.Request\x1a(.velez_api.ListCouchdbDatabases.Response\"%\x82\xd3\xe4\x93\x02\x1f:\x01*\"\x1a/api/couchdb/database/list\x12\x95\x01\n" +
 	"\x15CreateCouchdbDatabase\x12(.velez_api.CreateCouchdbDatabase.Request\x1a).velez_api.CreateCouchdbDatabase.Response\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/couchdb/database/create\x12\x95\x01\n" +
-	"\x15DeleteCouchdbDatabase\x12(.velez_api.DeleteCouchdbDatabase.Request\x1a).velez_api.DeleteCouchdbDatabase.Response\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/couchdb/database/deleteBC\x92\x82\x19\x10@vervstack/velezZ-go.vervstack.ru/velez/pkg/velez_api;velez_apib\x06proto3"
+	"\x15DeleteCouchdbDatabase\x12(.velez_api.DeleteCouchdbDatabase.Request\x1a).velez_api.DeleteCouchdbDatabase.Response\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/couchdb/database/delete\x12\x9d\x01\n" +
+	"\x17SetupCouchdbReplication\x12*.velez_api.SetupCouchdbReplication.Request\x1a+.velez_api.SetupCouchdbReplication.Response\")\x82\xd3\xe4\x93\x02#:\x01*\"\x1e/api/couchdb/replication/setup\x12\xaa\x01\n" +
+	"\x1bGetCouchdbReplicationStatus\x12..velez_api.GetCouchdbReplicationStatus.Request\x1a/.velez_api.GetCouchdbReplicationStatus.Response\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/api/couchdb/replication/status\x12\xa1\x01\n" +
+	"\x18DeleteCouchdbReplication\x12+.velez_api.DeleteCouchdbReplication.Request\x1a,.velez_api.DeleteCouchdbReplication.Response\"*\x82\xd3\xe4\x93\x02$:\x01*\"\x1f/api/couchdb/replication/deleteBC\x92\x82\x19\x10@vervstack/velezZ-go.vervstack.ru/velez/pkg/velez_api;velez_apib\x06proto3"
 
 var (
 	file_couchdb_api_proto_rawDescOnce sync.Once
@@ -1298,58 +1885,75 @@ func file_couchdb_api_proto_rawDescGZIP() []byte {
 	return file_couchdb_api_proto_rawDescData
 }
 
-var file_couchdb_api_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
+var file_couchdb_api_proto_msgTypes = make([]protoimpl.MessageInfo, 33)
 var file_couchdb_api_proto_goTypes = []any{
-	(*CouchdbInstance)(nil),                        // 0: velez_api.CouchdbInstance
-	(*CouchdbDatabase)(nil),                        // 1: velez_api.CouchdbDatabase
-	(*CreateCouchdbInstance)(nil),                  // 2: velez_api.CreateCouchdbInstance
-	(*ListCouchdbInstances)(nil),                   // 3: velez_api.ListCouchdbInstances
-	(*DropCouchdbInstance)(nil),                    // 4: velez_api.DropCouchdbInstance
-	(*GetCouchdbInstanceCredentials)(nil),          // 5: velez_api.GetCouchdbInstanceCredentials
-	(*ListCouchdbDatabases)(nil),                   // 6: velez_api.ListCouchdbDatabases
-	(*CreateCouchdbDatabase)(nil),                  // 7: velez_api.CreateCouchdbDatabase
-	(*DeleteCouchdbDatabase)(nil),                  // 8: velez_api.DeleteCouchdbDatabase
-	(*CreateCouchdbInstance_Request)(nil),          // 9: velez_api.CreateCouchdbInstance.Request
-	(*CreateCouchdbInstance_Response)(nil),         // 10: velez_api.CreateCouchdbInstance.Response
-	(*ListCouchdbInstances_Request)(nil),           // 11: velez_api.ListCouchdbInstances.Request
-	(*ListCouchdbInstances_Response)(nil),          // 12: velez_api.ListCouchdbInstances.Response
-	(*DropCouchdbInstance_Request)(nil),            // 13: velez_api.DropCouchdbInstance.Request
-	(*DropCouchdbInstance_Response)(nil),           // 14: velez_api.DropCouchdbInstance.Response
-	(*GetCouchdbInstanceCredentials_Request)(nil),  // 15: velez_api.GetCouchdbInstanceCredentials.Request
-	(*GetCouchdbInstanceCredentials_Response)(nil), // 16: velez_api.GetCouchdbInstanceCredentials.Response
-	(*ListCouchdbDatabases_Request)(nil),           // 17: velez_api.ListCouchdbDatabases.Request
-	(*ListCouchdbDatabases_Response)(nil),          // 18: velez_api.ListCouchdbDatabases.Response
-	(*CreateCouchdbDatabase_Request)(nil),          // 19: velez_api.CreateCouchdbDatabase.Request
-	(*CreateCouchdbDatabase_Response)(nil),         // 20: velez_api.CreateCouchdbDatabase.Response
-	(*DeleteCouchdbDatabase_Request)(nil),          // 21: velez_api.DeleteCouchdbDatabase.Request
-	(*DeleteCouchdbDatabase_Response)(nil),         // 22: velez_api.DeleteCouchdbDatabase.Response
-	(*timestamppb.Timestamp)(nil),                  // 23: google.protobuf.Timestamp
-	(*ProvisioningTask)(nil),                       // 24: velez_api.ProvisioningTask
+	(*CouchdbInstance)(nil),                            // 0: velez_api.CouchdbInstance
+	(*CouchdbDatabase)(nil),                            // 1: velez_api.CouchdbDatabase
+	(*CreateCouchdbInstance)(nil),                      // 2: velez_api.CreateCouchdbInstance
+	(*ListCouchdbInstances)(nil),                       // 3: velez_api.ListCouchdbInstances
+	(*DropCouchdbInstance)(nil),                        // 4: velez_api.DropCouchdbInstance
+	(*GetCouchdbInstanceCredentials)(nil),              // 5: velez_api.GetCouchdbInstanceCredentials
+	(*ListCouchdbDatabases)(nil),                       // 6: velez_api.ListCouchdbDatabases
+	(*CreateCouchdbDatabase)(nil),                      // 7: velez_api.CreateCouchdbDatabase
+	(*DeleteCouchdbDatabase)(nil),                      // 8: velez_api.DeleteCouchdbDatabase
+	(*SetupCouchdbReplication)(nil),                    // 9: velez_api.SetupCouchdbReplication
+	(*GetCouchdbReplicationStatus)(nil),                // 10: velez_api.GetCouchdbReplicationStatus
+	(*DeleteCouchdbReplication)(nil),                   // 11: velez_api.DeleteCouchdbReplication
+	(*CreateCouchdbInstance_Request)(nil),              // 12: velez_api.CreateCouchdbInstance.Request
+	(*CreateCouchdbInstance_Response)(nil),             // 13: velez_api.CreateCouchdbInstance.Response
+	(*ListCouchdbInstances_Request)(nil),               // 14: velez_api.ListCouchdbInstances.Request
+	(*ListCouchdbInstances_Response)(nil),              // 15: velez_api.ListCouchdbInstances.Response
+	(*DropCouchdbInstance_Request)(nil),                // 16: velez_api.DropCouchdbInstance.Request
+	(*DropCouchdbInstance_Response)(nil),               // 17: velez_api.DropCouchdbInstance.Response
+	(*GetCouchdbInstanceCredentials_Request)(nil),      // 18: velez_api.GetCouchdbInstanceCredentials.Request
+	(*GetCouchdbInstanceCredentials_Response)(nil),     // 19: velez_api.GetCouchdbInstanceCredentials.Response
+	(*ListCouchdbDatabases_Request)(nil),               // 20: velez_api.ListCouchdbDatabases.Request
+	(*ListCouchdbDatabases_Response)(nil),              // 21: velez_api.ListCouchdbDatabases.Response
+	(*CreateCouchdbDatabase_Request)(nil),              // 22: velez_api.CreateCouchdbDatabase.Request
+	(*CreateCouchdbDatabase_Response)(nil),             // 23: velez_api.CreateCouchdbDatabase.Response
+	(*DeleteCouchdbDatabase_Request)(nil),              // 24: velez_api.DeleteCouchdbDatabase.Request
+	(*DeleteCouchdbDatabase_Response)(nil),             // 25: velez_api.DeleteCouchdbDatabase.Response
+	(*SetupCouchdbReplication_Request)(nil),            // 26: velez_api.SetupCouchdbReplication.Request
+	(*SetupCouchdbReplication_Response)(nil),           // 27: velez_api.SetupCouchdbReplication.Response
+	(*GetCouchdbReplicationStatus_Request)(nil),        // 28: velez_api.GetCouchdbReplicationStatus.Request
+	(*GetCouchdbReplicationStatus_Response)(nil),       // 29: velez_api.GetCouchdbReplicationStatus.Response
+	(*GetCouchdbReplicationStatus_DatabaseStatus)(nil), // 30: velez_api.GetCouchdbReplicationStatus.DatabaseStatus
+	(*DeleteCouchdbReplication_Request)(nil),           // 31: velez_api.DeleteCouchdbReplication.Request
+	(*DeleteCouchdbReplication_Response)(nil),          // 32: velez_api.DeleteCouchdbReplication.Response
+	(*timestamppb.Timestamp)(nil),                      // 33: google.protobuf.Timestamp
+	(*ProvisioningTask)(nil),                           // 34: velez_api.ProvisioningTask
 }
 var file_couchdb_api_proto_depIdxs = []int32{
-	23, // 0: velez_api.CouchdbInstance.created_at:type_name -> google.protobuf.Timestamp
+	33, // 0: velez_api.CouchdbInstance.created_at:type_name -> google.protobuf.Timestamp
 	0,  // 1: velez_api.ListCouchdbInstances.Response.instances:type_name -> velez_api.CouchdbInstance
-	24, // 2: velez_api.ListCouchdbInstances.Response.provisioning:type_name -> velez_api.ProvisioningTask
+	34, // 2: velez_api.ListCouchdbInstances.Response.provisioning:type_name -> velez_api.ProvisioningTask
 	1,  // 3: velez_api.ListCouchdbDatabases.Response.databases:type_name -> velez_api.CouchdbDatabase
-	9,  // 4: velez_api.CouchdbAPI.CreateCouchdbInstance:input_type -> velez_api.CreateCouchdbInstance.Request
-	11, // 5: velez_api.CouchdbAPI.ListCouchdbInstances:input_type -> velez_api.ListCouchdbInstances.Request
-	13, // 6: velez_api.CouchdbAPI.DropCouchdbInstance:input_type -> velez_api.DropCouchdbInstance.Request
-	15, // 7: velez_api.CouchdbAPI.GetCouchdbInstanceCredentials:input_type -> velez_api.GetCouchdbInstanceCredentials.Request
-	17, // 8: velez_api.CouchdbAPI.ListCouchdbDatabases:input_type -> velez_api.ListCouchdbDatabases.Request
-	19, // 9: velez_api.CouchdbAPI.CreateCouchdbDatabase:input_type -> velez_api.CreateCouchdbDatabase.Request
-	21, // 10: velez_api.CouchdbAPI.DeleteCouchdbDatabase:input_type -> velez_api.DeleteCouchdbDatabase.Request
-	10, // 11: velez_api.CouchdbAPI.CreateCouchdbInstance:output_type -> velez_api.CreateCouchdbInstance.Response
-	12, // 12: velez_api.CouchdbAPI.ListCouchdbInstances:output_type -> velez_api.ListCouchdbInstances.Response
-	14, // 13: velez_api.CouchdbAPI.DropCouchdbInstance:output_type -> velez_api.DropCouchdbInstance.Response
-	16, // 14: velez_api.CouchdbAPI.GetCouchdbInstanceCredentials:output_type -> velez_api.GetCouchdbInstanceCredentials.Response
-	18, // 15: velez_api.CouchdbAPI.ListCouchdbDatabases:output_type -> velez_api.ListCouchdbDatabases.Response
-	20, // 16: velez_api.CouchdbAPI.CreateCouchdbDatabase:output_type -> velez_api.CreateCouchdbDatabase.Response
-	22, // 17: velez_api.CouchdbAPI.DeleteCouchdbDatabase:output_type -> velez_api.DeleteCouchdbDatabase.Response
-	11, // [11:18] is the sub-list for method output_type
-	4,  // [4:11] is the sub-list for method input_type
-	4,  // [4:4] is the sub-list for extension type_name
-	4,  // [4:4] is the sub-list for extension extendee
-	0,  // [0:4] is the sub-list for field type_name
+	30, // 4: velez_api.GetCouchdbReplicationStatus.Response.databases:type_name -> velez_api.GetCouchdbReplicationStatus.DatabaseStatus
+	12, // 5: velez_api.CouchdbAPI.CreateCouchdbInstance:input_type -> velez_api.CreateCouchdbInstance.Request
+	14, // 6: velez_api.CouchdbAPI.ListCouchdbInstances:input_type -> velez_api.ListCouchdbInstances.Request
+	16, // 7: velez_api.CouchdbAPI.DropCouchdbInstance:input_type -> velez_api.DropCouchdbInstance.Request
+	18, // 8: velez_api.CouchdbAPI.GetCouchdbInstanceCredentials:input_type -> velez_api.GetCouchdbInstanceCredentials.Request
+	20, // 9: velez_api.CouchdbAPI.ListCouchdbDatabases:input_type -> velez_api.ListCouchdbDatabases.Request
+	22, // 10: velez_api.CouchdbAPI.CreateCouchdbDatabase:input_type -> velez_api.CreateCouchdbDatabase.Request
+	24, // 11: velez_api.CouchdbAPI.DeleteCouchdbDatabase:input_type -> velez_api.DeleteCouchdbDatabase.Request
+	26, // 12: velez_api.CouchdbAPI.SetupCouchdbReplication:input_type -> velez_api.SetupCouchdbReplication.Request
+	28, // 13: velez_api.CouchdbAPI.GetCouchdbReplicationStatus:input_type -> velez_api.GetCouchdbReplicationStatus.Request
+	31, // 14: velez_api.CouchdbAPI.DeleteCouchdbReplication:input_type -> velez_api.DeleteCouchdbReplication.Request
+	13, // 15: velez_api.CouchdbAPI.CreateCouchdbInstance:output_type -> velez_api.CreateCouchdbInstance.Response
+	15, // 16: velez_api.CouchdbAPI.ListCouchdbInstances:output_type -> velez_api.ListCouchdbInstances.Response
+	17, // 17: velez_api.CouchdbAPI.DropCouchdbInstance:output_type -> velez_api.DropCouchdbInstance.Response
+	19, // 18: velez_api.CouchdbAPI.GetCouchdbInstanceCredentials:output_type -> velez_api.GetCouchdbInstanceCredentials.Response
+	21, // 19: velez_api.CouchdbAPI.ListCouchdbDatabases:output_type -> velez_api.ListCouchdbDatabases.Response
+	23, // 20: velez_api.CouchdbAPI.CreateCouchdbDatabase:output_type -> velez_api.CreateCouchdbDatabase.Response
+	25, // 21: velez_api.CouchdbAPI.DeleteCouchdbDatabase:output_type -> velez_api.DeleteCouchdbDatabase.Response
+	27, // 22: velez_api.CouchdbAPI.SetupCouchdbReplication:output_type -> velez_api.SetupCouchdbReplication.Response
+	29, // 23: velez_api.CouchdbAPI.GetCouchdbReplicationStatus:output_type -> velez_api.GetCouchdbReplicationStatus.Response
+	32, // 24: velez_api.CouchdbAPI.DeleteCouchdbReplication:output_type -> velez_api.DeleteCouchdbReplication.Response
+	15, // [15:25] is the sub-list for method output_type
+	5,  // [5:15] is the sub-list for method input_type
+	5,  // [5:5] is the sub-list for extension type_name
+	5,  // [5:5] is the sub-list for extension extendee
+	0,  // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_couchdb_api_proto_init() }
@@ -1359,16 +1963,17 @@ func file_couchdb_api_proto_init() {
 	}
 	file_velez_common_proto_init()
 	file_couchdb_api_proto_msgTypes[0].OneofWrappers = []any{}
-	file_couchdb_api_proto_msgTypes[9].OneofWrappers = []any{}
-	file_couchdb_api_proto_msgTypes[16].OneofWrappers = []any{}
+	file_couchdb_api_proto_msgTypes[12].OneofWrappers = []any{}
 	file_couchdb_api_proto_msgTypes[19].OneofWrappers = []any{}
+	file_couchdb_api_proto_msgTypes[22].OneofWrappers = []any{}
+	file_couchdb_api_proto_msgTypes[26].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_couchdb_api_proto_rawDesc), len(file_couchdb_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   23,
+			NumMessages:   33,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

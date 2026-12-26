@@ -364,6 +364,15 @@ type CouchdbService interface {
 	DeleteDatabase(
 		ctx context.Context, req *velez_api.DeleteCouchdbDatabase_Request,
 	) (*velez_api.DeleteCouchdbDatabase_Response, error)
+	SetupCouchdbReplication(
+		ctx context.Context, req *velez_api.SetupCouchdbReplication_Request,
+	) (*velez_api.SetupCouchdbReplication_Response, error)
+	GetCouchdbReplicationStatus(
+		ctx context.Context, req *velez_api.GetCouchdbReplicationStatus_Request,
+	) (*velez_api.GetCouchdbReplicationStatus_Response, error)
+	DeleteCouchdbReplication(
+		ctx context.Context, req *velez_api.DeleteCouchdbReplication_Request,
+	) (*velez_api.DeleteCouchdbReplication_Response, error)
 }
 
 //nolint:interfacebloat // instance lifecycle + backend validation seams of HAProxy service

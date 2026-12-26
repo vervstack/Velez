@@ -6,6 +6,7 @@ import (
 	"net"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/docker/docker/api/types/container"
 	"github.com/rs/zerolog/log"
@@ -41,12 +42,14 @@ type VcnNodes interface {
 }
 
 type Service struct {
-	storage      storage.Storage
-	vervServices service.VervServicesService
-	secrets      secrets.Store
-	jobsEngine   jobs.Engine
-	runtime      container_runtime.RuntimeResolver
-	vcnNodes     VcnNodes
+	storage            storage.Storage
+	vervServices       service.VervServicesService
+	secrets            secrets.Store
+	jobsEngine         jobs.Engine
+	runtime            container_runtime.RuntimeResolver
+	vcnNodes           VcnNodes
+	replMu             sync.Mutex
+	newCouchHTTPClient func(container_runtime.ContainerRuntime, string) couchHTTPClient
 }
 
 // New constructs a CouchdbService.
@@ -65,6 +68,9 @@ func New(
 		jobsEngine:   jobsEngine,
 		runtime:      runtime,
 		vcnNodes:     vcnNodes,
+		newCouchHTTPClient: func(rt container_runtime.ContainerRuntime, containerID string) couchHTTPClient {
+			return &execCouchHTTPClient{runtime: rt, containerID: containerID}
+		},
 	}
 }
 
@@ -492,8 +498,7 @@ func (s *Service) newInstanceClient(ctx context.Context, instanceName string) (*
 	listReq := &velez_api.ListSmerds_Request{
 		Environment: svc.Env,
 		Label: map[string]string{
-			labels.VervServiceLabel:     serviceName,
-			labels.CouchdbInstanceLabel: labelTrue,
+			labels.VervServiceLabel: serviceName,
 		},
 	}
 
@@ -506,15 +511,16 @@ func (s *Service) newInstanceClient(ctx context.Context, instanceName string) (*
 
 	for _, container := range containers {
 		if container.Labels[labels.VervServiceLabel] != serviceName ||
-			container.Labels[labels.CouchdbInstanceLabel] != labelTrue {
+			container.Labels[labels.CouchdbInstanceLabel] == "" ||
+			container.Labels[labels.Sidecar] == labelTrue {
 			continue
 		}
 
-		if containerId == "" || container.State == "running" {
+		if containerId == "" || container.State == couchdbRunningState {
 			containerId = container.ID
 		}
 
-		if container.State == "running" {
+		if container.State == couchdbRunningState {
 			break
 		}
 	}

@@ -111,6 +111,55 @@ export type DeleteCouchdbDatabaseResponse = Record<string, never>;
 
 export type DeleteCouchdbDatabase = Record<string, never>;
 
+export type SetupCouchdbReplicationRequest = {
+  targetInstance?: string;
+  sourceUrl?: string;
+  sourceUsername?: string;
+  sourcePassword?: string;
+  replicateSecurity?: boolean;
+  databases?: string[];
+};
+
+export type SetupCouchdbReplicationResponse = {
+  entityId?: string;
+};
+
+export type SetupCouchdbReplication = Record<string, never>;
+
+export type GetCouchdbReplicationStatusRequest = {
+  targetInstance?: string;
+};
+
+export type GetCouchdbReplicationStatusResponse = {
+  configured?: boolean;
+  sourceUrl?: string;
+  replicateSecurity?: boolean;
+  databases?: GetCouchdbReplicationStatusDatabaseStatus[];
+  inSync?: boolean;
+  lastError?: string;
+};
+
+export type GetCouchdbReplicationStatusDatabaseStatus = {
+  name?: string;
+  sourceDocCount?: string;
+  targetDocCount?: string;
+  replicationConfigured?: boolean;
+  replicationState?: string;
+  securityInSync?: boolean;
+};
+
+export type GetCouchdbReplicationStatus = Record<string, never>;
+
+export type DeleteCouchdbReplicationRequest = {
+  targetInstance?: string;
+};
+
+export type DeleteCouchdbReplicationResponse = {
+  entityId?: string;
+};
+
+export type DeleteCouchdbReplication = Record<string, never>;
+
 export class CouchdbAPI {
   static CreateCouchdbInstance(this:void, req: CreateCouchdbInstanceRequest, initReq?: fm.InitReq): Promise<CreateCouchdbInstanceResponse> {
     return fm.fetchRequest<CreateCouchdbInstanceResponse>(`/api/couchdb/create`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
@@ -132,5 +181,14 @@ export class CouchdbAPI {
   }
   static DeleteCouchdbDatabase(this:void, req: DeleteCouchdbDatabaseRequest, initReq?: fm.InitReq): Promise<DeleteCouchdbDatabaseResponse> {
     return fm.fetchRequest<DeleteCouchdbDatabaseResponse>(`/api/couchdb/database/delete`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static SetupCouchdbReplication(this:void, req: SetupCouchdbReplicationRequest, initReq?: fm.InitReq): Promise<SetupCouchdbReplicationResponse> {
+    return fm.fetchRequest<SetupCouchdbReplicationResponse>(`/api/couchdb/replication/setup`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static GetCouchdbReplicationStatus(this:void, req: GetCouchdbReplicationStatusRequest, initReq?: fm.InitReq): Promise<GetCouchdbReplicationStatusResponse> {
+    return fm.fetchRequest<GetCouchdbReplicationStatusResponse>(`/api/couchdb/replication/status`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static DeleteCouchdbReplication(this:void, req: DeleteCouchdbReplicationRequest, initReq?: fm.InitReq): Promise<DeleteCouchdbReplicationResponse> {
+    return fm.fetchRequest<DeleteCouchdbReplicationResponse>(`/api/couchdb/replication/delete`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
   }
 }

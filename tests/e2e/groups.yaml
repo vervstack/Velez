@@ -12,6 +12,8 @@ groups:
     run: "^Test_PgStreamingReplication$"
   - name: haproxy
     run: "^(Test_HaproxyBalancer|Test_HaproxyCouchdb)$"
+  - name: couchdb
+    run: "^Test_CouchdbReplication$"
   - name: webserver
     run: "^Test_WebServer$"
   - name: enable_statefull

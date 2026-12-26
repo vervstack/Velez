@@ -411,4 +411,4 @@ Do not build new infrastructure for any of the items below.
 | Postgres | `docs/features/pgaas_and_registry_plugin.md`, `docs/plans/pg_replication_failover.md` | Satellite table, replication, HAProxy balancer integration |
 | S3 / Garage | `api/grpc/s3_api.proto`, `internal/service/service_manager/s3aas/` | No satellite table (label/config-derived), buckets & keys, Garage layout bootstrap, WebUI sidecar, onboarding |
 | Container Registry | `docs/features/pgaas_and_registry_plugin.md` §4 | `copy_to_volume` htpasswd, optional UI sidecar, S3-backed blob storage |
-| CouchDB | `docs/plans/couchdb_as_a_service.md` | Database CRUD, Fauxton console link, onboarding (single root container only, preserves ports); VCN via service page; VPN URL in credentials RPC; Drop cleans up Tailscale state volume |
+| CouchDB | `docs/plans/couchdb_as_a_service.md`, `docs/product-rules/couchdb-replication.md` | Database CRUD, Fauxton console link, onboarding, continuous pull replication with `_security`/`_users` toggle; VCN via service page; VPN URL in credentials RPC; Drop cleans up Tailscale state volume |

@@ -334,6 +334,10 @@ func (c *Custom) Init(a *App) (err error) {
 	return nil
 }
 
+type couchdbReplicationReconciler interface {
+	RunReplicationReconciler(ctx context.Context)
+}
+
 func (c *Custom) Start(ctx context.Context) error {
 	current, err := c.Services.Settings().GetSettings(ctx)
 	if err != nil {
@@ -343,6 +347,10 @@ func (c *Custom) Start(ctx context.Context) error {
 	err = c.Services.AutoUpdate().ApplySettings(ctx, current.IsAutoUpdateEnabled, current.AutoUpdateCheckPeriodSeconds)
 	if err != nil {
 		return rerrors.Wrap(err, "error applying initial auto-update settings")
+	}
+
+	if reconciler, ok := c.Services.Couchdb().(couchdbReplicationReconciler); ok {
+		go reconciler.RunReplicationReconciler(ctx)
 	}
 
 	err = c.serverManager.Start()

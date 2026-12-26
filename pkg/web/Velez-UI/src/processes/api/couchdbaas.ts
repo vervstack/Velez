@@ -1,5 +1,10 @@
 import {CouchdbAPI} from "@/app/api/velez/couchdb_api.pb"
-import type {CreateCouchdbInstanceRequest, CreateCouchdbDatabaseRequest, DeleteCouchdbDatabaseRequest} from "@/app/api/velez/couchdb_api.pb"
+import type {
+    CreateCouchdbInstanceRequest,
+    CreateCouchdbDatabaseRequest,
+    DeleteCouchdbDatabaseRequest,
+    SetupCouchdbReplicationRequest,
+} from "@/app/api/velez/couchdb_api.pb"
 import {ApiService} from "@/processes/ApiService.ts"
 
 class CouchdbService extends ApiService {
@@ -29,6 +34,18 @@ class CouchdbService extends ApiService {
 
     deleteDatabase(req: DeleteCouchdbDatabaseRequest) {
         return this.mutate((init) => CouchdbAPI.DeleteCouchdbDatabase(req, init))
+    }
+
+    setupReplication(req: SetupCouchdbReplicationRequest) {
+        return this.mutate((init) => CouchdbAPI.SetupCouchdbReplication(req, init))
+    }
+
+    replicationStatus(targetInstance: string) {
+        return this.execute((init) => CouchdbAPI.GetCouchdbReplicationStatus({targetInstance}, init))
+    }
+
+    deleteReplication(targetInstance: string) {
+        return this.mutate((init) => CouchdbAPI.DeleteCouchdbReplication({targetInstance}, init))
     }
 }
 

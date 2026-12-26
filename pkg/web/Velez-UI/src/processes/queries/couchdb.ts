@@ -1,6 +1,11 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query"
 
-import type {CreateCouchdbInstanceRequest, CreateCouchdbDatabaseRequest, DeleteCouchdbDatabaseRequest} from "@/app/api/velez/couchdb_api.pb"
+import type {
+    CreateCouchdbInstanceRequest,
+    CreateCouchdbDatabaseRequest,
+    DeleteCouchdbDatabaseRequest,
+    SetupCouchdbReplicationRequest,
+} from "@/app/api/velez/couchdb_api.pb"
 import {couchdbService} from "@/processes/api/couchdbaas.ts"
 import {provisioningRefetchInterval} from "@/processes/mappings/provisioning.ts"
 
@@ -51,5 +56,33 @@ export function DeleteCouchdbDatabaseMutation() {
     return useMutation({
         mutationFn: (req: DeleteCouchdbDatabaseRequest) => couchdbService.deleteDatabase(req),
         onSuccess: (_data, req) => client.invalidateQueries({queryKey: databasesKey(req.instanceName ?? "")}),
+    })
+}
+
+export const COUCHDB_REPLICATION_KEY = ["couchdb-replication"]
+const replicationKey = (name: string) => ["couchdb-replication", name]
+
+export function useCouchdbReplicationStatusQuery(name: string) {
+    return useQuery({
+        queryKey: replicationKey(name),
+        queryFn: () => couchdbService.replicationStatus(name),
+        enabled: Boolean(name),
+        refetchInterval: 15000,
+    })
+}
+
+export function SetupCouchdbReplicationMutation() {
+    const client = useQueryClient()
+    return useMutation({
+        mutationFn: (req: SetupCouchdbReplicationRequest) => couchdbService.setupReplication(req),
+        onSuccess: (_data, req) => client.invalidateQueries({queryKey: replicationKey(req.targetInstance ?? "")}),
+    })
+}
+
+export function DeleteCouchdbReplicationMutation() {
+    const client = useQueryClient()
+    return useMutation({
+        mutationFn: (name: string) => couchdbService.deleteReplication(name),
+        onSuccess: (_data, name) => client.invalidateQueries({queryKey: replicationKey(name)}),
     })
 }

@@ -63,6 +63,27 @@ service CouchdbAPI {
       body: "*"
     };
   }
+
+  rpc SetupCouchdbReplication(SetupCouchdbReplication.Request) returns (SetupCouchdbReplication.Response) {
+    option (google.api.http) = {
+      post: "/api/couchdb/replication/setup"
+      body: "*"
+    };
+  }
+
+  rpc GetCouchdbReplicationStatus(GetCouchdbReplicationStatus.Request) returns (GetCouchdbReplicationStatus.Response) {
+    option (google.api.http) = {
+      post: "/api/couchdb/replication/status"
+      body: "*"
+    };
+  }
+
+  rpc DeleteCouchdbReplication(DeleteCouchdbReplication.Request) returns (DeleteCouchdbReplication.Response) {
+    option (google.api.http) = {
+      post: "/api/couchdb/replication/delete"
+      body: "*"
+    };
+  }
 }
 
 message CouchdbInstance {
@@ -165,4 +186,61 @@ message DeleteCouchdbDatabase {
   }
 
   message Response {}
+}
+
+// SetupCouchdbReplication configures a continuous pull replication on the local
+// target instance from source_url. See docs/product-rules/couchdb-replication.md.
+message SetupCouchdbReplication {
+  message Request {
+    // Local Velez CouchDB service or instance name that pulls the data.
+    string target_instance = 1;
+    // Base HTTP URL of the source CouchDB as reachable from the target container.
+    // Must not embed user:pass userinfo.
+    string source_url = 2;
+    optional string source_username = 3;
+    // Required on first setup unless already stored for this target.
+    optional string source_password = 4;
+    // Default true when omitted: syncs _security ACLs and replicates _users.
+    optional bool replicate_security = 5;
+    // Optional subset of non-system source DBs; empty means all of them.
+    repeated string databases = 6;
+  }
+
+  message Response {
+    string entity_id = 1;
+  }
+}
+
+message GetCouchdbReplicationStatus {
+  message Request {
+    string target_instance = 1;
+  }
+
+  message Response {
+    bool configured = 1;
+    string source_url = 2;
+    bool replicate_security = 3;
+    repeated DatabaseStatus databases = 4;
+    bool in_sync = 5;
+    string last_error = 6;
+  }
+
+  message DatabaseStatus {
+    string name = 1;
+    uint64 source_doc_count = 2;
+    uint64 target_doc_count = 3;
+    bool replication_configured = 4;
+    string replication_state = 5;
+    bool security_in_sync = 6;
+  }
+}
+
+message DeleteCouchdbReplication {
+  message Request {
+    string target_instance = 1;
+  }
+
+  message Response {
+    string entity_id = 1;
+  }
 }

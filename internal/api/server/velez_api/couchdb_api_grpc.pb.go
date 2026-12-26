@@ -26,6 +26,9 @@ const (
 	CouchdbAPI_ListCouchdbDatabases_FullMethodName          = "/velez_api.CouchdbAPI/ListCouchdbDatabases"
 	CouchdbAPI_CreateCouchdbDatabase_FullMethodName         = "/velez_api.CouchdbAPI/CreateCouchdbDatabase"
 	CouchdbAPI_DeleteCouchdbDatabase_FullMethodName         = "/velez_api.CouchdbAPI/DeleteCouchdbDatabase"
+	CouchdbAPI_SetupCouchdbReplication_FullMethodName       = "/velez_api.CouchdbAPI/SetupCouchdbReplication"
+	CouchdbAPI_GetCouchdbReplicationStatus_FullMethodName   = "/velez_api.CouchdbAPI/GetCouchdbReplicationStatus"
+	CouchdbAPI_DeleteCouchdbReplication_FullMethodName      = "/velez_api.CouchdbAPI/DeleteCouchdbReplication"
 )
 
 // CouchdbAPIClient is the client API for CouchdbAPI service.
@@ -44,6 +47,9 @@ type CouchdbAPIClient interface {
 	ListCouchdbDatabases(ctx context.Context, in *ListCouchdbDatabases_Request, opts ...grpc.CallOption) (*ListCouchdbDatabases_Response, error)
 	CreateCouchdbDatabase(ctx context.Context, in *CreateCouchdbDatabase_Request, opts ...grpc.CallOption) (*CreateCouchdbDatabase_Response, error)
 	DeleteCouchdbDatabase(ctx context.Context, in *DeleteCouchdbDatabase_Request, opts ...grpc.CallOption) (*DeleteCouchdbDatabase_Response, error)
+	SetupCouchdbReplication(ctx context.Context, in *SetupCouchdbReplication_Request, opts ...grpc.CallOption) (*SetupCouchdbReplication_Response, error)
+	GetCouchdbReplicationStatus(ctx context.Context, in *GetCouchdbReplicationStatus_Request, opts ...grpc.CallOption) (*GetCouchdbReplicationStatus_Response, error)
+	DeleteCouchdbReplication(ctx context.Context, in *DeleteCouchdbReplication_Request, opts ...grpc.CallOption) (*DeleteCouchdbReplication_Response, error)
 }
 
 type couchdbAPIClient struct {
@@ -124,6 +130,36 @@ func (c *couchdbAPIClient) DeleteCouchdbDatabase(ctx context.Context, in *Delete
 	return out, nil
 }
 
+func (c *couchdbAPIClient) SetupCouchdbReplication(ctx context.Context, in *SetupCouchdbReplication_Request, opts ...grpc.CallOption) (*SetupCouchdbReplication_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetupCouchdbReplication_Response)
+	err := c.cc.Invoke(ctx, CouchdbAPI_SetupCouchdbReplication_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *couchdbAPIClient) GetCouchdbReplicationStatus(ctx context.Context, in *GetCouchdbReplicationStatus_Request, opts ...grpc.CallOption) (*GetCouchdbReplicationStatus_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetCouchdbReplicationStatus_Response)
+	err := c.cc.Invoke(ctx, CouchdbAPI_GetCouchdbReplicationStatus_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *couchdbAPIClient) DeleteCouchdbReplication(ctx context.Context, in *DeleteCouchdbReplication_Request, opts ...grpc.CallOption) (*DeleteCouchdbReplication_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(DeleteCouchdbReplication_Response)
+	err := c.cc.Invoke(ctx, CouchdbAPI_DeleteCouchdbReplication_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // CouchdbAPIServer is the server API for CouchdbAPI service.
 // All implementations must embed UnimplementedCouchdbAPIServer
 // for forward compatibility.
@@ -140,6 +176,9 @@ type CouchdbAPIServer interface {
 	ListCouchdbDatabases(context.Context, *ListCouchdbDatabases_Request) (*ListCouchdbDatabases_Response, error)
 	CreateCouchdbDatabase(context.Context, *CreateCouchdbDatabase_Request) (*CreateCouchdbDatabase_Response, error)
 	DeleteCouchdbDatabase(context.Context, *DeleteCouchdbDatabase_Request) (*DeleteCouchdbDatabase_Response, error)
+	SetupCouchdbReplication(context.Context, *SetupCouchdbReplication_Request) (*SetupCouchdbReplication_Response, error)
+	GetCouchdbReplicationStatus(context.Context, *GetCouchdbReplicationStatus_Request) (*GetCouchdbReplicationStatus_Response, error)
+	DeleteCouchdbReplication(context.Context, *DeleteCouchdbReplication_Request) (*DeleteCouchdbReplication_Response, error)
 	mustEmbedUnimplementedCouchdbAPIServer()
 }
 
@@ -170,6 +209,15 @@ func (UnimplementedCouchdbAPIServer) CreateCouchdbDatabase(context.Context, *Cre
 }
 func (UnimplementedCouchdbAPIServer) DeleteCouchdbDatabase(context.Context, *DeleteCouchdbDatabase_Request) (*DeleteCouchdbDatabase_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method DeleteCouchdbDatabase not implemented")
+}
+func (UnimplementedCouchdbAPIServer) SetupCouchdbReplication(context.Context, *SetupCouchdbReplication_Request) (*SetupCouchdbReplication_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetupCouchdbReplication not implemented")
+}
+func (UnimplementedCouchdbAPIServer) GetCouchdbReplicationStatus(context.Context, *GetCouchdbReplicationStatus_Request) (*GetCouchdbReplicationStatus_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetCouchdbReplicationStatus not implemented")
+}
+func (UnimplementedCouchdbAPIServer) DeleteCouchdbReplication(context.Context, *DeleteCouchdbReplication_Request) (*DeleteCouchdbReplication_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method DeleteCouchdbReplication not implemented")
 }
 func (UnimplementedCouchdbAPIServer) mustEmbedUnimplementedCouchdbAPIServer() {}
 func (UnimplementedCouchdbAPIServer) testEmbeddedByValue()                    {}
@@ -318,6 +366,60 @@ func _CouchdbAPI_DeleteCouchdbDatabase_Handler(srv interface{}, ctx context.Cont
 	return interceptor(ctx, in, info, handler)
 }
 
+func _CouchdbAPI_SetupCouchdbReplication_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetupCouchdbReplication_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CouchdbAPIServer).SetupCouchdbReplication(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CouchdbAPI_SetupCouchdbReplication_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CouchdbAPIServer).SetupCouchdbReplication(ctx, req.(*SetupCouchdbReplication_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CouchdbAPI_GetCouchdbReplicationStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetCouchdbReplicationStatus_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CouchdbAPIServer).GetCouchdbReplicationStatus(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CouchdbAPI_GetCouchdbReplicationStatus_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CouchdbAPIServer).GetCouchdbReplicationStatus(ctx, req.(*GetCouchdbReplicationStatus_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _CouchdbAPI_DeleteCouchdbReplication_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(DeleteCouchdbReplication_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(CouchdbAPIServer).DeleteCouchdbReplication(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: CouchdbAPI_DeleteCouchdbReplication_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(CouchdbAPIServer).DeleteCouchdbReplication(ctx, req.(*DeleteCouchdbReplication_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // CouchdbAPI_ServiceDesc is the grpc.ServiceDesc for CouchdbAPI service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -352,6 +454,18 @@ var CouchdbAPI_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DeleteCouchdbDatabase",
 			Handler:    _CouchdbAPI_DeleteCouchdbDatabase_Handler,
+		},
+		{
+			MethodName: "SetupCouchdbReplication",
+			Handler:    _CouchdbAPI_SetupCouchdbReplication_Handler,
+		},
+		{
+			MethodName: "GetCouchdbReplicationStatus",
+			Handler:    _CouchdbAPI_GetCouchdbReplicationStatus_Handler,
+		},
+		{
+			MethodName: "DeleteCouchdbReplication",
+			Handler:    _CouchdbAPI_DeleteCouchdbReplication_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

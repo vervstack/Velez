@@ -12,6 +12,11 @@ const (
 	SecretScopeCouchdbOnboardingPending = "couchdb-onboarding-pending"
 	// SecretKeyCouchdbAdminPassword is the secret key for the CouchDB admin password.
 	SecretKeyCouchdbAdminPassword = "admin_password"
+	// SecretScopeCouchdbReplicationSource holds a replication source password in
+	// secrets.Store's non-container backend (never container env or in-memory cache).
+	SecretScopeCouchdbReplicationSource = "couchdb-replication-source"
+	// SecretKeyCouchdbReplicationSourcePassword is the key for that password.
+	SecretKeyCouchdbReplicationSourcePassword = "source_password"
 )
 
 // CouchdbAdminPasswordSecretRef returns the SecretRef for a CouchDB instance's
@@ -31,6 +36,16 @@ func CouchdbPendingPasswordSecretRef(owner string) SecretRef {
 		Scope: SecretScopeCouchdbOnboardingPending,
 		Owner: owner,
 		Key:   SecretKeyCouchdbAdminPassword,
+	}
+}
+
+// CouchdbReplicationSourcePasswordSecretRef returns the SecretRef for the source
+// CouchDB password of a mirror whose target is bareName (without couchdb_ prefix).
+func CouchdbReplicationSourcePasswordSecretRef(owner string) SecretRef {
+	return SecretRef{
+		Scope: SecretScopeCouchdbReplicationSource,
+		Owner: owner,
+		Key:   SecretKeyCouchdbReplicationSourcePassword,
 	}
 }
 

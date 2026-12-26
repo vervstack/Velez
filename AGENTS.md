@@ -89,6 +89,12 @@ A single TCP port is multiplexed into gRPC and HTTP (grpc-gateway) using `cmux`.
 | Storage   | `internal/storage/postgres/` | PostgreSQL via sqlc-generated queries               |
 | Domain    | `internal/domain/`           | Core data types (Service, Deployment, Volume, etc.) |
 
+### Git push override
+
+For completed features in this repository, pushing to `origin` is part of finishing the feature:
+commit verified work and push it without waiting for a separate push request. This overrides the
+global developer git profile's no-push default; never force-push or rewrite published history.
+
 ### Domain layer override
 
 `internal/domain/` may reference generated proto (`velez_api`, `matreshka_api`) and sqlc types

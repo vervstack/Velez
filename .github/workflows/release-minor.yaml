@@ -106,14 +106,16 @@ jobs:
           username: ${{ vars.REGISTRY_USER }}
           password: ${{ secrets.REGISTRY_PWD }}
 
-      # release_image's promote mode only moves :latest, so retag directly.
-      - name: Promote rc image
+      - name: Build and push release image
         env:
-          RC: ${{ needs.resolve.outputs.rc }}
           RELEASE: ${{ needs.resolve.outputs.release }}
         run: |
           IMAGE=$(echo "${{ vars.REGISTRY_USER }}/${GITHUB_REPOSITORY#*/}" | tr '[:upper:]' '[:lower:]')
-          docker buildx imagetools create --tag "$IMAGE:$RELEASE" --tag "$IMAGE:latest" "$IMAGE:$RC"
+          docker buildx build --push \
+            --build-arg VERSION="$RELEASE" \
+            --tag "$IMAGE:$RELEASE" \
+            --tag "$IMAGE:latest" \
+            .
 
       - name: Create release and tag
         uses: softprops/action-gh-release@v2

@@ -1,7 +1,7 @@
 # Releases and E2E in CI
 
 - Every master push: unit tests, then an rc release - `vX.Y.Z+1-rc` image, git tag and GitHub Release (`.github/workflows/release.yaml`, version from `.github/scripts/next-version.sh`). `:latest` does not move.
-- Minor release: run the `release-minor` workflow manually on master. It runs the full e2e, then retags the HEAD commit's rc image as `vX.Y+1.0` and `:latest`, tags and creates the GitHub Release. HEAD must already have its rc tag.
+- Minor release: run the `release-minor` workflow manually on master. It runs the full e2e, then rebuilds the image from HEAD with `VERSION=vX.Y+1.0` baked in, pushes it as `vX.Y+1.0` and `:latest`, and tags and creates the GitHub Release. HEAD must already have its rc tag.
 - Trello: a commit names its card with a `https://trello.com/c/<shortLink>` URL in the body. The rc push moves each linked card still
   before `review/test` into `review/test` (Artel tract `velez-rc-to-test`); the minor release moves linked cards that are in
   `review/test` with every checklist item checked (cards without a checklist stay) into the open version list `vX.Y.0` on the

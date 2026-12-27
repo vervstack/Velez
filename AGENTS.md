@@ -201,6 +201,10 @@ list/filter paths:
   [docs/product-rules/couchdb-replication.md](docs/product-rules/couchdb-replication.md).
 - HAProxy rules (PostgreSQL and CouchDB balancers, traffic-only CouchDB active switch):
   [docs/product-rules/haproxy.md](docs/product-rules/haproxy.md).
+- DinD rules (private vs mTLS-exposed socket, Certificate section, port/range exposure,
+  inner containers tab): [docs/product-rules/dind.md](docs/product-rules/dind.md).
+- WebServer reverse proxy & subdomain proxy dialog rules (round-robin upstreams,
+  per-domain vs wildcard certs): [docs/product-rules/webservers.md](docs/product-rules/webservers.md).
 
 ## Code Style
 

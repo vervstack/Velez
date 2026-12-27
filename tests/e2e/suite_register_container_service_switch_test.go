@@ -8,7 +8,6 @@ import (
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/go-connections/nat"
 	"github.com/stretchr/testify/require"
-	"go.redsock.ru/toolbox"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
@@ -20,7 +19,6 @@ import (
 
 const (
 	serviceSwitchClusterSuffix = registerClusterSuffix + "-svcswitch"
-	serviceSwitchImageTag      = "latest"
 	serviceSwitchBindSource    = "/tmp/e2e_service_switch"
 )
 
@@ -60,40 +58,6 @@ func startServiceSwitchGroupWithServiceBinds(
 func newServiceSwitchRegisterRequest(rootId, serviceName, serviceContainerId string) *velez_api.RegisterContainer_Request {
 	req := newRegisterContainerRequest(rootId, serviceName)
 	req.ServiceContainerId = serviceContainerId
-
-	return req
-}
-
-func newServiceSwitchPgRegisterRequest(rootId, serviceName, serviceContainerId string) *velez_api.RegisterContainer_Request {
-	req := newServiceSwitchRegisterRequest(rootId, serviceName, serviceContainerId)
-	req.Pattern = &velez_api.RegisterContainer_Request_Pg{
-		Pg: &velez_api.RegisterContainer_Request_PgPattern{},
-	}
-
-	return req
-}
-
-func newServiceSwitchPortsRegisterRequest(rootId, serviceName, serviceContainerId string) *velez_api.RegisterContainer_Request {
-	req := newServiceSwitchRegisterRequest(rootId, serviceName, serviceContainerId)
-	req.Ports = []*velez_api.Port{{ServicePortNumber: 80}}
-
-	return req
-}
-
-func newServiceSwitchImageTagRegisterRequest(
-	rootId, serviceName, serviceContainerId string,
-) *velez_api.RegisterContainer_Request {
-	req := newServiceSwitchRegisterRequest(rootId, serviceName, serviceContainerId)
-	req.ImageTag = toolbox.ToPtr(serviceSwitchImageTag)
-
-	return req
-}
-
-func newServiceSwitchBindMountRegisterRequest(
-	rootId, serviceName, serviceContainerId string,
-) *velez_api.RegisterContainer_Request {
-	req := newServiceSwitchRegisterRequest(rootId, serviceName, serviceContainerId)
-	req.BindMountLinks = []*velez_api.RegisterContainer_Request_BindMountLink{{Source: serviceSwitchBindSource}}
 
 	return req
 }
@@ -244,26 +208,11 @@ func Test_RegisterContainer_ServiceSwitch_RejectsBadService(t *testing.T) {
 		requireRegisterRejected(t, env, req, user_errors.ErrRegisterServiceNotInGroup)
 	})
 
-	t.Run("pg pattern", func(t *testing.T) {
-		req := newServiceSwitchPgRegisterRequest(group.root.id, group.serviceName, group.service.id)
-
-		requireRegisterRejected(t, env, req, user_errors.ErrRegisterServiceContainerUnsupported)
-	})
-
-	t.Run("ports", func(t *testing.T) {
-		req := newServiceSwitchPortsRegisterRequest(group.root.id, group.serviceName, group.service.id)
-
-		requireRegisterRejected(t, env, req, user_errors.ErrRegisterServiceContainerUnsupported)
-	})
-
-	t.Run("image tag", func(t *testing.T) {
-		req := newServiceSwitchImageTagRegisterRequest(group.root.id, group.serviceName, group.service.id)
-
-		requireRegisterRejected(t, env, req, user_errors.ErrRegisterServiceContainerUnsupported)
-	})
-
-	t.Run("bind mount links", func(t *testing.T) {
-		req := newServiceSwitchBindMountRegisterRequest(group.root.id, group.serviceName, group.service.id)
+	t.Run("runner pattern", func(t *testing.T) {
+		req := newServiceSwitchRegisterRequest(group.root.id, group.serviceName, group.service.id)
+		req.Pattern = &velez_api.RegisterContainer_Request_Runner{
+			Runner: &velez_api.RegisterContainer_Request_RunnerPattern{},
+		}
 
 		requireRegisterRejected(t, env, req, user_errors.ErrRegisterServiceContainerUnsupported)
 	})

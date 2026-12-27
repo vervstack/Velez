@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	errdefs "github.com/containerd/errdefs"
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/client"
 	"github.com/rs/zerolog/log"
@@ -475,7 +476,7 @@ func removeLabelledContainers(dockerClient *client.Client, testName string) {
 		}
 
 		err = dockerClient.ContainerRemove(ctx, cont.ID, removeOps)
-		if err != nil {
+		if err != nil && !errdefs.IsNotFound(err) {
 			log.Fatal().Err(err).Send()
 		}
 	}

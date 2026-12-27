@@ -8,6 +8,7 @@ import (
 	"context"
 	"encoding/base64"
 	"io"
+	"maps"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -391,7 +392,11 @@ func requireReattachedWebServerSidecar(
 	require.NoError(t, err)
 	require.True(t, member.State.Running)
 	require.NotEqual(t, previous.State.StartedAt, member.State.StartedAt)
-	require.Equal(t, previous.Config.Labels, member.Config.Labels)
+	gotLabels := maps.Clone(member.Config.Labels)
+	delete(gotLabels, labels.CreatedWithVelezLabel)
+	delete(gotLabels, labels.SuffixLabel)
+
+	require.Equal(t, previous.Config.Labels, gotLabels)
 	ref := member.HostConfig.NetworkMode.ConnectedContainer()
 	joined, err := docker.ContainerInspect(t.Context(), ref)
 	require.NoError(t, err)

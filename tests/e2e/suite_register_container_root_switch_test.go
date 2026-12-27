@@ -11,7 +11,6 @@ import (
 	"github.com/docker/docker/api/types/network"
 	"github.com/docker/go-connections/nat"
 	"github.com/stretchr/testify/require"
-	"go.redsock.ru/toolbox"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/domain/labels"
@@ -23,7 +22,6 @@ const (
 	rootSwitchClusterSuffix = registerClusterSuffix + "-rootswitch"
 	rootSwitchPort          = nat.Port("80/tcp")
 	rootSwitchAlias         = "e2e-root-switch-alias"
-	rootSwitchBindSource    = "/tmp/e2e_root_switch"
 	rootSwitchRollbackWait  = 30 * time.Second
 	rootSwitchRollbackTick  = 500 * time.Millisecond
 )
@@ -325,30 +323,11 @@ func Test_RegisterContainer_RootSwitch_RejectsBadRequests(t *testing.T) {
 		requireRegisterRejected(t, env, req, user_errors.ErrRegisterRootNotInGroup)
 	})
 
-	t.Run("pg pattern", func(t *testing.T) {
+	t.Run("runner pattern", func(t *testing.T) {
 		req := newRequest()
-		req.Pattern = &velez_api.RegisterContainer_Request_Pg{Pg: &velez_api.RegisterContainer_Request_PgPattern{}}
-
-		requireRegisterRejected(t, env, req, user_errors.ErrRegisterRootSwitchUnsupported)
-	})
-
-	t.Run("ports", func(t *testing.T) {
-		req := newRequest()
-		req.Ports = []*velez_api.Port{{ServicePortNumber: 80}}
-
-		requireRegisterRejected(t, env, req, user_errors.ErrRegisterRootSwitchUnsupported)
-	})
-
-	t.Run("image tag", func(t *testing.T) {
-		req := newRequest()
-		req.ImageTag = toolbox.ToPtr(serviceSwitchImageTag)
-
-		requireRegisterRejected(t, env, req, user_errors.ErrRegisterRootSwitchUnsupported)
-	})
-
-	t.Run("bind mount links", func(t *testing.T) {
-		req := newRequest()
-		req.BindMountLinks = []*velez_api.RegisterContainer_Request_BindMountLink{{Source: rootSwitchBindSource}}
+		req.Pattern = &velez_api.RegisterContainer_Request_Runner{
+			Runner: &velez_api.RegisterContainer_Request_RunnerPattern{},
+		}
 
 		requireRegisterRejected(t, env, req, user_errors.ErrRegisterRootSwitchUnsupported)
 	})

@@ -1,6 +1,8 @@
 package local_storage
 
 import (
+	errdefs "github.com/containerd/errdefs"
+
 	"context"
 	"sort"
 	"sync"
@@ -158,6 +160,10 @@ func (d *dockerPgInstances) listFromContainers(ctx context.Context) ([]domain.Pg
 		}
 
 		info, inspectErr := d.docker.Client().ContainerInspect(ctx, c.ID)
+		if errdefs.IsNotFound(inspectErr) {
+			continue
+		}
+
 		if inspectErr != nil {
 			return nil, rerrors.Wrap(inspectErr, "error inspecting pgaas container")
 		}

@@ -310,7 +310,10 @@ func (s *AutoUpdateSuite) createService(
 	t.Helper()
 
 	created := env.CreateSmerd(t, req)
-	require.Equal(t, velez_api.Smerd_running, created.GetStatus())
+	// create_smerd already passed healthcheck before DONE, but auto-update can
+	// immediately blue-green upgrade this service, pausing/removing the original
+	// container ID that CreateSmerd inspected. Follow by name below instead.
+	require.NotNil(t, created)
 }
 
 func (s *AutoUpdateSuite) setAutoUpdate(

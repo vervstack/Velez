@@ -5,7 +5,6 @@ import {Button} from "@vervstack/chures"
 import {useBuildVervonomiconMutation, useGetVervonomiconQuery} from "@/processes/queries/services"
 import {buildVervonomiconTabs, findDefaultTab, shouldHighlightYaml} from "@/processes/vervonomicon"
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
-import {useEnvironmentStore} from "@/app/hooks/environment/Environment"
 import cls from "@/widgets/service/Vervonomicon/Vervonomicon.module.css"
 
 interface Tab {
@@ -53,9 +52,8 @@ function highlightLines(src: string, isYaml: boolean): React.ReactNode[] {
 }
 
 export default function Vervonomicon({serviceName}: VervonomiconProps) {
-    const selectedEnvironment = useEnvironmentStore(state => state.selectedEnvironment)
-    const {data: docs, isLoading} = useGetVervonomiconQuery(serviceName, selectedEnvironment)
-    const build = useBuildVervonomiconMutation(serviceName, selectedEnvironment)
+    const {data: docs, isLoading} = useGetVervonomiconQuery(serviceName, "")
+    const build = useBuildVervonomiconMutation(serviceName, "")
     const toaster = useToaster()
     const [activeTabId, setActiveTabId] = useState<string>("")
 

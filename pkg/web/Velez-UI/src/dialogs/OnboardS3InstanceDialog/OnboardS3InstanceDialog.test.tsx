@@ -27,7 +27,7 @@ vi.mock("@/processes/api/velez.ts", () => ({
 const candidate: OnboardingCandidate = {
     containerId: "garage-id",
     containerName: "/Garage.Main",
-    environment: "production",
+    environment: "",
     serviceType: "s3",
 }
 const container: DockerContainer = {env: {GARAGE_ADMIN_TOKEN: "existing-token"}}
@@ -68,7 +68,7 @@ describe("Onboard S3 instance", () => {
         const submit = screen.getByRole("button", {name: "Onboard"})
 
         await waitFor(() => expect(submit).toBeEnabled())
-        expect(FetchContainer).toHaveBeenCalledWith("garage-id", "production")
+        expect(FetchContainer).toHaveBeenCalledWith("garage-id")
         expect(name).toHaveValue("garage-main")
         expect(screen.queryByLabelText("Admin token")).not.toBeInTheDocument()
 
@@ -82,7 +82,7 @@ describe("Onboard S3 instance", () => {
         expect(await screen.findByText("S3 instance archive onboarded.")).toBeInTheDocument()
         expect(velezService.registerContainer).toHaveBeenCalledWith({
             containerId: "garage-id",
-            environment: "production",
+            environment: "",
             s3: {instanceName: "archive"},
         })
     })
@@ -103,7 +103,7 @@ describe("Onboard S3 instance", () => {
         expect(await screen.findByText("S3 instance garage-main onboarded.")).toBeInTheDocument()
         expect(velezService.registerContainer).toHaveBeenCalledWith({
             containerId: "garage-id",
-            environment: "production",
+            environment: "",
             s3: {instanceName: "garage-main", adminToken: "manual-token"},
         })
     })

@@ -40,7 +40,7 @@ export default function AvailableOnboardings({serviceType}: Props) {
     const containerLookup = useMutation({
         async mutationFn(candidate: OnboardingCandidate) {
             if (!candidate.containerId) throw new Error("Missing container ID.")
-            return FetchContainer(candidate.containerId, candidate.environment ?? "")
+            return FetchContainer(candidate.containerId)
         },
     })
 
@@ -61,7 +61,7 @@ export default function AvailableOnboardings({serviceType}: Props) {
 
         containerLookup.mutate(candidate, {
             onSuccess(container) {
-                openOnboardDialog(container, sidecarContainersFor(candidate.containerId), candidate.environment ?? "")
+                openOnboardDialog(container, sidecarContainersFor(candidate.containerId))
             },
             onError(error) {
                 handleOnboardingError(parseGrpcError(error).message)
@@ -70,7 +70,7 @@ export default function AvailableOnboardings({serviceType}: Props) {
     }
 
     function renderCandidate(candidate: OnboardingCandidate) {
-        const {containerId, containerName, image, nodeName, environment} = candidate
+        const {containerId, containerName, image, nodeName} = candidate
         const sidecars = sidecarNamesFor(containerId)
         const hasDuplicateName = (nameCounts.get(containerName ?? "") ?? 0) > 1
         const isSelected = containerLookup.variables?.containerId === containerId
@@ -82,7 +82,7 @@ export default function AvailableOnboardings({serviceType}: Props) {
                 <strong className={cls.Name}>{containerName}</strong>
                 <span className={cls.Image}>{image}</span>
                 <span className={cls.Location}>
-                    Node {nodeName || "—"} · Environment {environment || "Default"}
+                    Node {nodeName || "—"}
                     {hasDuplicateName && containerId && ` · ID ${containerId.slice(0, 12)}`}
                 </span>
                 <div className={cls.Action}>

@@ -29,10 +29,10 @@ describe("buildCreateDindRequest", () => {
         })
     })
 
-    it("passes the environment and the sysbox flag through", () => {
+    it("omits the environment and passes the sysbox flag through", () => {
         expect(buildCreateDindRequest({name: "ci", environment: "PROD", isSysboxEnabled: false})).toEqual({
             name: "ci",
-            environment: "PROD",
+            environment: undefined,
             isSysboxEnabled: false,
         })
     })

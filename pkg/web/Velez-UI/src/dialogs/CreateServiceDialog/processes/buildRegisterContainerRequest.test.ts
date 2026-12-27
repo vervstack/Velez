@@ -37,7 +37,7 @@ describe("buildRegisterContainerRequest", () => {
 
         expect(req).toEqual({
             containerId: "abc",
-            environment: undefined,
+            environment: "",
             serviceName: "app",
             bindMountLinks: [{source: "/srv/a", volumeName: "app_data"}],
             keepPortMapping: false,

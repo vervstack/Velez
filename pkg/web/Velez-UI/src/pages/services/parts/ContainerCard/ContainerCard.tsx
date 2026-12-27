@@ -37,7 +37,7 @@ export default function ContainerCard({container, onOpen, onFilterByService, isR
     }
 
     function handleRegister() {
-        openOnboardDialog(container, sidecarContainersFor(container.id), candidate?.environment);
+        openOnboardDialog(container, sidecarContainersFor(container.id));
     }
 
     const isLeftover = Boolean(container.replacedByContainerId)

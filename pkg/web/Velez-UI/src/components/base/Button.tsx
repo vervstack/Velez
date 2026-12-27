@@ -1,5 +1,14 @@
+import { Button as ChuresButton, type ButtonVariant } from '@vervstack/chures';
 import cls from '@/components/base/Button.module.css';
 import cn from 'classnames';
+
+const VARIANT_MAP: Record<NonNullable<ButtonProps['variant']>, ButtonVariant> = {
+    primary: 'primary',
+    secondary: 'secondary',
+    danger: 'danger',
+    warn: 'secondary',
+    ghost: 'ghost',
+};
 
 interface ButtonProps {
     children?: React.ReactNode;
@@ -32,7 +41,8 @@ export default function Button(
     const isOff = disabled ?? isDisabled;
 
     return (
-        <button
+        <ChuresButton
+            variant={VARIANT_MAP[variant]}
             className={cn(
                 cls.ButtonContainer,
                 cls[variant],
@@ -48,12 +58,11 @@ export default function Button(
             disabled={isOff}
             type={type}
             aria-label={ariaLabel}
-
-            data-tooltip-id={tooltipContent && 'root-tooltip'}
+            data-tooltip-id={tooltipContent ? 'root-tooltip' : undefined}
             data-tooltip-content={tooltipContent}
         >
             {leftIcon && <span className={cls.LeftIcon}>{leftIcon}</span>}
             {children ?? title}
-        </button>
+        </ChuresButton>
     );
 }

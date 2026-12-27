@@ -43,7 +43,7 @@ export function DropDindMutation() {
 
 export function useDindCertificateQuery(name: string, environment?: string) {
     return useQuery({
-        queryKey: ["dinds", "certificate", name, environment],
+        queryKey: ["dinds", "certificate", name],
         queryFn: () => dindsService.getDindCertificate({name, environment}),
         enabled: !!name,
         refetchInterval: 5000,
@@ -52,7 +52,7 @@ export function useDindCertificateQuery(name: string, environment?: string) {
 
 export function useDindContainersQuery(name: string, environment?: string) {
     return useQuery({
-        queryKey: ["dinds", "containers", name, environment],
+        queryKey: ["dinds", "containers", name],
         queryFn: () => dindsService.listDindContainers({name, environment}),
         enabled: !!name,
     })

@@ -18,7 +18,7 @@ describe("buildPreviewRequest", () => {
     it("builds a generic request with a trimmed name and no role ids by default", () => {
         expect(buildPreviewRequest(newForm())).toEqual({
             containerId: "a",
-            environment: undefined,
+            environment: "",
             serviceName: "app",
             generic: {},
         })

@@ -81,8 +81,8 @@ describe("AvailableOnboardings", () => {
         expect(within(row).getByText("couchdb")).toBeInTheDocument()
         fireEvent.click(within(row).getByRole("button", {name: "Onboard"}))
 
-        await waitFor(() => expect(openOnboardDialog).toHaveBeenCalledWith(container, [], "production"))
-        expect(FetchContainer).toHaveBeenCalledWith("couchdb-id", "production")
+        await waitFor(() => expect(openOnboardDialog).toHaveBeenCalledWith(container, []))
+        expect(FetchContainer).toHaveBeenCalledWith("couchdb-id")
     })
 
     it("highlights sidecars alongside a candidate onboarding action", async () => {
@@ -97,15 +97,15 @@ describe("AvailableOnboardings", () => {
         expect(within(row).getByRole("button", {name: "Onboard"})).toBeInTheDocument()
     })
 
-    it("shows image, node, environment and short IDs for duplicate names", async () => {
+    it("shows image, node and short IDs for duplicate names without environment", async () => {
         const duplicate = {...postgres, containerId: "abcdef123456abcdef", nodeName: "node-2", environment: "staging"}
         renderOnboardings([postgres, duplicate])
 
         const [first, second] = await screen.findAllByRole("article")
         expect(within(first).getByText("database")).toBeInTheDocument()
         expect(within(first).getByText("postgres:17")).toBeInTheDocument()
-        expect(within(first).getByText("Node node-1 · Environment production · ID 123456789abc")).toBeInTheDocument()
-        expect(within(second).getByText("Node node-2 · Environment staging · ID abcdef123456")).toBeInTheDocument()
+        expect(within(first).getByText("Node node-1 · ID 123456789abc")).toBeInTheDocument()
+        expect(within(second).getByText("Node node-2 · ID abcdef123456")).toBeInTheDocument()
     })
 
     it("refetches when Refresh is clicked", async () => {
@@ -127,7 +127,7 @@ describe("AvailableOnboardings", () => {
         expect(await screen.findByText("database")).toBeInTheDocument()
     })
 
-    it("fetches the full container in the candidate environment before opening the wizard", async () => {
+    it("fetches the full container before opening the wizard", async () => {
         const container: DockerContainer = {id: postgres.containerId, name: "database", env: {PGDATA: "/data"}}
         const lookup = Promise.withResolvers<DockerContainer>()
         vi.mocked(FetchContainer).mockReturnValue(lookup.promise)
@@ -136,11 +136,11 @@ describe("AvailableOnboardings", () => {
         fireEvent.click(await screen.findByRole("button", {name: "Onboard"}))
 
         expect(await screen.findByRole("button", {name: "Loading container…"})).toBeDisabled()
-        expect(FetchContainer).toHaveBeenCalledWith(postgres.containerId, "production")
+        expect(FetchContainer).toHaveBeenCalledWith(postgres.containerId)
         expect(openOnboardDialog).not.toHaveBeenCalled()
 
         lookup.resolve(container)
-        await waitFor(() => expect(openOnboardDialog).toHaveBeenCalledWith(container, [], "production"))
+        await waitFor(() => expect(openOnboardDialog).toHaveBeenCalledWith(container, []))
     })
 
     it("shows an inline error when the container lookup fails", async () => {
@@ -161,6 +161,6 @@ describe("AvailableOnboardings", () => {
 
         fireEvent.click(await screen.findByRole("button", {name: "Onboard"}))
 
-        await waitFor(() => expect(openOnboardDialog).toHaveBeenCalledWith(container, [], "production"))
+        await waitFor(() => expect(openOnboardDialog).toHaveBeenCalledWith(container, []))
     })
 })

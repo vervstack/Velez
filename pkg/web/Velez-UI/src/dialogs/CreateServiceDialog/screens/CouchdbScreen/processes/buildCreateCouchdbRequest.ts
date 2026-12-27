@@ -19,6 +19,6 @@ export function buildCreateCouchdbRequest(form: FormState): CreateCouchdbInstanc
     if (!name || validateInstanceName(name) || !adminUsername) return null
     const port = form.exposePort ? parsePortExposure(form.port) : undefined
     if (port === null) return null
-    return {name, adminUsername, environment: form.environment || undefined, box: resolveBox(form.box),
+    return {name, adminUsername, environment: undefined, box: resolveBox(form.box),
         isPortPublished: form.exposePort, port, ownerService: form.ownerService || undefined}
 }

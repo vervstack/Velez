@@ -25,7 +25,7 @@ interface Props {
 export default function CreateDindDialogForm({onSubmit, onCancel}: Props) {
     const [name, setName] = useState("")
     const [isNameTouched, setIsNameTouched] = useState(false)
-    const [environment, setEnvironment] = useState("")
+    const environment = ""
     const [isSysboxEnabled, setIsSysboxEnabled] = useState(true)
 
     const [portRows, setPortRows] = useState<PortRow[]>([])
@@ -65,7 +65,6 @@ export default function CreateDindDialogForm({onSubmit, onCancel}: Props) {
                 <Input label="Name" inputValue={name} onChange={setName}
                        onLeave={() => setIsNameTouched(true)}
                        error={nameError || (isNameTouched && !name.trim() ? "Name is required" : undefined)}/>
-                <Input label="Environment (optional)" inputValue={environment} onChange={setEnvironment}/>
                 <Checkbox label="Sysbox isolation" checked={isSysboxEnabled} onChange={setIsSysboxEnabled}/>
                 <p className={cls.Description}>{SYSBOX_DESCRIPTION}</p>
                 <DindPortRangesEditor rows={portRows} onChange={setPortRows} disabled={isChecking}/>

@@ -22,7 +22,7 @@ import ContainerRegistryEmptyState
 // name is the service name, while the create task's entity id is the bare name the user typed.
 const REGISTRY_NAME_PREFIX = "cr_"
 
-const COLUMNS = ["", "Name", "Environment", "Port", "Username", "Storage", "Created", ""]
+const COLUMNS = ["", "Name", "Storage", "Created", ""]
 
 export default function ContainerRegistryPage() {
     const {OpenDialog} = useDialog()

@@ -28,7 +28,7 @@ export function buildPreviewRequest(form: PreviewForm): PreviewRegisterContainer
 
     return {
         containerId: form.containerId,
-        environment: form.environment || undefined,
+        environment: "",
         serviceName,
         ...roleIdsOf(form.roles, form.containerId),
         ...patternOf(form.pattern),

@@ -2,7 +2,6 @@ import {useMemo} from "react"
 
 import cls from "@/dialogs/CreateServiceDialog/components/NetworkGroupList/NetworkGroupList.module.css"
 import type {DockerContainer} from "@/app/api/velez"
-import {useEnvironmentStore} from "@/app/hooks/environment/Environment.ts"
 import {useRegisterPreviewQuery} from "@/processes/queries/containers.ts"
 import NetworkGroupItem from "@/dialogs/CreateServiceDialog/components/NetworkGroupItem/NetworkGroupItem.tsx"
 import type {AdoptGroup} from "@/dialogs/CreateServiceDialog/hooks/AdoptGroup.ts"
@@ -19,7 +18,7 @@ interface Props {
 }
 
 export default function NetworkGroupList({group, pattern, serviceScreen}: Props) {
-    const environment = useEnvironmentStore((state) => group.environment ?? state.selectedEnvironment)
+    const environment = ""
     const {containers, originalRootId, roles, serviceName, blockReason} = group
 
     const request = useMemo(() => buildPreviewRequest({

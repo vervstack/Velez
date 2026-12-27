@@ -105,7 +105,7 @@ export function useListServiceEnvsQuery(serviceName: string) {
 
 export function useGetVervonomiconQuery(serviceName: string, environment?: string) {
     return useQuery({
-        queryKey: ['vervonomicon', serviceName, environment] as const,
+        queryKey: ['vervonomicon', serviceName] as const,
         queryFn: () => serviceService.fetchVervonomicon(serviceName, environment),
         enabled: !!serviceName,
     })
@@ -116,6 +116,6 @@ export function useBuildVervonomiconMutation(serviceName: string, environment?: 
 
     return useMutation({
         mutationFn: () => serviceService.buildVervonomicon(serviceName, environment),
-        onSuccess: () => queryClient.invalidateQueries({queryKey: ["vervonomicon", serviceName, environment]}),
+        onSuccess: () => queryClient.invalidateQueries({queryKey: ["vervonomicon", serviceName]}),
     })
 }

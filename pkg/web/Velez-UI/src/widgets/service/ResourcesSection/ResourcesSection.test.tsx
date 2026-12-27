@@ -4,7 +4,6 @@ import {MemoryRouter} from 'react-router-dom'
 
 import ResourcesSection from '@/widgets/service/ResourcesSection/ResourcesSection.tsx'
 
-vi.mock('@/app/hooks/environment/Environment.ts', () => ({useEnvironmentStore: () => undefined}))
 vi.mock('@/processes/queries/containers.ts', () => ({
     serviceContainerFilter: () => [{field: 'service'}],
     useListContainersQuery: (filters?: unknown[]) => ({data: {containers: filters

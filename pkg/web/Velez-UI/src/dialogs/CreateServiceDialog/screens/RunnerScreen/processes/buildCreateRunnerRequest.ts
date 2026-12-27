@@ -41,7 +41,7 @@ export function buildCreateRunnerRequest(form: CreateRunnerFormState): CreateRun
         target: trimmedTarget,
         labels: parsedLabels,
         isBuildkitEnabled: form.isBuildkitEnabled,
-        environment: form.environment || undefined,
+        environment: undefined,
         dindName: form.dindName || undefined,
         dockerSocketAddress: form.dockerSocketAddress || undefined,
     }

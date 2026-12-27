@@ -4,7 +4,6 @@ import {useNavigate} from "react-router-dom"
 
 import cls from "@/pages/networks/NetworksPage.module.css"
 import type {Network} from "@/app/api/velez/network_api.pb"
-import {useEnvironmentStore} from "@/app/hooks/environment/Environment.ts"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {Routes} from "@/app/router/Routes.ts"
@@ -29,7 +28,7 @@ export default function NetworksPage() {
     const navigate = useNavigate()
     const {OpenDialog, CloseDialog} = useDialog()
     const toaster = useToaster()
-    const environment = useEnvironmentStore((state) => state.selectedEnvironment)
+    const environment = ""
 
     const statusQuery = useNetworkStatusQuery()
     const networksQuery = useListNetworksQuery(environment, isForeignIncluded)
@@ -113,7 +112,7 @@ export default function NetworksPage() {
             return <QueryErrorState message="Failed to load networks." onRetry={handleRetry}/>
         }
         if (networks.length === 0) {
-            return <div className={cls.EmptyMessage}>No networks in this environment.</div>
+            return <div className={cls.EmptyMessage}>No networks.</div>
         }
         return <div className={cls.List}>{networks.map(renderNetwork)}</div>
     }

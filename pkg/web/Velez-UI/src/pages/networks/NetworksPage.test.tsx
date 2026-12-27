@@ -3,7 +3,6 @@ import {fireEvent, render, screen} from "@testing-library/react"
 import {useNavigate} from "react-router-dom"
 
 import type {Network, NetworkCapability} from "@/app/api/velez/network_api.pb"
-import {useEnvironmentStore} from "@/app/hooks/environment/Environment.ts"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {
@@ -43,7 +42,7 @@ function renderPage(list: Partial<ListQuery>, status: StatusQuery["data"] = {}) 
     const refetch = vi.fn()
     const OpenDialog = vi.fn()
     const navigate = vi.fn()
-    useEnvironmentStore.setState({selectedEnvironment: "PROD"})
+
     vi.mocked(useListNetworksQuery).mockReturnValue({refetch, ...list} as Partial<ListQuery> as ListQuery)
     vi.mocked(useNetworkStatusQuery).mockReturnValue({data: status} as Partial<StatusQuery> as StatusQuery)
     vi.mocked(DeleteNetworkMutation).mockReturnValue(
@@ -83,13 +82,13 @@ describe("NetworksPage", () => {
         renderPage({isLoading: true})
 
         expect(screen.getByText("networks skeleton")).toBeInTheDocument()
-        expect(screen.queryByText("No networks in this environment.")).not.toBeInTheDocument()
+        expect(screen.queryByText("No networks.")).not.toBeInTheDocument()
     })
 
     it("shows the empty state when there are no networks", () => {
         renderPage(loaded([]))
 
-        expect(screen.getByText("No networks in this environment.")).toBeInTheDocument()
+        expect(screen.getByText("No networks.")).toBeInTheDocument()
     })
 
     it("shows a retry-capable error state that refetches", () => {
@@ -116,10 +115,10 @@ describe("NetworksPage", () => {
         expect(screen.queryByRole("alert")).not.toBeInTheDocument()
     })
 
-    it("queries the selected environment without foreign networks by default", () => {
+    it("queries networks without foreign networks by default", () => {
         renderPage(loaded([]))
 
-        expect(useListNetworksQuery).toHaveBeenLastCalledWith("PROD", false)
+        expect(useListNetworksQuery).toHaveBeenLastCalledWith("", false)
     })
 
     it("asks for foreign networks after the toggle is switched on", () => {
@@ -127,7 +126,7 @@ describe("NetworksPage", () => {
 
         fireEvent.click(screen.getByRole("switch", {name: "Show all Docker networks"}))
 
-        expect(useListNetworksQuery).toHaveBeenLastCalledWith("PROD", true)
+        expect(useListNetworksQuery).toHaveBeenLastCalledWith("", true)
     })
 
     it("opens CreateNetworkDialog when Create network is clicked", () => {

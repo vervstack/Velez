@@ -30,7 +30,7 @@ export default function AcmeCertsDialog({serviceName, environment}: Props) {
     const currentDomains = domains ?? commandValues(command, '-d').join('\n')
     const currentEmail = email ?? commandValues(command, '--email')[0] ?? ''
     const domainList = currentDomains.split('\n').map(domain => domain.trim()).filter(Boolean)
-    const refresh = () => client.invalidateQueries({queryKey: ['crons', serviceName, environment]})
+    const refresh = () => client.invalidateQueries({queryKey: ['crons', serviceName]})
     const enable = useMutation({mutationFn: () => webServerService.enableAcmeCerts({name: serviceName, environment, domains: domainList, email: currentEmail.trim()}), onSuccess: refresh})
     const disable = useMutation({mutationFn: () => webServerService.disableAcmeCerts({name: serviceName, environment}), onSuccess: refresh})
     const isPending = enable.isPending || disable.isPending

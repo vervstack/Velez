@@ -23,17 +23,18 @@
   - [x] сохранить статус, имя и метрики.
 - [x] **Overview:** убрать блок `Observability & Tools`; инструменты (logs, metrics, traces, errors, git) разместить прямо под блоком статистики той же ширины и в той же сетке.
 
-## Этап 2 — Удаление environments из UI (жёсткое разделение)
+## Этап 2 — Удаление environments из UI (жёсткое разделение) — выполнено (UI)
 
-- [ ] Удалить `useEnvironmentStore` как переключатель контекста и авто-подстановку `selectedEnvironment` в `processes/api/velez.ts`, `verv_api.ts`, `service.ts`, `Smerds.ts` — запросы идут без `environment` (дефолт бэкенда).
-- [ ] Удалить Environment `Dropdown` во всех экранах `CreateServiceDialog` (CouchDB, S3, Postgres, Registry, WebServerScreen, WebServerDetailsStep, Runner/Dind — проверить аудитом) и текстовые вводы окружения (единый паттерн: ни пикеров, ни инпутеров).
-- [ ] Удалить `EnvironmentsSettings` из `SettingsPage`, диалоги `EnvironmentCreateDialog`, `EnvironmentManageDialog`, `EnvironmentDeleteDialog`, связанные запросы/мутации и тесты.
-- [ ] Убрать оставшиеся отображения `instance.environment` и фильтрации по environment (например HAProxy `PostgresDetail`) — проверить, что HAProxy backend selection не ломается при одном окружении.
-- [ ] Backend proto (`environment` поля, `ListEnvironments`/`CreateEnvironment` RPC, `internal/storage/environments`) НЕ удаляем — обратная совместимость и внешние клиенты сохраняются; бэкенд при пустом `environment` резолвит дефолтное окружение.
+- [x] Удалить `useEnvironmentStore` как переключатель контекста и авто-подстановку `selectedEnvironment` в `processes/api/velez.ts`, `verv_api.ts`, `service.ts`, `Smerds.ts` — запросы идут без `environment` (дефолт бэкенда).
+- [x] Удалить Environment `Dropdown` во всех экранах `CreateServiceDialog` (CouchDB, S3, Postgres, Registry, WebServerScreen, WebServerDetailsStep, Runner/Dind — проверить аудитом) и текстовые вводы окружения (единый паттерн: ни пикеров, ни инпутеров).
+- [x] Удалить `EnvironmentsSettings` из `SettingsPage`, диалоги `EnvironmentCreateDialog`, `EnvironmentManageDialog`, `EnvironmentDeleteDialog`, связанные запросы/мутации и тесты.
+- [x] Убрать оставшиеся отображения `instance.environment` и фильтрации по environment (например HAProxy `PostgresDetail`) — проверить, что HAProxy backend selection не ломается при одном окружении.
+- [x] Backend proto (`environment` поля, `ListEnvironments`/`CreateEnvironment` RPC, `internal/storage/environments`) НЕ удаляем — обратная совместимость и внешние клиенты сохраняются; бэкенд при пустом `environment` резолвит дефолтное окружение.
 
 ## Этап 3 — Дизайн-система, общие компоненты и PortManager
 
-- [ ] **Chures-атомы как база:** аудит `components/base/*` (локальные `Button`, `Input`, `Choice`, `Badge` и др.) и прямых `<button>`/`<input>` против `@vervstack/chures`. Перевести базовые кнопки/инпуты/тогглы на chures через тонкие обёртки или прямой импорт с CSS-адаптацией; единый визуальный размер и состояния.
+- [x] **Chures-атомы как база (Button и Input):** локальные `components/base/Button` и `Input` переведены на тонкие адаптеры над `@vervstack/chures` с сохранением публичных props (147 и 49 вызывающих файлов автоматически на chures) и восстановленным `role="alert"` для ошибок.
+- [ ] **Остальные атомы:** проверить в браузере визуальные стили chures-адаптеров; аналогично перевести `Toggle`, `Checkbox`, `Choice`/`IconButton` и прямые raw `<button>` вне базовых обёрток.
 - [ ] **PortManager / порты:** разобрать сосуществование `widgets/PortExposure`, `widgets/PortsWidget.tsx`, `components/smerd/PortMapping.tsx`, `dialogs/CreateServiceDialog/components/PortMappingTable` и `widgets/DindPortRangesEditor`. Выбрать канонический общий компонент и перевести все диалоги создания/настройки на него (без локальных копий).
 - [ ] **Другие общие компоненты:** `SimpleTable` (с `ThreeDotMenu` и `ConfirmDialog`), `DialogShell`, `StatusDot`, индикаторы загрузки, пустые состояния. Убрать ad-hoc таблицы с ручными grid-колонками там, где нужна `SimpleTable` (или зафиксировать обоснованное исключение).
 - [ ] **Отступы и кнопочные группы:** единые flex/grid-группы с `gap` (`0.5rem`–`0.75rem`), запрет склеенных кнопок и магических inline-стилей. Проверить диалоги (Replicate, создание сервисов, HAProxy screens).

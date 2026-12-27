@@ -28,7 +28,7 @@ export function openOnboardS3InstanceDialog(candidate: OnboardingCandidate) {
 }
 
 export default function OnboardS3InstanceDialog({candidate, onClose}: Props) {
-    const {containerId = "", containerName = "", environment = ""} = candidate
+    const {containerId = "", containerName = ""} = candidate
     const [name, setName] = useState(suggestInstanceName(containerName))
     const [adminToken, setAdminToken] = useState("")
     const [hasConfirmedRecreation, setHasConfirmedRecreation] = useState(false)
@@ -36,9 +36,9 @@ export default function OnboardS3InstanceDialog({candidate, onClose}: Props) {
     const queryClient = useQueryClient()
     const statusQuery = useNetworkStatusQuery()
     const containerQuery = useQuery({
-        queryKey: [...CONTAINER_QUERY_KEY, containerId, environment],
+        queryKey: [...CONTAINER_QUERY_KEY, containerId],
         queryFn: function loadContainer() {
-            return FetchContainer(containerId, environment)
+            return FetchContainer(containerId)
         },
         enabled: Boolean(containerId),
     })
@@ -62,7 +62,7 @@ export default function OnboardS3InstanceDialog({candidate, onClose}: Props) {
         LockClosing()
         void onboarding.mutateAsync({
             containerId,
-            environment,
+            environment: "",
             s3: hasContainerToken ? {instanceName} : {instanceName, adminToken: adminToken.trim()},
         })
             .then(function handleOnboarded() {

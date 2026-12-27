@@ -27,16 +27,16 @@ export function openOnboardVcnNetworkDialog(candidate: OnboardingCandidate) {
 }
 
 export default function OnboardVcnNetworkDialog({candidate, onClose}: Props) {
-    const {containerId = "", environment = "", nodeName} = candidate
+    const {containerId = "", nodeName} = candidate
     const [name, setName] = useState(candidate.containerName ?? "")
     const [editedUrl, setEditedUrl] = useState<string>()
     const [hasConfirmedRecreation, setHasConfirmedRecreation] = useState(false)
     const [hasSubmitted, setHasSubmitted] = useState(false)
     const statusQuery = useNetworkStatusQuery()
     const containerQuery = useQuery({
-        queryKey: [...CONTAINER_QUERY_KEY, containerId, environment],
+        queryKey: [...CONTAINER_QUERY_KEY, containerId],
         queryFn: function loadContainer() {
-            return FetchContainer(containerId, environment)
+            return FetchContainer(containerId)
         },
         enabled: Boolean(containerId),
     })

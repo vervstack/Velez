@@ -17,7 +17,6 @@ interface Props {
     instance: HaproxyInstance
 }
 
-const DEFAULT_ENVIRONMENT = "PROD"
 
 export default function PostgresDetail({instance}: Props) {
     const {OpenDialog, CloseDialog} = useDialog()
@@ -27,16 +26,15 @@ export default function PostgresDetail({instance}: Props) {
     const [masterOverride, setMasterOverride] = useState<string>()
     const currentMaster = instance.masterPgInstance ?? ""
     const master = masterOverride ?? currentMaster
-    const environment = instance.environment || DEFAULT_ENVIRONMENT
     const options = useMemo(() => {
         const choices = (pgQuery.data?.instances ?? [])
-            .filter((pg) => pg.name && (pg.environment || DEFAULT_ENVIRONMENT) === environment)
+            .filter((pg) => pg.name)
             .map((pg) => ({id: pg.name ?? "", name: pg.displayName || pg.name || ""}))
         if (currentMaster && !choices.some((option) => option.id === currentMaster)) {
             choices.push({id: currentMaster, name: currentMaster})
         }
         return choices
-    }, [pgQuery.data, environment, currentMaster])
+    }, [pgQuery.data, currentMaster])
 
     function handleMasterChange(ids: string[]) {
         setMasterOverride(ids[0])

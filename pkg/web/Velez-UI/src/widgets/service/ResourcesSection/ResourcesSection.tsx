@@ -2,7 +2,6 @@ import {useMemo} from 'react'
 import {Link} from 'react-router-dom'
 
 import type {DockerContainer} from '@/app/api/velez'
-import {useEnvironmentStore} from '@/app/hooks/environment/Environment.ts'
 import {Routes} from '@/app/router/Routes.ts'
 import QueryErrorState from '@/components/complex/QueryErrorState/QueryErrorState.tsx'
 import SkeletonLoader from '@/components/base/SkeletonLoader.tsx'
@@ -31,9 +30,8 @@ function networkOwner(container: DockerContainer, containers: Map<string, Docker
 }
 
 export default function ResourcesSection({serviceName}: ResourcesSectionProps) {
-    const selectedEnvironment = useEnvironmentStore(state => state.selectedEnvironment)
     const {data: resources = []} = useGetServiceResourcesQuery(serviceName)
-    const {data: docs} = useGetVervonomiconQuery(serviceName, selectedEnvironment)
+    const {data: docs} = useGetVervonomiconQuery(serviceName, "")
     const aboutQuery = useGetServiceAboutQuery(serviceName)
     const graphQuery = useGetServiceGraphQuery(serviceName)
     const rootsQuery = useListContainersQuery(serviceContainerFilter(serviceName))

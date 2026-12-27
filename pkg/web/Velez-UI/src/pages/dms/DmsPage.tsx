@@ -28,12 +28,11 @@ export default function DmsPage() {
         }
         return (
             <table className={cls.Table}>
-                <thead><tr><th>Name</th><th>Engine</th><th>Environment</th><th>Created</th></tr></thead>
+                <thead><tr><th>Name</th><th>Engine</th><th>Created</th></tr></thead>
                 <tbody>{instances.map((instance) => (
                     <tr key={instance.name}>
                         <td><Link to={`${Routes.Service}/${encodeURIComponent(instance.serviceKey || instance.name || "")}`}>{instance.name}</Link></td>
                         <td>{instance.engineType || "-"}</td>
-                        <td>{instance.environment || "-"}</td>
                         <td>{instance.createdAt ? new Date(instance.createdAt as never).toLocaleDateString() : "-"}</td>
                     </tr>
                 ))}</tbody>

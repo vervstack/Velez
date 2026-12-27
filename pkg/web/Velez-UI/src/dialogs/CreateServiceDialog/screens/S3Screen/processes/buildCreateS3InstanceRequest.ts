@@ -23,7 +23,7 @@ export function buildCreateS3InstanceRequest(form: CreateS3InstanceFormState): C
 
     return {
         name: trimmedName,
-        environment: form.environment || undefined,
+        environment: undefined,
         box: form.box,
         isPortPublished: form.isPortExposed,
         exposeToPort: port,

@@ -2,7 +2,6 @@ import {afterEach, describe, expect, it, vi} from "vitest"
 import {fireEvent, render, screen, waitFor} from "@testing-library/react"
 import {useNavigate} from "react-router-dom"
 
-import {useEnvironmentStore} from "@/app/hooks/environment/Environment.ts"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {CreateNetworkMutation, useNetworkStatusQuery} from "@/processes/queries/networks.ts"
@@ -30,7 +29,7 @@ function renderDialog(status: StatusQuery["data"] = {}) {
     const CloseDialog = vi.fn()
     const catchGrpc = vi.fn()
     const navigate = vi.fn()
-    useEnvironmentStore.setState({selectedEnvironment: "PROD"})
+
     vi.mocked(CreateNetworkMutation).mockReturnValue({mutateAsync} as Partial<CreateMutation> as CreateMutation)
     vi.mocked(useNetworkStatusQuery).mockReturnValue({data: status} as Partial<StatusQuery> as StatusQuery)
     vi.mocked(useDialog).mockReturnValue({CloseDialog} as Partial<Dialog> as Dialog)
@@ -69,7 +68,7 @@ describe("CreateNetworkDialog", () => {
         fireEvent.click(screen.getByRole("button", {name: "Create"}))
 
         await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith(
-            {name: "backend", environment: "PROD", isInternal: false, isIccEnabled: true},
+            {name: "backend", environment: "", isInternal: false, isIccEnabled: true},
         ))
         await waitFor(() => expect(CloseDialog).toHaveBeenCalledTimes(1))
     })
@@ -83,7 +82,7 @@ describe("CreateNetworkDialog", () => {
         fireEvent.click(screen.getByRole("button", {name: "Create"}))
 
         await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith(
-            {name: "backend", environment: "PROD", isInternal: true, isIccEnabled: false},
+            {name: "backend", environment: "", isInternal: true, isIccEnabled: false},
         ))
     })
 

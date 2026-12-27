@@ -3,7 +3,6 @@ import {useMutation} from "@tanstack/react-query"
 
 import cls from "@/dialogs/ServiceProxyDialog/ServiceProxyDialog.module.css"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
-import {useEnvironmentStore} from "@/app/hooks/environment/Environment.ts"
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {serviceService} from "@/processes/api/service.ts"
 import Button from "@/components/base/Button.tsx"
@@ -41,12 +40,11 @@ export default function ServiceProxyDialog({serviceName, currentProxyUrl, curren
 
     const {CloseDialog, LockClosing, UnlockClosing} = useDialog()
     const toaster = useToaster()
-    const selectedEnvironment = useEnvironmentStore((state) => state.selectedEnvironment)
 
     const applyProxy = useMutation({
         mutationFn: (payload: ProxyPayload) => serviceService.setServiceProxy(
             serviceName,
-            selectedEnvironment,
+            "",
             payload.proxyUrl,
             payload.proxyBypassHosts,
         ),

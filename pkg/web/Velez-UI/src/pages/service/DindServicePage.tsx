@@ -1,7 +1,6 @@
 import {useCallback} from "react"
 import {useParams} from "react-router-dom"
 
-import {useEnvironmentStore} from "@/app/hooks/environment/Environment.ts"
 import ServiceDetailLayout from "@/pages/service/widgets/ServiceDetailLayout.tsx"
 import ServiceLifecycleActions from "@/pages/service/widgets/ServiceLifecycleActions.tsx"
 import DindCertificateSection from "@/pages/service/widgets/DindCertificateSection.tsx"
@@ -15,7 +14,7 @@ const dindTabs: TabInfo[] = [{id: "containers", label: "Containers", icon: Peers
 export default function DindServicePage() {
     const params = useParams<Record<string, string>>()
     const key = params["key"] || ""
-    const environment = useEnvironmentStore(state => state.selectedEnvironment) || undefined
+    const environment = undefined
     const renderExtraTab = useCallback((tab: ServiceTab) => tab === "containers" ?
         <DindContainersTab name={key} environment={environment}/> : null, [key, environment])
     return <ServiceDetailLayout serviceName={key} headerActions={<ServiceLifecycleActions serviceName={key}/>}

@@ -47,7 +47,7 @@ export default function CouchdbEditor({backends, sidecarContainerId, onAdd, onCa
         if (!instance.name || backends.some((backend) => backend.velezService === instance.name)) return []
 
         const name = instance.displayName || instance.name
-        return [{id: instance.name, name: instance.environment ? `${name} (${instance.environment})` : name}]
+        return [{id: instance.name, name: name}]
     })
     const networkOptions = (networks.data?.networks ?? []).flatMap((network) =>
         canAttachNetwork(network) && network.isIccEnabled && network.name && network.id
@@ -57,8 +57,7 @@ export default function CouchdbEditor({backends, sidecarContainerId, onAdd, onCa
     const backend = useMemo<CouchdbBackend | undefined>(() => {
         const role = backends.length === 0 ? CouchdbBackendRole.PRIMARY : CouchdbBackendRole.BACKUP
         if (source === "velez" && serviceName) {
-            const selected = instances?.find((instance) => instance.name === serviceName)
-            return {name: serviceName, velezService: serviceName, environment: selected?.environment, role}
+            return {name: serviceName, velezService: serviceName, role}
         }
 
         const hostValue = host.trim().replace(/^\[([^\]]+)\]$/, "$1")

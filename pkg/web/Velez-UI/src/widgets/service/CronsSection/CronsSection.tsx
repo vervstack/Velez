@@ -1,5 +1,4 @@
 import {useDialog} from '@/app/hooks/dialog/Dialog.tsx'
-import {useEnvironmentStore} from '@/app/hooks/environment/Environment.ts'
 import {useToaster} from '@/app/hooks/toaster/Toaster.ts'
 import Button from '@/components/base/Button.tsx'
 import CreateCronDialog from '@/dialogs/CreateCronDialog/CreateCronDialog.tsx'
@@ -10,7 +9,7 @@ import cls from './CronsSection.module.css'
 interface Props { serviceName: string }
 
 export default function CronsSection({serviceName}: Props) {
-    const environment = useEnvironmentStore(state => state.selectedEnvironment)
+    const environment = ""
     const {OpenDialog} = useDialog()
     const toaster = useToaster()
     const query = useCronsQuery(serviceName, environment)
@@ -31,7 +30,7 @@ export default function CronsSection({serviceName}: Props) {
     return <section className={cls.Section} aria-label="Crons">
         <div className={cls.Header}>
             <div><h2>Crons</h2><p>Scheduled containers for this service</p></div>
-            <Button onClick={handleAdd} disabled={!environment}>Add cron</Button>
+            <Button onClick={handleAdd}>Add cron</Button>
         </div>
         {query.isError ? <p className={cls.Empty}>Could not load crons.</p> : query.isLoading ?
             <p className={cls.Empty}>Loading crons…</p> : !query.data?.cronJobs?.length ?

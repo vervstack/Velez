@@ -54,7 +54,7 @@ describe("NetworkGroup", () => {
         renderGroup({id: "root", name: "couchdb"}, [{id: "s1", name: "app"}])
         fireEvent.click(screen.getByRole("button", {name: "Onboard"}))
         expect(openOnboardDialog).toHaveBeenCalledWith(
-            expect.objectContaining({id: "root"}), [], "production",
+            expect.objectContaining({id: "root"}), [],
         )
     })
 })

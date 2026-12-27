@@ -3,7 +3,6 @@ import {Checkbox} from "@vervstack/chures"
 import {useNavigate} from "react-router-dom"
 
 import cls from "@/dialogs/CreateNetworkDialog/CreateNetworkDialog.module.css"
-import {useEnvironmentStore} from "@/app/hooks/environment/Environment.ts"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {Routes} from "@/app/router/Routes.ts"
@@ -23,7 +22,7 @@ export default function CreateNetworkDialog() {
     const navigate = useNavigate()
     const {CloseDialog} = useDialog()
     const toaster = useToaster()
-    const environment = useEnvironmentStore((state) => state.selectedEnvironment)
+    const environment = ""
     const statusQuery = useNetworkStatusQuery()
     const createNetwork = CreateNetworkMutation()
 

@@ -28,7 +28,7 @@ export function openOnboardCouchdbInstanceDialog(candidate: OnboardingCandidate)
 }
 
 export default function OnboardCouchdbInstanceDialog({candidate, onClose}: Props) {
-    const {containerId = "", containerName = "", environment = ""} = candidate
+    const {containerId = "", containerName = ""} = candidate
     const [name, setName] = useState(suggestInstanceName(containerName.replace(/^couchdb_/i, "") || "couchdb"))
     const [adminUsername, setAdminUsername] = useState("")
     const [adminPassword, setAdminPassword] = useState("")
@@ -37,9 +37,9 @@ export default function OnboardCouchdbInstanceDialog({candidate, onClose}: Props
     const queryClient = useQueryClient()
     const statusQuery = useNetworkStatusQuery()
     const containerQuery = useQuery({
-        queryKey: [...CONTAINER_QUERY_KEY, containerId, environment],
+        queryKey: [...CONTAINER_QUERY_KEY, containerId],
         queryFn: function loadContainer() {
-            return FetchContainer(containerId, environment)
+            return FetchContainer(containerId)
         },
         enabled: Boolean(containerId),
     })
@@ -64,7 +64,7 @@ export default function OnboardCouchdbInstanceDialog({candidate, onClose}: Props
         LockClosing()
         void onboarding.mutateAsync({
             containerId,
-            environment,
+            environment: "",
             couchdb: {instanceName, ...(isUsernameRequired && {adminUsername: adminUsername.trim()}),
                 ...(isPasswordRequired && {adminPassword})},
         })

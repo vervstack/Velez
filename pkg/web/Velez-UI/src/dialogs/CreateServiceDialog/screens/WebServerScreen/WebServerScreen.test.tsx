@@ -6,9 +6,6 @@ import {renderWithPortQueries} from "@/testing/renderWithPortQueries.tsx"
 
 vi.mock("@/app/hooks/dialog/Dialog.tsx", () => ({useDialog: () => ({CloseDialog: vi.fn()})}))
 vi.mock("@/app/hooks/toaster/Toaster.ts", () => ({useToaster: () => ({catchGrpc: vi.fn()})}))
-vi.mock("@/processes/queries/control_plane.ts", () => ({
-    ListEnvironmentsQuery: () => ({data: {environments: []}}),
-}))
 vi.mock("@/processes/queries/webserver.ts", () => ({
     useCreateWebServerMutation: () => ({mutateAsync: vi.fn()}), WEB_SERVERS_QUERY_KEY: ["webservers"],
 }))

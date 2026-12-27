@@ -50,7 +50,7 @@ describe("ContainerCard", () => {
         const container = {id: "root"}
         const {onOpen} = renderCard(container, true)
         fireEvent.click(screen.getByRole("button", {name: "Onboard"}))
-        expect(openOnboardDialog).toHaveBeenCalledWith(container, [sidecar], undefined)
+        expect(openOnboardDialog).toHaveBeenCalledWith(container, [sidecar])
         expect(onOpen).not.toHaveBeenCalled()
     })
 
@@ -116,7 +116,7 @@ describe("ContainerCard", () => {
 
         fireEvent.click(screen.getByRole("button", {name: "Onboard"}))
 
-        expect(openOnboardDialog).toHaveBeenCalledWith(container, [], undefined)
+        expect(openOnboardDialog).toHaveBeenCalledWith(container, [])
         expect(onOpen).not.toHaveBeenCalled()
     })
 

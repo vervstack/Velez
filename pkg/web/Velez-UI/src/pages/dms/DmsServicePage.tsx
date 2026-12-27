@@ -60,7 +60,7 @@ export default function DmsServicePage() {
         <div className={cls.Header}>
             <div className={cls.TitleGroup}>
                 <div className={cls.TitleRow}><img src={CloudflareIcon} alt="Cloudflare" className={cls.ProviderIcon}/><h1>{name}</h1></div>
-                <p className={cls.EngineLine}>Engine: {instance.engineType || "cloudflare"}{instance.environment && ` · Environment: ${instance.environment}`}</p>
+                <p className={cls.EngineLine}>Engine: {instance.engineType || "cloudflare"}</p>
             </div>
             <Button variant="danger" onClick={handleDrop}>Drop</Button>
         </div>

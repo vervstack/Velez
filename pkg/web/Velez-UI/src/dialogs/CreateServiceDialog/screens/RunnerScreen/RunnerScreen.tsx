@@ -47,7 +47,7 @@ export default function RunnerScreen({initialProvider = RunnerProvider.GITHUB, o
     const [scope, setScope] = useState<RunnerScope>(RunnerScope.REPO)
     const [target, setTarget] = useState("")
     const [labels, setLabels] = useState("")
-    const [environment, setEnvironment] = useState("")
+    const environment = ""
     const [accessToken, setAccessToken] = useState("")
     const [baseUrl, setBaseUrl] = useState("")
     const [dockerImage, setDockerImage] = useState("")
@@ -170,13 +170,6 @@ export default function RunnerScreen({initialProvider = RunnerProvider.GITHUB, o
                     label="Labels (comma-separated)"
                     inputValue={labels}
                     onChange={setLabels}
-                    disabled={createRunner.isPending}
-                />
-
-                <Input
-                    label="Environment (optional)"
-                    inputValue={environment}
-                    onChange={setEnvironment}
                     disabled={createRunner.isPending}
                 />
             </div>

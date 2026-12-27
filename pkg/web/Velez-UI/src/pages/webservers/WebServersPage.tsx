@@ -15,7 +15,7 @@ import {useListOnboardingCandidatesQuery} from "@/processes/queries/services.ts"
 import {WEB_SERVERS_QUERY_KEY, useListWebServersQuery} from "@/processes/queries/webserver.ts"
 import ProvisioningRow from "@/widgets/ProvisioningRow/ProvisioningRow.tsx"
 
-const COLUMNS = ["", "Name", "Environment", "HTTP", "HTTPS", "Source"]
+const COLUMNS = ["", "Name", "Source"]
 
 function renderColumnHeader(label: string, i: number) {
     return <span key={i} className={cls.HeaderCell}>{label}</span>
@@ -32,7 +32,7 @@ export default function WebServersPage() {
         return <div key={candidate.containerId} className={cls.CandidateRow}>
             <span>{candidate.containerName}</span>
             <Button onClick={() => openWebServerOnboardDialog({
-                containerName: candidate.containerName ?? "", environment: candidate.environment ?? "",
+                containerName: candidate.containerName ?? "", environment: "",
             })}>Onboard</Button>
         </div>
     }

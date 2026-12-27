@@ -104,7 +104,7 @@ describe("WebServersPage", () => {
         expect(screen.getByText("nginx")).toBeInTheDocument()
         expect(screen.queryByText("db")).not.toBeInTheDocument()
         fireEvent.click(screen.getByRole("button", {name: "Onboard"}))
-        expect(openWebServerOnboardDialog).toHaveBeenCalledWith({containerName: "nginx", environment: "prod"})
+        expect(openWebServerOnboardDialog).toHaveBeenCalledWith({containerName: "nginx", environment: ""})
     })
 
 })

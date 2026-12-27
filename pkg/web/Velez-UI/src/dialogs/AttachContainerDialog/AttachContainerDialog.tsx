@@ -4,7 +4,6 @@ import {useNavigate} from "react-router-dom"
 
 import cls from "@/dialogs/AttachContainerDialog/AttachContainerDialog.module.css"
 import type {Network} from "@/app/api/velez/network_api.pb"
-import {useEnvironmentStore} from "@/app/hooks/environment/Environment.ts"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {Routes} from "@/app/router/Routes.ts"
@@ -31,7 +30,7 @@ export default function AttachContainerDialog({network}: Props) {
     const navigate = useNavigate()
     const {CloseDialog} = useDialog()
     const toaster = useToaster()
-    const environment = useEnvironmentStore((state) => state.selectedEnvironment)
+    const environment = ""
     const statusQuery = useNetworkStatusQuery()
     const containersQuery = useListContainersQuery()
     const connectContainer = ConnectContainerMutation()

@@ -5,7 +5,6 @@ import {renderWithPortQueries as render} from "@/testing/renderWithPortQueries.t
 import {queryClient} from "@/app/queryClient.ts"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
-import {ListEnvironmentsQuery} from "@/processes/queries/control_plane.ts"
 import {useListServicesQuery} from "@/processes/queries/services.ts"
 import {CreatePgInstanceMutation} from "@/processes/queries/pg_instances.ts"
 import Button from "@/components/base/Button.tsx"
@@ -13,7 +12,6 @@ import PostgresScreen from "@/dialogs/CreateServiceDialog/screens/PostgresScreen
 
 vi.mock("@/app/hooks/dialog/Dialog.tsx", () => ({useDialog: vi.fn()}))
 vi.mock("@/app/hooks/toaster/Toaster.ts", () => ({useToaster: vi.fn()}))
-vi.mock("@/processes/queries/control_plane.ts", () => ({ListEnvironmentsQuery: vi.fn()}))
 vi.mock("@/processes/queries/services.ts", () => ({useListServicesQuery: vi.fn()}))
 vi.mock("@/processes/queries/pg_instances.ts", () => ({
     CreatePgInstanceMutation: vi.fn(),
@@ -30,7 +28,6 @@ vi.mock("@/widgets/TaskProgressScreen/TaskProgressScreen.tsx", () => ({
 }))
 
 type PgMutation = ReturnType<typeof CreatePgInstanceMutation>
-type EnvironmentsQuery = ReturnType<typeof ListEnvironmentsQuery>
 type ServicesQuery = ReturnType<typeof useListServicesQuery>
 type Dialog = ReturnType<typeof useDialog>
 type Toaster = ReturnType<typeof useToaster>
@@ -39,14 +36,12 @@ function renderScreen() {
     const mutateAsync = vi.fn().mockResolvedValue({entityId: "orders", action: "create_pg_instance"})
     const bake = vi.fn()
     vi.mocked(CreatePgInstanceMutation).mockReturnValue({mutateAsync} as Partial<PgMutation> as PgMutation)
-    vi.mocked(ListEnvironmentsQuery).mockReturnValue(
-        {data: {environments: []}} as Partial<EnvironmentsQuery> as EnvironmentsQuery,
-    )
     vi.mocked(useListServicesQuery).mockReturnValue({data: {services: []}} as Partial<ServicesQuery> as ServicesQuery)
     vi.mocked(useDialog).mockReturnValue({CloseDialog: vi.fn()} as Partial<Dialog> as Dialog)
     vi.mocked(useToaster).mockReturnValue({bake, catchGrpc: vi.fn()} as Partial<Toaster> as Toaster)
 
     render(<PostgresScreen onBusyChange={vi.fn()}/>)
+    expect(screen.queryByText("Environment")).not.toBeInTheDocument()
     return {mutateAsync, bake}
 }
 

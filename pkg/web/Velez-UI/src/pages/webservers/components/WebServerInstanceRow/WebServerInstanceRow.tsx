@@ -34,9 +34,6 @@ export default function WebServerInstanceRow({instance, onSelect}: Props) {
         <div className={cls.WebServerInstanceRowContainer} onClick={() => onSelect(name)}>
             <StatusDot status={mapWebServerStatus(instance.status)} pulse/>
             <Link className={cls.Name} to={Routes.Service + "/" + name}>{name}</Link>
-            <span className={cls.Cell}>{instance.environment || "-"}</span>
-            <span className={cls.Cell}>{instance.httpPort || "-"}</span>
-            <span className={cls.Cell}>{instance.httpsPort || "-"}</span>
             <span className={cls.Cell}>{webServerSource(instance)}</span>
         </div>
     )

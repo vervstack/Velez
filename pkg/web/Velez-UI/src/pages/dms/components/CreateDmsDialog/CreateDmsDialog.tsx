@@ -37,7 +37,7 @@ const ENGINE_SPECS: Record<string, {
 export default function CreateDmsDialog() {
     const [name, setName] = useState("")
     const [engine, setEngine] = useState("cloudflare")
-    const [environment, setEnvironment] = useState("")
+    const environment = ""
     const [token, setToken] = useState("")
     const [nameError, setNameError] = useState("")
     const [tokenError, setTokenError] = useState("")
@@ -104,7 +104,6 @@ export default function CreateDmsDialog() {
                     <Dropdown label="Engine" options={ENGINE_OPTIONS} value={[engine]}
                               onChange={(ids) => setEngine(ids[0] || "cloudflare")}/>
                 )}
-                <Input label="Environment (optional)" inputValue={environment} onChange={setEnvironment} disabled={pending || !!createdName}/>
                 <Input label={spec.tokenLabel} inputValue={token} onChange={handleTokenChange} type="password"
                        error={tokenError} placeholder={spec.tokenPlaceholder} hint={spec.tokenHint}
                        disabled={pending || !!createdName}/>

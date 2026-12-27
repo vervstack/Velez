@@ -7,7 +7,6 @@ import {queryClient} from "@/app/queryClient.ts"
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
 import {validateInstanceName} from "@/processes/mappings/instanceName.ts"
-import {ListEnvironmentsQuery} from "@/processes/queries/control_plane.ts"
 import {useListServicesQuery} from "@/processes/queries/services.ts"
 import {CreateCouchdbInstanceMutation, COUCHDB_INSTANCES_QUERY_KEY} from "@/processes/queries/couchdb.ts"
 import Button from "@/components/base/Button.tsx"
@@ -51,7 +50,7 @@ export default function CouchdbScreen({onBusyChange}: Props) {
     const [name, setName] = useState("")
     const [adminUsername, setAdminUsername] = useState("admin")
     const [isNameTouched, setIsNameTouched] = useState(false)
-    const [environment, setEnvironment] = useState("")
+    const environment = ""
     const [box, setBox] = useState<Box>(DEFAULT_BOX)
     const [exposePort, setExposePort] = useState(false)
     const [port, setPort] = useState("")
@@ -62,7 +61,6 @@ export default function CouchdbScreen({onBusyChange}: Props) {
     const toaster = useToaster()
     const {CloseDialog} = useDialog()
 
-    const environmentsQuery = ListEnvironmentsQuery()
     const servicesQuery = useListServicesQuery()
     const createCouchdbInstance = CreateCouchdbInstanceMutation()
 
@@ -73,10 +71,6 @@ export default function CouchdbScreen({onBusyChange}: Props) {
     const nameError = validateInstanceName(name)
     const req = buildCreateCouchdbRequest({name, environment, box, exposePort, port, ownerService, adminUsername})
 
-    const environmentOptions: DropdownOption[] = (environmentsQuery.data?.environments ?? []).map((env) => ({
-        id: env.name ?? "",
-        name: env.name ?? "",
-    }))
     const serviceOptions: DropdownOption[] = (servicesQuery.data?.services ?? []).map((s) => ({
         id: s.name ?? "",
         name: s.name ?? "",
@@ -86,9 +80,6 @@ export default function CouchdbScreen({onBusyChange}: Props) {
         toaster.catchGrpc(parseGrpcError(err))
     }
 
-    function handleEnvironmentChange(ids: string[]) {
-        setEnvironment(ids[0] ?? "")
-    }
 
     function handleOwnerServiceChange(ids: string[]) {
         setOwnerService(ids[0] ?? "")
@@ -139,17 +130,6 @@ export default function CouchdbScreen({onBusyChange}: Props) {
                         onChange={setName} onLeave={() => setIsNameTouched(true)}
                         disabled={createCouchdbInstance.isPending}
                         error={nameError || (isNameTouched && !name.trim() ? "Name is required" : undefined)}
-                    />
-
-                    <Dropdown
-                        label="Environment"
-                        placeholder="Default"
-                        options={environmentOptions}
-                        value={environment ? [environment] : []}
-                        onChange={handleEnvironmentChange}
-                        isLoading={environmentsQuery.isLoading}
-                        onError={handleError}
-                        portal
                     />
 
                     <BoxSelector value={box} onChange={setBox}/>

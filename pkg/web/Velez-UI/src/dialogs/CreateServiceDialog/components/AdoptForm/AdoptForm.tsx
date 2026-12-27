@@ -3,7 +3,6 @@ import {useEffect, useMemo, useState} from "react"
 import {validateDockerName, validateInstanceName} from "@/processes/mappings/instanceName.ts"
 import cls from "@/dialogs/CreateServiceDialog/components/AdoptForm/AdoptForm.module.css"
 import type {DockerContainer} from "@/app/api/velez"
-import {useEnvironmentStore} from "@/app/hooks/environment/Environment.ts"
 import {useAdoptGroup} from "@/dialogs/CreateServiceDialog/hooks/AdoptGroup.ts"
 import {IsStatefullModeEnabled} from "@/processes/queries/control_plane.ts"
 import Input from "@/components/base/Input.tsx"
@@ -107,7 +106,7 @@ export default function AdoptForm({
     const [imageDraft, setImageDraft] = useState(() => repositoryOf(container.imageName ?? ""))
     const [tagDraft, setTagDraft] = useState(() => currentTagOf(container.imageName ?? ""))
 
-    const environment = useEnvironmentStore((state) => group?.environment ?? state.selectedEnvironment)
+    const environment = ""
     const isClusterMode = IsStatefullModeEnabled()
 
     const serviceName = group ? group.serviceName : localServiceName

@@ -21,7 +21,7 @@ export function useNetworkStatusQuery() {
 
 export function useListNetworksQuery(environment: string, isForeignIncluded: boolean) {
     return useQuery({
-        queryKey: [...NETWORKS_QUERY_KEY, environment, isForeignIncluded],
+        queryKey: [...NETWORKS_QUERY_KEY, isForeignIncluded],
         queryFn: () => networksService.listNetworks(environment, isForeignIncluded),
     })
 }

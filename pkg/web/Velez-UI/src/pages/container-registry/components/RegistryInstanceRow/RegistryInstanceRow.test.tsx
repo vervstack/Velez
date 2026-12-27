@@ -51,14 +51,14 @@ describe("RegistryInstanceRow", () => {
         expect(openSpy).toHaveBeenCalledWith(expect.stringContaining(":8080"), "_blank")
     })
 
-    it("opens the drop dialog with the instance name when Drop is clicked", () => {
-        const {OpenDialog} = renderRow({name: "my-registry"})
+    it("hides environment, port, credentials and drop actions", () => {
+        renderRow({name: "my-registry"})
 
-        fireEvent.click(screen.getByText("Drop"))
-
-        expect(OpenDialog).toHaveBeenCalledTimes(1)
-        const openedElement = OpenDialog.mock.calls[0][0]
-        expect(openedElement.props.name).toBe("my-registry")
+        expect(screen.queryByText("prod")).not.toBeInTheDocument()
+        expect(screen.queryByText("5000")).not.toBeInTheDocument()
+        expect(screen.queryByText("verv")).not.toBeInTheDocument()
+        expect(screen.queryByRole("button", {name: "Credentials"})).not.toBeInTheDocument()
+        expect(screen.queryByRole("button", {name: "Drop"})).not.toBeInTheDocument()
     })
 
     it("shows the display name and links by the instance name", () => {

@@ -34,7 +34,6 @@ import {useCredentialsStore} from "@/app/settings/creds.ts";
 import {CreateSmerdReq, Port, Smerd, toProto, Volume} from "@/model/smerds/Smerds.ts";
 import {ApiService} from "@/processes/ApiService.ts";
 import {GetInitReq} from "@/processes/api/api.ts";
-import {useEnvironmentStore} from "@/app/hooks/environment/Environment.ts";
 
 class VelezService extends ApiService {
     async ping(): Promise<VersionResponse> {
@@ -58,22 +57,22 @@ class VelezService extends ApiService {
     }
 
     async startContainer(id: string): Promise<void> {
-        const environment = useEnvironmentStore.getState().selectedEnvironment
+        const environment = ""
         await this.mutate((req) => VelezAPI.StartContainer({id, environment}, req))
     }
 
     async stopContainer(id: string): Promise<void> {
-        const environment = useEnvironmentStore.getState().selectedEnvironment
+        const environment = ""
         await this.mutate((req) => VelezAPI.StopContainer({id, environment}, req))
     }
 
     async restartContainer(id: string): Promise<void> {
-        const environment = useEnvironmentStore.getState().selectedEnvironment
+        const environment = ""
         await this.mutate((req) => VelezAPI.RestartContainer({id, environment}, req))
     }
 
     async dropContainer(id: string): Promise<void> {
-        const environment = useEnvironmentStore.getState().selectedEnvironment
+        const environment = ""
         const response = await this.mutate((req) => VelezAPI.DropSmerd({uuids: [id], environment}, req))
         if (response.failed?.length) {
             throw new Error(response.failed.map((failure) => failure.cause || "Failed to drop container").join(", "))
@@ -92,12 +91,12 @@ export const velezService = new VelezService()
 
 export async function ListSmerds(req: ListSmerdsRequest, initReq: InitReq) {
     req.limit = req.limit || 10
-    req.environment = req.environment || useEnvironmentStore.getState().selectedEnvironment
+    req.environment = ""
     return VelezAPI.ListSmerds(req, initReq)
 }
 
 export async function FetchSmerds(): Promise<ListSmerdsResponse> {
-    const req: ListSmerdsRequest = {limit: 50, environment: useEnvironmentStore.getState().selectedEnvironment}
+    const req: ListSmerdsRequest = {limit: 50, environment: ""}
     return VelezAPI.ListSmerds(req, GetInitReq())
 }
 
@@ -105,13 +104,13 @@ export async function FetchSmerdsByServiceId(serviceName: string): Promise<ListS
     const req: ListSmerdsRequest = {
         name: serviceName,
         limit: 10,
-        environment: useEnvironmentStore.getState().selectedEnvironment,
+        environment: "",
     }
     return VelezAPI.ListSmerds(req, GetInitReq())
 }
 
 export async function FetchSmerd(name: string): Promise<ProtoSmerd> {
-    const req: ListSmerdsRequest = {name, limit: 1, environment: useEnvironmentStore.getState().selectedEnvironment}
+    const req: ListSmerdsRequest = {name, limit: 1, environment: ""}
     return VelezAPI.ListSmerds(req, GetInitReq()).then((res) => {
         if (!res.smerds || res.smerds.length === 0) {
             throw new Error("Smerd not found")
@@ -125,7 +124,7 @@ export async function GetSmerd(name: string, initReq: InitReq): Promise<Smerd> {
     const req = {
         name: name,
         limit: 1,
-        environment: useEnvironmentStore.getState().selectedEnvironment,
+        environment: "",
     } as ListSmerdsRequest
 
     return VelezAPI.ListSmerds(req, initReq).then(
@@ -159,7 +158,7 @@ export async function GetSmerd(name: string, initReq: InitReq): Promise<Smerd> {
 
 export async function FetchContainers(filters?: ContainerFilter[]): Promise<ListContainersResponse> {
     const req: ListContainersRequest = {
-        environment: useEnvironmentStore.getState().selectedEnvironment,
+        environment: "",
         filters,
     }
     return VelezAPI.ListContainers(req, GetInitReq())
@@ -167,9 +166,8 @@ export async function FetchContainers(filters?: ContainerFilter[]): Promise<List
 
 export async function FetchContainer(
     id: string,
-    environment = useEnvironmentStore.getState().selectedEnvironment,
 ): Promise<DockerContainer> {
-    const req: GetContainerRequest = {id, environment}
+    const req: GetContainerRequest = {id, environment: ""}
     return VelezAPI.GetContainer(req, GetInitReq())
 }
 
@@ -185,7 +183,7 @@ export async function WatchContainerLogsStream(
     const initReq = useCredentialsStore.getState().getInitReq();
     const body: WatchContainerLogsRequest = {
         ...req,
-        environment: req.environment || useEnvironmentStore.getState().selectedEnvironment,
+        environment: "",
     }
 
     try {
@@ -198,7 +196,7 @@ export async function WatchContainerLogsStream(
 export async function FetchImageVersions(containerId: string): Promise<ListContainerImageVersionsResponse> {
     const req: ListContainerImageVersionsRequest = {
         containerId,
-        environment: useEnvironmentStore.getState().selectedEnvironment,
+        environment: "",
     }
     return VelezAPI.ListContainerImageVersions(req, GetInitReq())
 }

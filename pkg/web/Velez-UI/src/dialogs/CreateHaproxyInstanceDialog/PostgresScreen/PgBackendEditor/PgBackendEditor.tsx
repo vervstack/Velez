@@ -47,7 +47,7 @@ export default function PgBackendEditor({backends, sidecarContainerId, onAdd, on
         if (!pg.name || backends.some((backend) => backend.velezService === pg.name)) return []
 
         const name = pg.displayName || pg.name
-        return [{id: pg.name, name: pg.environment ? `${name} (${pg.environment})` : name}]
+        return [{id: pg.name, name: name}]
     })
     const networkOptions = (networks.data?.networks ?? []).flatMap((network) =>
         canAttachNetwork(network) && network.isIccEnabled && network.name && network.id
@@ -57,7 +57,7 @@ export default function PgBackendEditor({backends, sidecarContainerId, onAdd, on
     const backend = useMemo<PgBackend | undefined>(() => {
         const role = backends.length === 0 ? PgBackendRole.PRIMARY : PgBackendRole.BACKUP
         if (source === "velez" && selected?.name) {
-            return {name: selected.name, velezService: selected.name, environment: selected.environment, role}
+            return {name: selected.name, velezService: selected.name, role}
         }
         const hostValue = host.trim().replace(/^\[([^\]]+)\]$/, "$1")
         const portValue = parsePort(port)

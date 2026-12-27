@@ -3,13 +3,11 @@ import {fireEvent, screen} from "@testing-library/react"
 
 import {renderWithPortQueries as render} from "@/testing/renderWithPortQueries.tsx"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
-import {ListEnvironmentsQuery} from "@/processes/queries/control_plane.ts"
 import {CreateS3InstanceMutation} from "@/processes/queries/s3.ts"
 import Button from "@/components/base/Button.tsx"
 import S3Screen from "@/dialogs/CreateServiceDialog/screens/S3Screen/S3Screen.tsx"
 
 vi.mock("@/app/hooks/dialog/Dialog.tsx", () => ({useDialog: vi.fn()}))
-vi.mock("@/processes/queries/control_plane.ts", () => ({ListEnvironmentsQuery: vi.fn()}))
 vi.mock("@/processes/queries/s3.ts", () => ({
     CreateS3InstanceMutation: vi.fn(),
     S3_INSTANCES_QUERY_KEY: ["s3-instances"],
@@ -24,7 +22,6 @@ vi.mock("@/widgets/TaskProgressScreen/TaskProgressScreen.tsx", () => ({
 }))
 
 type Dialog = ReturnType<typeof useDialog>
-type Environments = ReturnType<typeof ListEnvironmentsQuery>
 type CreateMutation = ReturnType<typeof CreateS3InstanceMutation>
 
 function inputFor(label: string) {
@@ -36,14 +33,12 @@ function renderScreen() {
     const onBusyChange = vi.fn()
     const mutateAsync = vi.fn().mockResolvedValue({entityId: "main", action: "create_s3_instance"})
     vi.mocked(useDialog).mockReturnValue({CloseDialog} as Partial<Dialog> as Dialog)
-    vi.mocked(ListEnvironmentsQuery).mockReturnValue(
-        {data: {environments: []}} as Partial<Environments> as Environments
-    )
     vi.mocked(CreateS3InstanceMutation).mockReturnValue(
         {mutateAsync, isPending: false} as Partial<CreateMutation> as CreateMutation
     )
 
     render(<S3Screen onBusyChange={onBusyChange}/>)
+    expect(screen.queryByText("Environment")).not.toBeInTheDocument()
     return {mutateAsync, CloseDialog, onBusyChange}
 }
 

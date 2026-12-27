@@ -20,7 +20,7 @@ const candidate: OnboardingCandidate = {
     containerId: "headscale-id",
     containerName: "vpn",
     nodeName: "VelezSingleNode",
-    environment: "production",
+    environment: "",
     serviceType: "headscale",
 }
 const container: DockerContainer = {
@@ -60,7 +60,7 @@ describe("Onboard VCN network", () => {
 
         const input = screen.getByRole("textbox", {name: "Headscale URL"})
         await waitFor(() => expect(input).toHaveValue(`http://${window.location.hostname}:18081`))
-        expect(FetchContainer).toHaveBeenCalledWith("headscale-id", "production")
+        expect(FetchContainer).toHaveBeenCalledWith("headscale-id")
         fireEvent.change(input, {target: {value: "https://vpn.example.com"}})
         expect(input).toHaveValue("https://vpn.example.com")
         expect(screen.queryByRole("textbox", {name: /container name/i})).not.toBeInTheDocument()

@@ -1,11 +1,9 @@
 import {useState} from "react"
-import {Checkbox, Dropdown, DropdownOption, parseGrpcError} from "@vervstack/chures"
+import {Checkbox} from "@vervstack/chures"
 
 import cls from "@/dialogs/CreateServiceDialog/screens/S3Screen/components/CreateS3InstanceForm/CreateS3InstanceForm.module.css"
 import type {CreateS3InstanceRequest} from "@/app/api/velez/s3_api.pb"
-import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {validateDnsInstanceName} from "@/processes/mappings/instanceName.ts"
-import {ListEnvironmentsQuery} from "@/processes/queries/control_plane.ts"
 import Button from "@/components/base/Button.tsx"
 import Choice from "@/components/base/Choice.tsx"
 import Input from "@/components/base/Input.tsx"
@@ -29,7 +27,7 @@ interface Props {
 export default function CreateS3InstanceForm({isHidden, onSubmit, onCancel}: Props) {
     const [name, setName] = useState("")
     const [isNameTouched, setIsNameTouched] = useState(false)
-    const [environment, setEnvironment] = useState("")
+    const environment = ""
     const [box, setBox] = useState<string>("small")
     const [isPortExposed, setIsPortExposed] = useState(false)
     const [port, setPort] = useState("")
@@ -37,24 +35,13 @@ export default function CreateS3InstanceForm({isHidden, onSubmit, onCancel}: Pro
     const [region, setRegion] = useState("")
     const [isWebUiEnabled, setIsWebUiEnabled] = useState(false)
 
-    const toaster = useToaster()
-    const environmentsQuery = ListEnvironmentsQuery()
 
-    const environmentOptions: DropdownOption[] = (environmentsQuery.data?.environments ?? []).map((env) => ({
-        id: env.name ?? "",
-        name: env.name ?? "",
-    }))
+
 
     const nameError = validateDnsInstanceName(name)
     const req = buildCreateS3InstanceRequest({name, environment, box, isPortExposed, port, region, isWebUiEnabled})
 
-    function handleError(err: unknown) {
-        toaster.catchGrpc(parseGrpcError(err))
-    }
 
-    function handleEnvironmentChange(ids: string[]) {
-        setEnvironment(ids[0] ?? "")
-    }
 
     function handleSubmit() {
         if (req && isPortValid) onSubmit(req)
@@ -74,17 +61,6 @@ export default function CreateS3InstanceForm({isHidden, onSubmit, onCancel}: Pro
                 <Input label="Name" inputValue={name} onChange={setName}
                        onLeave={() => setIsNameTouched(true)}
                        error={nameError || (isNameTouched && !name.trim() ? "Name is required" : undefined)}/>
-
-                <Dropdown
-                    label="Environment"
-                    placeholder="Default"
-                    options={environmentOptions}
-                    value={environment ? [environment] : []}
-                    onChange={handleEnvironmentChange}
-                    isLoading={environmentsQuery.isLoading}
-                    onError={handleError}
-                    portal
-                />
 
                 <span className={cls.FieldLabel}>Box</span>
                 <div className={cls.ChoiceRow}>

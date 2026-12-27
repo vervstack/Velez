@@ -2,7 +2,6 @@ import {ConfirmDialog} from "@vervstack/chures"
 
 import type {DockerContainer} from "@/app/api/velez"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
-import {useEnvironmentStore} from "@/app/hooks/environment/Environment.ts"
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {queryClient} from "@/app/queryClient.ts"
 import {
@@ -23,7 +22,7 @@ export default function FinishOnboardingButton({container}: Props) {
     const name = container.name || container.id || "The container"
 
     function handleConfirm() {
-        const environment = useEnvironmentStore.getState().selectedEnvironment
+        const environment = ""
 
         finishOnboarding.mutateAsync({containerId: container.id ?? "", environment})
             .then(function handleDone() {

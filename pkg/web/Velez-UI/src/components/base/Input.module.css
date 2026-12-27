@@ -100,3 +100,7 @@
     font-size: var(--vs-fs-body);
     color: var(--red);
 }
+
+.ChuresField {
+    width: 100%;
+}

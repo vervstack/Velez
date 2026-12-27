@@ -61,7 +61,7 @@ describe("VCN available onboardings", () => {
         const section = await screen.findByRole("region", {name: "Available onboardings"})
         expect(await within(section).findByText("vpn")).toBeInTheDocument()
         expect(within(section).getByText("headscale/headscale:latest")).toBeInTheDocument()
-        expect(within(section).getByText("Node node-1 · Environment production")).toBeInTheDocument()
+        expect(within(section).getByText("Node node-1")).toBeInTheDocument()
         expect(within(section).queryByText("database")).not.toBeInTheDocument()
     })
 

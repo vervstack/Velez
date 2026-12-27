@@ -35,7 +35,7 @@ export function initialWebServerOnboardContext(selection?: WebServerOnboardSelec
         selection,
         containerNameDraft: "",
         nameDraft: selection?.containerName ?? "",
-        environmentDraft: selection?.environment ?? "",
+        environmentDraft: "",
         liveness: defaultProbe,
         readiness: defaultProbe,
         restartNow: false,
@@ -50,8 +50,8 @@ export function containerNameOf(context: WebServerOnboardContext): string {
     return context.selection?.containerName ?? context.containerNameDraft.trim()
 }
 
-export function environmentOf(context: WebServerOnboardContext): string | undefined {
-    return (context.selection?.environment ?? context.environmentDraft) || undefined
+export function environmentOf(_context: WebServerOnboardContext): string | undefined {
+    return undefined
 }
 
 export function serviceNameOf(context: WebServerOnboardContext): string {
@@ -85,7 +85,7 @@ export function hasUnsupportedPreviewBlocks(context: WebServerOnboardContext): b
 export function previewRequestOf(context: WebServerOnboardContext): GetOnboardPreviewRequest {
     return {
         containerName: containerNameOf(context),
-        environment: environmentOf(context),
+        environment: "",
         livenessProbe: toProbe(context.liveness),
         readinessProbe: toProbe(context.readiness),
     }
@@ -95,7 +95,7 @@ export function onboardRequestOf(context: WebServerOnboardContext): OnboardWebSe
     return {
         containerName: containerNameOf(context),
         name: context.nameDraft.trim() || undefined,
-        environment: environmentOf(context),
+        environment: "",
         restartNow: context.restartNow,
         livenessProbe: toProbe(context.liveness),
         readinessProbe: toProbe(context.readiness),

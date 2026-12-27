@@ -138,7 +138,7 @@ export function buildRegisterContainerRequest(form: RegisterContainerForm): Regi
 
     const base = {
         containerId: form.containerId,
-        environment: form.environment || undefined,
+        environment: "",
         serviceName: form.serviceName.trim(),
         ...(form.rootContainerId ? {rootContainerId: form.rootContainerId} : {}),
         ...(form.serviceContainerId ? {serviceContainerId: form.serviceContainerId} : {}),

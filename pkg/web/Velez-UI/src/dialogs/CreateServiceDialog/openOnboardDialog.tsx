@@ -46,10 +46,8 @@ const STEPS: Step<OnboardContext>[] = [
 export function openOnboardDialog(
     container: DockerContainer,
     networkMembers: DockerContainer[] = [],
-    environment?: string,
 ): void {
     const context = initialOnboardContext(container, networkMembers)
-    if (environment !== undefined) context.environment = environment
 
     OpenWizardDialog<OnboardContext>({
         steps: STEPS,

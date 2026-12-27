@@ -21,7 +21,7 @@ interface Props {
 export default function CreateDindForm({onCreated, onCancel}: Props) {
     const [name, setName] = useState("")
     const [isNameTouched, setIsNameTouched] = useState(false)
-    const [environment, setEnvironment] = useState("")
+    const environment = ""
     const [isSysboxEnabled, setIsSysboxEnabled] = useState(true)
 
     const toaster = useToaster()
@@ -50,12 +50,6 @@ export default function CreateDindForm({onCreated, onCancel}: Props) {
                     onChange={setName} onLeave={() => setIsNameTouched(true)}
                     disabled={createDind.isPending}
                     error={nameError || (isNameTouched && !name.trim() ? "Name is required" : undefined)}
-                />
-                <Input
-                    label="Environment (optional)"
-                    inputValue={environment}
-                    onChange={setEnvironment}
-                    disabled={createDind.isPending}
                 />
                 <Checkbox
                     label="Sysbox isolation"

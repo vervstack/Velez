@@ -63,7 +63,7 @@ describe("buildCreatePgInstanceRequest", () => {
 
         expect(req).toEqual({
             name: "my-db",
-            environment: "prod",
+            environment: undefined,
             box: "large",
             isPortPublished: true,
             exposeToPort: 5432,

@@ -4,14 +4,12 @@ import {fireEvent, screen} from "@testing-library/react"
 import {renderWithPortQueries as render} from "@/testing/renderWithPortQueries.tsx"
 import RegistryScreen from "@/dialogs/CreateServiceDialog/screens/RegistryScreen/RegistryScreen.tsx"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
-import {ListEnvironmentsQuery} from "@/processes/queries/control_plane.ts"
 import {useListServicesQuery} from "@/processes/queries/services.ts"
 import {CreateRegistryInstanceMutation} from "@/processes/queries/registry_instances.ts"
 import {useListS3InstancesQuery} from "@/processes/queries/s3.ts"
 import Button from "@/components/base/Button.tsx"
 
 vi.mock("@/app/hooks/dialog/Dialog.tsx", () => ({useDialog: vi.fn()}))
-vi.mock("@/processes/queries/control_plane.ts", () => ({ListEnvironmentsQuery: vi.fn()}))
 vi.mock("@/processes/queries/services.ts", () => ({useListServicesQuery: vi.fn()}))
 vi.mock("@/processes/queries/registry_instances.ts", () => ({
     CreateRegistryInstanceMutation: vi.fn(),
@@ -37,10 +35,6 @@ function renderScreen() {
     vi.mocked(useDialog).mockReturnValue(
         {CloseDialog} as Partial<ReturnType<typeof useDialog>> as ReturnType<typeof useDialog>
     )
-    vi.mocked(ListEnvironmentsQuery).mockReturnValue(
-        {data: {environments: []}} as Partial<ReturnType<typeof ListEnvironmentsQuery>> as
-            ReturnType<typeof ListEnvironmentsQuery>
-    )
     vi.mocked(useListServicesQuery).mockReturnValue(
         {data: {services: []}} as Partial<ReturnType<typeof useListServicesQuery>> as
             ReturnType<typeof useListServicesQuery>
@@ -59,6 +53,7 @@ function renderScreen() {
 
     const onBusyChange = vi.fn()
     render(<RegistryScreen onBusyChange={onBusyChange}/>)
+    expect(screen.queryByText("Environment")).not.toBeInTheDocument()
     return {mutateAsync, CloseDialog, onBusyChange}
 }
 

@@ -1,4 +1,4 @@
-.ButtonContainer {
+button.ButtonContainer {
     font-family: var(--font-sans);
 
     font-weight: 600;
@@ -71,7 +71,7 @@
     align-items: center;
 }
 
-.primary {
+button.ButtonContainer.primary {
     background: var(--cyan);
     color: #000;
     border: none;
@@ -81,7 +81,7 @@
     }
 }
 
-.secondary {
+button.ButtonContainer.secondary {
     background: transparent;
     color: var(--fg-mid);
 
@@ -95,7 +95,7 @@
     }
 }
 
-.ghost {
+button.ButtonContainer.ghost {
     background: transparent;
     color: var(--fg-mid);
     border: 1px solid var(--border-s);
@@ -105,7 +105,7 @@
     }
 }
 
-.danger {
+button.ButtonContainer.danger {
     background: var(--red-dim);
     color: var(--red);
     border: 1px solid rgba(237, 47, 50, 0.30);

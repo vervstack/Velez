@@ -31,10 +31,10 @@ describe("openOnboardDialog", () => {
         expect(openedProps().initialContext).toEqual(initialOnboardContext(app, [vpn]))
     })
 
-    it("keeps the candidate environment in the wizard context when supplied", () => {
-        openOnboardDialog(app, [], "production")
+    it("does not carry a non-default candidate environment into the wizard context", () => {
+        openOnboardDialog(app, [])
 
-        expect(openedProps().initialContext).toMatchObject({environment: "production"})
+        expect(openedProps().initialContext).not.toHaveProperty("environment", "production")
     })
 
     it("lists the containers, type and review steps and names the container in the header", () => {

@@ -41,7 +41,6 @@ import type {
     VervonomiconDocs,
     ResourceReconciliationStatus,
 } from "@/model/service_page/ServicePageModel"
-import {useEnvironmentStore} from "@/app/hooks/environment/Environment.ts"
 import {mapResourceConnectionStatus} from "@/processes/vervonomicon.ts"
 import {toServiceSidecars} from "@/processes/mappings/serviceSidecars"
 
@@ -237,14 +236,13 @@ class ServiceService extends ApiService {
 
     async createNewDeployment(serviceName: string, newReq: CreateSmerdRequest): Promise<void> {
         return this.mutate((req) => {
-            const environment = useEnvironmentStore.getState().selectedEnvironment
             const newReqWithEnvironment: CreateSmerdRequest = {
                 ...newReq,
-                environment: newReq.environment || environment,
+                environment: "",
             }
             const payload: CreateDeployRequest = {
                 serviceName,
-                environment,
+                environment: "",
                 new: newReqWithEnvironment,
             }
             //  TODO remove

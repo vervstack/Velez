@@ -6,7 +6,6 @@ import Vervonomicon from "@/widgets/service/Vervonomicon/Vervonomicon.tsx"
 import {serviceService} from "@/processes/api/service"
 
 const catchGrpc = vi.fn()
-vi.mock("@/app/hooks/environment/Environment", () => ({useEnvironmentStore: () => "production"}))
 vi.mock("@/app/hooks/toaster/Toaster.ts", () => ({useToaster: () => ({catchGrpc})}))
 vi.mock("@/processes/api/service", () => ({
     serviceService: {fetchVervonomicon: vi.fn(), buildVervonomicon: vi.fn()},
@@ -32,7 +31,7 @@ describe("Vervonomicon", () => {
         }))
         renderVervonomicon()
         fireEvent.click(await screen.findByRole("button", {name: "Build vervonomicon"}))
-        await waitFor(() => expect(serviceService.buildVervonomicon).toHaveBeenCalledWith("app", "production"))
+        await waitFor(() => expect(serviceService.buildVervonomicon).toHaveBeenCalledWith("app", ""))
         expect((await screen.findByRole("button", {name: "Building…"})).hasAttribute("disabled")).toBe(true)
         vi.mocked(serviceService.fetchVervonomicon).mockResolvedValue({
             ...emptyDocs, files: [{path: ".verv/service.yaml", content: "name: app"}],

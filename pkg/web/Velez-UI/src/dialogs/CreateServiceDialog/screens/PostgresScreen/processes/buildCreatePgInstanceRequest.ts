@@ -21,7 +21,7 @@ export function buildCreatePgInstanceRequest(form: CreatePgInstanceFormState): C
 
     return {
         name: trimmedName,
-        environment: form.environment || undefined,
+        environment: undefined,
         box: resolveBox(form.box),
         isPortPublished: form.exposePort,
         exposeToPort: port,

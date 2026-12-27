@@ -116,6 +116,7 @@ func Test_SplitImage_Scenarios(t *testing.T) {
 
 func Test_PickSelfUpgradeTag_Tracks(t *testing.T) {
 	const tagV200 = "v2.0.0"
+
 	patch := domain.SelfUpgradeTrackPatch
 	minor := domain.SelfUpgradeTrackMinor
 	rc := domain.SelfUpgradeTrackRc

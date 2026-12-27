@@ -215,7 +215,8 @@ func resolveSettings(stored domain.StoredSettings, defaults domain.Settings) dom
 
 func validSelfUpgradeTrack(track domain.SelfUpgradeTrack) bool {
 	switch track {
-	case domain.SelfUpgradeTrackPatch, domain.SelfUpgradeTrackMinor, domain.SelfUpgradeTrackRc:
+	case domain.SelfUpgradeTrackPatch, domain.SelfUpgradeTrackMinor,
+		domain.SelfUpgradeTrackRc, domain.SelfUpgradeTrackMajor:
 		return true
 	default:
 		return false

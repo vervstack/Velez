@@ -112,9 +112,14 @@ func pickSelfUpgradeTag(currentTag string, tags []string, track domain.SelfUpgra
 
 	bestTag, best := "", current
 
+	allowCrossMajor := track == domain.SelfUpgradeTrackMajor
+
 	for _, tag := range tags {
 		candidate, isValid := parseSelfUpgradeTag(tag)
-		if !isValid || semver.Major(candidate) != semver.Major(current) || semver.Compare(candidate, best) <= 0 {
+		if !isValid || semver.Compare(candidate, best) <= 0 {
+			continue
+		}
+		if !allowCrossMajor && semver.Major(candidate) != semver.Major(current) {
 			continue
 		}
 

@@ -118,3 +118,8 @@ func Test_ResolveSettings_UsesSeedsOnlyForNullFields(t *testing.T) {
 
 	require.Equal(t, expected, mergeSettings(resolveSettings(stored, defaults), partial))
 }
+
+func Test_ValidSelfUpgradeTrack(t *testing.T) {
+	require.True(t, validSelfUpgradeTrack(domain.SelfUpgradeTrackMajor))
+	require.False(t, validSelfUpgradeTrack(domain.SelfUpgradeTrack(4)))
+}

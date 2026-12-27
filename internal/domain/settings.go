@@ -3,9 +3,10 @@ package domain
 type SelfUpgradeTrack int32
 
 const (
-	SelfUpgradeTrackPatch SelfUpgradeTrack = iota
-	SelfUpgradeTrackMinor
-	SelfUpgradeTrackRc
+	SelfUpgradeTrackPatch SelfUpgradeTrack = 0
+	SelfUpgradeTrackMinor SelfUpgradeTrack = 1
+	SelfUpgradeTrackRc    SelfUpgradeTrack = 2
+	SelfUpgradeTrackMajor SelfUpgradeTrack = 3
 )
 
 type Settings struct {

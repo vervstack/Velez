@@ -541,7 +541,8 @@
       "enum": [
         "SELF_UPGRADE_TRACK_PATCH",
         "SELF_UPGRADE_TRACK_MINOR",
-        "SELF_UPGRADE_TRACK_RC"
+        "SELF_UPGRADE_TRACK_RC",
+        "SELF_UPGRADE_TRACK_MAJOR"
       ],
       "default": "SELF_UPGRADE_TRACK_PATCH"
     },

@@ -29,6 +29,7 @@ const (
 	SelfUpgradeTrack_SELF_UPGRADE_TRACK_PATCH SelfUpgradeTrack = 0
 	SelfUpgradeTrack_SELF_UPGRADE_TRACK_MINOR SelfUpgradeTrack = 1
 	SelfUpgradeTrack_SELF_UPGRADE_TRACK_RC    SelfUpgradeTrack = 2
+	SelfUpgradeTrack_SELF_UPGRADE_TRACK_MAJOR SelfUpgradeTrack = 3
 )
 
 // Enum value maps for SelfUpgradeTrack.
@@ -37,11 +38,13 @@ var (
 		0: "SELF_UPGRADE_TRACK_PATCH",
 		1: "SELF_UPGRADE_TRACK_MINOR",
 		2: "SELF_UPGRADE_TRACK_RC",
+		3: "SELF_UPGRADE_TRACK_MAJOR",
 	}
 	SelfUpgradeTrack_value = map[string]int32{
 		"SELF_UPGRADE_TRACK_PATCH": 0,
 		"SELF_UPGRADE_TRACK_MINOR": 1,
 		"SELF_UPGRADE_TRACK_RC":    2,
+		"SELF_UPGRADE_TRACK_MAJOR": 3,
 	}
 )
 
@@ -1930,11 +1933,12 @@ const file_settings_api_proto_rawDesc = "" +
 	"\x11ListResourceBoxes\x1a\t\n" +
 	"\aRequest\x1a0\n" +
 	"\bResponse\x12$\n" +
-	"\x05boxes\x18\x01 \x03(\v2\x0e.velez_api.BoxR\x05boxes*i\n" +
+	"\x05boxes\x18\x01 \x03(\v2\x0e.velez_api.BoxR\x05boxes*\x87\x01\n" +
 	"\x10SelfUpgradeTrack\x12\x1c\n" +
 	"\x18SELF_UPGRADE_TRACK_PATCH\x10\x00\x12\x1c\n" +
 	"\x18SELF_UPGRADE_TRACK_MINOR\x10\x01\x12\x19\n" +
-	"\x15SELF_UPGRADE_TRACK_RC\x10\x022\xa3\r\n" +
+	"\x15SELF_UPGRADE_TRACK_RC\x10\x02\x12\x1c\n" +
+	"\x18SELF_UPGRADE_TRACK_MAJOR\x10\x032\xa3\r\n" +
 	"\vSettingsAPI\x12i\n" +
 	"\vGetSettings\x12\x1e.velez_api.GetSettings.Request\x1a\x1f.velez_api.GetSettings.Response\"\x19\x82\xd3\xe4\x93\x02\x13\x12\x11/api/settings/get\x12x\n" +
 	"\x0eUpdateSettings\x12!.velez_api.UpdateSettings.Request\x1a\".velez_api.UpdateSettings.Response\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/api/settings/update\x12\x89\x01\n" +

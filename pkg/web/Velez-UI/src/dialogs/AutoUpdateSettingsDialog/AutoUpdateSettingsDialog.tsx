@@ -1,6 +1,6 @@
 import {useState} from "react"
 import {useQueryClient} from "@tanstack/react-query"
-import {Dropdown, SegmentedControl, Toggle} from "@vervstack/chures"
+import {Dropdown, Toggle} from "@vervstack/chures"
 
 import cls from "@/dialogs/AutoUpdateSettingsDialog/AutoUpdateSettingsDialog.module.css"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
@@ -12,6 +12,11 @@ import Button from "@/components/base/Button.tsx"
 import SkeletonLoader from "@/components/base/SkeletonLoader.tsx"
 import QueryErrorState from "@/components/complex/QueryErrorState/QueryErrorState.tsx"
 import DialogShell from "@/components/DialogShell/DialogShell.tsx"
+import TrackOption from "./components/TrackOption/TrackOption.tsx"
+import MajorIcon from "./components/MajorIcon/MajorIcon.tsx"
+import MinorIcon from "./components/MinorIcon/MinorIcon.tsx"
+import PatchIcon from "./components/PatchIcon/PatchIcon.tsx"
+import RcIcon from "./components/RcIcon/RcIcon.tsx"
 
 type AutoUpdateSettings = Pick<UpdateSettingsRequest,
     "isAutoUpdateEnabled" | "autoUpdateCheckPeriodSeconds" | "isSelfUpgradeEnabled" | "selfUpgradeTrack"
@@ -29,9 +34,10 @@ const CHECK_PERIOD_OPTIONS = [
     {id: "86400", name: "24h"},
 ]
 const TRACK_OPTIONS = [
-    {value: SelfUpgradeTrack.SELF_UPGRADE_TRACK_PATCH, content: "patch and minor updates"},
-    {value: SelfUpgradeTrack.SELF_UPGRADE_TRACK_MINOR, content: "minor updates only"},
-    {value: SelfUpgradeTrack.SELF_UPGRADE_TRACK_RC, content: "release candidate channel"},
+    {value: SelfUpgradeTrack.SELF_UPGRADE_TRACK_MAJOR, version: "vX.0.0", caption: "every major version", icon: <MajorIcon/>},
+    {value: SelfUpgradeTrack.SELF_UPGRADE_TRACK_MINOR, version: "vX.Y.0", caption: "every minor version", icon: <MinorIcon/>},
+    {value: SelfUpgradeTrack.SELF_UPGRADE_TRACK_PATCH, version: "vX.Y.Z", caption: "every patch", icon: <PatchIcon/>},
+    {value: SelfUpgradeTrack.SELF_UPGRADE_TRACK_RC, version: "RC", caption: "every release candidate", icon: <RcIcon/>},
 ]
 
 function renderAutoUpdateSection(
@@ -67,7 +73,7 @@ function renderSelfUpgradeSection(
     isPending: boolean,
     track: SelfUpgradeTrack,
     handleSelfUpgradeChange: (isChecked: boolean) => void,
-    handleTrackChange: (value: string) => void,
+    handleTrackChange: (value: SelfUpgradeTrack) => void,
 ) {
     return (
         <section className={cls.Section}>
@@ -78,12 +84,12 @@ function renderSelfUpgradeSection(
                 onChange={handleSelfUpgradeChange}
                 disabled={isPending}
             />
-            <SegmentedControl
-                options={TRACK_OPTIONS}
-                value={track}
-                onChange={handleTrackChange}
-                disabled={isPending}
-            />
+            <div className={cls.TrackOptions} role="radiogroup" aria-label="Self-upgrade track">
+                {TRACK_OPTIONS.map((option) => (
+                    <TrackOption key={option.value} track={option.value} version={option.version} caption={option.caption}
+                        icon={option.icon} selected={track === option.value} disabled={isPending} onChange={handleTrackChange}/>
+                ))}
+            </div>
         </section>
     )
 }
@@ -130,9 +136,8 @@ export default function AutoUpdateSettingsDialog() {
         setDraft((current) => ({...current, isSelfUpgradeEnabled: isChecked}))
     }
 
-    function handleTrackChange(value: string) {
-        const option = TRACK_OPTIONS.find((trackOption) => trackOption.value === value)
-        if (option) setDraft((current) => ({...current, selfUpgradeTrack: option.value}))
+    function handleTrackChange(track: SelfUpgradeTrack) {
+        setDraft((current) => ({...current, selfUpgradeTrack: track}))
     }
 
     function handleRetry() {

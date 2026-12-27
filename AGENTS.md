@@ -191,6 +191,7 @@ list/filter paths:
 ## Product rules
 
 - Service page rules: [docs/product-rules/ui-pages.md](docs/product-rules/ui-pages.md).
+- Self-upgrade tracks and selector UI: [docs/product-rules/self-upgrade.md](docs/product-rules/self-upgrade.md).
 - As-A-Service (AAS) product & engineering contract (read before adding or changing any
   `*AsAService`): [docs/product-rules/as-a-service.md](docs/product-rules/as-a-service.md).
 - Secrets storage decision (one `secrets.Store` interface, file / Postgres / future Svarog; follow without re-asking):

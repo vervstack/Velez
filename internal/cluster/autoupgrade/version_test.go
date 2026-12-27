@@ -115,9 +115,11 @@ func Test_SplitImage_Scenarios(t *testing.T) {
 }
 
 func Test_PickSelfUpgradeTag_Tracks(t *testing.T) {
+	const tagV200 = "v2.0.0"
 	patch := domain.SelfUpgradeTrackPatch
 	minor := domain.SelfUpgradeTrackMinor
 	rc := domain.SelfUpgradeTrackRc
+	major := domain.SelfUpgradeTrackMajor
 
 	cases := []struct {
 		name    string
@@ -126,6 +128,9 @@ func Test_PickSelfUpgradeTag_Tracks(t *testing.T) {
 		track   domain.SelfUpgradeTrack
 		want    string
 	}{
+		{"major picks highest stable across majors", "v1.2.3", []string{tagV130, tagV200}, major, tagV200},
+		{"major skips prerelease", "v1.2.3", []string{tagV200, "v3.0.0-rc.1"}, major, tagV200},
+		{"major never downgrades", "v3.0.0", []string{"v2.9.9", "v1.9.9"}, major, ""},
 		{"patch accepts patch", tag120, []string{tag121}, patch, tag121},
 		{"patch accepts minor", tag120, []string{tag121, tagV130, "1.4.0-rc.2", tag200}, patch, tagV130},
 		{"patch skips prerelease and major", tag120, []string{tag130Rc2, tag200}, patch, ""},

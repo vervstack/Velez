@@ -124,7 +124,7 @@ describe("AutoUpdatePage", () => {
         expect(await dialog.findByText("75s")).toBeInTheDocument()
         expect(dialog.getByRole("switch", {name: "Enable auto-update worker"})).toBeChecked()
         expect(dialog.getByRole("switch", {name: "Enable self-upgrade"})).not.toBeChecked()
-        expect(dialog.getByRole("radio", {name: "minor updates only"})).toBeChecked()
+        expect(dialog.getByRole("radio", {name: /every minor version/})).toBeChecked()
         expect(dialog.getByRole("button", {name: "Save"})).toBeDisabled()
     })
 
@@ -162,7 +162,7 @@ describe("AutoUpdatePage", () => {
 
         const dialog = within(screen.getByRole("dialog", {name: "Auto-update settings"}))
         fireEvent.click(await dialog.findByRole("switch", {name: "Enable self-upgrade"}))
-        fireEvent.click(dialog.getByRole("radio", {name: "patch and minor updates"}))
+        fireEvent.click(dialog.getByRole("radio", {name: /every patch/}))
         fireEvent.click(dialog.getByRole("button", {name: "Save"}))
 
         await waitFor(() => expect(settingsService.updateSettings).toHaveBeenCalledExactlyOnceWith({
@@ -170,6 +170,25 @@ describe("AutoUpdatePage", () => {
             selfUpgradeTrack: SelfUpgradeTrack.SELF_UPGRADE_TRACK_PATCH,
         }))
         await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument())
+    })
+
+    it("saves the major self-upgrade track", async () => {
+        vi.mocked(settingsService.updateSettings).mockResolvedValue({})
+        renderPage(loaded([{name: "api"}]))
+        fireEvent.click(screen.getByRole("button", {name: "Auto-update settings"}))
+
+        const dialog = within(screen.getByRole("dialog", {name: "Auto-update settings"}))
+        const major = await dialog.findByRole("radio", {name: /every major version/})
+        expect(dialog.getByRole("radio", {name: /every minor version/})).toHaveAttribute("aria-checked", "true")
+        expect(dialog.getByRole("radio", {name: /every patch/})).toBeInTheDocument()
+        expect(dialog.getByRole("radio", {name: /every release candidate/})).toBeInTheDocument()
+        fireEvent.click(major)
+        expect(major).toHaveAttribute("aria-checked", "true")
+        fireEvent.click(dialog.getByRole("button", {name: "Save"}))
+
+        await waitFor(() => expect(settingsService.updateSettings).toHaveBeenCalledExactlyOnceWith({
+            selfUpgradeTrack: SelfUpgradeTrack.SELF_UPGRADE_TRACK_MAJOR,
+        }))
     })
 
     it("shows the warning banner when the worker is turned off by config", () => {

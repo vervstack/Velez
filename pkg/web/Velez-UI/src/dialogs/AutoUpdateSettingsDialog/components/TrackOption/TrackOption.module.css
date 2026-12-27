@@ -1,0 +1,30 @@
+.TrackOptionContainer {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 0.5rem 0.75rem;
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--border-radius);
+    background: var(--bg);
+    color: var(--fg);
+    text-align: left;
+    cursor: pointer;
+
+    &[aria-checked="true"] {
+        border-color: var(--cyan);
+        background: var(--cyan-dim);
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: default;
+    }
+
+    & svg { flex: 0 0 6rem; }
+    & .Text { display: grid; gap: 0.125rem; min-width: 0; }
+    & .Version { font-weight: 600; }
+    & .Caption { color: var(--fg-mid); }
+}

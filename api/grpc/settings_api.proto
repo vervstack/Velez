@@ -120,6 +120,7 @@ enum SelfUpgradeTrack {
   SELF_UPGRADE_TRACK_PATCH = 0;
   SELF_UPGRADE_TRACK_MINOR = 1;
   SELF_UPGRADE_TRACK_RC = 2;
+  SELF_UPGRADE_TRACK_MAJOR = 3;
 }
 
 message Settings {

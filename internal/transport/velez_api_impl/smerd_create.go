@@ -94,10 +94,53 @@ func (impl *Impl) CreateSmerd(ctx context.Context, req *velez_api.CreateSmerd_Re
 		containerID = *result.ContainerId
 	}
 
-	smerd, err := impl.smerdService.InspectSmerd(ctx, req.GetEnvironment(), containerID)
+	smerd, err := inspectCreatedSmerd(ctx, impl.smerdService, req.GetEnvironment(), req.GetName(), containerID)
 	if err != nil {
 		return nil, rerrors.Wrap(err, "error inspecting smerd")
 	}
 
 	return smerd, nil
+}
+
+type smerdInspector interface {
+	InspectSmerd(ctx context.Context, environment, contID string) (*velez_api.Smerd, error)
+}
+
+func inspectCreatedSmerd(
+	ctx context.Context, inspector smerdInspector, environment, name, containerID string,
+) (*velez_api.Smerd, error) {
+	var (
+		byName  *velez_api.Smerd
+		lastErr error
+	)
+
+	if name != "" {
+		var nameErr error
+
+		byName, nameErr = inspector.InspectSmerd(ctx, environment, name)
+		if nameErr == nil && byName.GetStatus() == velez_api.Smerd_running {
+			return byName, nil
+		}
+
+		if nameErr != nil {
+			lastErr = nameErr
+		}
+	}
+
+	if containerID != "" {
+		byID, idErr := inspector.InspectSmerd(ctx, environment, containerID)
+		if idErr == nil && (byID.GetStatus() == velez_api.Smerd_running || byName == nil) {
+			return byID, nil
+		}
+
+		if idErr != nil {
+			lastErr = idErr
+		}
+	}
+
+	if byName != nil {
+		return byName, nil
+	}
+
+	return nil, rerrors.Wrap(lastErr, "error inspecting created smerd")
 }

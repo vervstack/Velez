@@ -30,8 +30,6 @@ export default function S3InstanceRow({instance, isSelected, onSelect}: Props) {
             <div className={cls.Row}>
                 <StatusDot status={mapS3InstanceStatus(instance.status)} pulse/>
                 <Link className={cls.Name} to={Routes.Service + "/" + s3ServiceName(name)}>{displayName}</Link>
-                <span className={cls.Cell}>{instance.environment || "-"}</span>
-                <span className={cls.Cell}>{instance.s3Port || "-"}</span>
                 <span className={cls.Cell}>
                     {webUiLink
                         ? <a className={cls.Link} href={webUiLink} target="_blank" rel="noreferrer">Open ↗</a>

@@ -5,10 +5,17 @@ import cls from '@/widgets/service/ServiceHero/ServiceHero.module.css'
 import { useGetServiceAboutQuery, useGetServiceMetricsQuery } from '@/processes/queries/services'
 import { deriveRunnerDisplayName, isGitlabRunnerName } from '@/processes/mappings/runnerDisplay.ts'
 import GitlabIcon from '@/components/base/icons/GitlabIcon.tsx'
+import PostgresIcon from '@/components/base/icons/PostgresIcon.tsx'
+import S3Icon from '@/components/base/icons/S3Icon.tsx'
+import DindIcon from '@/components/base/icons/DindIcon.tsx'
+import ProxyIcon from '@/components/base/icons/ProxyIcon.tsx'
+import RegistryIcon from '@/components/base/icons/RegistryIcon.tsx'
+import ObservabilityTools from '@/widgets/service/ObservabilityTools/ObservabilityTools.tsx'
 
 interface ServiceHeroProps {
     serviceName: string
     serviceStatus?: string
+    labels?: string[]
 }
 
 // Velez can run as a bare binary, not a container, in which case the
@@ -61,7 +68,7 @@ function MetricTile({ label, value, sub, barPct }: MetricTileProps) {
     )
 }
 
-export default function ServiceHero({serviceName, serviceStatus}: ServiceHeroProps) {
+export default function ServiceHero({serviceName, serviceStatus, labels = []}: ServiceHeroProps) {
     const aboutQuery = useGetServiceAboutQuery(serviceName)
     const {data: about} = aboutQuery
     const networksQuery = useListVcnNetworksQuery()
@@ -86,9 +93,14 @@ export default function ServiceHero({serviceName, serviceStatus}: ServiceHeroPro
 
     const displayName = network?.name || about?.originalName || deriveRunnerDisplayName(serviceName)
     const description = about?.description || 'No description available.'
-    const serviceType = about?.type || '—'
-    const team = about?.team || '—'
-    const env = about?.env || ''
+    const type = `${labels.join(' ')} ${about?.type ?? ''} ${serviceName}`.toLowerCase()
+    const Icon = type.includes('pgaas') || type.includes('postgres') ? PostgresIcon
+        : type.includes('s3') ? S3Icon
+        : type.includes('dind') ? DindIcon
+        : type.includes('haproxy') || type.includes('webserver') ? ProxyIcon
+        : type.includes('registry') ? RegistryIcon
+        : type.includes('gitlab') || type.includes('runner') || isGitlabRunnerName(serviceName) ? GitlabIcon
+        : null
     const port = about?.port || ''
     const repo = about?.repo || ''
 
@@ -97,12 +109,8 @@ export default function ServiceHero({serviceName, serviceStatus}: ServiceHeroPro
             <div className={cls.LeftWrapper}>
                 <div className={cls.NameRow}>
                     <span className={`${cls.StatusDot} ${statusDotClass(serviceStatus)}`} />
-                    {isGitlabRunnerName(serviceName) && <GitlabIcon className={cls.HeroIcon} />}
-                    {network && <img className={cls.HeroIcon} src={HeadscaleIcon} alt=""/>}
+                    {network ? <img className={cls.HeroIcon} src={HeadscaleIcon} alt=""/> : Icon ? <Icon className={cls.HeroIcon}/> : <span className={cls.IconBadge} aria-hidden="true">{(about?.type || serviceName).slice(0, 2).toUpperCase()}</span>}
                     <h1 className={cls.ServiceName}>{aboutQuery.isLoading || networksQuery.isLoading ? "" : displayName}</h1>
-                    <span className={cls.TagCyan}>{serviceType}</span>
-                    <span className={cls.Tag}>team · {team}</span>
-                    {env && <span className={cls.Tag}>env · {env}</span>}
                 </div>
 
                 <p className={cls.Description}>{description}</p>
@@ -123,6 +131,7 @@ export default function ServiceHero({serviceName, serviceStatus}: ServiceHeroPro
                     </div>
                     {showBinaryNotice && <BinaryMetricsNotice />}
                 </div>
+                <ObservabilityTools/>
             </div>
         </div>
     )

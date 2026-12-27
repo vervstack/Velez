@@ -27,7 +27,7 @@
 }
 
 .Table {
-    --haproxy-columns: 3.5rem minmax(8rem, 1fr) 7rem 4rem minmax(8rem, 1fr) 10rem;
+    --haproxy-columns: 3.5rem minmax(8rem, 1fr) minmax(8rem, 1fr) 10rem;
 
     background: var(--bg2);
     border: 1px solid var(--border);

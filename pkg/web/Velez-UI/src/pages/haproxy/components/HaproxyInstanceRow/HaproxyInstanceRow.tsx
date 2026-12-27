@@ -34,8 +34,6 @@ export default function HaproxyInstanceRow({instance, isSelected, onSelect}: Pro
         <div className={cn(cls.Row, isSelected && cls.Selected)}>
             <StatusDot status={dotStatus} tooltip={status}/>
             <Link className={cls.Name} to={Routes.Service + "/" + HAPROXY_NAME_PREFIX + name}>{name}</Link>
-            <span className={cls.Cell}>{instance.environment || "—"}</span>
-            <span className={cls.Cell}>{instance.port || "—"}</span>
             <span className={cls.Cell} title={masterLabel}>{masterLabel}</span>
             <div className={cls.Actions}>
                 <Button sm variant={isSelected ? "primary" : "secondary"} onClick={handleSelect}>Manage</Button>

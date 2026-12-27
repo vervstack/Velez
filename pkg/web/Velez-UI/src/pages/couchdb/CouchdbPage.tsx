@@ -13,7 +13,6 @@ import S3ListSkeleton from "@/components/S3ListSkeleton/S3ListSkeleton.tsx"
 import CreateCouchdbDatabaseDialog from "@/dialogs/CreateCouchdbDatabaseDialog/CreateCouchdbDatabaseDialog.tsx"
 import CreateServiceDialog from "@/dialogs/CreateServiceDialog/CreateServiceDialog.tsx"
 import {sortCouchdbInstancesByName} from "@/processes/mappings/couchdb.ts"
-import {formatPortMapping} from "@/processes/mappings/ports.ts"
 import {isInstanceProvisioning} from "@/processes/mappings/provisioning.ts"
 import {formatBytes} from "@/processes/mappings/s3.ts"
 import {COUCHDB_INSTANCES_QUERY_KEY, DeleteCouchdbDatabaseMutation, useListCouchdbDatabasesQuery, useListCouchdbInstancesQuery} from "@/processes/queries/couchdb.ts"
@@ -58,10 +57,10 @@ export default function CouchdbPage() {
     return <div className={cls.CouchdbPageContainer}>
         <div className={cls.Toolbar}><h1>CouchDB</h1><InstanceCount count={instances.length} label="instances" isLoading={query.isLoading}/><Button variant="primary" onClick={create}>Create couchdb</Button></div>
         {query.isLoading ? <S3ListSkeleton/> : query.isError ? <QueryErrorState message="Failed to load CouchDB instances." onRetry={() => query.refetch()}/> : instances.length === 0 && tasks.length === 0 ? <div><p>Run a managed CouchDB document database.</p><Button variant="primary" onClick={create}>Create couchdb</Button></div> : <div className={cls.Table}>
-            <div className={cls.Row}><strong>Name</strong><strong>Environment</strong><strong>Port</strong><strong>Admin user</strong><strong>Created</strong><span/></div>
+            <div className={cls.Row}><strong>Name</strong><strong>Status</strong><strong>Created</strong><span/></div>
             {tasks.map((task) => <ProvisioningRow key={task.taskId} task={task} noun="CouchDB instance" queryKey={COUCHDB_INSTANCES_QUERY_KEY}/>)}
             {instances.filter((item) => !isInstanceProvisioning(item.name ?? "", tasks)).map((item) => <div className={cls.Row} key={item.name}>
-                <Link to={Routes.Service + "/" + item.name}>{item.displayName || item.name?.replace(/^couchdb_/, "")}</Link><span>{item.environment || "-"}</span><span>{formatPortMapping(item.port, item.exposedPort)}</span><span>{item.adminUsername || "-"}</span><span>{item.createdAt ? new Date(item.createdAt).toLocaleDateString() : "-"}</span><Button sm onClick={() => setSelected(item.name ?? "")}>Manage</Button>
+                <Link to={Routes.Service + "/" + item.name}>{item.displayName || item.name?.replace(/^couchdb_/, "")}</Link><span>{item.status || "-"}</span><span>{item.createdAt ? new Date(item.createdAt).toLocaleDateString() : "-"}</span><Button sm onClick={() => setSelected(item.name ?? "")}>Manage</Button>
             </div>)}
         </div>}
         <AvailableOnboardings serviceType="couchdb"/>

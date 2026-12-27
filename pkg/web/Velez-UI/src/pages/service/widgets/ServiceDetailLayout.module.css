@@ -25,11 +25,16 @@
 
 .PageActionsRow {
     display: flex;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
+    align-items: stretch;
     gap: 0.75rem;
+}
+
+.HeaderActions {
+    display: flex;
     flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
 }
 
 .TabsRow {

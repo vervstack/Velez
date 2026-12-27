@@ -1,0 +1,63 @@
+# Velez UI Improvements — Roadmap
+
+Цель: серьёзный, единообразный UI без «зоопарка» паттернов. Одна Velez = одно окружение.
+Правила зафиксированы в `docs/product-rules/ui-pages.md`.
+
+## Этап 1 — Списки экземпляров и страница сервиса (в работе)
+
+- [ ] **Списки (PG, VCN, S3, CouchDB, HAProxy):**
+  - [x] клик по имени открывает страницу (никаких кнопок `Details` для внутренних сервисов);
+  - [x] убрать колонки `Environment`, порты/маппинг портов, логины и кнопки/раскрытия `Credentials` (PG, VCN, S3, CouchDB, HAProxy; Registry/WebServers — в Этапе 4 по аудиту);
+  - [x] оставить краткую идентификацию: статус, имя, ключевой идентификатор, `Created`;
+  - [x] убрать `Replicate` из тулбара страницы Postgres.
+- [x] **Replicate для Postgres:** перенести на страницу сервиса Postgres (Overview), с предвыбранным исходным инстансом; кнопки в диалоге — с `gap`, без склеивания и прилипания влево.
+- [x] **Страница сервиса — панель действий:** (реализовано, визуальная проверка в браузере за пользователем)
+  - удалить `Deploy` вместе с диалогом `DeployMenu` (неиспользуемый код убрать; backend RPC не трогаем);
+  - удалить `Remove`, `Drop`, `Proxy`, `VCN` из верхней панели;
+  - оставить `Restart` + split-кнопка с шевроном (меню `Start`/`Stop` по статусу; WebServer Reload — в меню/отдельно без перегруза);
+  - вопрос на доработку (roadmap ниже): где живёт безопасное удаление (`Drop`) — предложение: секция Danger zone на вкладке настроек/обзора с `ConfirmDialog`, а не в шапке.
+- [x] **Табы:** `Overview` — дефолтный таб у всех сервисов; полоса табов на отдельной строке на всю ширину (не теснится кнопками), чтобы на VCN хватало места.
+- [x] **Hero:**
+  - [x] иконка типа сервиса для всех типов (маппинг по labels/type/name + fallback-бейдж, не только gitlab/VCN);
+  - [x] убрать cyan-тег типа, чип `team`, чип `env`;
+  - [x] сохранить статус, имя и метрики.
+- [x] **Overview:** убрать блок `Observability & Tools`; инструменты (logs, metrics, traces, errors, git) разместить прямо под блоком статистики той же ширины и в той же сетке.
+
+## Этап 2 — Удаление environments из UI (жёсткое разделение)
+
+- [ ] Удалить `useEnvironmentStore` как переключатель контекста и авто-подстановку `selectedEnvironment` в `processes/api/velez.ts`, `verv_api.ts`, `service.ts`, `Smerds.ts` — запросы идут без `environment` (дефолт бэкенда).
+- [ ] Удалить Environment `Dropdown` во всех экранах `CreateServiceDialog` (CouchDB, S3, Postgres, Registry, WebServerScreen, WebServerDetailsStep, Runner/Dind — проверить аудитом) и текстовые вводы окружения (единый паттерн: ни пикеров, ни инпутеров).
+- [ ] Удалить `EnvironmentsSettings` из `SettingsPage`, диалоги `EnvironmentCreateDialog`, `EnvironmentManageDialog`, `EnvironmentDeleteDialog`, связанные запросы/мутации и тесты.
+- [ ] Убрать оставшиеся отображения `instance.environment` и фильтрации по environment (например HAProxy `PostgresDetail`) — проверить, что HAProxy backend selection не ломается при одном окружении.
+- [ ] Backend proto (`environment` поля, `ListEnvironments`/`CreateEnvironment` RPC, `internal/storage/environments`) НЕ удаляем — обратная совместимость и внешние клиенты сохраняются; бэкенд при пустом `environment` резолвит дефолтное окружение.
+
+## Этап 3 — Дизайн-система, общие компоненты и PortManager
+
+- [ ] **Chures-атомы как база:** аудит `components/base/*` (локальные `Button`, `Input`, `Choice`, `Badge` и др.) и прямых `<button>`/`<input>` против `@vervstack/chures`. Перевести базовые кнопки/инпуты/тогглы на chures через тонкие обёртки или прямой импорт с CSS-адаптацией; единый визуальный размер и состояния.
+- [ ] **PortManager / порты:** разобрать сосуществование `widgets/PortExposure`, `widgets/PortsWidget.tsx`, `components/smerd/PortMapping.tsx`, `dialogs/CreateServiceDialog/components/PortMappingTable` и `widgets/DindPortRangesEditor`. Выбрать канонический общий компонент и перевести все диалоги создания/настройки на него (без локальных копий).
+- [ ] **Другие общие компоненты:** `SimpleTable` (с `ThreeDotMenu` и `ConfirmDialog`), `DialogShell`, `StatusDot`, индикаторы загрузки, пустые состояния. Убрать ad-hoc таблицы с ручными grid-колонками там, где нужна `SimpleTable` (или зафиксировать обоснованное исключение).
+- [ ] **Отступы и кнопочные группы:** единые flex/grid-группы с `gap` (`0.5rem`–`0.75rem`), запрет склеенных кнопок и магических inline-стилей. Проверить диалоги (Replicate, создание сервисов, HAProxy screens).
+- [ ] **Скиллы и правила:** добавить UI skill / правила в `docs/product-rules/` + eslint/stylelint проверки, где реально ловить нарушения автоматически (например запрет raw `<button>` вне базовых компонентов — отдельным решением после оценки объёма).
+
+## Этап 4 — Полный аудит UI-несоответствий и полировка
+
+Полный отчёт аудита: [`velez_ui_audit.md`](velez_ui_audit.md).
+Дополнительные находки из него в ближайшие партии:
+- `RegistryInstanceRow` (список Container Registry): убрать environment, порт, раскрытие `Credentials` и видимый `Drop` в строке (по общему правилу списков).
+- `WebServersPage`: убрать колонки `Environment`, HTTP/HTTPS порты (оставить краткую идентификацию + имя-ссылку).
+- `DmsPage` / `DmsServicePage`: убрать отображение environment.
+- Перевести локальные `components/base/Button` (147 файлов) и `Input` (49 файлов) на тонкие адаптеры над `@vervstack/chures` с сохранением публичных props — это закроет большую часть UI одной точкой входа.
+
+- [ ] Пройтись по всем страницам (`postgres`, `vcn`, `s3`, `couchdb`, `haproxy`, `s3`, `dinds`, `runners`, `webservers`, `networks`, `services`, `service`, `settings`, `container`) и выписать расхождения паттернов: пикеры vs инпуты, навигация по имени vs кнопки, модалки подтверждения, отображение секретов, пустые состояния, статусы.
+- [ ] Дополнить этот roadmap результатами автоматического UI-аудита и закрыть находки партиями.
+
+## Открытые вопросы к пользователю
+
+1. **Drop/Remove после уборки из шапки:** сейчас удаляем кнопки совсем (как запрошено). Нужно ли вернуть удаление позже в виде скрытого раздела `Danger zone` внутри страницы сервиса, или удаление сервиса вообще должно быть только через внешний сценарий?
+2. **Бэкенд environments:** сейчас убираем окружения только из UI и слоёв вызовов фронта (запросы с `environment: ""`), сохраняя proto/RPC для обратной совместимости. Если нужна также полная выпилка multi-environment из Go-бэкенда и БД — это отдельный, более крупный этап с миграциями.
+
+## Заметки по внешним агентам и reg.cloud
+
+- Используются `codex` (`gpt-6.1-terra`, effort `low`) и `agy` (`gemini-4-hydrogen-low`, effort `low`) параллельно, без fallback на harness-субагентов.
+- Каждому запуску ведётся отчёт и запись в `~/.artel/agent-reports/` (модель, задача, длительность, exit code, результат проверок, оценка качества).
+- reg.cloud Foundation Models: endpoint `https://foundation-models.api.cloud.ru/v1` (OpenAI-compatible). Ключ из сессии проходит `GET /models`, но `POST /chat/completions` возвращает `invalid api key secret` — нужен рабочий ключ инференса (или проверка прав/секрета ключа в консоли reg.cloud). Дешёвые модели там: `qwen/qwen3.7-flash`, `deepseek-ai/DeepSeek-V4.1-Flash-1214`, `z-ai/glm-4.7-flash`; из запрошенных — `moonshotai/kimi-k2.7-code` и `MiniMaxAI/MiniMax-M3` (проверить стоимость в биллинге перед массовыми прогонами). Для запуска ничего доустанавливать не нужно — достаточно прямых HTTP-вызовов или флагов `-c model_providers...` у Codex CLI.

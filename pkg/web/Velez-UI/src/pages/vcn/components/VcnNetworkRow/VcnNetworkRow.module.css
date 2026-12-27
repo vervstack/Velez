@@ -1,4 +1,25 @@
 .VcnNetworkRowContainer {
+    & .NameLink,
+    & .NameButton {
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        color: var(--fg);
+        text-decoration: none;
+
+        &:hover {
+            color: var(--cyan);
+        }
+    }
+
+    & .NameButton {
+        background: none;
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        text-align: left;
+    }
+
     & .Source {
         text-transform: capitalize;
     }

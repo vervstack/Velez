@@ -111,7 +111,7 @@ export default function ServiceDetailLayout(
             <div className={cls.ServicePageContentWrapper}>
                 <div className={cls.PageActionsRow}>
                     <TabStrip activeTab={activeTab} setActiveTab={setActiveTab} isVcnService={!!network} tabs={tabs}/>
-                    {activeTab === 'overview' && headerActions}
+                    {activeTab === 'overview' && headerActions && <div className={cls.HeaderActions}>{headerActions}</div>}
                 </div>
 
                 {renderTabContent()}

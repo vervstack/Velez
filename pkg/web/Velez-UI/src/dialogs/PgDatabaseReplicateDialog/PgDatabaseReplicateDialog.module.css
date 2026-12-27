@@ -23,6 +23,8 @@
     gap: 0.5rem;
 }
 
+.InstancesWrapper { margin-top: 0.5rem; }
+
 .FieldsWrapper {
     display: grid;
     gap: 0.5rem;

@@ -8,7 +8,9 @@ import {s3InstanceNameOf} from "@/processes/mappings/s3.ts";
 import CouchdbConnectionSection from "@/widgets/service/CouchdbConnectionSection/CouchdbConnectionSection.tsx";
 import PgConnectionSection from "@/widgets/service/PgConnectionSection/PgConnectionSection.tsx";
 import ServiceHero from "@/widgets/service/ServiceHero/ServiceHero.tsx";
-import ObservabilityTools from "@/widgets/service/ObservabilityTools/ObservabilityTools.tsx";
+import Button from "@/components/base/Button.tsx";
+import {useDialog} from "@/app/hooks/dialog/Dialog.tsx";
+import PgDatabaseReplicateDialog from "@/dialogs/PgDatabaseReplicateDialog/PgDatabaseReplicateDialog.tsx";
 import CronsSection from "@/widgets/service/CronsSection/CronsSection.tsx";
 import ResourcesSection from "@/widgets/service/ResourcesSection/ResourcesSection.tsx";
 import ServiceGraph from "@/widgets/service/ServiceGraph/ServiceGraph.tsx";
@@ -23,6 +25,7 @@ interface Props {
 }
 
 export default function ServiceOverviewTab({serviceName}: Props) {
+    const {OpenDialog} = useDialog();
     const serviceQuery = GetServiceByNameQuery(serviceName);
     const deploymentsQuery = ListDeploymentsByServiceNameQuery(serviceName);
     const aboutQuery = useGetServiceAboutQuery(serviceName);
@@ -37,14 +40,14 @@ export default function ServiceOverviewTab({serviceName}: Props) {
             <ServiceHero
                 serviceName={serviceName}
                 serviceStatus={service?.status as string | undefined}
+                labels={service?.labels}
             />
 
             <PgConnectionSection serviceName={serviceName}/>
+            {service?.labels?.includes("service-pgaas") && <div className={cls.PgActions}>
+                <Button onClick={() => OpenDialog(<PgDatabaseReplicateDialog initialSourceInstanceId={serviceName}/>)}>Replicate</Button>
+            </div>}
             {service?.labels?.includes("service-couchdb") && <CouchdbConnectionSection serviceName={serviceName}/>}
-
-            <div className={cls.ObservabilityWrapper}>
-                <ObservabilityTools serviceName={serviceName}/>
-            </div>
 
             <ResourcesSection serviceName={serviceName}/>
             <CronsSection serviceName={serviceName}/>

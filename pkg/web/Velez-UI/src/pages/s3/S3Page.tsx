@@ -17,7 +17,7 @@ import S3ListSkeleton from "@/components/S3ListSkeleton/S3ListSkeleton.tsx"
 import AvailableOnboardings from "@/widgets/AvailableOnboardings/AvailableOnboardings.tsx"
 import ProvisioningRow from "@/widgets/ProvisioningRow/ProvisioningRow.tsx"
 
-const COLUMNS = ["", "Name", "Environment", "S3 port", "Web UI", "Region", ""]
+const COLUMNS = ["", "Name", "Web UI", "Region", ""]
 
 function renderColumnHeader(label: string, i: number) {
     return <span key={i} className={cls.HeaderCell}>{label}</span>

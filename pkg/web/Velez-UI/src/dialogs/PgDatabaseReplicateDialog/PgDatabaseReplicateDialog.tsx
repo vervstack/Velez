@@ -31,13 +31,15 @@ const EMPTY_ENDPOINT: EndpointFields = {
     dbName: "",
 }
 
-export default function PgDatabaseReplicateDialog() {
+interface Props { initialSourceInstanceId?: string }
+
+export default function PgDatabaseReplicateDialog({initialSourceInstanceId}: Props) {
     const {CloseDialog} = useDialog()
     const toaster = useToaster()
     const instancesQuery = useListPgInstancesQuery()
     const [sourceMode, setSourceMode] = useState<EndpointMode>("instance")
     const [targetMode, setTargetMode] = useState<EndpointMode>("instance")
-    const [source, setSource] = useState<EndpointFields>(EMPTY_ENDPOINT)
+    const [source, setSource] = useState<EndpointFields>({...EMPTY_ENDPOINT, instanceId: initialSourceInstanceId ?? ""})
     const [target, setTarget] = useState<EndpointFields>(EMPTY_ENDPOINT)
     const [submittedRequest, setSubmittedRequest] = useState<ReplicatePgDatabaseRequest | null>(null)
 

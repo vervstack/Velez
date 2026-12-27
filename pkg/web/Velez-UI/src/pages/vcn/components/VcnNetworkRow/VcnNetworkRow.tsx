@@ -1,4 +1,4 @@
-import {useNavigate} from "react-router-dom"
+import {Link} from "react-router-dom"
 import {Routes} from "@/app/router/Routes.ts"
 import {Button, ConfirmDialog} from "@vervstack/chures"
 
@@ -15,7 +15,6 @@ interface Props {
 }
 
 export default function VcnNetworkRow({network, onOpen}: Props) {
-    const navigate = useNavigate()
     const {OpenDialog, CloseDialog, LockClosing, UnlockClosing} = useDialog()
     const toaster = useToaster()
     const networkId = network.id ?? ""
@@ -69,9 +68,34 @@ export default function VcnNetworkRow({network, onOpen}: Props) {
         return detailsQuery.data?.peers?.length ?? 0
     }
 
+    function renderName() {
+        if (network.serviceName) {
+            return (
+                <Link
+                    className={cls.NameLink}
+                    to={`${Routes.Service}/${encodeURIComponent(network.serviceName)}`}
+                >
+                    {name}
+                </Link>
+            )
+        }
+        if (networkId) {
+            return (
+                <button
+                    type="button"
+                    className={cls.NameButton}
+                    onClick={() => onOpen(networkId)}
+                >
+                    {name}
+                </button>
+            )
+        }
+        return name
+    }
+
     return (
         <tr className={cls.VcnNetworkRowContainer}>
-            <th scope="row">{name}</th>
+            <th scope="row">{renderName()}</th>
             <td className={cls.Source}>{network.source || "Unknown"}</td>
             <td>{renderStatus()}</td>
             <td>{renderCount()}</td>
@@ -85,7 +109,6 @@ export default function VcnNetworkRow({network, onOpen}: Props) {
                 {isUnavailable && networkId && (
                     <Button onClick={handleRetry} disabled={detailsQuery.isFetching}>Retry</Button>
                 )}
-                <Button onClick={() => network.serviceName ? navigate(`${Routes.Service}/${encodeURIComponent(network.serviceName)}`) : onOpen(networkId)} disabled={!networkId} aria-label={`View details for ${name}`}>Details</Button>
                 {network.source !== "deployed" && <Button
                     variant="danger"
                     onClick={handleDrop}

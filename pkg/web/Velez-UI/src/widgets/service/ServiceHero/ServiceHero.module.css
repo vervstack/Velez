@@ -69,24 +69,7 @@
     text-overflow: ellipsis;
 }
 
-.TagCyan {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.65625rem;
-    padding: 0.125rem 0.5625rem;
-    border-radius: 6.25rem;
-    border: 1px solid rgba(10, 183, 238, 0.27);
-    color: #0ab7ee;
-    background: rgba(10, 183, 238, 0.10);
-}
-
-.Tag {
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 0.65625rem;
-    padding: 0.125rem 0.5625rem;
-    border-radius: 6.25rem;
-    border: 1px solid rgba(10, 183, 238, 0.12);
-    color: #72728a;
-}
+.IconBadge { font-size: 0.65rem; color: var(--fg-dim); }
 
 .Description {
     font-family: 'Comfortaa', sans-serif;
@@ -123,6 +106,10 @@
 
 .RightWrapper {
     flex: 1 1 28.75rem;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
 }
 
 @media (max-width: 55rem) {
@@ -137,7 +124,7 @@
 
 .MetricsGrid {
     display: grid;
-    grid-template-columns: repeat(4, minmax(6.875rem, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-auto-rows: minmax(5.625rem, auto);
     gap: 0.875rem;
 }

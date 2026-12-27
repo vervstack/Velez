@@ -79,7 +79,7 @@ func (e *testEngine) EnqueueReplacing(
 func Test_DropDind_RejectsSynchronouslyWhenRunnerUsesDind(t *testing.T) {
 	engine := &testEngine{}
 	stg := testStorage{runners: testRunners{runners: []domain.Runner{{DindServiceId: testDindServiceId}}}}
-	svc := New(stg, nil, engine, nil)
+	svc := New(stg, nil, engine, nil, nil, nil)
 
 	err := svc.DropDind(t.Context(), testDindName)
 
@@ -89,7 +89,7 @@ func Test_DropDind_RejectsSynchronouslyWhenRunnerUsesDind(t *testing.T) {
 
 func Test_DropDind_EnqueuesDropTaskWhenUnused(t *testing.T) {
 	engine := &testEngine{}
-	svc := New(testStorage{}, nil, engine, nil)
+	svc := New(testStorage{}, nil, engine, nil, nil, nil)
 
 	err := svc.DropDind(t.Context(), testDindName)
 	require.NoError(t, err)
@@ -100,7 +100,7 @@ func Test_DropDind_EnqueuesDropTaskWhenUnused(t *testing.T) {
 
 func Test_CreateDind_RejectsInvalidInstanceNameBeforeAnyWork(t *testing.T) {
 	engine := &testEngine{}
-	svc := New(testStorage{}, nil, engine, nil)
+	svc := New(testStorage{}, nil, engine, nil, nil, nil)
 
 	err := svc.CreateDind(t.Context(), domain.CreateDindReq{Name: "Bad Name"})
 

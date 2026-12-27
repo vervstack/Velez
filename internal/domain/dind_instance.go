@@ -2,6 +2,8 @@ package domain
 
 import (
 	"time"
+
+	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 )
 
 // DindInstance is the dind-specific satellite row (velez.dind_instances) for a
@@ -19,6 +21,9 @@ type UpsertDindInstanceReq struct {
 }
 
 type CreateDindReq struct {
+	ExposeSocket    bool
+	SocketHostPort  uint32
+	PortRanges      []*velez_api.DindPortRange
 	Name            string
 	Environment     string
 	IsSysboxEnabled bool
@@ -27,6 +32,27 @@ type CreateDindReq struct {
 type DindView struct {
 	DindInstance
 
-	Name    string
-	Address string
+	Name                     string
+	Address                  string
+	SocketExposed            bool
+	SocketHostPort           uint32
+	PortRanges               []*velez_api.DindPortRange
+	HasCertificate           bool
+	CertificateExpiresAt     *time.Time
+	CertificateCAFingerprint string
+}
+
+type DindCertificateView struct {
+	HasCertificate bool
+	SocketExposed  bool
+	SocketHostPort uint32
+	ExpiresAt      *time.Time
+	CAFingerprint  string
+	CAPem          string
+}
+type DindClientBundle struct {
+	CAPem      string
+	CertPem    string
+	KeyPem     string
+	DockerHost string
 }

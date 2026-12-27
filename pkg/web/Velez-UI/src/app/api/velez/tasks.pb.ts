@@ -174,6 +174,7 @@ export type UpgradeSmerdTaskPayload = {
   removedEnv?: string[];
   removedLabels?: string[];
   recreateSource?: Uint8Array;
+  commandOverride?: string;
 };
 
 export type RegisterContainerTaskPayload = {
@@ -398,6 +399,27 @@ export type OnboardWebServerTaskPayload = {
   environment?: string;
   livenessProbe?: VelezApiVelezCommon.Probe;
   readinessProbe?: VelezApiVelezCommon.Probe;
+};
+
+export type IssueDindCertificateTaskPayload = {
+  name?: string;
+  environment?: string;
+  dnsNames?: string[];
+  enableSocketExposure?: boolean;
+  socketHostPort?: number;
+};
+
+export type UpdateDindPortsTaskPayload = {
+  name?: string;
+  environment?: string;
+  portRanges?: VelezApiDindApi.DindPortRange[];
+};
+
+export type SetDindSocketExposureTaskPayload = {
+  name?: string;
+  environment?: string;
+  exposeSocket?: boolean;
+  socketHostPort?: number;
 };
 
 export class TasksApi {

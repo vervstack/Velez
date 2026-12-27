@@ -2,6 +2,7 @@ package dinds
 
 import (
 	"context"
+	"fmt"
 
 	"go.redsock.ru/rerrors"
 
@@ -37,6 +38,36 @@ func (s *DindServiceImpl) CreateDind(ctx context.Context, req domain.CreateDindR
 		if err != nil {
 			return rerrors.Wrap(err)
 		}
+	}
+
+	if req.ExposeSocket && req.SocketHostPort == 0 {
+		return rerrors.Wrap(user_errors.New("socket_host_port is required when socket exposure is enabled"))
+	}
+
+	var socketPort *uint32
+
+	if req.ExposeSocket {
+		socketPort = &req.SocketHostPort
+	}
+
+	check := &velez_api.CheckDindPorts_Request{
+		PortRanges: req.PortRanges, SocketHostPort: socketPort, ExcludeDindName: req.Name,
+	}
+	if req.Environment != "" {
+		check.Environment = &req.Environment
+	}
+
+	result, err := s.CheckDindPorts(ctx, check)
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
+	if result.GetReason() != "" {
+		return rerrors.Wrap(user_errors.New(result.GetReason()))
+	}
+
+	if len(result.GetOccupiedPorts()) > 0 {
+		return rerrors.Wrap(user_errors.New(fmt.Sprintf("ports already occupied on host: %v", result.GetOccupiedPorts())))
 	}
 
 	initialContext := &velez_api.CreateDindTaskPayload{
@@ -80,7 +111,13 @@ func (s *DindServiceImpl) ensureSysboxRuntime(ctx context.Context) error {
 func dindRequestToPb(req domain.CreateDindReq) *velez_api.CreateDind_Request {
 	pbReq := &velez_api.CreateDind_Request{
 		Name:            req.Name,
+		ExposeSocket:    &req.ExposeSocket,
+		PortRanges:      req.PortRanges,
 		IsSysboxEnabled: &req.IsSysboxEnabled,
+	}
+
+	if req.ExposeSocket {
+		pbReq.SocketHostPort = &req.SocketHostPort
 	}
 
 	if req.Environment != "" {

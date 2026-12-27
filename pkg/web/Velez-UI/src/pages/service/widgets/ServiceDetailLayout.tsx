@@ -7,7 +7,7 @@ import {useBreadcrumbs} from "@/app/hooks/breadcrumbs/Breadcrumbs.ts";
 import {deriveRunnerDisplayName} from "@/processes/mappings/runnerDisplay.ts";
 import {GetServiceByNameQuery} from "@/processes/queries/services.ts";
 import QueryErrorState from "@/components/complex/QueryErrorState/QueryErrorState.tsx";
-import {ServiceTab, TABS, VCN_TABS} from "@/pages/service/widgets/tabs.ts";
+import {ServiceTab, TabInfo, TABS, VCN_TABS} from "@/pages/service/widgets/tabs.ts";
 import TabStrip from "@/pages/service/widgets/TabStrip.tsx";
 import ServiceOverviewTab from "@/pages/service/widgets/ServiceOverviewTab.tsx";
 import ServicePageSkeleton from "@/pages/service/widgets/ServicePageSkeleton.tsx";
@@ -19,9 +19,13 @@ interface Props {
     serviceName: string;
     headerActions?: ReactNode;
     extraContent?: ReactNode;
+    extraTabs?: TabInfo[];
+    renderExtraTab?: (tab: ServiceTab) => ReactNode;
 }
 
-export default function ServiceDetailLayout({serviceName, headerActions, extraContent}: Props) {
+export default function ServiceDetailLayout(
+    {serviceName, headerActions, extraContent, extraTabs, renderExtraTab}: Props
+) {
     const navigate = useNavigate();
     const toaster = useToaster();
     const setCrumbs = useBreadcrumbs((s) => s.setCrumbs);
@@ -34,7 +38,7 @@ export default function ServiceDetailLayout({serviceName, headerActions, extraCo
     const service = serviceQuery.data;
     const networksQuery = useListVcnNetworksQuery();
     const network = networksQuery.data?.find(item => item.serviceName === serviceName);
-    const tabs = network ? VCN_TABS : TABS;
+    const tabs = network ? VCN_TABS : (extraTabs?.length ? [...TABS, ...extraTabs] : TABS);
     const activeTab = tabs.find(tab => tab.id === searchParams.get('tab'))?.id ?? 'overview';
     const displayName = service?.displayName || deriveRunnerDisplayName(serviceName);
 
@@ -62,6 +66,7 @@ export default function ServiceDetailLayout({serviceName, headerActions, extraCo
 
     function renderTabContent() {
         if (activeTab === 'overview') return <ServiceOverviewTab serviceName={service?.name ?? serviceName}/>;
+        if (renderExtraTab) return renderExtraTab(activeTab);
         if (!network?.id) return <ServiceComingSoon label={activeTab}/>;
         if (
             activeTab === 'users' || activeTab === 'routes' ||
@@ -105,13 +110,13 @@ export default function ServiceDetailLayout({serviceName, headerActions, extraCo
         <div className={cls.ServiceDetailLayoutContainer}>
             <div className={cls.ServicePageContentWrapper}>
                 <div className={cls.PageActionsRow}>
-                    <TabStrip activeTab={activeTab} setActiveTab={setActiveTab} isVcnService={!!network}/>
+                    <TabStrip activeTab={activeTab} setActiveTab={setActiveTab} isVcnService={!!network} tabs={tabs}/>
                     {activeTab === 'overview' && headerActions}
                 </div>
 
                 {renderTabContent()}
 
-                {extraContent}
+                {activeTab === 'overview' && extraContent}
             </div>
         </div>
     );

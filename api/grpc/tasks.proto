@@ -340,6 +340,11 @@ message UpgradeSmerdTaskPayload {
   // The job needs its exact bindings and endpoints after checkpoint recovery.
   bytes recreate_source = 20;
 
+  // command_override replaces the container command captured for the recreate
+  // when non-empty (used by DinD mTLS socket exposure toggles). Unset keeps
+  // existing recreate behavior.
+  optional string command_override = 21;
+
   message PortsOverride {
     repeated Port ports = 1;
   }
@@ -699,4 +704,28 @@ message OnboardWebServerTaskPayload {
   string environment = 4;
   Probe liveness_probe = 5;
   Probe readiness_probe = 6;
+}
+
+// IssueDindCertificateTaskPayload is the task context for the "issue_dind_certificate" action.
+message IssueDindCertificateTaskPayload {
+  string name = 1;
+  optional string environment = 2;
+  repeated string dns_names = 3;
+  bool enable_socket_exposure = 4;
+  optional uint32 socket_host_port = 5;
+}
+
+// UpdateDindPortsTaskPayload is the task context for the "update_dind_ports" action.
+message UpdateDindPortsTaskPayload {
+  string name = 1;
+  optional string environment = 2;
+  repeated DindPortRange port_ranges = 3;
+}
+
+// SetDindSocketExposureTaskPayload is the task context for the "set_dind_socket_exposure" action.
+message SetDindSocketExposureTaskPayload {
+  string name = 1;
+  optional string environment = 2;
+  bool expose_socket = 3;
+  optional uint32 socket_host_port = 4;
 }

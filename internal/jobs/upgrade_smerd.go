@@ -77,6 +77,7 @@ type captureOldContainerCtx interface {
 	GetExtraNetworks() []*velez_api.NetworkBind
 	GetPortsOverride() *velez_api.UpgradeSmerdTaskPayload_PortsOverride
 	GetVolumesOverride() *velez_api.UpgradeSmerdTaskPayload_VolumesOverride
+	GetCommandOverride() string
 	SetRequest(createReq *velez_api.CreateSmerd_Request)
 	oldContainerIDAccessor
 }
@@ -520,6 +521,12 @@ func applyUpgradeOverrides(req *velez_api.CreateSmerd_Request, overrides capture
 	if volumesOverride != nil {
 		req.Settings.Volumes = volumesOverride.GetVolumes()
 		req.Settings.BindMounts = volumesOverride.GetBindMounts()
+	}
+
+	if overrides.GetCommandOverride() != "" {
+		command := overrides.GetCommandOverride()
+
+		req.Command = &command
 	}
 }
 

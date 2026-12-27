@@ -24,20 +24,170 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+type DindPortRange struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	FromPort      uint32                 `protobuf:"varint,1,opt,name=from_port,json=fromPort,proto3" json:"from_port,omitempty"`
+	ToPort        uint32                 `protobuf:"varint,2,opt,name=to_port,json=toPort,proto3" json:"to_port,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DindPortRange) Reset() {
+	*x = DindPortRange{}
+	mi := &file_dind_api_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DindPortRange) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DindPortRange) ProtoMessage() {}
+
+func (x *DindPortRange) ProtoReflect() protoreflect.Message {
+	mi := &file_dind_api_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DindPortRange.ProtoReflect.Descriptor instead.
+func (*DindPortRange) Descriptor() ([]byte, []int) {
+	return file_dind_api_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *DindPortRange) GetFromPort() uint32 {
+	if x != nil {
+		return x.FromPort
+	}
+	return 0
+}
+
+func (x *DindPortRange) GetToPort() uint32 {
+	if x != nil {
+		return x.ToPort
+	}
+	return 0
+}
+
+type DindContainer struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Name          string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
+	Image         string                 `protobuf:"bytes,3,opt,name=image,proto3" json:"image,omitempty"`
+	State         string                 `protobuf:"bytes,4,opt,name=state,proto3" json:"state,omitempty"`
+	Status        string                 `protobuf:"bytes,5,opt,name=status,proto3" json:"status,omitempty"`
+	Ports         string                 `protobuf:"bytes,6,opt,name=ports,proto3" json:"ports,omitempty"`
+	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DindContainer) Reset() {
+	*x = DindContainer{}
+	mi := &file_dind_api_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DindContainer) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DindContainer) ProtoMessage() {}
+
+func (x *DindContainer) ProtoReflect() protoreflect.Message {
+	mi := &file_dind_api_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DindContainer.ProtoReflect.Descriptor instead.
+func (*DindContainer) Descriptor() ([]byte, []int) {
+	return file_dind_api_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *DindContainer) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *DindContainer) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *DindContainer) GetImage() string {
+	if x != nil {
+		return x.Image
+	}
+	return ""
+}
+
+func (x *DindContainer) GetState() string {
+	if x != nil {
+		return x.State
+	}
+	return ""
+}
+
+func (x *DindContainer) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *DindContainer) GetPorts() string {
+	if x != nil {
+		return x.Ports
+	}
+	return ""
+}
+
+func (x *DindContainer) GetCreatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return nil
+}
+
 type DindInfo struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// tcp://<name>:2375, reachable only on the dind's private network
-	Address         string                 `protobuf:"bytes,2,opt,name=address,proto3" json:"address,omitempty"`
-	IsSysboxEnabled bool                   `protobuf:"varint,3,opt,name=is_sysbox_enabled,json=isSysboxEnabled,proto3" json:"is_sysbox_enabled,omitempty"`
-	CreatedAt       *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// tcp://<name>:2375 on the private network; mTLS applies when socket_exposed.
+	Address                  string                 `protobuf:"bytes,2,opt,name=address,proto3" json:"address,omitempty"`
+	IsSysboxEnabled          bool                   `protobuf:"varint,3,opt,name=is_sysbox_enabled,json=isSysboxEnabled,proto3" json:"is_sysbox_enabled,omitempty"`
+	CreatedAt                *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	SocketExposed            bool                   `protobuf:"varint,5,opt,name=socket_exposed,json=socketExposed,proto3" json:"socket_exposed,omitempty"`
+	SocketHostPort           uint32                 `protobuf:"varint,6,opt,name=socket_host_port,json=socketHostPort,proto3" json:"socket_host_port,omitempty"`
+	PortRanges               []*DindPortRange       `protobuf:"bytes,7,rep,name=port_ranges,json=portRanges,proto3" json:"port_ranges,omitempty"`
+	HasCertificate           bool                   `protobuf:"varint,8,opt,name=has_certificate,json=hasCertificate,proto3" json:"has_certificate,omitempty"`
+	CertificateExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=certificate_expires_at,json=certificateExpiresAt,proto3,oneof" json:"certificate_expires_at,omitempty"`
+	CertificateCaFingerprint string                 `protobuf:"bytes,10,opt,name=certificate_ca_fingerprint,json=certificateCaFingerprint,proto3" json:"certificate_ca_fingerprint,omitempty"`
+	unknownFields            protoimpl.UnknownFields
+	sizeCache                protoimpl.SizeCache
 }
 
 func (x *DindInfo) Reset() {
 	*x = DindInfo{}
-	mi := &file_dind_api_proto_msgTypes[0]
+	mi := &file_dind_api_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -49,7 +199,7 @@ func (x *DindInfo) String() string {
 func (*DindInfo) ProtoMessage() {}
 
 func (x *DindInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_dind_api_proto_msgTypes[0]
+	mi := &file_dind_api_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -62,7 +212,7 @@ func (x *DindInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DindInfo.ProtoReflect.Descriptor instead.
 func (*DindInfo) Descriptor() ([]byte, []int) {
-	return file_dind_api_proto_rawDescGZIP(), []int{0}
+	return file_dind_api_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *DindInfo) GetName() string {
@@ -93,6 +243,48 @@ func (x *DindInfo) GetCreatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *DindInfo) GetSocketExposed() bool {
+	if x != nil {
+		return x.SocketExposed
+	}
+	return false
+}
+
+func (x *DindInfo) GetSocketHostPort() uint32 {
+	if x != nil {
+		return x.SocketHostPort
+	}
+	return 0
+}
+
+func (x *DindInfo) GetPortRanges() []*DindPortRange {
+	if x != nil {
+		return x.PortRanges
+	}
+	return nil
+}
+
+func (x *DindInfo) GetHasCertificate() bool {
+	if x != nil {
+		return x.HasCertificate
+	}
+	return false
+}
+
+func (x *DindInfo) GetCertificateExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CertificateExpiresAt
+	}
+	return nil
+}
+
+func (x *DindInfo) GetCertificateCaFingerprint() string {
+	if x != nil {
+		return x.CertificateCaFingerprint
+	}
+	return ""
+}
+
 type CreateDind struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -101,7 +293,7 @@ type CreateDind struct {
 
 func (x *CreateDind) Reset() {
 	*x = CreateDind{}
-	mi := &file_dind_api_proto_msgTypes[1]
+	mi := &file_dind_api_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -113,7 +305,7 @@ func (x *CreateDind) String() string {
 func (*CreateDind) ProtoMessage() {}
 
 func (x *CreateDind) ProtoReflect() protoreflect.Message {
-	mi := &file_dind_api_proto_msgTypes[1]
+	mi := &file_dind_api_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -126,7 +318,260 @@ func (x *CreateDind) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateDind.ProtoReflect.Descriptor instead.
 func (*CreateDind) Descriptor() ([]byte, []int) {
-	return file_dind_api_proto_rawDescGZIP(), []int{1}
+	return file_dind_api_proto_rawDescGZIP(), []int{3}
+}
+
+type ListDindContainers struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListDindContainers) Reset() {
+	*x = ListDindContainers{}
+	mi := &file_dind_api_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListDindContainers) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListDindContainers) ProtoMessage() {}
+
+func (x *ListDindContainers) ProtoReflect() protoreflect.Message {
+	mi := &file_dind_api_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListDindContainers.ProtoReflect.Descriptor instead.
+func (*ListDindContainers) Descriptor() ([]byte, []int) {
+	return file_dind_api_proto_rawDescGZIP(), []int{4}
+}
+
+type GetDindCertificate struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetDindCertificate) Reset() {
+	*x = GetDindCertificate{}
+	mi := &file_dind_api_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetDindCertificate) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetDindCertificate) ProtoMessage() {}
+
+func (x *GetDindCertificate) ProtoReflect() protoreflect.Message {
+	mi := &file_dind_api_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetDindCertificate.ProtoReflect.Descriptor instead.
+func (*GetDindCertificate) Descriptor() ([]byte, []int) {
+	return file_dind_api_proto_rawDescGZIP(), []int{5}
+}
+
+type IssueDindCertificate struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *IssueDindCertificate) Reset() {
+	*x = IssueDindCertificate{}
+	mi := &file_dind_api_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IssueDindCertificate) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IssueDindCertificate) ProtoMessage() {}
+
+func (x *IssueDindCertificate) ProtoReflect() protoreflect.Message {
+	mi := &file_dind_api_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IssueDindCertificate.ProtoReflect.Descriptor instead.
+func (*IssueDindCertificate) Descriptor() ([]byte, []int) {
+	return file_dind_api_proto_rawDescGZIP(), []int{6}
+}
+
+type GetDindClientBundle struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetDindClientBundle) Reset() {
+	*x = GetDindClientBundle{}
+	mi := &file_dind_api_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetDindClientBundle) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetDindClientBundle) ProtoMessage() {}
+
+func (x *GetDindClientBundle) ProtoReflect() protoreflect.Message {
+	mi := &file_dind_api_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetDindClientBundle.ProtoReflect.Descriptor instead.
+func (*GetDindClientBundle) Descriptor() ([]byte, []int) {
+	return file_dind_api_proto_rawDescGZIP(), []int{7}
+}
+
+// Checks host port occupancy, not just the dynamic available_ports pool.
+type CheckDindPorts struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CheckDindPorts) Reset() {
+	*x = CheckDindPorts{}
+	mi := &file_dind_api_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CheckDindPorts) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CheckDindPorts) ProtoMessage() {}
+
+func (x *CheckDindPorts) ProtoReflect() protoreflect.Message {
+	mi := &file_dind_api_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CheckDindPorts.ProtoReflect.Descriptor instead.
+func (*CheckDindPorts) Descriptor() ([]byte, []int) {
+	return file_dind_api_proto_rawDescGZIP(), []int{8}
+}
+
+type UpdateDindPorts struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateDindPorts) Reset() {
+	*x = UpdateDindPorts{}
+	mi := &file_dind_api_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateDindPorts) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateDindPorts) ProtoMessage() {}
+
+func (x *UpdateDindPorts) ProtoReflect() protoreflect.Message {
+	mi := &file_dind_api_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateDindPorts.ProtoReflect.Descriptor instead.
+func (*UpdateDindPorts) Descriptor() ([]byte, []int) {
+	return file_dind_api_proto_rawDescGZIP(), []int{9}
+}
+
+type SetDindSocketExposure struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetDindSocketExposure) Reset() {
+	*x = SetDindSocketExposure{}
+	mi := &file_dind_api_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetDindSocketExposure) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetDindSocketExposure) ProtoMessage() {}
+
+func (x *SetDindSocketExposure) ProtoReflect() protoreflect.Message {
+	mi := &file_dind_api_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetDindSocketExposure.ProtoReflect.Descriptor instead.
+func (*SetDindSocketExposure) Descriptor() ([]byte, []int) {
+	return file_dind_api_proto_rawDescGZIP(), []int{10}
 }
 
 type ListDinds struct {
@@ -137,7 +582,7 @@ type ListDinds struct {
 
 func (x *ListDinds) Reset() {
 	*x = ListDinds{}
-	mi := &file_dind_api_proto_msgTypes[2]
+	mi := &file_dind_api_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -149,7 +594,7 @@ func (x *ListDinds) String() string {
 func (*ListDinds) ProtoMessage() {}
 
 func (x *ListDinds) ProtoReflect() protoreflect.Message {
-	mi := &file_dind_api_proto_msgTypes[2]
+	mi := &file_dind_api_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -162,7 +607,7 @@ func (x *ListDinds) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDinds.ProtoReflect.Descriptor instead.
 func (*ListDinds) Descriptor() ([]byte, []int) {
-	return file_dind_api_proto_rawDescGZIP(), []int{2}
+	return file_dind_api_proto_rawDescGZIP(), []int{11}
 }
 
 type DropDind struct {
@@ -173,7 +618,7 @@ type DropDind struct {
 
 func (x *DropDind) Reset() {
 	*x = DropDind{}
-	mi := &file_dind_api_proto_msgTypes[3]
+	mi := &file_dind_api_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -185,7 +630,7 @@ func (x *DropDind) String() string {
 func (*DropDind) ProtoMessage() {}
 
 func (x *DropDind) ProtoReflect() protoreflect.Message {
-	mi := &file_dind_api_proto_msgTypes[3]
+	mi := &file_dind_api_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -198,7 +643,7 @@ func (x *DropDind) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DropDind.ProtoReflect.Descriptor instead.
 func (*DropDind) Descriptor() ([]byte, []int) {
-	return file_dind_api_proto_rawDescGZIP(), []int{3}
+	return file_dind_api_proto_rawDescGZIP(), []int{12}
 }
 
 type CreateDind_Request struct {
@@ -208,14 +653,17 @@ type CreateDind_Request struct {
 	// Isolates the daemon in a Sysbox runtime (no --privileged). Recommended
 	// for public repositories. Absent means true. When false the DinD
 	// container runs privileged.
-	IsSysboxEnabled *bool `protobuf:"varint,3,opt,name=is_sysbox_enabled,json=isSysboxEnabled,proto3,oneof" json:"is_sysbox_enabled,omitempty"`
+	IsSysboxEnabled *bool            `protobuf:"varint,3,opt,name=is_sysbox_enabled,json=isSysboxEnabled,proto3,oneof" json:"is_sysbox_enabled,omitempty"`
+	ExposeSocket    *bool            `protobuf:"varint,4,opt,name=expose_socket,json=exposeSocket,proto3,oneof" json:"expose_socket,omitempty"`
+	SocketHostPort  *uint32          `protobuf:"varint,5,opt,name=socket_host_port,json=socketHostPort,proto3,oneof" json:"socket_host_port,omitempty"`
+	PortRanges      []*DindPortRange `protobuf:"bytes,6,rep,name=port_ranges,json=portRanges,proto3" json:"port_ranges,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
 
 func (x *CreateDind_Request) Reset() {
 	*x = CreateDind_Request{}
-	mi := &file_dind_api_proto_msgTypes[4]
+	mi := &file_dind_api_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -227,7 +675,7 @@ func (x *CreateDind_Request) String() string {
 func (*CreateDind_Request) ProtoMessage() {}
 
 func (x *CreateDind_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_dind_api_proto_msgTypes[4]
+	mi := &file_dind_api_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -240,7 +688,7 @@ func (x *CreateDind_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateDind_Request.ProtoReflect.Descriptor instead.
 func (*CreateDind_Request) Descriptor() ([]byte, []int) {
-	return file_dind_api_proto_rawDescGZIP(), []int{1, 0}
+	return file_dind_api_proto_rawDescGZIP(), []int{3, 0}
 }
 
 func (x *CreateDind_Request) GetName() string {
@@ -264,6 +712,27 @@ func (x *CreateDind_Request) GetIsSysboxEnabled() bool {
 	return false
 }
 
+func (x *CreateDind_Request) GetExposeSocket() bool {
+	if x != nil && x.ExposeSocket != nil {
+		return *x.ExposeSocket
+	}
+	return false
+}
+
+func (x *CreateDind_Request) GetSocketHostPort() uint32 {
+	if x != nil && x.SocketHostPort != nil {
+		return *x.SocketHostPort
+	}
+	return 0
+}
+
+func (x *CreateDind_Request) GetPortRanges() []*DindPortRange {
+	if x != nil {
+		return x.PortRanges
+	}
+	return nil
+}
+
 type CreateDind_Response struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The RPC enqueues the create_dind task and returns before it completes.
@@ -277,7 +746,7 @@ type CreateDind_Response struct {
 
 func (x *CreateDind_Response) Reset() {
 	*x = CreateDind_Response{}
-	mi := &file_dind_api_proto_msgTypes[5]
+	mi := &file_dind_api_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -289,7 +758,7 @@ func (x *CreateDind_Response) String() string {
 func (*CreateDind_Response) ProtoMessage() {}
 
 func (x *CreateDind_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_dind_api_proto_msgTypes[5]
+	mi := &file_dind_api_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -302,7 +771,7 @@ func (x *CreateDind_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateDind_Response.ProtoReflect.Descriptor instead.
 func (*CreateDind_Response) Descriptor() ([]byte, []int) {
-	return file_dind_api_proto_rawDescGZIP(), []int{1, 1}
+	return file_dind_api_proto_rawDescGZIP(), []int{3, 1}
 }
 
 func (x *CreateDind_Response) GetEntityId() string {
@@ -319,6 +788,838 @@ func (x *CreateDind_Response) GetAction() string {
 	return ""
 }
 
+type ListDindContainers_Request struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Environment   *string                `protobuf:"bytes,2,opt,name=environment,proto3,oneof" json:"environment,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListDindContainers_Request) Reset() {
+	*x = ListDindContainers_Request{}
+	mi := &file_dind_api_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListDindContainers_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListDindContainers_Request) ProtoMessage() {}
+
+func (x *ListDindContainers_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_dind_api_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListDindContainers_Request.ProtoReflect.Descriptor instead.
+func (*ListDindContainers_Request) Descriptor() ([]byte, []int) {
+	return file_dind_api_proto_rawDescGZIP(), []int{4, 0}
+}
+
+func (x *ListDindContainers_Request) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *ListDindContainers_Request) GetEnvironment() string {
+	if x != nil && x.Environment != nil {
+		return *x.Environment
+	}
+	return ""
+}
+
+type ListDindContainers_Response struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Containers    []*DindContainer       `protobuf:"bytes,1,rep,name=containers,proto3" json:"containers,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListDindContainers_Response) Reset() {
+	*x = ListDindContainers_Response{}
+	mi := &file_dind_api_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListDindContainers_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListDindContainers_Response) ProtoMessage() {}
+
+func (x *ListDindContainers_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_dind_api_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListDindContainers_Response.ProtoReflect.Descriptor instead.
+func (*ListDindContainers_Response) Descriptor() ([]byte, []int) {
+	return file_dind_api_proto_rawDescGZIP(), []int{4, 1}
+}
+
+func (x *ListDindContainers_Response) GetContainers() []*DindContainer {
+	if x != nil {
+		return x.Containers
+	}
+	return nil
+}
+
+type GetDindCertificate_Request struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Environment   *string                `protobuf:"bytes,2,opt,name=environment,proto3,oneof" json:"environment,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetDindCertificate_Request) Reset() {
+	*x = GetDindCertificate_Request{}
+	mi := &file_dind_api_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetDindCertificate_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetDindCertificate_Request) ProtoMessage() {}
+
+func (x *GetDindCertificate_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_dind_api_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetDindCertificate_Request.ProtoReflect.Descriptor instead.
+func (*GetDindCertificate_Request) Descriptor() ([]byte, []int) {
+	return file_dind_api_proto_rawDescGZIP(), []int{5, 0}
+}
+
+func (x *GetDindCertificate_Request) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *GetDindCertificate_Request) GetEnvironment() string {
+	if x != nil && x.Environment != nil {
+		return *x.Environment
+	}
+	return ""
+}
+
+type GetDindCertificate_Response struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	HasCertificate bool                   `protobuf:"varint,1,opt,name=has_certificate,json=hasCertificate,proto3" json:"has_certificate,omitempty"`
+	SocketExposed  bool                   `protobuf:"varint,2,opt,name=socket_exposed,json=socketExposed,proto3" json:"socket_exposed,omitempty"`
+	SocketHostPort uint32                 `protobuf:"varint,3,opt,name=socket_host_port,json=socketHostPort,proto3" json:"socket_host_port,omitempty"`
+	ExpiresAt      *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3,oneof" json:"expires_at,omitempty"`
+	CaFingerprint  string                 `protobuf:"bytes,5,opt,name=ca_fingerprint,json=caFingerprint,proto3" json:"ca_fingerprint,omitempty"`
+	CaPem          string                 `protobuf:"bytes,6,opt,name=ca_pem,json=caPem,proto3" json:"ca_pem,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *GetDindCertificate_Response) Reset() {
+	*x = GetDindCertificate_Response{}
+	mi := &file_dind_api_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetDindCertificate_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetDindCertificate_Response) ProtoMessage() {}
+
+func (x *GetDindCertificate_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_dind_api_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetDindCertificate_Response.ProtoReflect.Descriptor instead.
+func (*GetDindCertificate_Response) Descriptor() ([]byte, []int) {
+	return file_dind_api_proto_rawDescGZIP(), []int{5, 1}
+}
+
+func (x *GetDindCertificate_Response) GetHasCertificate() bool {
+	if x != nil {
+		return x.HasCertificate
+	}
+	return false
+}
+
+func (x *GetDindCertificate_Response) GetSocketExposed() bool {
+	if x != nil {
+		return x.SocketExposed
+	}
+	return false
+}
+
+func (x *GetDindCertificate_Response) GetSocketHostPort() uint32 {
+	if x != nil {
+		return x.SocketHostPort
+	}
+	return 0
+}
+
+func (x *GetDindCertificate_Response) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+func (x *GetDindCertificate_Response) GetCaFingerprint() string {
+	if x != nil {
+		return x.CaFingerprint
+	}
+	return ""
+}
+
+func (x *GetDindCertificate_Response) GetCaPem() string {
+	if x != nil {
+		return x.CaPem
+	}
+	return ""
+}
+
+type IssueDindCertificate_Request struct {
+	state                protoimpl.MessageState `protogen:"open.v1"`
+	Name                 string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Environment          *string                `protobuf:"bytes,2,opt,name=environment,proto3,oneof" json:"environment,omitempty"`
+	DnsNames             []string               `protobuf:"bytes,3,rep,name=dns_names,json=dnsNames,proto3" json:"dns_names,omitempty"`
+	EnableSocketExposure bool                   `protobuf:"varint,4,opt,name=enable_socket_exposure,json=enableSocketExposure,proto3" json:"enable_socket_exposure,omitempty"`
+	SocketHostPort       *uint32                `protobuf:"varint,5,opt,name=socket_host_port,json=socketHostPort,proto3,oneof" json:"socket_host_port,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *IssueDindCertificate_Request) Reset() {
+	*x = IssueDindCertificate_Request{}
+	mi := &file_dind_api_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IssueDindCertificate_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IssueDindCertificate_Request) ProtoMessage() {}
+
+func (x *IssueDindCertificate_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_dind_api_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IssueDindCertificate_Request.ProtoReflect.Descriptor instead.
+func (*IssueDindCertificate_Request) Descriptor() ([]byte, []int) {
+	return file_dind_api_proto_rawDescGZIP(), []int{6, 0}
+}
+
+func (x *IssueDindCertificate_Request) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *IssueDindCertificate_Request) GetEnvironment() string {
+	if x != nil && x.Environment != nil {
+		return *x.Environment
+	}
+	return ""
+}
+
+func (x *IssueDindCertificate_Request) GetDnsNames() []string {
+	if x != nil {
+		return x.DnsNames
+	}
+	return nil
+}
+
+func (x *IssueDindCertificate_Request) GetEnableSocketExposure() bool {
+	if x != nil {
+		return x.EnableSocketExposure
+	}
+	return false
+}
+
+func (x *IssueDindCertificate_Request) GetSocketHostPort() uint32 {
+	if x != nil && x.SocketHostPort != nil {
+		return *x.SocketHostPort
+	}
+	return 0
+}
+
+type IssueDindCertificate_Response struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EntityId      string                 `protobuf:"bytes,1,opt,name=entity_id,json=entityId,proto3" json:"entity_id,omitempty"`
+	Action        string                 `protobuf:"bytes,2,opt,name=action,proto3" json:"action,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *IssueDindCertificate_Response) Reset() {
+	*x = IssueDindCertificate_Response{}
+	mi := &file_dind_api_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *IssueDindCertificate_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*IssueDindCertificate_Response) ProtoMessage() {}
+
+func (x *IssueDindCertificate_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_dind_api_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use IssueDindCertificate_Response.ProtoReflect.Descriptor instead.
+func (*IssueDindCertificate_Response) Descriptor() ([]byte, []int) {
+	return file_dind_api_proto_rawDescGZIP(), []int{6, 1}
+}
+
+func (x *IssueDindCertificate_Response) GetEntityId() string {
+	if x != nil {
+		return x.EntityId
+	}
+	return ""
+}
+
+func (x *IssueDindCertificate_Response) GetAction() string {
+	if x != nil {
+		return x.Action
+	}
+	return ""
+}
+
+type GetDindClientBundle_Request struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Environment   *string                `protobuf:"bytes,2,opt,name=environment,proto3,oneof" json:"environment,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetDindClientBundle_Request) Reset() {
+	*x = GetDindClientBundle_Request{}
+	mi := &file_dind_api_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetDindClientBundle_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetDindClientBundle_Request) ProtoMessage() {}
+
+func (x *GetDindClientBundle_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_dind_api_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetDindClientBundle_Request.ProtoReflect.Descriptor instead.
+func (*GetDindClientBundle_Request) Descriptor() ([]byte, []int) {
+	return file_dind_api_proto_rawDescGZIP(), []int{7, 0}
+}
+
+func (x *GetDindClientBundle_Request) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *GetDindClientBundle_Request) GetEnvironment() string {
+	if x != nil && x.Environment != nil {
+		return *x.Environment
+	}
+	return ""
+}
+
+type GetDindClientBundle_Response struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	CaPem         string                 `protobuf:"bytes,1,opt,name=ca_pem,json=caPem,proto3" json:"ca_pem,omitempty"`
+	CertPem       string                 `protobuf:"bytes,2,opt,name=cert_pem,json=certPem,proto3" json:"cert_pem,omitempty"`
+	KeyPem        string                 `protobuf:"bytes,3,opt,name=key_pem,json=keyPem,proto3" json:"key_pem,omitempty"`
+	DockerHost    string                 `protobuf:"bytes,4,opt,name=docker_host,json=dockerHost,proto3" json:"docker_host,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetDindClientBundle_Response) Reset() {
+	*x = GetDindClientBundle_Response{}
+	mi := &file_dind_api_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetDindClientBundle_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetDindClientBundle_Response) ProtoMessage() {}
+
+func (x *GetDindClientBundle_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_dind_api_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetDindClientBundle_Response.ProtoReflect.Descriptor instead.
+func (*GetDindClientBundle_Response) Descriptor() ([]byte, []int) {
+	return file_dind_api_proto_rawDescGZIP(), []int{7, 1}
+}
+
+func (x *GetDindClientBundle_Response) GetCaPem() string {
+	if x != nil {
+		return x.CaPem
+	}
+	return ""
+}
+
+func (x *GetDindClientBundle_Response) GetCertPem() string {
+	if x != nil {
+		return x.CertPem
+	}
+	return ""
+}
+
+func (x *GetDindClientBundle_Response) GetKeyPem() string {
+	if x != nil {
+		return x.KeyPem
+	}
+	return ""
+}
+
+func (x *GetDindClientBundle_Response) GetDockerHost() string {
+	if x != nil {
+		return x.DockerHost
+	}
+	return ""
+}
+
+type CheckDindPorts_Request struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	PortRanges      []*DindPortRange       `protobuf:"bytes,1,rep,name=port_ranges,json=portRanges,proto3" json:"port_ranges,omitempty"`
+	SocketHostPort  *uint32                `protobuf:"varint,2,opt,name=socket_host_port,json=socketHostPort,proto3,oneof" json:"socket_host_port,omitempty"`
+	ExcludeDindName string                 `protobuf:"bytes,3,opt,name=exclude_dind_name,json=excludeDindName,proto3" json:"exclude_dind_name,omitempty"`
+	Environment     *string                `protobuf:"bytes,4,opt,name=environment,proto3,oneof" json:"environment,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *CheckDindPorts_Request) Reset() {
+	*x = CheckDindPorts_Request{}
+	mi := &file_dind_api_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CheckDindPorts_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CheckDindPorts_Request) ProtoMessage() {}
+
+func (x *CheckDindPorts_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_dind_api_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CheckDindPorts_Request.ProtoReflect.Descriptor instead.
+func (*CheckDindPorts_Request) Descriptor() ([]byte, []int) {
+	return file_dind_api_proto_rawDescGZIP(), []int{8, 0}
+}
+
+func (x *CheckDindPorts_Request) GetPortRanges() []*DindPortRange {
+	if x != nil {
+		return x.PortRanges
+	}
+	return nil
+}
+
+func (x *CheckDindPorts_Request) GetSocketHostPort() uint32 {
+	if x != nil && x.SocketHostPort != nil {
+		return *x.SocketHostPort
+	}
+	return 0
+}
+
+func (x *CheckDindPorts_Request) GetExcludeDindName() string {
+	if x != nil {
+		return x.ExcludeDindName
+	}
+	return ""
+}
+
+func (x *CheckDindPorts_Request) GetEnvironment() string {
+	if x != nil && x.Environment != nil {
+		return *x.Environment
+	}
+	return ""
+}
+
+type CheckDindPorts_Response struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	OccupiedPorts []uint32               `protobuf:"varint,1,rep,packed,name=occupied_ports,json=occupiedPorts,proto3" json:"occupied_ports,omitempty"`
+	Reason        string                 `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CheckDindPorts_Response) Reset() {
+	*x = CheckDindPorts_Response{}
+	mi := &file_dind_api_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CheckDindPorts_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CheckDindPorts_Response) ProtoMessage() {}
+
+func (x *CheckDindPorts_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_dind_api_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CheckDindPorts_Response.ProtoReflect.Descriptor instead.
+func (*CheckDindPorts_Response) Descriptor() ([]byte, []int) {
+	return file_dind_api_proto_rawDescGZIP(), []int{8, 1}
+}
+
+func (x *CheckDindPorts_Response) GetOccupiedPorts() []uint32 {
+	if x != nil {
+		return x.OccupiedPorts
+	}
+	return nil
+}
+
+func (x *CheckDindPorts_Response) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+type UpdateDindPorts_Request struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Environment   *string                `protobuf:"bytes,2,opt,name=environment,proto3,oneof" json:"environment,omitempty"`
+	PortRanges    []*DindPortRange       `protobuf:"bytes,3,rep,name=port_ranges,json=portRanges,proto3" json:"port_ranges,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateDindPorts_Request) Reset() {
+	*x = UpdateDindPorts_Request{}
+	mi := &file_dind_api_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateDindPorts_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateDindPorts_Request) ProtoMessage() {}
+
+func (x *UpdateDindPorts_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_dind_api_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateDindPorts_Request.ProtoReflect.Descriptor instead.
+func (*UpdateDindPorts_Request) Descriptor() ([]byte, []int) {
+	return file_dind_api_proto_rawDescGZIP(), []int{9, 0}
+}
+
+func (x *UpdateDindPorts_Request) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *UpdateDindPorts_Request) GetEnvironment() string {
+	if x != nil && x.Environment != nil {
+		return *x.Environment
+	}
+	return ""
+}
+
+func (x *UpdateDindPorts_Request) GetPortRanges() []*DindPortRange {
+	if x != nil {
+		return x.PortRanges
+	}
+	return nil
+}
+
+type UpdateDindPorts_Response struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EntityId      string                 `protobuf:"bytes,1,opt,name=entity_id,json=entityId,proto3" json:"entity_id,omitempty"`
+	Action        string                 `protobuf:"bytes,2,opt,name=action,proto3" json:"action,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateDindPorts_Response) Reset() {
+	*x = UpdateDindPorts_Response{}
+	mi := &file_dind_api_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateDindPorts_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateDindPorts_Response) ProtoMessage() {}
+
+func (x *UpdateDindPorts_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_dind_api_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateDindPorts_Response.ProtoReflect.Descriptor instead.
+func (*UpdateDindPorts_Response) Descriptor() ([]byte, []int) {
+	return file_dind_api_proto_rawDescGZIP(), []int{9, 1}
+}
+
+func (x *UpdateDindPorts_Response) GetEntityId() string {
+	if x != nil {
+		return x.EntityId
+	}
+	return ""
+}
+
+func (x *UpdateDindPorts_Response) GetAction() string {
+	if x != nil {
+		return x.Action
+	}
+	return ""
+}
+
+type SetDindSocketExposure_Request struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	Name           string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	Environment    *string                `protobuf:"bytes,2,opt,name=environment,proto3,oneof" json:"environment,omitempty"`
+	ExposeSocket   bool                   `protobuf:"varint,3,opt,name=expose_socket,json=exposeSocket,proto3" json:"expose_socket,omitempty"`
+	SocketHostPort *uint32                `protobuf:"varint,4,opt,name=socket_host_port,json=socketHostPort,proto3,oneof" json:"socket_host_port,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *SetDindSocketExposure_Request) Reset() {
+	*x = SetDindSocketExposure_Request{}
+	mi := &file_dind_api_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetDindSocketExposure_Request) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetDindSocketExposure_Request) ProtoMessage() {}
+
+func (x *SetDindSocketExposure_Request) ProtoReflect() protoreflect.Message {
+	mi := &file_dind_api_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetDindSocketExposure_Request.ProtoReflect.Descriptor instead.
+func (*SetDindSocketExposure_Request) Descriptor() ([]byte, []int) {
+	return file_dind_api_proto_rawDescGZIP(), []int{10, 0}
+}
+
+func (x *SetDindSocketExposure_Request) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *SetDindSocketExposure_Request) GetEnvironment() string {
+	if x != nil && x.Environment != nil {
+		return *x.Environment
+	}
+	return ""
+}
+
+func (x *SetDindSocketExposure_Request) GetExposeSocket() bool {
+	if x != nil {
+		return x.ExposeSocket
+	}
+	return false
+}
+
+func (x *SetDindSocketExposure_Request) GetSocketHostPort() uint32 {
+	if x != nil && x.SocketHostPort != nil {
+		return *x.SocketHostPort
+	}
+	return 0
+}
+
+type SetDindSocketExposure_Response struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EntityId      string                 `protobuf:"bytes,1,opt,name=entity_id,json=entityId,proto3" json:"entity_id,omitempty"`
+	Action        string                 `protobuf:"bytes,2,opt,name=action,proto3" json:"action,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetDindSocketExposure_Response) Reset() {
+	*x = SetDindSocketExposure_Response{}
+	mi := &file_dind_api_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetDindSocketExposure_Response) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetDindSocketExposure_Response) ProtoMessage() {}
+
+func (x *SetDindSocketExposure_Response) ProtoReflect() protoreflect.Message {
+	mi := &file_dind_api_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetDindSocketExposure_Response.ProtoReflect.Descriptor instead.
+func (*SetDindSocketExposure_Response) Descriptor() ([]byte, []int) {
+	return file_dind_api_proto_rawDescGZIP(), []int{10, 1}
+}
+
+func (x *SetDindSocketExposure_Response) GetEntityId() string {
+	if x != nil {
+		return x.EntityId
+	}
+	return ""
+}
+
+func (x *SetDindSocketExposure_Response) GetAction() string {
+	if x != nil {
+		return x.Action
+	}
+	return ""
+}
+
 type ListDinds_Request struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -327,7 +1628,7 @@ type ListDinds_Request struct {
 
 func (x *ListDinds_Request) Reset() {
 	*x = ListDinds_Request{}
-	mi := &file_dind_api_proto_msgTypes[6]
+	mi := &file_dind_api_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -339,7 +1640,7 @@ func (x *ListDinds_Request) String() string {
 func (*ListDinds_Request) ProtoMessage() {}
 
 func (x *ListDinds_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_dind_api_proto_msgTypes[6]
+	mi := &file_dind_api_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -352,7 +1653,7 @@ func (x *ListDinds_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDinds_Request.ProtoReflect.Descriptor instead.
 func (*ListDinds_Request) Descriptor() ([]byte, []int) {
-	return file_dind_api_proto_rawDescGZIP(), []int{2, 0}
+	return file_dind_api_proto_rawDescGZIP(), []int{11, 0}
 }
 
 type ListDinds_Response struct {
@@ -365,7 +1666,7 @@ type ListDinds_Response struct {
 
 func (x *ListDinds_Response) Reset() {
 	*x = ListDinds_Response{}
-	mi := &file_dind_api_proto_msgTypes[7]
+	mi := &file_dind_api_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -377,7 +1678,7 @@ func (x *ListDinds_Response) String() string {
 func (*ListDinds_Response) ProtoMessage() {}
 
 func (x *ListDinds_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_dind_api_proto_msgTypes[7]
+	mi := &file_dind_api_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -390,7 +1691,7 @@ func (x *ListDinds_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDinds_Response.ProtoReflect.Descriptor instead.
 func (*ListDinds_Response) Descriptor() ([]byte, []int) {
-	return file_dind_api_proto_rawDescGZIP(), []int{2, 1}
+	return file_dind_api_proto_rawDescGZIP(), []int{11, 1}
 }
 
 func (x *ListDinds_Response) GetDinds() []*DindInfo {
@@ -416,7 +1717,7 @@ type DropDind_Request struct {
 
 func (x *DropDind_Request) Reset() {
 	*x = DropDind_Request{}
-	mi := &file_dind_api_proto_msgTypes[8]
+	mi := &file_dind_api_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -428,7 +1729,7 @@ func (x *DropDind_Request) String() string {
 func (*DropDind_Request) ProtoMessage() {}
 
 func (x *DropDind_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_dind_api_proto_msgTypes[8]
+	mi := &file_dind_api_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -441,7 +1742,7 @@ func (x *DropDind_Request) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DropDind_Request.ProtoReflect.Descriptor instead.
 func (*DropDind_Request) Descriptor() ([]byte, []int) {
-	return file_dind_api_proto_rawDescGZIP(), []int{3, 0}
+	return file_dind_api_proto_rawDescGZIP(), []int{12, 0}
 }
 
 func (x *DropDind_Request) GetName() string {
@@ -463,7 +1764,7 @@ type DropDind_Response struct {
 
 func (x *DropDind_Response) Reset() {
 	*x = DropDind_Response{}
-	mi := &file_dind_api_proto_msgTypes[9]
+	mi := &file_dind_api_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -475,7 +1776,7 @@ func (x *DropDind_Response) String() string {
 func (*DropDind_Response) ProtoMessage() {}
 
 func (x *DropDind_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_dind_api_proto_msgTypes[9]
+	mi := &file_dind_api_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -488,7 +1789,7 @@ func (x *DropDind_Response) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DropDind_Response.ProtoReflect.Descriptor instead.
 func (*DropDind_Response) Descriptor() ([]byte, []int) {
-	return file_dind_api_proto_rawDescGZIP(), []int{3, 1}
+	return file_dind_api_proto_rawDescGZIP(), []int{12, 1}
 }
 
 func (x *DropDind_Response) GetEntityId() string {
@@ -509,21 +1810,127 @@ var File_dind_api_proto protoreflect.FileDescriptor
 
 const file_dind_api_proto_rawDesc = "" +
 	"\n" +
-	"\x0edind_api.proto\x12\tvelez_api\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\tnpm.proto\x1a\x12velez_common.proto\"\x9f\x01\n" +
+	"\x0edind_api.proto\x12\tvelez_api\x1a\x1cgoogle/api/annotations.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\tnpm.proto\x1a\x12velez_common.proto\"E\n" +
+	"\rDindPortRange\x12\x1b\n" +
+	"\tfrom_port\x18\x01 \x01(\rR\bfromPort\x12\x17\n" +
+	"\ato_port\x18\x02 \x01(\rR\x06toPort\"\xc8\x01\n" +
+	"\rDindContainer\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04name\x18\x02 \x01(\tR\x04name\x12\x14\n" +
+	"\x05image\x18\x03 \x01(\tR\x05image\x12\x14\n" +
+	"\x05state\x18\x04 \x01(\tR\x05state\x12\x16\n" +
+	"\x06status\x18\x05 \x01(\tR\x06status\x12\x14\n" +
+	"\x05ports\x18\x06 \x01(\tR\x05ports\x129\n" +
+	"\n" +
+	"created_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\x84\x04\n" +
 	"\bDindInfo\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x18\n" +
 	"\aaddress\x18\x02 \x01(\tR\aaddress\x12*\n" +
 	"\x11is_sysbox_enabled\x18\x03 \x01(\bR\x0fisSysboxEnabled\x129\n" +
 	"\n" +
-	"created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\xeb\x01\n" +
+	"created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12%\n" +
+	"\x0esocket_exposed\x18\x05 \x01(\bR\rsocketExposed\x12(\n" +
+	"\x10socket_host_port\x18\x06 \x01(\rR\x0esocketHostPort\x129\n" +
+	"\vport_ranges\x18\a \x03(\v2\x18.velez_api.DindPortRangeR\n" +
+	"portRanges\x12'\n" +
+	"\x0fhas_certificate\x18\b \x01(\bR\x0ehasCertificate\x12U\n" +
+	"\x16certificate_expires_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampH\x00R\x14certificateExpiresAt\x88\x01\x01\x12<\n" +
+	"\x1acertificate_ca_fingerprint\x18\n" +
+	" \x01(\tR\x18certificateCaFingerprintB\x19\n" +
+	"\x17_certificate_expires_at\"\xa6\x03\n" +
 	"\n" +
-	"CreateDind\x1a\x9b\x01\n" +
+	"CreateDind\x1a\xd6\x02\n" +
 	"\aRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12%\n" +
 	"\venvironment\x18\x02 \x01(\tH\x00R\venvironment\x88\x01\x01\x12/\n" +
-	"\x11is_sysbox_enabled\x18\x03 \x01(\bH\x01R\x0fisSysboxEnabled\x88\x01\x01B\x0e\n" +
+	"\x11is_sysbox_enabled\x18\x03 \x01(\bH\x01R\x0fisSysboxEnabled\x88\x01\x01\x12(\n" +
+	"\rexpose_socket\x18\x04 \x01(\bH\x02R\fexposeSocket\x88\x01\x01\x12-\n" +
+	"\x10socket_host_port\x18\x05 \x01(\rH\x03R\x0esocketHostPort\x88\x01\x01\x129\n" +
+	"\vport_ranges\x18\x06 \x03(\v2\x18.velez_api.DindPortRangeR\n" +
+	"portRangesB\x0e\n" +
 	"\f_environmentB\x14\n" +
-	"\x12_is_sysbox_enabled\x1a?\n" +
+	"\x12_is_sysbox_enabledB\x10\n" +
+	"\x0e_expose_socketB\x13\n" +
+	"\x11_socket_host_port\x1a?\n" +
+	"\bResponse\x12\x1b\n" +
+	"\tentity_id\x18\x01 \x01(\tR\bentityId\x12\x16\n" +
+	"\x06action\x18\x02 \x01(\tR\x06action\"\xb0\x01\n" +
+	"\x12ListDindContainers\x1aT\n" +
+	"\aRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12%\n" +
+	"\venvironment\x18\x02 \x01(\tH\x00R\venvironment\x88\x01\x01B\x0e\n" +
+	"\f_environment\x1aD\n" +
+	"\bResponse\x128\n" +
+	"\n" +
+	"containers\x18\x01 \x03(\v2\x18.velez_api.DindContainerR\n" +
+	"containers\"\xfe\x02\n" +
+	"\x12GetDindCertificate\x1aT\n" +
+	"\aRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12%\n" +
+	"\venvironment\x18\x02 \x01(\tH\x00R\venvironment\x88\x01\x01B\x0e\n" +
+	"\f_environment\x1a\x91\x02\n" +
+	"\bResponse\x12'\n" +
+	"\x0fhas_certificate\x18\x01 \x01(\bR\x0ehasCertificate\x12%\n" +
+	"\x0esocket_exposed\x18\x02 \x01(\bR\rsocketExposed\x12(\n" +
+	"\x10socket_host_port\x18\x03 \x01(\rR\x0esocketHostPort\x12>\n" +
+	"\n" +
+	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampH\x00R\texpiresAt\x88\x01\x01\x12%\n" +
+	"\x0eca_fingerprint\x18\x05 \x01(\tR\rcaFingerprint\x12\x15\n" +
+	"\x06ca_pem\x18\x06 \x01(\tR\x05caPemB\r\n" +
+	"\v_expires_at\"\xc5\x02\n" +
+	"\x14IssueDindCertificate\x1a\xeb\x01\n" +
+	"\aRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12%\n" +
+	"\venvironment\x18\x02 \x01(\tH\x00R\venvironment\x88\x01\x01\x12\x1b\n" +
+	"\tdns_names\x18\x03 \x03(\tR\bdnsNames\x124\n" +
+	"\x16enable_socket_exposure\x18\x04 \x01(\bR\x14enableSocketExposure\x12-\n" +
+	"\x10socket_host_port\x18\x05 \x01(\rH\x01R\x0esocketHostPort\x88\x01\x01B\x0e\n" +
+	"\f_environmentB\x13\n" +
+	"\x11_socket_host_port\x1a?\n" +
+	"\bResponse\x12\x1b\n" +
+	"\tentity_id\x18\x01 \x01(\tR\bentityId\x12\x16\n" +
+	"\x06action\x18\x02 \x01(\tR\x06action\"\xe3\x01\n" +
+	"\x13GetDindClientBundle\x1aT\n" +
+	"\aRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12%\n" +
+	"\venvironment\x18\x02 \x01(\tH\x00R\venvironment\x88\x01\x01B\x0e\n" +
+	"\f_environment\x1av\n" +
+	"\bResponse\x12\x15\n" +
+	"\x06ca_pem\x18\x01 \x01(\tR\x05caPem\x12\x19\n" +
+	"\bcert_pem\x18\x02 \x01(\tR\acertPem\x12\x17\n" +
+	"\akey_pem\x18\x03 \x01(\tR\x06keyPem\x12\x1f\n" +
+	"\vdocker_host\x18\x04 \x01(\tR\n" +
+	"dockerHost\"\xc9\x02\n" +
+	"\x0eCheckDindPorts\x1a\xeb\x01\n" +
+	"\aRequest\x129\n" +
+	"\vport_ranges\x18\x01 \x03(\v2\x18.velez_api.DindPortRangeR\n" +
+	"portRanges\x12-\n" +
+	"\x10socket_host_port\x18\x02 \x01(\rH\x00R\x0esocketHostPort\x88\x01\x01\x12*\n" +
+	"\x11exclude_dind_name\x18\x03 \x01(\tR\x0fexcludeDindName\x12%\n" +
+	"\venvironment\x18\x04 \x01(\tH\x01R\venvironment\x88\x01\x01B\x13\n" +
+	"\x11_socket_host_portB\x0e\n" +
+	"\f_environment\x1aI\n" +
+	"\bResponse\x12%\n" +
+	"\x0eoccupied_ports\x18\x01 \x03(\rR\roccupiedPorts\x12\x16\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\"\xe4\x01\n" +
+	"\x0fUpdateDindPorts\x1a\x8f\x01\n" +
+	"\aRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12%\n" +
+	"\venvironment\x18\x02 \x01(\tH\x00R\venvironment\x88\x01\x01\x129\n" +
+	"\vport_ranges\x18\x03 \x03(\v2\x18.velez_api.DindPortRangeR\n" +
+	"portRangesB\x0e\n" +
+	"\f_environment\x1a?\n" +
+	"\bResponse\x12\x1b\n" +
+	"\tentity_id\x18\x01 \x01(\tR\bentityId\x12\x16\n" +
+	"\x06action\x18\x02 \x01(\tR\x06action\"\x98\x02\n" +
+	"\x15SetDindSocketExposure\x1a\xbd\x01\n" +
+	"\aRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12%\n" +
+	"\venvironment\x18\x02 \x01(\tH\x00R\venvironment\x88\x01\x01\x12#\n" +
+	"\rexpose_socket\x18\x03 \x01(\bR\fexposeSocket\x12-\n" +
+	"\x10socket_host_port\x18\x04 \x01(\rH\x01R\x0esocketHostPort\x88\x01\x01B\x0e\n" +
+	"\f_environmentB\x13\n" +
+	"\x11_socket_host_port\x1a?\n" +
 	"\bResponse\x12\x1b\n" +
 	"\tentity_id\x18\x01 \x01(\tR\bentityId\x12\x16\n" +
 	"\x06action\x18\x02 \x01(\tR\x06action\"\x8e\x01\n" +
@@ -537,12 +1944,19 @@ const file_dind_api_proto_rawDesc = "" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x1a?\n" +
 	"\bResponse\x12\x1b\n" +
 	"\tentity_id\x18\x01 \x01(\tR\bentityId\x12\x16\n" +
-	"\x06action\x18\x02 \x01(\tR\x06action2\xba\x02\n" +
+	"\x06action\x18\x02 \x01(\tR\x06action2\xf9\t\n" +
 	"\aDindAPI\x12h\n" +
 	"\n" +
 	"CreateDind\x12\x1d.velez_api.CreateDind.Request\x1a\x1e.velez_api.CreateDind.Response\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/api/dind/create\x12c\n" +
 	"\tListDinds\x12\x1c.velez_api.ListDinds.Request\x1a\x1d.velez_api.ListDinds.Response\"\x19\x82\xd3\xe4\x93\x02\x13:\x01*\"\x0e/api/dind/list\x12`\n" +
-	"\bDropDind\x12\x1b.velez_api.DropDind.Request\x1a\x1c.velez_api.DropDind.Response\"\x19\x82\xd3\xe4\x93\x02\x13:\x01*\"\x0e/api/dind/dropBC\x92\x82\x19\x10@vervstack/velezZ-go.vervstack.ru/velez/pkg/velez_api;velez_apib\x06proto3"
+	"\bDropDind\x12\x1b.velez_api.DropDind.Request\x1a\x1c.velez_api.DropDind.Response\"\x19\x82\xd3\xe4\x93\x02\x13:\x01*\"\x0e/api/dind/drop\x12\x84\x01\n" +
+	"\x12ListDindContainers\x12%.velez_api.ListDindContainers.Request\x1a&.velez_api.ListDindContainers.Response\"\x1f\x82\xd3\xe4\x93\x02\x19:\x01*\"\x14/api/dind/containers\x12\x89\x01\n" +
+	"\x12GetDindCertificate\x12%.velez_api.GetDindCertificate.Request\x1a&.velez_api.GetDindCertificate.Response\"$\x82\xd3\xe4\x93\x02\x1e:\x01*\"\x19/api/dind/certificate/get\x12\x91\x01\n" +
+	"\x14IssueDindCertificate\x12'.velez_api.IssueDindCertificate.Request\x1a(.velez_api.IssueDindCertificate.Response\"&\x82\xd3\xe4\x93\x02 :\x01*\"\x1b/api/dind/certificate/issue\x12\x8f\x01\n" +
+	"\x13GetDindClientBundle\x12&.velez_api.GetDindClientBundle.Request\x1a'.velez_api.GetDindClientBundle.Response\"'\x82\xd3\xe4\x93\x02!:\x01*\"\x1c/api/dind/certificate/bundle\x12y\n" +
+	"\x0eCheckDindPorts\x12!.velez_api.CheckDindPorts.Request\x1a\".velez_api.CheckDindPorts.Response\" \x82\xd3\xe4\x93\x02\x1a:\x01*\"\x15/api/dind/ports/check\x12}\n" +
+	"\x0fUpdateDindPorts\x12\".velez_api.UpdateDindPorts.Request\x1a#.velez_api.UpdateDindPorts.Response\"!\x82\xd3\xe4\x93\x02\x1b:\x01*\"\x16/api/dind/ports/update\x12\x89\x01\n" +
+	"\x15SetDindSocketExposure\x12(.velez_api.SetDindSocketExposure.Request\x1a).velez_api.SetDindSocketExposure.Response\"\x1b\x82\xd3\xe4\x93\x02\x15:\x01*\"\x10/api/dind/socketBC\x92\x82\x19\x10@vervstack/velezZ-go.vervstack.ru/velez/pkg/velez_api;velez_apib\x06proto3"
 
 var (
 	file_dind_api_proto_rawDescOnce sync.Once
@@ -556,36 +1970,81 @@ func file_dind_api_proto_rawDescGZIP() []byte {
 	return file_dind_api_proto_rawDescData
 }
 
-var file_dind_api_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_dind_api_proto_msgTypes = make([]protoimpl.MessageInfo, 33)
 var file_dind_api_proto_goTypes = []any{
-	(*DindInfo)(nil),              // 0: velez_api.DindInfo
-	(*CreateDind)(nil),            // 1: velez_api.CreateDind
-	(*ListDinds)(nil),             // 2: velez_api.ListDinds
-	(*DropDind)(nil),              // 3: velez_api.DropDind
-	(*CreateDind_Request)(nil),    // 4: velez_api.CreateDind.Request
-	(*CreateDind_Response)(nil),   // 5: velez_api.CreateDind.Response
-	(*ListDinds_Request)(nil),     // 6: velez_api.ListDinds.Request
-	(*ListDinds_Response)(nil),    // 7: velez_api.ListDinds.Response
-	(*DropDind_Request)(nil),      // 8: velez_api.DropDind.Request
-	(*DropDind_Response)(nil),     // 9: velez_api.DropDind.Response
-	(*timestamppb.Timestamp)(nil), // 10: google.protobuf.Timestamp
-	(*ProvisioningTask)(nil),      // 11: velez_api.ProvisioningTask
+	(*DindPortRange)(nil),                  // 0: velez_api.DindPortRange
+	(*DindContainer)(nil),                  // 1: velez_api.DindContainer
+	(*DindInfo)(nil),                       // 2: velez_api.DindInfo
+	(*CreateDind)(nil),                     // 3: velez_api.CreateDind
+	(*ListDindContainers)(nil),             // 4: velez_api.ListDindContainers
+	(*GetDindCertificate)(nil),             // 5: velez_api.GetDindCertificate
+	(*IssueDindCertificate)(nil),           // 6: velez_api.IssueDindCertificate
+	(*GetDindClientBundle)(nil),            // 7: velez_api.GetDindClientBundle
+	(*CheckDindPorts)(nil),                 // 8: velez_api.CheckDindPorts
+	(*UpdateDindPorts)(nil),                // 9: velez_api.UpdateDindPorts
+	(*SetDindSocketExposure)(nil),          // 10: velez_api.SetDindSocketExposure
+	(*ListDinds)(nil),                      // 11: velez_api.ListDinds
+	(*DropDind)(nil),                       // 12: velez_api.DropDind
+	(*CreateDind_Request)(nil),             // 13: velez_api.CreateDind.Request
+	(*CreateDind_Response)(nil),            // 14: velez_api.CreateDind.Response
+	(*ListDindContainers_Request)(nil),     // 15: velez_api.ListDindContainers.Request
+	(*ListDindContainers_Response)(nil),    // 16: velez_api.ListDindContainers.Response
+	(*GetDindCertificate_Request)(nil),     // 17: velez_api.GetDindCertificate.Request
+	(*GetDindCertificate_Response)(nil),    // 18: velez_api.GetDindCertificate.Response
+	(*IssueDindCertificate_Request)(nil),   // 19: velez_api.IssueDindCertificate.Request
+	(*IssueDindCertificate_Response)(nil),  // 20: velez_api.IssueDindCertificate.Response
+	(*GetDindClientBundle_Request)(nil),    // 21: velez_api.GetDindClientBundle.Request
+	(*GetDindClientBundle_Response)(nil),   // 22: velez_api.GetDindClientBundle.Response
+	(*CheckDindPorts_Request)(nil),         // 23: velez_api.CheckDindPorts.Request
+	(*CheckDindPorts_Response)(nil),        // 24: velez_api.CheckDindPorts.Response
+	(*UpdateDindPorts_Request)(nil),        // 25: velez_api.UpdateDindPorts.Request
+	(*UpdateDindPorts_Response)(nil),       // 26: velez_api.UpdateDindPorts.Response
+	(*SetDindSocketExposure_Request)(nil),  // 27: velez_api.SetDindSocketExposure.Request
+	(*SetDindSocketExposure_Response)(nil), // 28: velez_api.SetDindSocketExposure.Response
+	(*ListDinds_Request)(nil),              // 29: velez_api.ListDinds.Request
+	(*ListDinds_Response)(nil),             // 30: velez_api.ListDinds.Response
+	(*DropDind_Request)(nil),               // 31: velez_api.DropDind.Request
+	(*DropDind_Response)(nil),              // 32: velez_api.DropDind.Response
+	(*timestamppb.Timestamp)(nil),          // 33: google.protobuf.Timestamp
+	(*ProvisioningTask)(nil),               // 34: velez_api.ProvisioningTask
 }
 var file_dind_api_proto_depIdxs = []int32{
-	10, // 0: velez_api.DindInfo.created_at:type_name -> google.protobuf.Timestamp
-	0,  // 1: velez_api.ListDinds.Response.dinds:type_name -> velez_api.DindInfo
-	11, // 2: velez_api.ListDinds.Response.provisioning:type_name -> velez_api.ProvisioningTask
-	4,  // 3: velez_api.DindAPI.CreateDind:input_type -> velez_api.CreateDind.Request
-	6,  // 4: velez_api.DindAPI.ListDinds:input_type -> velez_api.ListDinds.Request
-	8,  // 5: velez_api.DindAPI.DropDind:input_type -> velez_api.DropDind.Request
-	5,  // 6: velez_api.DindAPI.CreateDind:output_type -> velez_api.CreateDind.Response
-	7,  // 7: velez_api.DindAPI.ListDinds:output_type -> velez_api.ListDinds.Response
-	9,  // 8: velez_api.DindAPI.DropDind:output_type -> velez_api.DropDind.Response
-	6,  // [6:9] is the sub-list for method output_type
-	3,  // [3:6] is the sub-list for method input_type
-	3,  // [3:3] is the sub-list for extension type_name
-	3,  // [3:3] is the sub-list for extension extendee
-	0,  // [0:3] is the sub-list for field type_name
+	33, // 0: velez_api.DindContainer.created_at:type_name -> google.protobuf.Timestamp
+	33, // 1: velez_api.DindInfo.created_at:type_name -> google.protobuf.Timestamp
+	0,  // 2: velez_api.DindInfo.port_ranges:type_name -> velez_api.DindPortRange
+	33, // 3: velez_api.DindInfo.certificate_expires_at:type_name -> google.protobuf.Timestamp
+	0,  // 4: velez_api.CreateDind.Request.port_ranges:type_name -> velez_api.DindPortRange
+	1,  // 5: velez_api.ListDindContainers.Response.containers:type_name -> velez_api.DindContainer
+	33, // 6: velez_api.GetDindCertificate.Response.expires_at:type_name -> google.protobuf.Timestamp
+	0,  // 7: velez_api.CheckDindPorts.Request.port_ranges:type_name -> velez_api.DindPortRange
+	0,  // 8: velez_api.UpdateDindPorts.Request.port_ranges:type_name -> velez_api.DindPortRange
+	2,  // 9: velez_api.ListDinds.Response.dinds:type_name -> velez_api.DindInfo
+	34, // 10: velez_api.ListDinds.Response.provisioning:type_name -> velez_api.ProvisioningTask
+	13, // 11: velez_api.DindAPI.CreateDind:input_type -> velez_api.CreateDind.Request
+	29, // 12: velez_api.DindAPI.ListDinds:input_type -> velez_api.ListDinds.Request
+	31, // 13: velez_api.DindAPI.DropDind:input_type -> velez_api.DropDind.Request
+	15, // 14: velez_api.DindAPI.ListDindContainers:input_type -> velez_api.ListDindContainers.Request
+	17, // 15: velez_api.DindAPI.GetDindCertificate:input_type -> velez_api.GetDindCertificate.Request
+	19, // 16: velez_api.DindAPI.IssueDindCertificate:input_type -> velez_api.IssueDindCertificate.Request
+	21, // 17: velez_api.DindAPI.GetDindClientBundle:input_type -> velez_api.GetDindClientBundle.Request
+	23, // 18: velez_api.DindAPI.CheckDindPorts:input_type -> velez_api.CheckDindPorts.Request
+	25, // 19: velez_api.DindAPI.UpdateDindPorts:input_type -> velez_api.UpdateDindPorts.Request
+	27, // 20: velez_api.DindAPI.SetDindSocketExposure:input_type -> velez_api.SetDindSocketExposure.Request
+	14, // 21: velez_api.DindAPI.CreateDind:output_type -> velez_api.CreateDind.Response
+	30, // 22: velez_api.DindAPI.ListDinds:output_type -> velez_api.ListDinds.Response
+	32, // 23: velez_api.DindAPI.DropDind:output_type -> velez_api.DropDind.Response
+	16, // 24: velez_api.DindAPI.ListDindContainers:output_type -> velez_api.ListDindContainers.Response
+	18, // 25: velez_api.DindAPI.GetDindCertificate:output_type -> velez_api.GetDindCertificate.Response
+	20, // 26: velez_api.DindAPI.IssueDindCertificate:output_type -> velez_api.IssueDindCertificate.Response
+	22, // 27: velez_api.DindAPI.GetDindClientBundle:output_type -> velez_api.GetDindClientBundle.Response
+	24, // 28: velez_api.DindAPI.CheckDindPorts:output_type -> velez_api.CheckDindPorts.Response
+	26, // 29: velez_api.DindAPI.UpdateDindPorts:output_type -> velez_api.UpdateDindPorts.Response
+	28, // 30: velez_api.DindAPI.SetDindSocketExposure:output_type -> velez_api.SetDindSocketExposure.Response
+	21, // [21:31] is the sub-list for method output_type
+	11, // [11:21] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_dind_api_proto_init() }
@@ -594,14 +2053,23 @@ func file_dind_api_proto_init() {
 		return
 	}
 	file_velez_common_proto_init()
-	file_dind_api_proto_msgTypes[4].OneofWrappers = []any{}
+	file_dind_api_proto_msgTypes[2].OneofWrappers = []any{}
+	file_dind_api_proto_msgTypes[13].OneofWrappers = []any{}
+	file_dind_api_proto_msgTypes[15].OneofWrappers = []any{}
+	file_dind_api_proto_msgTypes[17].OneofWrappers = []any{}
+	file_dind_api_proto_msgTypes[18].OneofWrappers = []any{}
+	file_dind_api_proto_msgTypes[19].OneofWrappers = []any{}
+	file_dind_api_proto_msgTypes[21].OneofWrappers = []any{}
+	file_dind_api_proto_msgTypes[23].OneofWrappers = []any{}
+	file_dind_api_proto_msgTypes[25].OneofWrappers = []any{}
+	file_dind_api_proto_msgTypes[27].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_dind_api_proto_rawDesc), len(file_dind_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   33,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

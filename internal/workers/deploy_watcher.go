@@ -21,6 +21,7 @@ import (
 	"go.vervstack.ru/Velez/internal/clients/cluster_clients"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
 	"go.vervstack.ru/Velez/internal/domain"
+	"go.vervstack.ru/Velez/internal/domain/labels"
 	"go.vervstack.ru/Velez/internal/jobs"
 	"go.vervstack.ru/Velez/internal/service"
 	"go.vervstack.ru/Velez/internal/service/secrets"
@@ -486,6 +487,33 @@ func (d *deployWatcher) upgrade(ctx context.Context, dep domain.Deployment) erro
 		}
 	}
 
+	if action == jobs.UpgradeSmerdAction {
+		if !slices.EqualFunc(appliedReq.GetSettings().GetPorts(), smerdReq.GetSettings().GetPorts(), equalPorts) {
+			ports := smerdReq.GetSettings().GetPorts()
+
+			initialContext.PortsOverride = &velez_api.UpgradeSmerdTaskPayload_PortsOverride{
+				Ports: ports,
+			}
+		}
+
+		if !slices.EqualFunc(appliedReq.GetSettings().GetVolumes(), smerdReq.GetSettings().GetVolumes(), equalVolumes) {
+			volumes := smerdReq.GetSettings().GetVolumes()
+
+			initialContext.VolumesOverride = &velez_api.UpgradeSmerdTaskPayload_VolumesOverride{
+				Volumes: volumes,
+			}
+		}
+
+		isDind := smerdReq.GetLabels()[labels.DindInstanceLabel] == "true"
+		if smerdReq.Command != nil && (isDind || smerdReq.GetCommand() != appliedReq.GetCommand()) {
+			initialContext.CommandOverride = smerdReq.Command
+		}
+
+		if isDind {
+			initialContext.StopOldFirst = true
+		}
+	}
+
 	err = d.runTask(ctx, entityId, action, taskContext)
 	if err != nil {
 		log.Error().Err(err).Msg("error upgrading smerd")
@@ -502,6 +530,10 @@ func (d *deployWatcher) upgrade(ctx context.Context, dep domain.Deployment) erro
 }
 
 func equalPorts(a, b *velez_api.Port) bool {
+	return proto.Equal(a, b)
+}
+
+func equalVolumes(a, b *velez_api.Volume) bool {
 	return proto.Equal(a, b)
 }
 

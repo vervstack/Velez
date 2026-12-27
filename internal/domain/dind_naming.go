@@ -18,3 +18,5 @@ func DindNetworkName(name string) string {
 func DindDataVolumeName(name string) string {
 	return name + "-data"
 }
+
+func DindCertsVolumeName(name string) string { return name + "-certs" }

@@ -170,5 +170,13 @@ func (j *removeDindVolumeJob) Do(ctx context.Context) error {
 			Msg("error removing dind data volume")
 	}
 
+	err = j.docker.Client().VolumeRemove(ctx, domain.DindCertsVolumeName(name), false)
+	if err != nil && !cerrdefs.IsNotFound(err) {
+		log.Ctx(ctx).Warn().
+			Str("dind_name", name).
+			Err(err).
+			Msg("error removing dind certs volume")
+	}
+
 	return nil
 }

@@ -1,6 +1,8 @@
 import {useMutation, useQuery, useQueryClient} from "@tanstack/react-query"
 
-import type {CreateDindRequest} from "@/app/api/velez/dind_api.pb"
+import type {
+    CreateDindRequest, IssueDindCertificateRequest, SetDindSocketExposureRequest, UpdateDindPortsRequest,
+} from "@/app/api/velez/dind_api.pb"
 import {dindsService} from "@/processes/api/dinds.ts"
 import {provisioningRefetchInterval} from "@/processes/mappings/provisioning.ts"
 
@@ -36,5 +38,50 @@ export function DropDindMutation() {
             queryClient.invalidateQueries({queryKey: ["services"]})
             queryClient.invalidateQueries({queryKey: ["service", "name", name]})
         },
+    })
+}
+
+export function useDindCertificateQuery(name: string, environment?: string) {
+    return useQuery({
+        queryKey: ["dinds", "certificate", name, environment],
+        queryFn: () => dindsService.getDindCertificate({name, environment}),
+        enabled: !!name,
+        refetchInterval: 5000,
+    })
+}
+
+export function useDindContainersQuery(name: string, environment?: string) {
+    return useQuery({
+        queryKey: ["dinds", "containers", name, environment],
+        queryFn: () => dindsService.listDindContainers({name, environment}),
+        enabled: !!name,
+    })
+}
+
+function useDindInvalidation() {
+    const client = useQueryClient()
+    return () => {
+        client.invalidateQueries({queryKey: DINDS_QUERY_KEY})
+        client.invalidateQueries({queryKey: ["services"]})
+        client.invalidateQueries({queryKey: ["service"]})
+    }
+}
+
+export function IssueDindCertificateMutation() {
+    const onSuccess = useDindInvalidation()
+    return useMutation({
+        mutationFn: (req: IssueDindCertificateRequest) => dindsService.issueDindCertificate(req), onSuccess,
+    })
+}
+
+export function UpdateDindPortsMutation() {
+    const onSuccess = useDindInvalidation()
+    return useMutation({mutationFn: (req: UpdateDindPortsRequest) => dindsService.updateDindPorts(req), onSuccess})
+}
+
+export function SetDindSocketExposureMutation() {
+    const onSuccess = useDindInvalidation()
+    return useMutation({
+        mutationFn: (req: SetDindSocketExposureRequest) => dindsService.setDindSocketExposure(req), onSuccess,
     })
 }

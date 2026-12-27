@@ -5,6 +5,9 @@ interface CreateDindFormState {
     name: string
     environment: string
     isSysboxEnabled: boolean
+    exposeSocket?: boolean
+    socketHostPort?: string
+    portRanges?: {fromPort: number; toPort: number}[]
 }
 
 export function buildCreateDindRequest(form: CreateDindFormState): CreateDindRequest | null {
@@ -15,5 +18,7 @@ export function buildCreateDindRequest(form: CreateDindFormState): CreateDindReq
         name: trimmedName,
         environment: form.environment.trim() || undefined,
         isSysboxEnabled: form.isSysboxEnabled,
+        ...(form.exposeSocket ? {exposeSocket: true, socketHostPort: Number(form.socketHostPort)} : {}),
+        ...(form.portRanges?.length ? {portRanges: form.portRanges} : {}),
     }
 }

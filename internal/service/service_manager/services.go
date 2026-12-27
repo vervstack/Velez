@@ -194,7 +194,7 @@ func New(
 		imageVersions:   image_versions.New(runtimeResolver, nodeClients.Docker().Client()),
 		settingsService: settingsService,
 		dindService: dinds.New(
-			clusterClients.StateManager(), vervServices, jobsEngine, nodeClients.Docker(),
+			clusterClients.StateManager(), vervServices, jobsEngine, nodeClients.Docker(), secretsStore, runtimeResolver,
 		),
 		transferInService: transfer_in.New(
 			clusterClients.StateManager(), runtimeResolver, nodeClients.TransferIO(), nodeClients.Docker(),

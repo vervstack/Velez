@@ -321,7 +321,15 @@ type TransferOutService interface {
 	FailInterrupted(ctx context.Context) error
 }
 
+//nolint:interfacebloat
 type DindService interface {
+	IssueDindCertificate(ctx context.Context, req *velez_api.IssueDindCertificate_Request) error
+	UpdateDindPorts(ctx context.Context, req *velez_api.UpdateDindPorts_Request) error
+	SetDindSocketExposure(ctx context.Context, req *velez_api.SetDindSocketExposure_Request) error
+	CheckDindPorts(ctx context.Context, req *velez_api.CheckDindPorts_Request) (*velez_api.CheckDindPorts_Response, error)
+	ListDindContainers(ctx context.Context, name, environment string) ([]*velez_api.DindContainer, error)
+	GetDindCertificate(ctx context.Context, name, environment string) (domain.DindCertificateView, error)
+	GetDindClientBundle(ctx context.Context, name, environment string) (domain.DindClientBundle, error)
 	CreateDind(ctx context.Context, req domain.CreateDindReq) error
 	ListDinds(ctx context.Context) ([]domain.DindView, error)
 	DropDind(ctx context.Context, name string) error

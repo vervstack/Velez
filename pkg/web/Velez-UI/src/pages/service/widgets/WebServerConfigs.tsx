@@ -4,6 +4,8 @@ import {ChangeEvent, useEffect, useState} from "react"
 import cls from "@/pages/service/widgets/WebServerConfigs.module.css"
 import {Toast, useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
+import {useEnvironmentStore} from "@/app/hooks/environment/Environment.ts"
+import WebServerProxyDialog from "@/dialogs/WebServerProxyDialog/WebServerProxyDialog.tsx"
 import Button from "@/components/base/Button.tsx"
 import SkeletonLoader from "@/components/base/SkeletonLoader.tsx"
 import QueryErrorState from "@/components/complex/QueryErrorState/QueryErrorState.tsx"
@@ -33,6 +35,7 @@ const NEW_SITE_TEMPLATE = `server {
 `
 
 export default function WebServerConfigs({serviceName}: Props) {
+    const environment = useEnvironmentStore(state => state.selectedEnvironment)
     const toaster = useToaster()
     const {OpenDialog, CloseDialog} = useDialog()
 
@@ -180,6 +183,9 @@ export default function WebServerConfigs({serviceName}: Props) {
         <div className={cls.WebServerConfigsContainer}>
             <div className={cls.HeaderRow}>
                 <span className={cls.Title}>Configs</span>
+                <Button sm onClick={() => OpenDialog(<WebServerProxyDialog serviceName={serviceName} environment={environment}/>)} disabled={!environment}>
+                    Reverse proxy…
+                </Button>
                 <Button sm onClick={() => setIsNewSiteOpen((prev) => !prev)}>
                     + New site
                 </Button>

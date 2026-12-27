@@ -167,6 +167,9 @@ func (v *VervServicesServiceImpl) UpgradeDeploy(ctx context.Context, request dom
 	applyLabelOverrides(smerdReq, request.LabelOverrides)
 	removeNetworks(smerdReq, request.RemoveNetworks)
 	applyNetworkOverrides(smerdReq, request.ExtraNetworks)
+	applyCommandOverride(smerdReq, request.CommandOverride, request.ClearCommand)
+	applyVolumeOverrides(smerdReq, request.ExtraVolumes)
+	applyPortsOverride(smerdReq, request.PortsOverride)
 
 	payload, err := json.Marshal(smerdReq)
 	if err != nil {
@@ -274,4 +277,50 @@ func applyNetworkOverrides(smerdReq *velez_api.CreateSmerd_Request, extraNetwork
 	}
 
 	smerdReq.Settings.Network = domain.MergeNetworkBinds(smerdReq.GetSettings().GetNetwork(), extraNetworks)
+}
+
+func applyCommandOverride(req *velez_api.CreateSmerd_Request, command *string, clearCommand bool) {
+	if clearCommand {
+		req.Command = nil
+	} else if command != nil {
+		req.Command = command
+	}
+}
+
+func applyVolumeOverrides(req *velez_api.CreateSmerd_Request, volumes []*velez_api.Volume) {
+	if len(volumes) == 0 {
+		return
+	}
+
+	if req.GetSettings() == nil {
+		settings := &velez_api.Container_Settings{}
+
+		req.Settings = settings
+	}
+
+	for _, volume := range volumes {
+		index := slices.IndexFunc(req.GetSettings().GetVolumes(), func(existing *velez_api.Volume) bool {
+			return existing.GetVolumeName() == volume.GetVolumeName()
+		})
+		if index >= 0 {
+			req.Settings.Volumes[index] = volume
+		} else {
+			req.Settings.Volumes = append(req.Settings.Volumes, volume)
+		}
+	}
+}
+
+func applyPortsOverride(req *velez_api.CreateSmerd_Request, ports []*velez_api.Port) {
+	if ports == nil {
+		return
+	}
+
+	if req.GetSettings() == nil {
+		settings := &velez_api.Container_Settings{}
+
+		req.Settings = settings
+	}
+
+	req.Settings.Ports = make([]*velez_api.Port, len(ports))
+	copy(req.GetSettings().GetPorts(), ports)
 }

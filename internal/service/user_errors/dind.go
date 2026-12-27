@@ -6,6 +6,7 @@ import (
 )
 
 var (
+	ErrDindCertificateNotFound = rerrors.New("dind certificate not found", codes.NotFound)
 	// ErrSysboxRuntimeUnavailable is returned by the settings and dinds
 	// services when sysbox is requested but sysbox-runc is not registered in
 	// the Docker daemon.

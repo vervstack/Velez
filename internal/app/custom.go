@@ -250,6 +250,12 @@ func (c *Custom) Init(a *App) (err error) {
 	registry.Register(jobs.NewCreateDindHandler(
 		c.ClusterClients.StateManager(), c.Services.Secrets(), c.Services.VervServices(), c.JobsEngine,
 		runtimeResolver))
+	registry.Register(jobs.NewIssueDindCertificateHandler(
+		c.ClusterClients.StateManager(), c.Services.Secrets(), c.Services.VervServices(), runtimeResolver))
+	registry.Register(jobs.NewUpdateDindPortsHandler(
+		c.ClusterClients.StateManager(), c.Services.Secrets(), c.Services.VervServices(), runtimeResolver))
+	registry.Register(jobs.NewSetDindSocketExposureHandler(
+		c.ClusterClients.StateManager(), c.Services.Secrets(), c.Services.VervServices(), runtimeResolver))
 	registry.Register(jobs.NewCreateCouchdbInstanceHandler(
 		c.NodeClients, c.ClusterClients.StateManager(), c.Services.Secrets(), c.Services.VervServices(),
 		c.JobsEngine, c.Services.AddressBook()))

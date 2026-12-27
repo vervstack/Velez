@@ -1,0 +1,18 @@
+.DindPortRangesEditorContainer {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+
+    & p {
+        margin: 0;
+        color: var(--fg-dim);
+        font-size: 0.75rem;
+    }
+
+    & .Row, & .RangeInputs {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+}

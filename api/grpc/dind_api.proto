@@ -35,14 +35,57 @@ service DindAPI {
       body: "*"
     };
   }
+
+  rpc ListDindContainers(ListDindContainers.Request) returns (ListDindContainers.Response) {
+    option (google.api.http) = { post: "/api/dind/containers" body: "*" };
+  }
+  rpc GetDindCertificate(GetDindCertificate.Request) returns (GetDindCertificate.Response) {
+    option (google.api.http) = { post: "/api/dind/certificate/get" body: "*" };
+  }
+  rpc IssueDindCertificate(IssueDindCertificate.Request) returns (IssueDindCertificate.Response) {
+    option (google.api.http) = { post: "/api/dind/certificate/issue" body: "*" };
+  }
+  rpc GetDindClientBundle(GetDindClientBundle.Request) returns (GetDindClientBundle.Response) {
+    option (google.api.http) = { post: "/api/dind/certificate/bundle" body: "*" };
+  }
+  rpc CheckDindPorts(CheckDindPorts.Request) returns (CheckDindPorts.Response) {
+    option (google.api.http) = { post: "/api/dind/ports/check" body: "*" };
+  }
+  rpc UpdateDindPorts(UpdateDindPorts.Request) returns (UpdateDindPorts.Response) {
+    option (google.api.http) = { post: "/api/dind/ports/update" body: "*" };
+  }
+  rpc SetDindSocketExposure(SetDindSocketExposure.Request) returns (SetDindSocketExposure.Response) {
+    option (google.api.http) = { post: "/api/dind/socket" body: "*" };
+  }
+}
+
+message DindPortRange {
+  uint32 from_port = 1;
+  uint32 to_port = 2;
+}
+
+message DindContainer {
+  string id = 1;
+  string name = 2;
+  string image = 3;
+  string state = 4;
+  string status = 5;
+  string ports = 6;
+  google.protobuf.Timestamp created_at = 7;
 }
 
 message DindInfo {
   string name = 1;
-  // tcp://<name>:2375, reachable only on the dind's private network
+  // tcp://<name>:2375 on the private network; mTLS applies when socket_exposed.
   string address = 2;
   bool is_sysbox_enabled = 3;
   google.protobuf.Timestamp created_at = 4;
+  bool socket_exposed = 5;
+  uint32 socket_host_port = 6;
+  repeated DindPortRange port_ranges = 7;
+  bool has_certificate = 8;
+  optional google.protobuf.Timestamp certificate_expires_at = 9;
+  string certificate_ca_fingerprint = 10;
 }
 
 message CreateDind {
@@ -53,6 +96,9 @@ message CreateDind {
     // for public repositories. Absent means true. When false the DinD
     // container runs privileged.
     optional bool is_sysbox_enabled = 3;
+    optional bool expose_socket = 4;
+    optional uint32 socket_host_port = 5;
+    repeated DindPortRange port_ranges = 6;
   }
   message Response {
     // The RPC enqueues the create_dind task and returns before it completes.
@@ -61,6 +107,74 @@ message CreateDind {
     string entity_id = 1;
     string action = 2;
   }
+}
+
+message ListDindContainers {
+  message Request { string name = 1; optional string environment = 2; }
+  message Response { repeated DindContainer containers = 1; }
+}
+
+message GetDindCertificate {
+  message Request { string name = 1; optional string environment = 2; }
+  message Response {
+    bool has_certificate = 1;
+    bool socket_exposed = 2;
+    uint32 socket_host_port = 3;
+    optional google.protobuf.Timestamp expires_at = 4;
+    string ca_fingerprint = 5;
+    string ca_pem = 6;
+  }
+}
+
+message IssueDindCertificate {
+  message Request {
+    string name = 1;
+    optional string environment = 2;
+    repeated string dns_names = 3;
+    bool enable_socket_exposure = 4;
+    optional uint32 socket_host_port = 5;
+  }
+  message Response { string entity_id = 1; string action = 2; }
+}
+
+message GetDindClientBundle {
+  message Request { string name = 1; optional string environment = 2; }
+  message Response {
+    string ca_pem = 1;
+    string cert_pem = 2;
+    string key_pem = 3;
+    string docker_host = 4;
+  }
+}
+
+// Checks host port occupancy, not just the dynamic available_ports pool.
+message CheckDindPorts {
+  message Request {
+    repeated DindPortRange port_ranges = 1;
+    optional uint32 socket_host_port = 2;
+    string exclude_dind_name = 3;
+    optional string environment = 4;
+  }
+  message Response { repeated uint32 occupied_ports = 1; string reason = 2; }
+}
+
+message UpdateDindPorts {
+  message Request {
+    string name = 1;
+    optional string environment = 2;
+    repeated DindPortRange port_ranges = 3;
+  }
+  message Response { string entity_id = 1; string action = 2; }
+}
+
+message SetDindSocketExposure {
+  message Request {
+    string name = 1;
+    optional string environment = 2;
+    bool expose_socket = 3;
+    optional uint32 socket_host_port = 4;
+  }
+  message Response { string entity_id = 1; string action = 2; }
 }
 
 message ListDinds {

@@ -19,6 +19,16 @@ describe("buildCreateDindRequest", () => {
         })
     })
 
+    it("includes exposure settings when provided", () => {
+        expect(buildCreateDindRequest({
+            name: "ci", environment: "", isSysboxEnabled: true, exposeSocket: true, socketHostPort: "2376",
+            portRanges: [{fromPort: 80, toPort: 80}],
+        })).toEqual({
+            name: "ci", environment: undefined, isSysboxEnabled: true, exposeSocket: true, socketHostPort: 2376,
+            portRanges: [{fromPort: 80, toPort: 80}],
+        })
+    })
+
     it("passes the environment and the sysbox flag through", () => {
         expect(buildCreateDindRequest({name: "ci", environment: "PROD", isSysboxEnabled: false})).toEqual({
             name: "ci",

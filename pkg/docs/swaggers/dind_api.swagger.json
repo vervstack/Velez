@@ -17,6 +17,134 @@
     "application/json"
   ],
   "paths": {
+    "/api/dind/certificate/bundle": {
+      "post": {
+        "operationId": "DindAPI_GetDindClientBundle",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiGetDindClientBundleResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiGetDindClientBundleRequest"
+            }
+          }
+        ],
+        "tags": [
+          "DindAPI"
+        ]
+      }
+    },
+    "/api/dind/certificate/get": {
+      "post": {
+        "operationId": "DindAPI_GetDindCertificate",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiGetDindCertificateResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiGetDindCertificateRequest"
+            }
+          }
+        ],
+        "tags": [
+          "DindAPI"
+        ]
+      }
+    },
+    "/api/dind/certificate/issue": {
+      "post": {
+        "operationId": "DindAPI_IssueDindCertificate",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiIssueDindCertificateResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiIssueDindCertificateRequest"
+            }
+          }
+        ],
+        "tags": [
+          "DindAPI"
+        ]
+      }
+    },
+    "/api/dind/containers": {
+      "post": {
+        "operationId": "DindAPI_ListDindContainers",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiListDindContainersResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiListDindContainersRequest"
+            }
+          }
+        ],
+        "tags": [
+          "DindAPI"
+        ]
+      }
+    },
     "/api/dind/create": {
       "post": {
         "operationId": "DindAPI_CreateDind",
@@ -112,6 +240,102 @@
           "DindAPI"
         ]
       }
+    },
+    "/api/dind/ports/check": {
+      "post": {
+        "operationId": "DindAPI_CheckDindPorts",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiCheckDindPortsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiCheckDindPortsRequest"
+            }
+          }
+        ],
+        "tags": [
+          "DindAPI"
+        ]
+      }
+    },
+    "/api/dind/ports/update": {
+      "post": {
+        "operationId": "DindAPI_UpdateDindPorts",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiUpdateDindPortsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiUpdateDindPortsRequest"
+            }
+          }
+        ],
+        "tags": [
+          "DindAPI"
+        ]
+      }
+    },
+    "/api/dind/socket": {
+      "post": {
+        "operationId": "DindAPI_SetDindSocketExposure",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiSetDindSocketExposureResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiSetDindSocketExposureRequest"
+            }
+          }
+        ],
+        "tags": [
+          "DindAPI"
+        ]
+      }
     }
   },
   "definitions": {
@@ -154,6 +378,43 @@
       },
       "additionalProperties": {}
     },
+    "velez_apiCheckDindPortsRequest": {
+      "type": "object",
+      "properties": {
+        "portRanges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiDindPortRange"
+          }
+        },
+        "socketHostPort": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "excludeDindName": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiCheckDindPortsResponse": {
+      "type": "object",
+      "properties": {
+        "occupiedPorts": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "reason": {
+          "type": "string"
+        }
+      }
+    },
     "velez_apiCreateDindRequest": {
       "type": "object",
       "properties": {
@@ -166,6 +427,20 @@
         "isSysboxEnabled": {
           "type": "boolean",
           "description": "Isolates the daemon in a Sysbox runtime (no --privileged). Recommended\nfor public repositories. Absent means true. When false the DinD\ncontainer runs privileged."
+        },
+        "exposeSocket": {
+          "type": "boolean"
+        },
+        "socketHostPort": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "portRanges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiDindPortRange"
+          }
         }
       }
     },
@@ -181,6 +456,33 @@
         }
       }
     },
+    "velez_apiDindContainer": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "image": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "ports": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
     "velez_apiDindInfo": {
       "type": "object",
       "properties": {
@@ -189,7 +491,7 @@
         },
         "address": {
           "type": "string",
-          "title": "tcp://\u003cname\u003e:2375, reachable only on the dind's private network"
+          "description": "tcp://\u003cname\u003e:2375 on the private network; mTLS applies when socket_exposed."
         },
         "isSysboxEnabled": {
           "type": "boolean"
@@ -197,6 +499,43 @@
         "createdAt": {
           "type": "string",
           "format": "date-time"
+        },
+        "socketExposed": {
+          "type": "boolean"
+        },
+        "socketHostPort": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "portRanges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiDindPortRange"
+          }
+        },
+        "hasCertificate": {
+          "type": "boolean"
+        },
+        "certificateExpiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "certificateCaFingerprint": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiDindPortRange": {
+      "type": "object",
+      "properties": {
+        "fromPort": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "toPort": {
+          "type": "integer",
+          "format": "int64"
         }
       }
     },
@@ -217,6 +556,128 @@
         },
         "action": {
           "type": "string"
+        }
+      }
+    },
+    "velez_apiGetDindCertificateRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiGetDindCertificateResponse": {
+      "type": "object",
+      "properties": {
+        "hasCertificate": {
+          "type": "boolean"
+        },
+        "socketExposed": {
+          "type": "boolean"
+        },
+        "socketHostPort": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "caFingerprint": {
+          "type": "string"
+        },
+        "caPem": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiGetDindClientBundleRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiGetDindClientBundleResponse": {
+      "type": "object",
+      "properties": {
+        "caPem": {
+          "type": "string"
+        },
+        "certPem": {
+          "type": "string"
+        },
+        "keyPem": {
+          "type": "string"
+        },
+        "dockerHost": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiIssueDindCertificateRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "dnsNames": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "enableSocketExposure": {
+          "type": "boolean"
+        },
+        "socketHostPort": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
+    "velez_apiIssueDindCertificateResponse": {
+      "type": "object",
+      "properties": {
+        "entityId": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiListDindContainersRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiListDindContainersResponse": {
+      "type": "object",
+      "properties": {
+        "containers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiDindContainer"
+          }
         }
       }
     },
@@ -285,6 +746,64 @@
         "FAILED"
       ],
       "default": "STATUS_UNSPECIFIED"
+    },
+    "velez_apiSetDindSocketExposureRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "exposeSocket": {
+          "type": "boolean"
+        },
+        "socketHostPort": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
+    "velez_apiSetDindSocketExposureResponse": {
+      "type": "object",
+      "properties": {
+        "entityId": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiUpdateDindPortsRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "portRanges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiDindPortRange"
+          }
+        }
+      }
+    },
+    "velez_apiUpdateDindPortsResponse": {
+      "type": "object",
+      "properties": {
+        "entityId": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        }
+      }
     }
   }
 }

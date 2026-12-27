@@ -18,6 +18,9 @@ func (impl *Impl) CreateDind(
 		Name:            req.GetName(),
 		Environment:     req.GetEnvironment(),
 		IsSysboxEnabled: req.IsSysboxEnabled == nil || req.GetIsSysboxEnabled(),
+		ExposeSocket:    req.GetExposeSocket(),
+		SocketHostPort:  req.GetSocketHostPort(),
+		PortRanges:      req.GetPortRanges(),
 	}
 
 	err := impl.dindService.CreateDind(ctx, serviceReq)

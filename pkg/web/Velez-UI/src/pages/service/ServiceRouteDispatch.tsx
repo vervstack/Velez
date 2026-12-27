@@ -1,5 +1,7 @@
 import {useParams} from "react-router-dom";
 
+import {useListDindsQuery} from "@/processes/queries/dinds.ts";
+import DindServicePage from "@/pages/service/DindServicePage.tsx";
 import {GetServiceByNameQuery} from "@/processes/queries/services.ts";
 import SkeletonLoader from "@/components/base/SkeletonLoader.tsx";
 import ServiceInfoPage from "@/pages/service/ServiceInfoPage.tsx";
@@ -36,10 +38,13 @@ export default function ServiceRouteDispatch() {
     const key = params["key"] || "";
 
     const serviceQuery = GetServiceByNameQuery(key);
+    const dindsQuery = useListDindsQuery();
 
-    if (key !== "" && serviceQuery.isLoading) {
+    if (key !== "" && (serviceQuery.isLoading || dindsQuery.isLoading)) {
         return <SkeletonLoader shape="block" width="100%" height="12rem"/>;
     }
+
+    if (dindsQuery.data?.dinds?.some(dind => dind.name === key)) return <DindServicePage/>;
 
     const labels = serviceQuery.data?.labels ?? [];
     const match = LABEL_PAGES.find((entry) => labels.includes(entry.label));

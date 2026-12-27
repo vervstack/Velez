@@ -37,6 +37,31 @@ func (s *DindServiceImpl) ListDinds(ctx context.Context) ([]domain.DindView, err
 			Address:      domain.DindAddress(name),
 		}
 
+		cert, certErr := s.GetDindCertificate(ctx, name, "")
+		if certErr != nil {
+			return nil, rerrors.Wrap(certErr)
+		}
+
+		view.HasCertificate = cert.HasCertificate
+		view.CertificateExpiresAt = cert.ExpiresAt
+		view.CertificateCAFingerprint = cert.CAFingerprint
+		view.SocketExposed = cert.SocketExposed
+		view.SocketHostPort = cert.SocketHostPort
+
+		rt, runtimeErr := s.runtimes.Runtime(ctx, "")
+		if runtimeErr != nil {
+			return nil, rerrors.Wrap(runtimeErr)
+		}
+
+		info, found, inspectErr := rt.Inspect(ctx, name)
+		if inspectErr != nil {
+			return nil, rerrors.Wrap(inspectErr)
+		}
+
+		if found && info.Config != nil {
+			_, _, view.PortRanges = domain.ParseDindExposureLabels(info.Config.Labels)
+		}
+
 		views = append(views, view)
 	}
 

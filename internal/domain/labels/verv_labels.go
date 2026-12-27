@@ -5,6 +5,10 @@ import (
 )
 
 const (
+	DindSocketExposedLabel  = "velez.dind.socket_exposed"
+	DindSocketHostPortLabel = "velez.dind.socket_host_port"
+	DindPortRangesLabel     = "velez.dind.port_ranges"
+
 	// CreatedWithVelezLabel - helps Velez identify it's owns containers.
 	// Set by default when using docker.Docker.
 	CreatedWithVelezLabel = "CREATED_WITH_VELEZ"

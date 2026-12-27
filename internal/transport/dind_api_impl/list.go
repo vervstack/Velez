@@ -42,13 +42,22 @@ func (impl *Impl) ListDinds(
 
 func dindToPb(view domain.DindView) *pb.DindInfo {
 	out := &pb.DindInfo{
-		Name:            view.Name,
-		Address:         view.Address,
-		IsSysboxEnabled: view.IsSysboxEnabled,
+		Name:                     view.Name,
+		Address:                  view.Address,
+		IsSysboxEnabled:          view.IsSysboxEnabled,
+		SocketExposed:            view.SocketExposed,
+		SocketHostPort:           view.SocketHostPort,
+		PortRanges:               view.PortRanges,
+		HasCertificate:           view.HasCertificate,
+		CertificateCaFingerprint: view.CertificateCAFingerprint,
 	}
 
 	if !view.CreatedAt.IsZero() {
 		out.CreatedAt = timestamppb.New(view.CreatedAt)
+	}
+
+	if view.CertificateExpiresAt != nil {
+		out.CertificateExpiresAt = timestamppb.New(*view.CertificateExpiresAt)
 	}
 
 	return out

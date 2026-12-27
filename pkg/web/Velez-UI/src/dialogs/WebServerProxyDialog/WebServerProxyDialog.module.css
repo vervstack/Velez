@@ -1,0 +1,32 @@
+.WebServerProxyDialogContainer {
+    width: 36rem;
+    max-width: 100%;
+}
+
+.Fields {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.Target {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.Target > :first-child {
+    flex: 1;
+}
+
+.Error {
+    white-space: pre-wrap;
+    color: var(--red);
+}
+
+.Actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}

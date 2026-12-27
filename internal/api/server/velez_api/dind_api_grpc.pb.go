@@ -19,9 +19,16 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	DindAPI_CreateDind_FullMethodName = "/velez_api.DindAPI/CreateDind"
-	DindAPI_ListDinds_FullMethodName  = "/velez_api.DindAPI/ListDinds"
-	DindAPI_DropDind_FullMethodName   = "/velez_api.DindAPI/DropDind"
+	DindAPI_CreateDind_FullMethodName            = "/velez_api.DindAPI/CreateDind"
+	DindAPI_ListDinds_FullMethodName             = "/velez_api.DindAPI/ListDinds"
+	DindAPI_DropDind_FullMethodName              = "/velez_api.DindAPI/DropDind"
+	DindAPI_ListDindContainers_FullMethodName    = "/velez_api.DindAPI/ListDindContainers"
+	DindAPI_GetDindCertificate_FullMethodName    = "/velez_api.DindAPI/GetDindCertificate"
+	DindAPI_IssueDindCertificate_FullMethodName  = "/velez_api.DindAPI/IssueDindCertificate"
+	DindAPI_GetDindClientBundle_FullMethodName   = "/velez_api.DindAPI/GetDindClientBundle"
+	DindAPI_CheckDindPorts_FullMethodName        = "/velez_api.DindAPI/CheckDindPorts"
+	DindAPI_UpdateDindPorts_FullMethodName       = "/velez_api.DindAPI/UpdateDindPorts"
+	DindAPI_SetDindSocketExposure_FullMethodName = "/velez_api.DindAPI/SetDindSocketExposure"
 )
 
 // DindAPIClient is the client API for DindAPI service.
@@ -35,6 +42,13 @@ type DindAPIClient interface {
 	CreateDind(ctx context.Context, in *CreateDind_Request, opts ...grpc.CallOption) (*CreateDind_Response, error)
 	ListDinds(ctx context.Context, in *ListDinds_Request, opts ...grpc.CallOption) (*ListDinds_Response, error)
 	DropDind(ctx context.Context, in *DropDind_Request, opts ...grpc.CallOption) (*DropDind_Response, error)
+	ListDindContainers(ctx context.Context, in *ListDindContainers_Request, opts ...grpc.CallOption) (*ListDindContainers_Response, error)
+	GetDindCertificate(ctx context.Context, in *GetDindCertificate_Request, opts ...grpc.CallOption) (*GetDindCertificate_Response, error)
+	IssueDindCertificate(ctx context.Context, in *IssueDindCertificate_Request, opts ...grpc.CallOption) (*IssueDindCertificate_Response, error)
+	GetDindClientBundle(ctx context.Context, in *GetDindClientBundle_Request, opts ...grpc.CallOption) (*GetDindClientBundle_Response, error)
+	CheckDindPorts(ctx context.Context, in *CheckDindPorts_Request, opts ...grpc.CallOption) (*CheckDindPorts_Response, error)
+	UpdateDindPorts(ctx context.Context, in *UpdateDindPorts_Request, opts ...grpc.CallOption) (*UpdateDindPorts_Response, error)
+	SetDindSocketExposure(ctx context.Context, in *SetDindSocketExposure_Request, opts ...grpc.CallOption) (*SetDindSocketExposure_Response, error)
 }
 
 type dindAPIClient struct {
@@ -75,6 +89,76 @@ func (c *dindAPIClient) DropDind(ctx context.Context, in *DropDind_Request, opts
 	return out, nil
 }
 
+func (c *dindAPIClient) ListDindContainers(ctx context.Context, in *ListDindContainers_Request, opts ...grpc.CallOption) (*ListDindContainers_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListDindContainers_Response)
+	err := c.cc.Invoke(ctx, DindAPI_ListDindContainers_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *dindAPIClient) GetDindCertificate(ctx context.Context, in *GetDindCertificate_Request, opts ...grpc.CallOption) (*GetDindCertificate_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetDindCertificate_Response)
+	err := c.cc.Invoke(ctx, DindAPI_GetDindCertificate_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *dindAPIClient) IssueDindCertificate(ctx context.Context, in *IssueDindCertificate_Request, opts ...grpc.CallOption) (*IssueDindCertificate_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(IssueDindCertificate_Response)
+	err := c.cc.Invoke(ctx, DindAPI_IssueDindCertificate_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *dindAPIClient) GetDindClientBundle(ctx context.Context, in *GetDindClientBundle_Request, opts ...grpc.CallOption) (*GetDindClientBundle_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetDindClientBundle_Response)
+	err := c.cc.Invoke(ctx, DindAPI_GetDindClientBundle_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *dindAPIClient) CheckDindPorts(ctx context.Context, in *CheckDindPorts_Request, opts ...grpc.CallOption) (*CheckDindPorts_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(CheckDindPorts_Response)
+	err := c.cc.Invoke(ctx, DindAPI_CheckDindPorts_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *dindAPIClient) UpdateDindPorts(ctx context.Context, in *UpdateDindPorts_Request, opts ...grpc.CallOption) (*UpdateDindPorts_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(UpdateDindPorts_Response)
+	err := c.cc.Invoke(ctx, DindAPI_UpdateDindPorts_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *dindAPIClient) SetDindSocketExposure(ctx context.Context, in *SetDindSocketExposure_Request, opts ...grpc.CallOption) (*SetDindSocketExposure_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(SetDindSocketExposure_Response)
+	err := c.cc.Invoke(ctx, DindAPI_SetDindSocketExposure_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // DindAPIServer is the server API for DindAPI service.
 // All implementations must embed UnimplementedDindAPIServer
 // for forward compatibility.
@@ -86,6 +170,13 @@ type DindAPIServer interface {
 	CreateDind(context.Context, *CreateDind_Request) (*CreateDind_Response, error)
 	ListDinds(context.Context, *ListDinds_Request) (*ListDinds_Response, error)
 	DropDind(context.Context, *DropDind_Request) (*DropDind_Response, error)
+	ListDindContainers(context.Context, *ListDindContainers_Request) (*ListDindContainers_Response, error)
+	GetDindCertificate(context.Context, *GetDindCertificate_Request) (*GetDindCertificate_Response, error)
+	IssueDindCertificate(context.Context, *IssueDindCertificate_Request) (*IssueDindCertificate_Response, error)
+	GetDindClientBundle(context.Context, *GetDindClientBundle_Request) (*GetDindClientBundle_Response, error)
+	CheckDindPorts(context.Context, *CheckDindPorts_Request) (*CheckDindPorts_Response, error)
+	UpdateDindPorts(context.Context, *UpdateDindPorts_Request) (*UpdateDindPorts_Response, error)
+	SetDindSocketExposure(context.Context, *SetDindSocketExposure_Request) (*SetDindSocketExposure_Response, error)
 	mustEmbedUnimplementedDindAPIServer()
 }
 
@@ -104,6 +195,27 @@ func (UnimplementedDindAPIServer) ListDinds(context.Context, *ListDinds_Request)
 }
 func (UnimplementedDindAPIServer) DropDind(context.Context, *DropDind_Request) (*DropDind_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method DropDind not implemented")
+}
+func (UnimplementedDindAPIServer) ListDindContainers(context.Context, *ListDindContainers_Request) (*ListDindContainers_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListDindContainers not implemented")
+}
+func (UnimplementedDindAPIServer) GetDindCertificate(context.Context, *GetDindCertificate_Request) (*GetDindCertificate_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetDindCertificate not implemented")
+}
+func (UnimplementedDindAPIServer) IssueDindCertificate(context.Context, *IssueDindCertificate_Request) (*IssueDindCertificate_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method IssueDindCertificate not implemented")
+}
+func (UnimplementedDindAPIServer) GetDindClientBundle(context.Context, *GetDindClientBundle_Request) (*GetDindClientBundle_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetDindClientBundle not implemented")
+}
+func (UnimplementedDindAPIServer) CheckDindPorts(context.Context, *CheckDindPorts_Request) (*CheckDindPorts_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method CheckDindPorts not implemented")
+}
+func (UnimplementedDindAPIServer) UpdateDindPorts(context.Context, *UpdateDindPorts_Request) (*UpdateDindPorts_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method UpdateDindPorts not implemented")
+}
+func (UnimplementedDindAPIServer) SetDindSocketExposure(context.Context, *SetDindSocketExposure_Request) (*SetDindSocketExposure_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method SetDindSocketExposure not implemented")
 }
 func (UnimplementedDindAPIServer) mustEmbedUnimplementedDindAPIServer() {}
 func (UnimplementedDindAPIServer) testEmbeddedByValue()                 {}
@@ -180,6 +292,132 @@ func _DindAPI_DropDind_Handler(srv interface{}, ctx context.Context, dec func(in
 	return interceptor(ctx, in, info, handler)
 }
 
+func _DindAPI_ListDindContainers_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListDindContainers_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DindAPIServer).ListDindContainers(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DindAPI_ListDindContainers_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DindAPIServer).ListDindContainers(ctx, req.(*ListDindContainers_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DindAPI_GetDindCertificate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetDindCertificate_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DindAPIServer).GetDindCertificate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DindAPI_GetDindCertificate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DindAPIServer).GetDindCertificate(ctx, req.(*GetDindCertificate_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DindAPI_IssueDindCertificate_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(IssueDindCertificate_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DindAPIServer).IssueDindCertificate(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DindAPI_IssueDindCertificate_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DindAPIServer).IssueDindCertificate(ctx, req.(*IssueDindCertificate_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DindAPI_GetDindClientBundle_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetDindClientBundle_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DindAPIServer).GetDindClientBundle(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DindAPI_GetDindClientBundle_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DindAPIServer).GetDindClientBundle(ctx, req.(*GetDindClientBundle_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DindAPI_CheckDindPorts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CheckDindPorts_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DindAPIServer).CheckDindPorts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DindAPI_CheckDindPorts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DindAPIServer).CheckDindPorts(ctx, req.(*CheckDindPorts_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DindAPI_UpdateDindPorts_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(UpdateDindPorts_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DindAPIServer).UpdateDindPorts(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DindAPI_UpdateDindPorts_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DindAPIServer).UpdateDindPorts(ctx, req.(*UpdateDindPorts_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DindAPI_SetDindSocketExposure_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(SetDindSocketExposure_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DindAPIServer).SetDindSocketExposure(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DindAPI_SetDindSocketExposure_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DindAPIServer).SetDindSocketExposure(ctx, req.(*SetDindSocketExposure_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // DindAPI_ServiceDesc is the grpc.ServiceDesc for DindAPI service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -198,6 +436,34 @@ var DindAPI_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "DropDind",
 			Handler:    _DindAPI_DropDind_Handler,
+		},
+		{
+			MethodName: "ListDindContainers",
+			Handler:    _DindAPI_ListDindContainers_Handler,
+		},
+		{
+			MethodName: "GetDindCertificate",
+			Handler:    _DindAPI_GetDindCertificate_Handler,
+		},
+		{
+			MethodName: "IssueDindCertificate",
+			Handler:    _DindAPI_IssueDindCertificate_Handler,
+		},
+		{
+			MethodName: "GetDindClientBundle",
+			Handler:    _DindAPI_GetDindClientBundle_Handler,
+		},
+		{
+			MethodName: "CheckDindPorts",
+			Handler:    _DindAPI_CheckDindPorts_Handler,
+		},
+		{
+			MethodName: "UpdateDindPorts",
+			Handler:    _DindAPI_UpdateDindPorts_Handler,
+		},
+		{
+			MethodName: "SetDindSocketExposure",
+			Handler:    _DindAPI_SetDindSocketExposure_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

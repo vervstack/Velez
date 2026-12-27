@@ -110,6 +110,15 @@ type UpgradeDeployReq struct {
 
 	NewImage *string
 
+	// CommandOverride replaces the current command when non-nil.
+	CommandOverride *string
+	// ClearCommand sets the spec command to nil, clearing the private daemon mTLS command.
+	ClearCommand bool
+	// ExtraVolumes adds or replaces volumes by name.
+	ExtraVolumes []*velez_api.Volume
+	// PortsOverride replaces ports when non-nil, including with an empty slice.
+	PortsOverride []*velez_api.Port
+
 	// EnvOverrides overlays onto the current spec's env before the upgrade -
 	// a value of "" deletes that key instead of setting it to empty, since
 	// no env var this pipeline manages is ever meaningfully "set to empty"

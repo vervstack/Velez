@@ -2,6 +2,7 @@ package jobs
 
 import (
 	"context"
+	"maps"
 	"strconv"
 	"time"
 
@@ -12,6 +13,7 @@ import (
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/labels"
 	"go.vervstack.ru/Velez/internal/service"
+	"go.vervstack.ru/Velez/internal/service/dindsupport"
 	"go.vervstack.ru/Velez/internal/service/secrets"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
@@ -21,11 +23,13 @@ import (
 const (
 	CreateDindAction = "create_dind"
 
-	stepPutIsolationSecret = "put_isolation_secret"
-	stepEnsureDindNetwork  = "ensure_network"
-	stepDeployDind         = "deploy_dind"
-	stepWaitForDindDeploy  = "wait_for_dind_deploy"
-	stepRegisterDindRow    = "register_dind_row"
+	stepEnsureDindCerts      = "ensure_dind_certs"
+	stepMaterializeDindCerts = "materialize_dind_certs"
+	stepPutIsolationSecret   = "put_isolation_secret"
+	stepEnsureDindNetwork    = "ensure_network"
+	stepDeployDind           = "deploy_dind"
+	stepWaitForDindDeploy    = "wait_for_dind_deploy"
+	stepRegisterDindRow      = "register_dind_row"
 
 	envDindTlsCertDir = "DOCKER_TLS_CERTDIR"
 
@@ -84,6 +88,7 @@ func (h *createDindHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 				req:     payload,
 			},
 		},
+		{Name: stepEnsureDindCerts, Job: &ensureDindCertsJob{secrets: h.secretsStore, req: payload}},
 		{
 			Name: stepEnsureDindNetwork,
 			Job: &ensureDindNetworkJob{
@@ -91,6 +96,10 @@ func (h *createDindHandler) BuildJobs(taskCtx TaskContext) []NamedJob {
 				req:      payload,
 				payload:  payload,
 			},
+		},
+		{
+			Name: stepMaterializeDindCerts,
+			Job:  &materializeDindCertsJob{secrets: h.secretsStore, runtimes: h.runtimes, req: payload},
 		},
 		{
 			Name: stepDeployDind,
@@ -148,6 +157,50 @@ func (j *putDindIsolationSecretJob) Do(ctx context.Context) error {
 	return nil
 }
 
+type ensureDindCertsJob struct {
+	secrets secrets.Store
+	req     createDindRequestAccessor
+}
+
+func (j *ensureDindCertsJob) Do(ctx context.Context) error {
+	request := j.req.GetRequest()
+	if !request.GetExposeSocket() {
+		return nil
+	}
+
+	_, err := dindsupport.PutOrLoadPKI(ctx, j.secrets, request.GetName(), nil, false)
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
+	return nil
+}
+
+type materializeDindCertsJob struct {
+	secrets  secrets.Store
+	runtimes container_runtime.RuntimeResolver
+	req      createDindRequestAccessor
+}
+
+func (j *materializeDindCertsJob) Do(ctx context.Context) error {
+	request := j.req.GetRequest()
+	if !request.GetExposeSocket() {
+		return nil
+	}
+
+	rt, err := j.runtimes.Runtime(ctx, request.GetEnvironment())
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
+	err = dindsupport.MaterializeCertsVolume(ctx, rt, j.secrets, request.GetName())
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
+	return nil
+}
+
 type ensureDindNetworkJob struct {
 	runtimes container_runtime.RuntimeResolver
 
@@ -185,6 +238,13 @@ func (j *deployDindJob) Do(ctx context.Context) error {
 	request := j.req.GetRequest()
 	name := request.GetName()
 
+	_, reason := domain.BuildDindPublishedPorts(
+		request.GetPortRanges(), request.GetExposeSocket(), request.GetSocketHostPort(),
+	)
+	if reason != "" {
+		return rerrors.Wrap(user_errors.New(reason))
+	}
+
 	smerdRequest := buildDindDeployRequest(request)
 
 	deployReq := domain.CreateDeployReq{
@@ -219,6 +279,24 @@ func buildDindDeployRequest(request *velez_api.CreateDind_Request) *velez_api.Cr
 		Network: []*velez_api.NetworkBind{networkBind},
 	}
 
+	ports, _ := domain.BuildDindPublishedPorts(
+		request.GetPortRanges(), request.GetExposeSocket(), request.GetSocketHostPort(),
+	)
+
+	settings.Ports = ports
+
+	var command *string
+
+	if request.GetExposeSocket() {
+		certVolume := &velez_api.Volume{VolumeName: domain.DindCertsVolumeName(name), ContainerPath: "/etc/docker/certs"}
+
+		settings.Volumes = append(settings.Volumes, certVolume)
+
+		cmd := domain.DindMTLSDaemonCommand
+
+		command = &cmd
+	}
+
 	restart := &velez_api.RestartPolicy{Type: velez_api.RestartPolicyType_unless_stopped}
 
 	return &velez_api.CreateSmerd_Request{
@@ -230,15 +308,19 @@ func buildDindDeployRequest(request *velez_api.CreateDind_Request) *velez_api.Cr
 		Settings:     settings,
 		Restart:      restart,
 		IgnoreConfig: true,
+		Command:      command,
 	}
 }
 
 func dindLabels(request *velez_api.CreateDind_Request) map[string]string {
-	return map[string]string{
+	result := domain.DindExposureLabels(request.GetExposeSocket(), request.GetSocketHostPort(), request.GetPortRanges())
+	maps.Copy(result, map[string]string{
 		labels.VervServiceLabel:  request.GetName(),
 		labels.DindInstanceLabel: vervConfigLabelEnabled,
 		labels.DindSysboxLabel:   strconv.FormatBool(isDindSysboxEnabled(request)),
-	}
+	})
+
+	return result
 }
 
 type waitForDindDeployJob struct {

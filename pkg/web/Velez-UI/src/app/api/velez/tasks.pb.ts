@@ -175,6 +175,7 @@ export type UpgradeSmerdTaskPayload = {
   removedLabels?: string[];
   recreateSource?: Uint8Array;
   commandOverride?: string;
+  removedNetworks?: string[];
 };
 
 export type RegisterContainerTaskPayload = {

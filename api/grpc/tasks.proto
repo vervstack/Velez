@@ -345,6 +345,11 @@ message UpgradeSmerdTaskPayload {
   // existing recreate behavior.
   optional string command_override = 21;
 
+  // removed_networks lists networks dropped from the scheduled spec relative to
+  // the applied spec, so captureOldContainerJob removes them from the old
+  // container's networks instead of carrying them onto the recreate.
+  repeated string removed_networks = 22;
+
   message PortsOverride {
     repeated Port ports = 1;
   }

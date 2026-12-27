@@ -13,6 +13,7 @@ import (
 
 	errdefs2 "github.com/containerd/errdefs"
 	"github.com/docker/docker/api/types/container"
+	"github.com/docker/docker/api/types/network"
 	"github.com/rs/zerolog/log"
 	"go.redsock.ru/evon"
 	"go.redsock.ru/rerrors"
@@ -69,6 +70,7 @@ type oldContainerIDAccessor interface {
 	SetOldContainerId(cId string)
 }
 
+//nolint:interfacebloat
 type captureOldContainerCtx interface {
 	GetExtraLabels() map[string]string
 	GetExtraEnv() map[string]string
@@ -78,6 +80,7 @@ type captureOldContainerCtx interface {
 	GetPortsOverride() *velez_api.UpgradeSmerdTaskPayload_PortsOverride
 	GetVolumesOverride() *velez_api.UpgradeSmerdTaskPayload_VolumesOverride
 	GetCommandOverride() string
+	GetRemovedNetworks() []string
 	SetRequest(createReq *velez_api.CreateSmerd_Request)
 	oldContainerIDAccessor
 }
@@ -472,6 +475,7 @@ func (j *captureOldContainerJob) Do(ctx context.Context) error {
 	}
 
 	req.Settings.Network = domain.MergeNetworkBinds(req.GetSettings().GetNetwork(), j.ctx.GetExtraNetworks())
+	req.Settings.Network = removeNetworkBinds(req.GetSettings().GetNetwork(), j.ctx.GetRemovedNetworks())
 
 	applyUpgradeOverrides(req, j.ctx)
 
@@ -511,6 +515,70 @@ func (j *captureOldContainerJob) dropStaleOnboardedMarker(
 // applyUpgradeOverrides replaces the ports/volumes captured from the old
 // container with the payload's overrides. A present override with no entries
 // means "none".
+func removeNetworkBinds(binds []*velez_api.NetworkBind, removed []string) []*velez_api.NetworkBind {
+	if len(removed) == 0 {
+		return binds
+	}
+
+	return slices.DeleteFunc(binds, func(bind *velez_api.NetworkBind) bool {
+		return slices.Contains(removed, bind.GetNetworkName())
+	})
+}
+
+func removedDockerNetworkNames(
+	ctx context.Context, runtime container_runtime.ContainerRuntime, logicalNames []string,
+) ([]string, error) {
+	infos, err := runtime.ListNetworks(ctx, true)
+	if err != nil {
+		return nil, rerrors.Wrap(err, "error listing networks for removal")
+	}
+
+	set := make(map[string]struct{}, len(logicalNames))
+	for _, name := range logicalNames {
+		set[name] = struct{}{}
+	}
+
+	for _, info := range infos {
+		_, logicalMatch := set[info.Name]
+		_, dockerMatch := set[info.DockerName]
+
+		if logicalMatch || dockerMatch {
+			set[info.Name] = struct{}{}
+			set[info.DockerName] = struct{}{}
+		}
+	}
+
+	out := make([]string, 0, len(set))
+	for name := range set {
+		if name != "" {
+			out = append(out, name)
+		}
+	}
+
+	return out, nil
+}
+
+func withoutNetworkEndpoints(
+	cfg *network.NetworkingConfig, remove []string,
+) *network.NetworkingConfig {
+	if cfg == nil || len(remove) == 0 {
+		return cfg
+	}
+
+	endpoints := make(map[string]*network.EndpointSettings, len(cfg.EndpointsConfig))
+	for key, ep := range cfg.EndpointsConfig {
+		if !slices.Contains(remove, key) {
+			endpoints[key] = ep
+		}
+	}
+
+	out := *cfg
+
+	out.EndpointsConfig = endpoints
+
+	return &out
+}
+
 func applyUpgradeOverrides(req *velez_api.CreateSmerd_Request, overrides captureOldContainerCtx) {
 	portsOverride := overrides.GetPortsOverride()
 	if portsOverride != nil {
@@ -1007,6 +1075,15 @@ func (j *renamingCreateContainerJob) createFromSource(
 	spec, err := j.prepareUpgradeRecreate(source, payload, isLegacy)
 	if err != nil {
 		return rerrors.Wrap(err)
+	}
+
+	if len(payload.GetRemovedNetworks()) > 0 && spec.Networking != nil {
+		removeNames, listErr := removedDockerNetworkNames(ctx, runtime, payload.GetRemovedNetworks())
+		if listErr != nil {
+			return rerrors.Wrap(listErr)
+		}
+
+		spec.Networking = withoutNetworkEndpoints(spec.Networking, removeNames)
 	}
 
 	configWrapper := &container_runtime.ContainerConfig{Config: &spec.Config}

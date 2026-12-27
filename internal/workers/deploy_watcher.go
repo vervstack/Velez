@@ -512,6 +512,11 @@ func (d *deployWatcher) upgrade(ctx context.Context, dep domain.Deployment) erro
 		if isDind {
 			initialContext.StopOldFirst = true
 		}
+
+		initialContext.RemovedNetworks = removedNetworkKeys(
+			appliedReq.GetSettings().GetNetwork(),
+			smerdReq.GetSettings().GetNetwork(),
+		)
 	}
 
 	err = d.runTask(ctx, entityId, action, taskContext)
@@ -602,6 +607,27 @@ func upgradeLabelChanges(applied, scheduled map[string]string) (map[string]strin
 	slices.Sort(removed)
 
 	return changed, removed
+}
+
+// removedNetworkKeys returns the sorted network names present in applied and absent from scheduled.
+func removedNetworkKeys(applied, scheduled []*velez_api.NetworkBind) []string {
+	kept := make(map[string]struct{}, len(scheduled))
+	for _, bind := range scheduled {
+		kept[bind.GetNetworkName()] = struct{}{}
+	}
+
+	var removed []string
+
+	for _, bind := range applied {
+		name := bind.GetNetworkName()
+		if _, isKept := kept[name]; !isKept && name != "" {
+			removed = append(removed, name)
+		}
+	}
+
+	slices.Sort(removed)
+
+	return slices.Compact(removed)
 }
 
 // removedEnvKeys returns the sorted keys present in applied and absent from scheduled.

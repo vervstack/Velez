@@ -1152,6 +1152,10 @@ type UpgradeSmerdTaskPayload struct {
 	// when non-empty (used by DinD mTLS socket exposure toggles). Unset keeps
 	// existing recreate behavior.
 	CommandOverride *string `protobuf:"bytes,21,opt,name=command_override,json=commandOverride,proto3,oneof" json:"command_override,omitempty"`
+	// removed_networks lists networks dropped from the scheduled spec relative to
+	// the applied spec, so captureOldContainerJob removes them from the old
+	// container's networks instead of carrying them onto the recreate.
+	RemovedNetworks []string `protobuf:"bytes,22,rep,name=removed_networks,json=removedNetworks,proto3" json:"removed_networks,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -1331,6 +1335,13 @@ func (x *UpgradeSmerdTaskPayload) GetCommandOverride() string {
 		return *x.CommandOverride
 	}
 	return ""
+}
+
+func (x *UpgradeSmerdTaskPayload) GetRemovedNetworks() []string {
+	if x != nil {
+		return x.RemovedNetworks
+	}
+	return nil
 }
 
 // RegisterContainerTaskPayload is the task context for the
@@ -4208,7 +4219,7 @@ const file_tasks_proto_rawDesc = "" +
 	"\x06failed\x18\x02 \x03(\v2#.velez_api.DropSmerd.Response.ErrorR\x06failed\x12\x1e\n" +
 	"\n" +
 	"successful\x18\x03 \x03(\tR\n" +
-	"successful\"\xb1\r\n" +
+	"successful\"\xdc\r\n" +
 	"\x17UpgradeSmerdTaskPayload\x12H\n" +
 	"\x0fupgrade_request\x18\x01 \x01(\v2\x1f.velez_api.UpgradeSmerd.RequestR\x0eupgradeRequest\x128\n" +
 	"\arequest\x18\x02 \x01(\v2\x1e.velez_api.CreateSmerd.RequestR\arequest\x12-\n" +
@@ -4233,7 +4244,8 @@ const file_tasks_proto_rawDesc = "" +
 	"removedEnv\x12%\n" +
 	"\x0eremoved_labels\x18\x13 \x03(\tR\rremovedLabels\x12'\n" +
 	"\x0frecreate_source\x18\x14 \x01(\fR\x0erecreateSource\x12.\n" +
-	"\x10command_override\x18\x15 \x01(\tH\x04R\x0fcommandOverride\x88\x01\x01\x1a>\n" +
+	"\x10command_override\x18\x15 \x01(\tH\x04R\x0fcommandOverride\x88\x01\x01\x12)\n" +
+	"\x10removed_networks\x18\x16 \x03(\tR\x0fremovedNetworks\x1a>\n" +
 	"\x10ImageLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a>\n" +

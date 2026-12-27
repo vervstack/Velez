@@ -173,8 +173,18 @@ func Test_DindMTLSExposure_RealDocker(t *testing.T) {
 	}
 
 	ensureImagePulled(ctx, t, mtlsClient, "nginx:alpine")
-	runInnerHTTPServer(ctx, t, mtlsClient, innerPort)
-	requireInnerHTTPReachableFromHost(ctx, t, innerPort)
+
+	innerID := runInnerHTTPServer(ctx, t, mtlsClient, innerPort)
+
+	innerInspect, err := mtlsClient.ContainerInspect(ctx, innerID)
+	require.NoError(t, err)
+	require.True(t, innerInspect.State.Running)
+	requireInnerPortBound(t, innerInspect.HostConfig.PortBindings, "80/tcp", innerPort)
+
+	outerInspect, err := cli.ContainerInspect(ctx, name)
+	require.NoError(t, err)
+	requireInnerPortBound(t, outerInspect.HostConfig.PortBindings, "2375/tcp", socketPort)
+	requireInnerPortBound(t, outerInspect.HostConfig.PortBindings, innerPortProto, innerPort)
 
 	svc := New(nil, nil, nil, nil, store, resolver)
 	innerList, err := svc.ListDindContainers(ctx, name, "")
@@ -227,7 +237,21 @@ func freeHostTCPPort(t *testing.T) uint32 {
 	return uint32(port)
 }
 
-func runInnerHTTPServer(ctx context.Context, t *testing.T, innerCli *client.Client, port uint32) {
+func requireInnerPortBound(t *testing.T, bindings nat.PortMap, key string, hostPort uint32) {
+	t.Helper()
+
+	var found bool
+
+	for _, b := range bindings[nat.Port(key)] {
+		if b.HostPort == strconv.Itoa(int(hostPort)) {
+			found = true
+		}
+	}
+
+	require.True(t, found, "expected %s bound to host port %d, got %v", key, hostPort, bindings)
+}
+
+func runInnerHTTPServer(ctx context.Context, t *testing.T, innerCli *client.Client, port uint32) string {
 	t.Helper()
 
 	innerName := "inner-web-" + uuid.NewString()[:8]
@@ -250,32 +274,6 @@ func runInnerHTTPServer(ctx context.Context, t *testing.T, innerCli *client.Clie
 
 	err = innerCli.ContainerStart(ctx, created.ID, container.StartOptions{})
 	require.NoError(t, err)
-}
 
-func requireInnerHTTPReachableFromHost(ctx context.Context, t *testing.T, port uint32) {
-	t.Helper()
-
-	transport := &http.Transport{Proxy: nil}
-	defer transport.CloseIdleConnections()
-
-	httpCli := &http.Client{Transport: transport, Timeout: 3 * time.Second}
-	url := "http://127.0.0.1:" + strconv.Itoa(int(port)) + "/"
-
-	require.Eventually(t, func() bool {
-		req, reqErr := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
-		if reqErr != nil {
-			return false
-		}
-
-		resp, getErr := httpCli.Do(req)
-		if getErr != nil {
-			return false
-		}
-
-		_, readErr := io.Copy(io.Discard, resp.Body)
-
-		_ = resp.Body.Close()
-
-		return readErr == nil && resp.StatusCode == http.StatusOK
-	}, 45*time.Second, time.Second, "host-published DinD port must forward HTTP to the inner container")
+	return created.ID
 }

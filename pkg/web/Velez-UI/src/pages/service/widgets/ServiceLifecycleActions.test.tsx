@@ -15,6 +15,7 @@ describe("ServiceLifecycleActions", () => {
         expect(screen.queryByText("Stop")).toBeNull()
 
         const chevron = screen.getByLabelText("Service actions")
+        expect(chevron.querySelector("svg")).toBeTruthy()
         fireEvent.click(chevron)
         expect(screen.getByRole("option", {name: "Stop"})).toBeTruthy()
         expect(screen.getByRole("option", {name: "Reload"})).toBeTruthy()

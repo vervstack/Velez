@@ -109,9 +109,8 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
                             onClick={toggleOpen}
                             disabled={isInFlight}
                             ariaLabel="Service actions"
-                        >
-                            <ChevronDownIcon size={14}/>
-                        </Button>
+                            leftIcon={<ChevronDownIcon/>}
+                        />
                     </span>
                 </div>
             )}

@@ -27,7 +27,7 @@
     display: inline-flex;
 }
 
-.SplitButton .ChevronButton {
+.SplitButton .ChevronButton.ChevronButton {
     width: 2rem;
     min-width: 2rem;
     padding: 0;
@@ -80,3 +80,10 @@
 .ReloadOptionIcon {
     color: var(--cyan);
 }
+
+.SplitButton .ChevronButton svg {
+    width: var(--btn-icon-size);
+    height: var(--btn-icon-size);
+    flex-shrink: 0;
+}
+

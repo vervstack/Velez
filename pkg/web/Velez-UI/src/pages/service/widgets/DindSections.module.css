@@ -90,6 +90,31 @@
     overflow-wrap: anywhere;
 }
 
+.CertSection {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+}
+
+.SectionBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.SubTitle {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--fg);
+}
+
+.CopyIcon {
+    width: var(--btn-icon-size);
+    height: var(--btn-icon-size);
+}
+
 .PemList {
     display: flex;
     flex-direction: column;
@@ -102,11 +127,21 @@
     gap: 0.375rem;
 }
 
+.PemWrap {
+    position: relative;
+}
+
+.PemCopy {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+}
+
 .PemBlock {
     margin: 0;
     max-height: 8rem;
     overflow: auto;
-    padding: 0.75rem;
+    padding: 2.75rem 0.75rem 0.75rem;
     background: var(--bg);
     border: 0.0625rem solid var(--border-s);
     border-radius: var(--radius-sm);

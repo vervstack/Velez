@@ -6,28 +6,32 @@ import cls from "@/pages/service/widgets/DindSections.module.css"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import Button from "@/components/base/Button.tsx"
+import CopyIcon from "@/components/base/icons/CopyIcon.tsx"
 import SkeletonLoader from "@/components/base/SkeletonLoader.tsx"
 import QueryErrorState from "@/components/complex/QueryErrorState/QueryErrorState.tsx"
 import IssueDindCertificateDialog from "@/dialogs/IssueDindCertificateDialog/IssueDindCertificateDialog.tsx"
 import {dindsService} from "@/processes/api/dinds.ts"
+import {copyText} from "@/processes/clipboard.ts"
 import {buildDockerHostLine, downloadDindBundle} from "@/processes/dindBundleDownload.ts"
 import {IssueDindCertificateMutation, useDindCertificateQuery} from "@/processes/queries/dinds.ts"
 
 interface Props { name: string; environment?: string }
 
-function CopyButton({value, disabled}: { value: string; disabled?: boolean }) {
+function CopyButton({value, disabled, label = "Copy"}: { value: string; disabled?: boolean; label?: string }) {
     const [copied, setCopied] = useState(false)
+    const toaster = useToaster()
     async function copy() {
-        try {
-            await navigator.clipboard.writeText(value)
-            setCopied(true)
-            setTimeout(() => setCopied(false), 1500)
-        } catch {
-            setCopied(false)
+        const ok = await copyText(value)
+        if (!ok) {
+            toaster.bake({title: "Copy failed", description: "Clipboard unavailable.", level: "Error"})
+            return
         }
+        setCopied(true)
+        setTimeout(() => setCopied(false), 1500)
     }
     return <Button variant="secondary" size="action" disabled={disabled || !value}
-        onClick={() => void copy()}>{copied ? "Copied" : "Copy"}</Button>
+        leftIcon={<CopyIcon className={cls.CopyIcon}/>} onClick={() => void copy()}>
+        {copied ? "Copied" : label}</Button>
 }
 
 export default function DindCertificateSection({name, environment}: Props) {
@@ -114,24 +118,20 @@ export default function DindCertificateSection({name, environment}: Props) {
                     <p className={cls.Text}>Set DOCKER_CERT_PATH to the folder containing the three PEM files.</p>
                 </div>
 
-                <div className={cls.Panel}>
-                    <div className={cls.Row}>
-                        <span className={cls.MetaLabel}>Client certificates</span>
-                        <Button variant="secondary" size="action"
-                            disabled={!bundle?.caPem && !cert.caPem}
-                            onClick={() => {
-                                const allPem = pems.map(item => item.value).filter(Boolean).join("\n")
-                                void navigator.clipboard.writeText(allPem).catch(() => undefined)
-                            }}>Copy all PEM</Button>
+                <div className={cls.CertSection}>
+                    <div className={cls.SectionBar}>
+                        <h3 className={cls.SubTitle}>Client certificates</h3>
+                        <CopyButton label="Copy all" value={pems.map(item => item.value).filter(Boolean).join("\n")}
+                            disabled={!bundle?.caPem && !cert.caPem}/>
                     </div>
                     {bundleQuery.isLoading ? <SkeletonLoader shape="block" width="100%" height="10rem"/> :
                         <div className={cls.PemList}>
                             {pems.map(item => <div key={item.label} className={cls.PemItem}>
-                                <div className={cls.Row}>
-                                    <span className={cls.MetaLabel}>{item.label}</span>
-                                    <CopyButton value={item.value}/>
+                                <span className={cls.MetaLabel}>{item.label}</span>
+                                <div className={cls.PemWrap}>
+                                    <pre className={cls.PemBlock}>{item.value || "Unavailable"}</pre>
+                                    <div className={cls.PemCopy}><CopyButton value={item.value}/></div>
                                 </div>
-                                <pre className={cls.PemBlock}>{item.value || "Unavailable"}</pre>
                             </div>)}
                         </div>}
                 </div>

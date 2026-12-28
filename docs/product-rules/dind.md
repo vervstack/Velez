@@ -94,7 +94,12 @@ The DinD service page is a dedicated DinD page (`DindServicePage`, selected via
   status/expiry/fingerprint and Issue/Rotate/Download actions, it offers
   one-click copy for the `DOCKER_HOST` endpoint (`tcp://<ip>:<port>`), the full
   env snippet, and each PEM (`ca.pem`, `cert.pem`, `key.pem`) from the client
-  bundle, laid out as clean rows/blocks rather than plain text-on-text.
+  bundle, laid out as clean rows/blocks rather than plain text-on-text. Copy
+  always goes through shared `copyText` (`processes/clipboard.ts`, with the
+  textarea fallback for non-HTTPS origins — never bare `navigator.clipboard`)
+  and reports failure via toast. The `Client certificates` heading sits above
+  the certificates block; each PEM's `Copy` button (with `CopyIcon`) is placed
+  at the top-right corner **inside** that PEM's code block.
 - **Port exposure** — a dedicated tab holding `DindExposureSection` (socket
   exposure toggle and inner-container port/range editor).
 - **Containers** — a separate tab listing containers running **inside** the DinD

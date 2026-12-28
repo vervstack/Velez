@@ -37,4 +37,14 @@ describe("DindCertificateSection", () => {
         fireEvent.click(copyButtons[4])
         await waitFor(() => expect(navigator.clipboard.writeText).toHaveBeenCalledWith("CERT-PEM"))
     })
+
+    it("falls back to textarea copy when navigator.clipboard is unavailable over HTTP", async () => {
+        Object.defineProperty(navigator, "clipboard", {value: undefined, configurable: true})
+        const execCommand = vi.fn().mockReturnValue(true)
+        Object.defineProperty(document, "execCommand", {value: execCommand, configurable: true})
+        render(<DindCertificateSection name="dind-1"/>)
+        fireEvent.click(screen.getAllByRole("button", {name: "Copy"})[0])
+        await waitFor(() => expect(execCommand).toHaveBeenCalledWith("copy"))
+        expect(await screen.findByRole("button", {name: "Copied"})).toBeTruthy()
+    })
 })

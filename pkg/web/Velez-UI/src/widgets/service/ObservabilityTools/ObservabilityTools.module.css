@@ -1,2 +1,60 @@
-.ObservabilityToolsContainer { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.5rem; width: 100%; }
-.ToolCard { padding: 0.5rem 0.25rem; border: 1px solid var(--border); border-radius: 0.5rem; color: var(--fg-dim); text-align: center; font-size: 0.75rem; overflow-wrap: anywhere; }
+.ObservabilityToolsContainer {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.ToolCard {
+    --tool-color: var(--fg-mid);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 3.5rem;
+    padding: 0.5rem 0.25rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--tool-color);
+    background: var(--bg2);
+    text-align: center;
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+}
+
+.Logs {
+    --tool-color: var(--cyan);
+}
+
+.Metrics {
+    --tool-color: var(--green);
+}
+
+.Traces {
+    --tool-color: var(--violet);
+}
+
+.Errors {
+    --tool-color: var(--amber);
+}
+
+.Git {
+    --tool-color: var(--blue);
+}
+
+.ToolIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--tool-color);
+
+    & svg {
+        width: 1.125rem;
+        height: 1.125rem;
+    }
+}
+
+.ToolLabel {
+    color: var(--tool-color);
+}

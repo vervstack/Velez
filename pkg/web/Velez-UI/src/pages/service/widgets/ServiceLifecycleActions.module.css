@@ -1,5 +1,82 @@
-.ServiceLifecycleActionsContainer { position: relative; }
-.SplitButton { display: flex; }
-.SplitButton > button:first-child { border-radius: 0.4rem 0 0 0.4rem; }
-.SplitButton > button:last-child { border-radius: 0 0.4rem 0.4rem 0; }
-.Menu { position: fixed; display: flex; flex-direction: column; gap: 0.25rem; padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); border-radius: 0.5rem; min-width: 8rem; }
+.ServiceLifecycleActionsContainer {
+    position: relative;
+    display: inline-flex;
+}
+
+.ServiceLifecycleActionsContainer .LifecycleDropdown {
+    width: auto;
+
+    --chures-dropdown-panel-gap: 0.25rem;
+    --chures-dropdown-border: var(--border-m);
+    --chures-dropdown-bg: var(--bg2);
+    --chures-dropdown-radius: var(--radius-sm);
+    --chures-dropdown-hover: rgb(255 255 255 / 6%);
+}
+
+.SplitButton {
+    display: inline-flex;
+    align-items: center;
+}
+
+.SplitButton > button:first-child {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.ChevronAnchor {
+    display: inline-flex;
+}
+
+.SplitButton .ChevronButton {
+    width: 2rem;
+    min-width: 2rem;
+    padding: 0;
+    margin-left: -1px;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
+.MenuOption {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--fg-mid);
+    background: transparent;
+    cursor: pointer;
+    transition: background 0.1s ease, color 0.1s ease;
+
+    &:hover {
+        background: rgb(255 255 255 / 6%);
+        color: var(--fg);
+    }
+
+    &[aria-disabled="true"] {
+        opacity: 0.45;
+        cursor: not-allowed;
+
+        &:hover {
+            background: transparent;
+            color: var(--fg-mid);
+        }
+    }
+}
+
+.MenuOption svg {
+    width: 0.875rem;
+    height: 0.875rem;
+    flex-shrink: 0;
+}
+
+.StopOptionIcon {
+    color: var(--red);
+}
+
+.StartOptionIcon {
+    color: var(--green);
+}
+
+.ReloadOptionIcon {
+    color: var(--cyan);
+}

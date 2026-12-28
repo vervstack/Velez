@@ -1,5 +1,6 @@
-import {useEffect, useRef, useState} from "react";
-import {createPortal} from "react-dom";
+import type {Ref} from "react";
+import {ChevronDownIcon, Dropdown} from "@vervstack/chures";
+
 import cls from "@/pages/service/widgets/ServiceLifecycleActions.module.css";
 import {Toast, useToaster} from "@/app/hooks/toaster/Toaster.ts";
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx";
@@ -9,10 +10,15 @@ import {WEBSERVER_LABEL} from "@/processes/mappings/smerds.ts";
 import {GetServiceByNameQuery} from "@/processes/queries/services.ts";
 import {DeploymentStatus} from "@/app/api/velez";
 import Button from "@/components/base/Button.tsx";
+import RefreshIcon from "@/components/base/icons/RefreshIcon.tsx";
+import PlayIcon from "@/components/base/icons/PlayIcon.tsx";
+import StopIcon from "@/components/base/icons/StopIcon.tsx";
 import WebServerReloadErrorDialog from "@/dialogs/WebServerReloadErrorDialog/WebServerReloadErrorDialog.tsx";
 import {useReloadWebServerMutation} from "@/processes/queries/webserver.ts";
 
 interface Props { serviceName: string }
+
+type ActionId = "stop" | "start" | "reload";
 
 export default function ServiceLifecycleActions({serviceName}: Props) {
     const toaster = useToaster();
@@ -20,60 +26,95 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
     const serviceQuery = GetServiceByNameQuery(serviceName);
     const {isInFlight} = useUpgradeProgress(serviceName);
     const reloadWebServer = useReloadWebServerMutation();
-    const [open, setOpen] = useState(false);
-    const container = useRef<HTMLDivElement>(null);
-    const menu = useRef<HTMLDivElement>(null);
-    const [position, setPosition] = useState({top: 0, right: 0});
     const running = serviceQuery.data?.status === DeploymentStatus.RUNNING;
     const isWebServer = serviceQuery.data?.labels?.includes(WEBSERVER_LABEL) ?? false;
+    const reloadDisabled = isInFlight || reloadWebServer.isPending || !running;
 
-    useEffect(() => {
-        function handleOutside(event: MouseEvent) {
-            if (!container.current?.contains(event.target as Node) && !menu.current?.contains(event.target as Node)) setOpen(false);
-        }
-        function handleKey(event: KeyboardEvent) {
-            if (event.key === "Escape") setOpen(false);
-        }
-        document.addEventListener("mousedown", handleOutside);
-        document.addEventListener("keydown", handleKey);
-        return () => {
-            document.removeEventListener("mousedown", handleOutside);
-            document.removeEventListener("keydown", handleKey);
-        };
-    }, []);
-
-    function toggleMenu() {
-        const rect = container.current?.getBoundingClientRect();
-        if (rect) setPosition({top: rect.bottom, right: window.innerWidth - rect.right});
-        setOpen(!open);
-    }
+    const options = [
+        running
+            ? {id: "stop" as ActionId, name: "Stop"}
+            : {id: "start" as ActionId, name: "Start"},
+    ];
+    if (isWebServer) options.push({id: "reload" as ActionId, name: "Reload"});
 
     function handleStop() {
-        setOpen(false);
         const toast: Toast = {title: "Service stopped", description: serviceName, level: "Info"} as Toast;
         serviceService.stopService(serviceName).then(() => toaster.bake(toast)).catch(toaster.catchGrpc)
             .finally(() => window.location.reload());
     }
     function handleRestart() {
-        setOpen(false);
         const toast: Toast = {title: "Service restarted", description: serviceName, level: "Info"} as Toast;
         serviceService.restartService(serviceName).then(() => toaster.bake(toast)).catch(toaster.catchGrpc)
             .finally(() => window.location.reload());
     }
     function handleReload() {
-        setOpen(false);
         reloadWebServer.mutateAsync({name: serviceName})
             .then(() => toaster.bake({title: "WebServer reloaded", description: serviceName, level: "Info"} as Toast))
             .catch((e: Error) => OpenDialog(<WebServerReloadErrorDialog serviceName={serviceName} output={e.message} onClose={CloseDialog}/>));
     }
-    return <div className={cls.ServiceLifecycleActionsContainer} ref={container}>
-        <div className={cls.SplitButton}>
-            <Button onClick={handleRestart} disabled={isInFlight}>Restart</Button>
-            <Button onClick={toggleMenu} disabled={isInFlight} ariaLabel="Service actions">▾</Button>
-        </div>
-        {open && createPortal(<div ref={menu} className={cls.Menu} style={position}>
-            <Button onClick={running ? handleStop : handleRestart} disabled={isInFlight}>{running ? "Stop" : "Start"}</Button>
-            {isWebServer && <Button onClick={handleReload} disabled={isInFlight || reloadWebServer.isPending || !running}>Reload</Button>}
-        </div>, document.body)}
+    function handleChange(ids: string[]) {
+        const id = ids[0];
+        if (id === "stop") handleStop();
+        else if (id === "start") handleRestart();
+        else if (id === "reload" && !reloadDisabled) handleReload();
+    }
+    function optionIcon(id: string) {
+        if (id === "stop") return <StopIcon className={cls.StopOptionIcon}/>;
+        if (id === "start") return <PlayIcon className={cls.StartOptionIcon}/>;
+        return <RefreshIcon className={cls.ReloadOptionIcon}/>;
+    }
+
+    return <div className={cls.ServiceLifecycleActionsContainer}>
+        <Dropdown
+            className={cls.LifecycleDropdown}
+            options={options}
+            value={[]}
+            onChange={handleChange}
+            portal={false}
+            glass={false}
+            renderOption={(opt, state) => {
+                const id = (typeof opt === "string" ? opt : opt.id) as ActionId;
+                const label = typeof opt === "string" ? opt : opt.name;
+                const disabled = id === "reload" ? reloadDisabled : isInFlight;
+                return (
+                    <div
+                        role="option"
+                        aria-selected={false}
+                        aria-disabled={disabled}
+                        className={cls.MenuOption}
+                        onMouseDown={(e) => {
+                            e.preventDefault();
+                            if (!disabled) state.onPick();
+                        }}
+                    >
+                        {optionIcon(id)}
+                        <span>{label}</span>
+                    </div>
+                );
+            }}
+        >
+            {({toggleOpen, triggerProps}) => (
+                <div className={cls.SplitButton}>
+                    <Button size="action" onClick={handleRestart} disabled={isInFlight} leftIcon={<RefreshIcon/>}>
+                        Restart
+                    </Button>
+                    <span
+                        ref={triggerProps.ref as unknown as Ref<HTMLSpanElement>}
+                        className={cls.ChevronAnchor}
+                    >
+                        <Button
+                            size="action"
+                            nopadding
+                            className={cls.ChevronButton}
+                            onClick={toggleOpen}
+                            disabled={isInFlight}
+                            ariaLabel="Service actions"
+                        >
+                            <ChevronDownIcon size={14}/>
+                        </Button>
+                    </span>
+                </div>
+            )}
+        </Dropdown>
     </div>;
 }

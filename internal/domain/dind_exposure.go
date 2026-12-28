@@ -15,7 +15,7 @@ const (
 	DindMTLSDaemonCommand = "-H tcp://0.0.0.0:2375 --tlsverify --tlscacert=/etc/docker/certs/ca.pem " +
 		"--tlscert=/etc/docker/certs/server-cert.pem --tlskey=/etc/docker/certs/server-key.pem"
 	maxDindExposedPorts = 500
-	maxDindPortNumber  = 65535
+	maxDindPortNumber   = 65535
 	dindSocketPort      = 2375
 	rangeParts          = 2
 )

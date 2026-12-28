@@ -7,6 +7,8 @@ import FilterBar from '@/components/filters/FilterBar.tsx';
 import FilterSearch from '@/components/filters/FilterSearch.tsx';
 import FilterCls from '@/components/filters/FilterBar.module.css';
 import RegistrationFilterSelect from '@/pages/services/parts/RegistrationFilter/RegistrationFilter.tsx';
+import ComposeFilterSelect from '@/pages/services/parts/ComposeFilter/ComposeFilter.tsx';
+import {ComposeFilter, filterByCompose, sortComposeFirst} from '@/pages/services/processes/composeFilter.ts';
 import ContainerSection from '@/pages/services/parts/ContainerSection/ContainerSection.tsx';
 import {groupContainers} from '@/pages/services/processes/groupContainers.ts';
 import {
@@ -26,6 +28,7 @@ export default function ContainersPage() {
 
     const [search, setSearch] = useState('');
     const [registrationFilter, setRegistrationFilter] = useState<RegistrationFilter>('all');
+    const [composeFilter, setComposeFilter] = useState<ComposeFilter>('all');
 
     const containerQuery = useMemo(function computeContainerQuery() {
         return parseContainerSearch(search);
@@ -52,11 +55,16 @@ export default function ContainersPage() {
     }, [containerQuery, containersQuery.data]);
 
     const containerLayout = useMemo(function computeContainerLayout() {
-        return groupContainers(filteredContainers);
-    }, [filteredContainers]);
+        return filterByCompose(groupContainers(filteredContainers), composeFilter);
+    }, [filteredContainers, composeFilter]);
 
     const containerSections = useMemo(function computeContainerSections() {
-        return partitionByRegistration(containerLayout, registrationFilter);
+        const partition = partitionByRegistration(containerLayout, registrationFilter);
+        return {
+            awaitingEnd: sortComposeFirst(partition.awaitingEnd),
+            registered: sortComposeFirst(partition.registered),
+            unregistered: sortComposeFirst(partition.unregistered),
+        };
     }, [containerLayout, registrationFilter]);
 
     const visibleContainerCount = useMemo(function computeVisibleContainerCount() {
@@ -72,7 +80,7 @@ export default function ContainersPage() {
         setSearch(`service: ${serviceName}`);
     }
 
-    const isSearching = search.trim() !== '';
+    const isSearching = search.trim() !== '' || registrationFilter !== 'all' || composeFilter !== 'all';
     const isEmpty = visibleContainerCount === 0;
     let content: React.ReactNode;
     if (containersQuery.isLoading) {
@@ -125,6 +133,7 @@ export default function ContainersPage() {
             <FilterBar>
                 <FilterSearch value={search} onChange={setSearch} placeholder="Filter containers…" ariaLabel="Filter containers"/>
                 <RegistrationFilterSelect value={registrationFilter} onChange={setRegistrationFilter}/>
+                <ComposeFilterSelect value={composeFilter} onChange={setComposeFilter}/>
                 <span className={FilterCls.count}>{visibleContainerCount} containers</span>
             </FilterBar>
             <div className={cls.grid}>

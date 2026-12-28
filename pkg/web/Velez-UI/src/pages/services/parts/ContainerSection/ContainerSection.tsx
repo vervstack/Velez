@@ -17,6 +17,10 @@ function entryKey(entry: LayoutEntry): string {
     return entry.kind === "network" ? entry.root.id ?? "" : entry.container.id ?? ""
 }
 
+function entryClassName(entry: LayoutEntry): string | undefined {
+    return entry.kind === "compose" ? cls.ComposeRow : undefined
+}
+
 export default function ContainerSection({title, entries, onOpen, onFilterByService}: Props) {
     const count = entries.reduce(function sum(total, entry) {
         return total + containersOfEntry(entry).length
@@ -29,6 +33,7 @@ export default function ContainerSection({title, entries, onOpen, onFilterByServ
                 items={entries}
                 getKey={entryKey}
                 className={cls.Entries}
+                itemClassName={entryClassName}
                 renderItem={(entry) => {
                     if (entry.kind === "compose") {
                         return (

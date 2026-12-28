@@ -9,7 +9,11 @@ interface Props<T> {
     getKey: (item: T) => string
     renderItem: (item: T) => ReactNode
     className?: string
-    itemClassName?: string
+    itemClassName?: string | ((item: T) => string | undefined)
+}
+
+function itemClassNameFor<T>(itemClassName: Props<T>['itemClassName'], item: T): string | undefined {
+    return typeof itemClassName === 'function' ? itemClassName(item) : itemClassName
 }
 
 export default function AnimatedList<T>({items, getKey, renderItem, className, itemClassName}: Props<T>) {
@@ -23,7 +27,7 @@ export default function AnimatedList<T>({items, getKey, renderItem, className, i
                     <motion.div
                         key={getKey(item)}
                         layout={!reduceMotion}
-                        className={cn(cls.item, itemClassName)}
+                        className={cn(cls.item, itemClassNameFor(itemClassName, item))}
                         initial={{opacity: 0, y: -20}}
                         animate={{opacity: 1, y: 0}}
                         exit={{opacity: 0, y: -40, transition: {duration: duration * 1.15, ease: 'easeOut'}}}

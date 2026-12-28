@@ -49,6 +49,7 @@
 - [ ] [Ограничить Available onboardings двумя строками с аккордеоном и поиском](https://trello.com/c/Pk7bZKJr) — 2 строки по умолчанию, плавный `Show all (N)`, фильтрация общим поиском Services.
 - [ ] [Переиспользуемый анимированный список](https://trello.com/c/klSwttWY) — `AnimatedList` (framer-motion popLayout, удаление вверх с угасанием, обратное появление) на списках сервисов, onboardings, контейнеров; анимированная кнопка `Create service` и ровный шаг сетки.
 - [ ] [Тогл Show VervStack Services и размер кнопок](https://trello.com/c/Ga7whQhY) — chures `Toggle` на высоте строки `2.5rem`, иконки ракеты/стрелки и общий размер через CSS-переменные `--btn-height` и `--btn-icon-size`.
+- [ ] **Containers — строки compose и фильтр:** compose-группы снова на всю ширину строки и выше обычных контейнеров, добавлен фильтр `All / Compose / No compose` (Trello `sBcDmfHM`).
 - [ ] **Скиллы и правила:** добавить UI skill / правила в `docs/product-rules/` + eslint/stylelint проверки, где реально ловить нарушения автоматически (например запрет raw `<button>` вне базовых компонентов — отдельным решением после оценки объёма).
 
 ## Этап 4 — Полный аудит UI-несоответствий и полировка

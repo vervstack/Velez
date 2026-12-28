@@ -13,14 +13,16 @@ interface NodesPanelProps {
     plugins: VervPlugin[];
     onShell?: () => void;
     onDrain?: () => void;
+    onRedeploy?: () => void;
 }
 
-export default function NodesPanel({nodes, plugins, onShell, onDrain}: NodesPanelProps) {
+export default function NodesPanel({nodes, plugins, onShell, onDrain, onRedeploy}: NodesPanelProps) {
     return (
         <div className={cls.NodesPanelContainer}>
             {nodes.length > GRAPH_THRESHOLD
-                ? <NodeTopologyGraph nodes={nodes} plugins={plugins}/>
-                : <NodeHealthList nodes={nodes} plugins={plugins} onShell={onShell} onDrain={onDrain}/>
+                ? <NodeTopologyGraph nodes={nodes} plugins={plugins} onRedeploy={onRedeploy}/>
+                : <NodeHealthList nodes={nodes} plugins={plugins}
+                                 onShell={onShell} onDrain={onDrain} onRedeploy={onRedeploy}/>
             }
         </div>
     );

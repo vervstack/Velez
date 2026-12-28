@@ -81,8 +81,8 @@ body {
     --violet-dim: rgba(167, 139, 250, 0.12);
 
     /* Misc */
-    --radius: 0.625rem; /* 10px */
-    --radius-sm: 0.375rem; /* 6px */
+    --radius: 0.75rem; /* 12px — карточки, панели, таблицы */
+    --radius-sm: 0.5rem; /* 8px — кнопки, инпуты, контролы */
 
     /*    Sidebar */
     --sidebar-width: 13.75rem;

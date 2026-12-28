@@ -1,6 +1,7 @@
 import cls from '@/widgets/controlplane/NodeTopologyGraph.module.css';
 
 import SectionLabel from '@/components/base/SectionLabel';
+import Button from '@/components/base/Button';
 import DatabasePixelIcon from '@/assets/icons/services/database-pixel.svg';
 
 import {NodeBaseInfo, NodeStatus, VervPluginType} from '@/app/api/velez';
@@ -9,6 +10,7 @@ import {VervPlugin} from '@/model/services/VervPlugins';
 interface NodeTopologyGraphProps {
     nodes: NodeBaseInfo[];
     plugins: VervPlugin[];
+    onRedeploy?: () => void;
 }
 
 const STATUS_COLOR: Record<NodeStatus, string> = {
@@ -50,7 +52,7 @@ function layoutOuterNodes(outerNodes: NodeBaseInfo[]): Positioned[] {
     });
 }
 
-export default function NodeTopologyGraph({nodes, plugins}: NodeTopologyGraphProps) {
+export default function NodeTopologyGraph({nodes, plugins, onRedeploy}: NodeTopologyGraphProps) {
     const masterNodeId = findMasterNodeId(plugins);
     const centerNode = nodes.find(n => n.id === masterNodeId) ?? nodes[0];
     const outerNodes = nodes.filter(n => n.id !== centerNode?.id);
@@ -60,6 +62,9 @@ export default function NodeTopologyGraph({nodes, plugins}: NodeTopologyGraphPro
         <div className={cls.NodeTopologyGraphContainer}>
             <div className={cls.Header}>
                 <SectionLabel>Node Topology</SectionLabel>
+                {onRedeploy && (
+                    <Button onClick={onRedeploy}>Redeploy</Button>
+                )}
             </div>
 
             <svg

@@ -1,32 +1,45 @@
-import {render, screen} from "@testing-library/react"
+import {fireEvent, render, screen} from "@testing-library/react"
 import {MemoryRouter} from "react-router-dom"
-import {it, expect, vi} from "vitest"
+import {afterEach, it, expect, vi} from "vitest"
 
-import {VervPluginState, VervPluginType} from "@/app/api/velez"
+import {NodeBaseInfo, NodeStatus, VervPluginState, VervPluginType} from "@/app/api/velez"
 import {VervPlugin} from "@/model/services/VervPlugins"
+import {useDialog} from "@/app/hooks/dialog/Dialog"
 import ControlPlanePage from "@/pages/controlplane/ControlPlanePage"
-import {ListNodesQuery, ListPluginsQuery} from "@/processes/queries/control_plane"
+import {IsStatefullModeEnabled, ListNodesQuery, ListPluginsQuery} from "@/processes/queries/control_plane"
+import {openStatefullPgDialog} from "@/dialogs/PluginManageDialog/plugins/openStatefullPgDialog"
 
 vi.mock("@/processes/queries/control_plane", () => ({
     ListNodesQuery: vi.fn(),
     ListPluginsQuery: vi.fn(),
     NodeHardwareQuery: vi.fn(),
+    IsStatefullModeEnabled: vi.fn(() => false),
+}))
+
+vi.mock("@/dialogs/PluginManageDialog/plugins/openStatefullPgDialog", () => ({
+    openStatefullPgDialog: vi.fn(() => Promise.resolve()),
 }))
 
 type NodesQuery = ReturnType<typeof ListNodesQuery>
 type PluginsQuery = ReturnType<typeof ListPluginsQuery>
 
-function renderPage(plugins: VervPlugin[]) {
-    const nodes = [{id: "node-1", name: "node-1"}]
+function renderPage(plugins: VervPlugin[], options?: {isClusterMode?: boolean, nodes?: NodeBaseInfo[]}) {
+    const nodes = options?.nodes ?? [{id: "node-1", name: "node-1", status: NodeStatus.NodeStatus_Online}]
     vi.mocked(ListNodesQuery).mockReturnValue({data: {nodes}} as Partial<NodesQuery> as NodesQuery)
     vi.mocked(ListPluginsQuery).mockReturnValue({data: plugins} as Partial<PluginsQuery> as PluginsQuery)
+    vi.mocked(IsStatefullModeEnabled).mockReturnValue(options?.isClusterMode ?? false)
 
-    render(
+    return render(
         <MemoryRouter>
             <ControlPlanePage/>
         </MemoryRouter>,
     )
 }
+
+afterEach(() => {
+    useDialog.getState().CloseDialog()
+    vi.clearAllMocks()
+})
 
 it.each([VervPluginState.running, VervPluginState.disabled])(
     "hides the Headscale row and node badge when a legacy record is %s",
@@ -48,3 +61,33 @@ it.each([VervPluginState.running, VervPluginState.disabled])(
         expect(screen.queryByRole("button", {name: "Manage"})).not.toBeInTheDocument()
     },
 )
+
+it("covers the 2x2 node stats with a cluster lock in single-node mode and opens setup from it", () => {
+    renderPage([])
+
+    expect(screen.getByText("Cluster statistics")).toBeInTheDocument()
+    expect(screen.queryByText("Self redeploy")).not.toBeInTheDocument()
+    expect(screen.queryByText("Nodes")).not.toBeInTheDocument()
+    expect(screen.getByText("Node Health")).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole("button", {name: "Setup cluster"}))
+    expect(openStatefullPgDialog).toHaveBeenCalledTimes(1)
+    expect(vi.mocked(openStatefullPgDialog).mock.calls[0][0].type).toBe(VervPluginType.statefull_pg)
+})
+
+it("omits the cluster lock overlay in cluster mode", () => {
+    renderPage([], {isClusterMode: true})
+
+    expect(screen.queryByText("Cluster statistics")).not.toBeInTheDocument()
+    expect(screen.queryByRole("button", {name: "Setup cluster"})).not.toBeInTheDocument()
+})
+
+it("places a Redeploy button inside the Node Health header that opens the redeploy dialog", () => {
+    renderPage([])
+
+    const redeployButton = screen.getByRole("button", {name: "Redeploy"})
+    expect(redeployButton).toBeInTheDocument()
+
+    fireEvent.click(redeployButton)
+    expect(useDialog.getState().children).toHaveLength(1)
+})

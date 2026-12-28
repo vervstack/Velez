@@ -5,7 +5,7 @@ button.ButtonContainer {
     line-height: 1.2;
     font-size: var(--vs-fs-button);
 
-    border-radius: var(--vs-radius-sm);
+    border-radius: var(--radius-sm);
     border: none;
     cursor: pointer;
     transition: opacity 0.15s, background 0.15s, border-color 0.15s;

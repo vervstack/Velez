@@ -3,19 +3,24 @@ import {VervPlugin} from "@/model/services/VervPlugins";
 import cls from '@/widgets/controlplane/NodeHealthList.module.css';
 import NodeCard from '@/components/node/NodeCard';
 import SectionLabel from '@/components/base/SectionLabel';
+import Button from '@/components/base/Button';
 
 interface NodeHealthListProps {
     nodes: NodeBaseInfo[];
     plugins: VervPlugin[];
     onShell?: () => void;
     onDrain?: () => void;
+    onRedeploy?: () => void;
 }
 
-export default function NodeHealthList({nodes, plugins, onShell, onDrain}: NodeHealthListProps) {
+export default function NodeHealthList({nodes, plugins, onShell, onDrain, onRedeploy}: NodeHealthListProps) {
     return (
         <div className={cls.NodeHealthListContainer}>
             <div className={cls.Header}>
                 <SectionLabel>Node Health</SectionLabel>
+                {onRedeploy && (
+                    <Button onClick={onRedeploy}>Redeploy</Button>
+                )}
             </div>
 
             <div className={cls.list}>

@@ -63,37 +63,46 @@ export default function NodeCard({node, plugins, onShell, onDrain}: NodeCardProp
                 <div className={cls.region}>{node.region}</div>
             </div>
 
-            <div className={cls.metric}>
-                <div className={cls.metricHeader}>
-                    <span className={cls.metricLabel}>CPU</span>
-                    <span className={cn(cls.metricValue, {
-                        [cls.valueRed]: isMetricRed(cpuPercent),
-                        [cls.valueAmber]: isMetricAmber(cpuPercent),
-                    })}>
-                        {Math.round(cpuPercent)}%
-                    </span>
-                </div>
-                <MiniBar val={cpuPercent}/>
-            </div>
-
-            <div className={cls.metric}>
-                <div className={cls.metricHeader}>
-                    <span className={cls.metricLabel}>Memory</span>
-                    <span className={
-                        cn(cls.metricValue, {
-                            [cls.valueRed]: isMetricRed(memPercent),
-                            [cls.valueAmber]: isMetricAmber(memPercent),
+            <div className={cls.metrics}>
+                <div className={cls.metric}>
+                    <div className={cls.metricHeader}>
+                        <span className={cls.metricLabel}>CPU</span>
+                        <span className={cn(cls.metricValue, {
+                            [cls.valueRed]: isMetricRed(cpuPercent),
+                            [cls.valueAmber]: isMetricAmber(cpuPercent),
                         })}>
-                        {Math.round(memPercent)}%
-                    </span>
-                    <span>{formatMemoryGiB(node.memUsedBytes)} / {formatMemoryGiB(node.memTotalBytes)}</span>
+                            {Math.round(cpuPercent)}%
+                        </span>
+                    </div>
+                    <MiniBar val={cpuPercent}/>
                 </div>
-                <MiniBar val={memPercent}/>
+
+                <div className={cls.metric}>
+                    <div className={cls.metricHeader}>
+                        <span className={cls.metricLabel}>Memory</span>
+                        <span className={cls.metricValues}>
+                            <span className={
+                                cn(cls.metricValue, {
+                                    [cls.valueRed]: isMetricRed(memPercent),
+                                    [cls.valueAmber]: isMetricAmber(memPercent),
+                                })}>
+                                {Math.round(memPercent)}%
+                            </span>
+                            <span>{formatMemoryGiB(node.memUsedBytes)} / {formatMemoryGiB(node.memTotalBytes)}</span>
+                        </span>
+                    </div>
+                    <MiniBar val={memPercent}/>
+                </div>
             </div>
 
             <div className={cls.servicesBlock}>
                 <span className={cls.servicesCount}>{servicesCount}</span>
                 <span className={cls.servicesLabel}>services</span>
+            </div>
+
+            <div className={cls.actions}>
+                <IconButton label="shell" title="Not implemented yet" onClick={onShell} disabled/>
+                <IconButton label="drain" title="Not implemented yet" danger onClick={onDrain} disabled/>
             </div>
 
             {plugins.length > 0 && (
@@ -109,11 +118,6 @@ export default function NodeCard({node, plugins, onShell, onDrain}: NodeCardProp
                     ))}
                 </div>
             )}
-
-            <div className={cls.actions}>
-                <IconButton label="shell" title="Not implemented yet" onClick={onShell} disabled/>
-                <IconButton label="drain" title="Not implemented yet" danger onClick={onDrain} disabled/>
-            </div>
         </div>
     );
 }

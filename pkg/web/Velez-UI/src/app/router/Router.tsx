@@ -10,7 +10,7 @@ import SmerdPage from "@/pages/smerd/SmerdPage.tsx";
 import ContainerPage from "@/pages/container/ContainerPage.tsx";
 import DeployPage from "@/pages/deploy/DeployPage.tsx";
 import VervClosedNetworkPage from "@/pages/vcn/VervClosedNetworkPage.tsx";
-import DeploymentsPage from "@/pages/deployments/DeploymentsPage";
+import ContainersPage from "@/pages/containers/ContainersPage";
 import ServicesPage from "@/pages/services/ServicesPage";
 import NewServicePage from "@/pages/service/NewServicePage.tsx";
 import ServiceRouteDispatch from "@/pages/service/ServiceRouteDispatch.tsx";
@@ -83,8 +83,8 @@ const router = createBrowserRouter([
             },
 
             {
-                path: Routes.Deployments,
-                element: (<DeploymentsPage/>),
+                path: Routes.Containers,
+                element: (<ContainersPage/>),
             },
 
             {

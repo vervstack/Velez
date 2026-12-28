@@ -66,7 +66,7 @@ export default function NodeResourcesGrid({servicesCount}: NodeResourcesGridProp
                 <span className={cls.TileLabel}>services</span>
             </Button>
 
-            <Button variant="tile" onClick={() => navigate(Routes.Deployments)}>
+            <Button variant="tile" onClick={() => navigate(Routes.Containers)}>
                 <span className={cls.TileValue}>{containersCount ?? '…'}</span>
                 <span className={cls.TileLabel}>containers</span>
             </Button>

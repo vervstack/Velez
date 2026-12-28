@@ -1,7 +1,7 @@
 export enum Routes {
     ControlPlane = "/cp",
     Deploy = "/deploy",
-    Deployments = "/deployments",
+    Containers = "/containers",
     Services = "/services",
     Smerd = "/smerd",
     Container = "/container",

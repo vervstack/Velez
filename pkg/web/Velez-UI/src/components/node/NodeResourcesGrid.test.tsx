@@ -44,7 +44,7 @@ it('renders 2x2 counts and navigates services, containers and networks tiles', (
     fireEvent.click(screen.getByRole('button', {name: /4\s*services/}));
     expect(navigateMock).toHaveBeenCalledWith('/services');
     fireEvent.click(screen.getByRole('button', {name: /3\s*containers/}));
-    expect(navigateMock).toHaveBeenCalledWith('/deployments');
+    expect(navigateMock).toHaveBeenCalledWith('/containers');
     fireEvent.click(screen.getByRole('button', {name: /2\s*networks/}));
     expect(navigateMock).toHaveBeenCalledWith('/networks');
 });

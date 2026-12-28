@@ -1,4 +1,6 @@
-import {useId, useMemo} from "react"
+import {useId, useMemo, useState} from "react"
+import {AnimatePresence, motion, useReducedMotion} from "framer-motion"
+import {Button as ChuresButton} from "@vervstack/chures"
 import {useMutation} from "@tanstack/react-query"
 import {parseGrpcError} from "@vervstack/chures"
 
@@ -14,13 +16,21 @@ import {useOnboardingNetworkLookup} from "@/processes/onboarding/useOnboardingNe
 import {FetchContainer} from "@/processes/api/velez.ts"
 import {handleOnboardingError, useListOnboardingCandidatesQuery} from "@/processes/queries/services.ts"
 
+const VISIBLE_LIMIT = 2
+
 interface Props {
     serviceType?: "headscale" | "s3" | "couchdb"
+    search?: string
 }
 
-export default function AvailableOnboardings({serviceType}: Props) {
+export default function AvailableOnboardings({serviceType, search = ""}: Props) {
     const {sidecarNamesFor, sidecarContainersFor} = useOnboardingNetworkLookup()
     const headingId = useId()
+    const extraId = `${headingId}-extra`
+    const reduceMotion = useReducedMotion()
+    const [isExpanded, setIsExpanded] = useState(false)
+    const searchQuery = search.trim().toLowerCase()
+    const isSearching = searchQuery !== ""
     const query = useListOnboardingCandidatesQuery()
     const candidates = useMemo(function filterCandidates() {
         return (query.data ?? []).filter(function matchesServiceType(candidate) {
@@ -29,6 +39,15 @@ export default function AvailableOnboardings({serviceType}: Props) {
                 : candidate.serviceType !== "s3"
         })
     }, [query.data, serviceType])
+    const matchedCandidates = useMemo(function filterBySearch() {
+        if (!isSearching) return candidates
+        return candidates.filter(function matchesSearch(candidate) {
+            return [candidate.containerName, candidate.image, candidate.nodeName, candidate.serviceType]
+                .some(field => (field ?? "").toLowerCase().includes(searchQuery))
+        })
+    }, [candidates, isSearching, searchQuery])
+    const headCandidates = isSearching ? matchedCandidates : matchedCandidates.slice(0, VISIBLE_LIMIT)
+    const extraCandidates = isSearching ? [] : matchedCandidates.slice(VISIBLE_LIMIT)
     const nameCounts = useMemo(function countNames() {
         const counts = new Map<string, number>()
         for (const {containerName} of candidates) {
@@ -104,7 +123,11 @@ export default function AvailableOnboardings({serviceType}: Props) {
         )
     }
 
-    if (!query.isLoading && !query.isError && candidates.length === 0) return null
+    function handleToggleExtra() {
+        setIsExpanded(prev => !prev)
+    }
+
+    if (!query.isLoading && !query.isError && matchedCandidates.length === 0) return null
 
     return (
         <section className={cls.AvailableOnboardingsContainer} aria-labelledby={headingId}>
@@ -121,7 +144,38 @@ export default function AvailableOnboardings({serviceType}: Props) {
             {query.isError && (
                 <QueryErrorState message="Failed to load available onboardings." onRetry={handleRefresh}/>
             )}
-            {candidates.map(renderCandidate)}
+            {headCandidates.map(renderCandidate)}
+            {extraCandidates.length > 0 && (
+                <>
+                    <AnimatePresence initial={false}>
+                        {isExpanded && (
+                            <motion.div
+                                id={extraId}
+                                className={cls.ExtraWrap}
+                                initial={{height: 0, opacity: 0}}
+                                animate={{height: "auto", opacity: 1}}
+                                exit={{height: 0, opacity: 0}}
+                                transition={{duration: reduceMotion ? 0 : 0.22}}
+                            >
+                                <div className={cls.ExtraList}>
+                                    {extraCandidates.map(renderCandidate)}
+                                </div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                    <ChuresButton
+                        type="button"
+                        variant="unstyled"
+                        className={cls.AccordionTrigger}
+                        aria-expanded={isExpanded}
+                        aria-controls={extraId}
+                        onClick={handleToggleExtra}
+                    >
+                        <span>{isExpanded ? "Show less" : `Show all (${matchedCandidates.length})`}</span>
+                        <span className={cls.Chevron} data-open={isExpanded} aria-hidden="true">▾</span>
+                    </ChuresButton>
+                </>
+            )}
         </section>
     )
 }

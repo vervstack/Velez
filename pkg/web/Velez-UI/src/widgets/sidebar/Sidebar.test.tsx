@@ -27,7 +27,8 @@ describe('Sidebar', () => {
         );
 
         expect(screen.getByText('Control Plane')).toBeInTheDocument();
-        expect(screen.getByText('Deployments')).toBeInTheDocument();
+        expect(screen.getByText('Containers')).toBeInTheDocument();
+        expect(screen.queryByText('Deployments')).not.toBeInTheDocument();
     });
     it("filters all navigation items and expands the remainder", () => {
         const Wrapper = createWrapper();

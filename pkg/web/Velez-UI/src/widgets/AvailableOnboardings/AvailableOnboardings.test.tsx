@@ -26,11 +26,11 @@ const postgres: OnboardingCandidate = {
     serviceType: "postgres",
 }
 
-function renderOnboardings(candidates: OnboardingCandidate[] = [postgres]) {
+function renderOnboardings(candidates: OnboardingCandidate[] = [postgres], search = "") {
     vi.mocked(serviceService.listOnboardingCandidates).mockResolvedValue(candidates)
     render(
         <QueryClientProvider client={queryClient}>
-            <AvailableOnboardings/>
+            <AvailableOnboardings search={search}/>
             <Dialog/>
         </QueryClientProvider>,
     )
@@ -162,5 +162,36 @@ describe("AvailableOnboardings", () => {
         fireEvent.click(await screen.findByRole("button", {name: "Onboard"}))
 
         await waitFor(() => expect(openOnboardDialog).toHaveBeenCalledWith(container, []))
+    })
+
+    it("caps visible candidates at two and expands the rest through the accordion", async () => {
+        const list = [1, 2, 3, 4, 5].map(i => ({...postgres, containerId: `c-${i}`, containerName: `db-${i}`}))
+        renderOnboardings(list)
+
+        await screen.findByText("db-1")
+        expect(screen.getAllByRole("article")).toHaveLength(2)
+        const toggle = screen.getByRole("button", {name: /Show all \(5\)/})
+        expect(toggle).toHaveAttribute("aria-expanded", "false")
+
+        fireEvent.click(toggle)
+        expect(toggle).toHaveAttribute("aria-expanded", "true")
+        await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(5))
+
+        fireEvent.click(screen.getByRole("button", {name: "Show less"}))
+        await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(2))
+    })
+
+    it("filters candidates by search and shows all matches immediately", async () => {
+        const list = [
+            {...postgres, containerId: "c-1", containerName: "pg-alpha"},
+            {...postgres, containerId: "c-2", containerName: "pg-beta"},
+            {...postgres, containerId: "c-3", containerName: "pg-gamma"},
+            {...postgres, containerId: "c-4", containerName: "redis-one", image: "redis:7"},
+        ]
+        renderOnboardings(list, "pg-")
+
+        await waitFor(() => expect(screen.getAllByRole("article")).toHaveLength(3))
+        expect(screen.queryByText("redis-one")).not.toBeInTheDocument()
+        expect(screen.queryByRole("button", {name: /Show all/})).not.toBeInTheDocument()
     })
 })

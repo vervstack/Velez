@@ -1,19 +1,5 @@
 import { Smerd, SmerdStatus, ServiceBaseInfo } from '@/app/api/velez';
-import { ServiceCardData } from '@/components/service/ServiceCard';
 import { findSmerdOfService } from '@/processes/mappings/serviceSmerd';
-
-export interface AppData {
-    name: string;
-    image: string;
-    status: 'running' | 'degraded' | 'stopped';
-    incident: boolean;
-    releaseFrozen: boolean;
-    node: { id: string; host: string; status: 'online' | 'degraded' | 'offline' };
-    deployments: number;
-    lastDeployed: string;
-    configSource: string;
-    version: string;
-}
 
 export type ServiceIconKind = 'gitlab' | 'postgres' | 's3' | 'dind' | 'headscale';
 
@@ -44,37 +30,6 @@ const VERV_SERVICE_LABEL = 'VERV_SERVICE';
 
 export function deriveServiceDisplayName(s: Smerd): string {
     return s.labels?.[DISPLAY_NAME_LABEL] || s.labels?.[VERV_SERVICE_LABEL] || s.name || '';
-}
-
-export function mapSmerdToServiceCard(s: Smerd): ServiceCardData {
-    return {
-        name: s.name ?? '',
-        displayName: deriveServiceDisplayName(s),
-        image: s.imageName ?? '',
-        status: mapSmerdStatus(s.status),
-        cpu: 0,
-        mem: 0,
-        uptime: '-',
-        restarts: 0,
-        incident: false,
-        releaseFrozen: false,
-        node: LOCAL_NODE,
-    };
-}
-
-export function mapSmerdToAppData(s: Smerd): AppData {
-    return {
-        name: s.name ?? '',
-        image: s.imageName ?? '',
-        status: mapSmerdStatus(s.status),
-        incident: false,
-        releaseFrozen: false,
-        node: LOCAL_NODE,
-        deployments: 0,
-        lastDeployed: '-',
-        configSource: 'none',
-        version: s.imageName?.split(':')[1] ?? 'latest',
-    };
 }
 
 function mapServiceStatus(status?: string): 'running' | 'degraded' | 'stopped' {

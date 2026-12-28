@@ -1,0 +1,61 @@
+.bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+
+    --chures-font-sm: 0.8125rem;
+}
+
+.actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.count {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--fg-dim);
+    white-space: nowrap;
+}
+
+.search {
+    width: 18rem;
+    flex-shrink: 0;
+
+    --chures-input-height: 2.5rem;
+    --chures-input-radius: var(--radius-sm);
+    --chures-input-bg: var(--bg2);
+}
+
+.searchIcon {
+    color: var(--fg-dim);
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.segmented {
+    height: 2.5rem;
+    align-items: center;
+    flex-shrink: 0;
+
+    --chures-segmented-pad: 0.1875rem;
+    --chures-segmented-radius: var(--radius-sm);
+    --chures-segmented-bg: var(--bg2);
+    --chures-segmented-highlight: var(--cyan-dim);
+    --chures-segmented-fg: var(--fg-dim);
+    --chures-segmented-fg-active: var(--cyan);
+}
+
+.segmented button {
+    font-size: 0.8125rem;
+}
+
+.button.button.button {
+    height: 2.5rem;
+    padding: 0 1rem;
+    font-size: 0.8125rem;
+    border-radius: var(--radius-sm);
+}

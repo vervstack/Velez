@@ -7,14 +7,14 @@ import TopBar from '@/widgets/topbar/TopBar';
 import {Routes} from '@/app/router/Routes';
 import Dialog from "@/app/hooks/dialog/Dialog.tsx";
 
-type NavId = 'controlplane' | 'vcn' | 'networks' | 'deployments' | 'services' | 'postgres' | 'registries' | 'runners' | 'dinds' | 's3' | 'dms' | 'couchdb' | 'haproxy' | 'webservers' | 'transfer';
+type NavId = 'controlplane' | 'vcn' | 'networks' | 'containers' | 'services' | 'postgres' | 'registries' | 'runners' | 'dinds' | 's3' | 'dms' | 'couchdb' | 'haproxy' | 'webservers' | 'transfer';
 type ToolId = 'secrets' | 'config' | 'logs' | 'settings';
 
 const NAV_TO_ROUTE: Record<NavId, string> = {
     controlplane: Routes.ControlPlane,
     vcn: Routes.VCN,
     networks: Routes.Networks,
-    deployments: Routes.Deployments,
+    containers: Routes.Containers,
     services: Routes.Services,
     postgres: Routes.Postgres,
     registries: Routes.ContainerRegistry,
@@ -32,7 +32,7 @@ const ROUTE_TO_NAV: Record<string, NavId> = {
     [Routes.ControlPlane]: 'controlplane',
     [Routes.VCN]: 'vcn',
     [Routes.Networks]: 'networks',
-    [Routes.Deployments]: 'deployments',
+    [Routes.Containers]: 'containers',
     [Routes.Services]: 'services',
     [Routes.Postgres]: 'postgres',
     [Routes.ContainerRegistry]: 'registries',

@@ -7,6 +7,7 @@ import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import Button from "@/components/base/Button.tsx"
 import Input from "@/components/base/Input.tsx"
 import DialogShell from "@/components/DialogShell/DialogShell.tsx"
+import AnimatedReveal from "@/components/AnimatedReveal/AnimatedReveal.tsx"
 import {dindsService} from "@/processes/api/dinds.ts"
 import {IssueDindCertificateMutation} from "@/processes/queries/dinds.ts"
 import {socketPortError} from "@/widgets/DindPortRangesEditor/processes/portRanges.ts"
@@ -34,7 +35,7 @@ export default function IssueDindCertificateDialog(
         if (validation) { setError(validation); return }
         setBusy(true)
         setError("")
-        const socketHostPort = exposeSocket ? Number(socketPort) : undefined
+        const socketHostPort = exposeSocket && socketPort.trim() ? Number(socketPort) : undefined
         try {
             const result = await dindsService.checkDindPorts({
                 portRanges: [], socketHostPort, excludeDindName: name, environment,
@@ -60,9 +61,16 @@ export default function IssueDindCertificateDialog(
                 <p>All TCP access, including on the private network, requires client certificates when mTLS is on.
                     Existing plaintext TCP runners on {name}-net must switch to client certificates.</p>
                 <Checkbox label="Expose Docker socket with mTLS" checked={exposeSocket} onChange={setExposeSocket}/>
-                {exposeSocket && <Input label="Host port for Docker socket" inputValue={socketPort}
-                                        onChange={setSocketPort} placeholder="2376"/>}
-                {error && <p role="alert">{error}</p>}
+                <AnimatedReveal open={exposeSocket}>
+                    <Input label="Host port for Docker socket" inputValue={socketPort}
+                           onChange={setSocketPort} placeholder="Auto (random free port)"/>
+                    <p className={cls.Description}>
+                        Leave the port empty to assign a free host port automatically.
+                    </p>
+                </AnimatedReveal>
+                <AnimatedReveal open={Boolean(error)}>
+                    {error && <p role="alert" className={cls.Alert}>{error}</p>}
+                </AnimatedReveal>
                 <div className={cls.Actions}>
                     <Button variant="secondary" disabled={busy} onClick={CloseDialog}>Cancel</Button>
                     <Button variant="primary" disabled={busy} onClick={() => void submit()}>Issue and apply</Button>

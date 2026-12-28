@@ -13,8 +13,10 @@ private mTLS:
   the host. `DOCKER_TLS_CERTDIR=""` and plaintext `tcp://<name>:2375` reachable
   only on the DinD's private Docker network `<name>-net`. Existing runners using
   `DOCKER_HOST=tcp://<name>:2375` without client certs keep working.
-- **Exposed (mTLS):** the user opts into exporting the Docker socket and picks a
-  host port. `dockerd` runs with `--tlsverify` using Velez-issued certificates on
+- **Exposed (mTLS):** the user opts into exporting the Docker socket and may
+  optionally pick a host port; leaving it blank assigns a random free host port
+  from Velez's port manager (never blocks Create). The UI reads the real bound
+  host port back from the container's published `2375/tcp` port binding. `dockerd` runs with `--tlsverify` using Velez-issued certificates on
   TCP `2375`. The same mTLS applies to every TCP client of that daemon — private
   access on `<name>-net:2375` and public/host access via the published
   `<hostPort> -> 2375` mapping both require client certificates. No plaintext TCP
@@ -92,3 +94,14 @@ The DinD service page is a dedicated DinD page (`DindServicePage`, selected via
   created time, via a `ListDindContainers` RPC implemented over
   `RuntimeResolver.NestedRuntime` (exec tunnel into the inner daemon). No extra
   network attachment or published port is required to populate this tab.
+
+## DinD create & mTLS form behavior
+
+- `Sysbox isolation` is checked by default ONLY when `GetSysboxStatus` reports
+  `isRuntimeRegistered=true`. Without a registered `sysbox-runc` runtime the
+  checkbox is unchecked, `disabled`, and an inline note explains that Sysbox is
+  not installed (pointing to Settings → Sandbox).
+- Revealing the mTLS socket host-port input (in Create DinD and Issue mTLS
+  Certificate dialogs) and inline validation errors animates via the shared
+  `AnimatedReveal` component (height + opacity, `AnimatePresence`, respects
+  `prefers-reduced-motion`) — never an instant mount/unmount.

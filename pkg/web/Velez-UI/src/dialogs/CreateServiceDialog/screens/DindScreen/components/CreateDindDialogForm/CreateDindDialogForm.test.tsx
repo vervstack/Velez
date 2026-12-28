@@ -2,21 +2,26 @@ import {afterEach, describe, expect, it, vi} from "vitest"
 import {fireEvent, render, screen, waitFor} from "@testing-library/react"
 
 import {dindsService} from "@/processes/api/dinds.ts"
+import {useSysboxStatusQuery} from "@/processes/queries/settings.ts"
 import CreateDindDialogForm
     from "@/dialogs/CreateServiceDialog/screens/DindScreen/components/CreateDindDialogForm/CreateDindDialogForm.tsx"
 
 vi.mock("@/processes/api/dinds.ts", () => ({
     dindsService: {checkDindPorts: vi.fn().mockResolvedValue({})},
 }))
+vi.mock("@/processes/queries/settings.ts", () => ({useSysboxStatusQuery: vi.fn()}))
 
 function inputFor(label: string) {
     return screen.getByText(label).previousElementSibling as HTMLInputElement
 }
 
-function renderForm() {
+function renderForm(isSysboxRegistered = true) {
     const onSubmit = vi.fn()
     const onCancel = vi.fn()
 
+    vi.mocked(useSysboxStatusQuery).mockReturnValue(
+        {data: {isRuntimeRegistered: isSysboxRegistered}, isLoading: false} as ReturnType<typeof useSysboxStatusQuery>,
+    )
     render(<CreateDindDialogForm onSubmit={onSubmit} onCancel={onCancel}/>)
     return {onSubmit, onCancel}
 }
@@ -72,6 +77,28 @@ describe("CreateDindDialogForm", () => {
         fireEvent.click(screen.getByRole("button", {name: "Create"}))
         expect(await screen.findByRole("alert")).toHaveTextContent("Ports unavailable on host: 8080")
         expect(onSubmit).not.toHaveBeenCalled()
+    })
+
+    it("keeps Sysbox unchecked and disabled when sysbox-runc is not registered", () => {
+        renderForm(false)
+        const checkbox = screen.getByRole("checkbox", {name: "Sysbox isolation"})
+        expect(checkbox).toBeDisabled()
+        expect(checkbox).not.toBeChecked()
+    })
+
+    it("allows Create with mTLS socket exposed and no port to auto-assign a free port", async () => {
+        const {onSubmit} = renderForm()
+        fireEvent.change(inputFor("Name"), {target: {value: "ci"}})
+        fireEvent.click(screen.getByRole("checkbox", {name: "Expose Docker socket with mTLS"}))
+
+        const create = screen.getByRole("button", {name: "Create"})
+        await waitFor(() => expect(create).toBeEnabled())
+        fireEvent.click(create)
+
+        await waitFor(() => expect(onSubmit).toHaveBeenCalled())
+        expect(vi.mocked(dindsService.checkDindPorts).mock.calls[0][0].socketHostPort).toBeUndefined()
+        expect(onSubmit.mock.calls[0][0].exposeSocket).toBe(true)
+        expect(onSubmit.mock.calls[0][0].socketHostPort).toBeUndefined()
     })
 
     it("calls onCancel when Cancel is clicked", () => {

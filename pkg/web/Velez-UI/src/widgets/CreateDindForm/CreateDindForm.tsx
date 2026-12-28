@@ -1,8 +1,9 @@
-import {useState} from "react"
+import {useEffect, useState} from "react"
 import {Checkbox} from "@vervstack/chures"
 
 import cls from "@/widgets/CreateDindForm/CreateDindForm.module.css"
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
+import {useSysboxStatusQuery} from "@/processes/queries/settings.ts"
 import {validateDnsInstanceName} from "@/processes/mappings/instanceName.ts"
 import {CreateDindMutation} from "@/processes/queries/dinds.ts"
 import Button from "@/components/base/Button.tsx"
@@ -12,6 +13,8 @@ import {buildCreateDindRequest} from "@/widgets/CreateDindForm/processes/buildCr
 const SYSBOX_DESCRIPTION =
     "Recommended for public repositories. Runs the Docker daemon without --privileged. " +
     "Turn off only for fully trusted private repositories — the daemon then runs privileged."
+const SYSBOX_UNAVAILABLE_DESCRIPTION =
+    "Sysbox is not installed on this host. Install sysbox-runc and check Settings → Sandbox to enable it."
 
 interface Props {
     onCreated(name: string): void
@@ -22,13 +25,20 @@ export default function CreateDindForm({onCreated, onCancel}: Props) {
     const [name, setName] = useState("")
     const [isNameTouched, setIsNameTouched] = useState(false)
     const environment = ""
-    const [isSysboxEnabled, setIsSysboxEnabled] = useState(true)
+    const sysboxStatus = useSysboxStatusQuery()
+    const isSysboxAvailable = Boolean(sysboxStatus.data?.isRuntimeRegistered)
+    const [isSysboxEnabled, setIsSysboxEnabled] = useState(false)
 
     const toaster = useToaster()
     const createDind = CreateDindMutation()
+    const effectiveSysbox = isSysboxAvailable && isSysboxEnabled
+
+    useEffect(() => {
+        if (sysboxStatus.data) setIsSysboxEnabled(Boolean(sysboxStatus.data.isRuntimeRegistered))
+    }, [sysboxStatus.data])
 
     const nameError = validateDnsInstanceName(name)
-    const req = buildCreateDindRequest({name, environment, isSysboxEnabled})
+    const req = buildCreateDindRequest({name, environment, isSysboxEnabled: effectiveSysbox})
 
     function handleCreate() {
         if (!req) return
@@ -53,11 +63,15 @@ export default function CreateDindForm({onCreated, onCancel}: Props) {
                 />
                 <Checkbox
                     label="Sysbox isolation"
-                    checked={isSysboxEnabled}
+                    checked={effectiveSysbox}
                     onChange={setIsSysboxEnabled}
-                    disabled={createDind.isPending}
+                    disabled={!isSysboxAvailable || createDind.isPending}
                 />
-                <p className={cls.Description}>{SYSBOX_DESCRIPTION}</p>
+                <p className={cls.Description}>
+                    {sysboxStatus.isLoading || isSysboxAvailable
+                        ? SYSBOX_DESCRIPTION
+                        : SYSBOX_UNAVAILABLE_DESCRIPTION}
+                </p>
             </div>
 
             <div className={cls.ActionsRow}>

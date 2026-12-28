@@ -17,6 +17,28 @@ import (
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 )
 
+func socketHostPortFromInspect(info container.InspectResponse) uint32 {
+	if info.ContainerJSONBase != nil && info.HostConfig != nil {
+		for _, binding := range info.HostConfig.PortBindings["2375/tcp"] {
+			port, err := strconv.ParseUint(binding.HostPort, 10, 32)
+			if err == nil && port > 0 {
+				return uint32(port)
+			}
+		}
+	}
+
+	if info.NetworkSettings != nil {
+		for _, binding := range info.NetworkSettings.Ports["2375/tcp"] {
+			port, err := strconv.ParseUint(binding.HostPort, 10, 32)
+			if err == nil && port > 0 {
+				return uint32(port)
+			}
+		}
+	}
+
+	return 0
+}
+
 func publishedHostPortsFromInspect(info container.InspectResponse) []uint32 {
 	if info.ContainerJSONBase == nil || info.HostConfig == nil {
 		return nil
@@ -196,6 +218,9 @@ func (s *DindServiceImpl) GetDindCertificate(
 
 	if exists && info.Config != nil {
 		result.SocketExposed, result.SocketHostPort, _ = domain.ParseDindExposureLabels(info.Config.Labels)
+		if bound := socketHostPortFromInspect(info); result.SocketExposed && bound != 0 {
+			result.SocketHostPort = bound
+		}
 	}
 
 	return result, nil
@@ -228,6 +253,9 @@ func (s *DindServiceImpl) GetDindClientBundle(
 
 	if exists && info.Config != nil {
 		_, host, _ = domain.ParseDindExposureLabels(info.Config.Labels)
+		if bound := socketHostPortFromInspect(info); bound != 0 {
+			host = bound
+		}
 	}
 
 	if host == 0 {

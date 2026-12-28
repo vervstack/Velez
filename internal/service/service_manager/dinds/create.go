@@ -40,13 +40,9 @@ func (s *DindServiceImpl) CreateDind(ctx context.Context, req domain.CreateDindR
 		}
 	}
 
-	if req.ExposeSocket && req.SocketHostPort == 0 {
-		return rerrors.Wrap(user_errors.New("socket_host_port is required when socket exposure is enabled"))
-	}
-
 	var socketPort *uint32
 
-	if req.ExposeSocket {
+	if req.ExposeSocket && req.SocketHostPort != 0 {
 		socketPort = &req.SocketHostPort
 	}
 
@@ -116,7 +112,7 @@ func dindRequestToPb(req domain.CreateDindReq) *velez_api.CreateDind_Request {
 		IsSysboxEnabled: &req.IsSysboxEnabled,
 	}
 
-	if req.ExposeSocket {
+	if req.ExposeSocket && req.SocketHostPort != 0 {
 		pbReq.SocketHostPort = &req.SocketHostPort
 	}
 

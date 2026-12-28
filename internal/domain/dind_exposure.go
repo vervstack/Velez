@@ -15,6 +15,7 @@ const (
 	DindMTLSDaemonCommand = "-H tcp://0.0.0.0:2375 --tlsverify --tlscacert=/etc/docker/certs/ca.pem " +
 		"--tlscert=/etc/docker/certs/server-cert.pem --tlskey=/etc/docker/certs/server-key.pem"
 	maxDindExposedPorts = 500
+	maxDindPortNumber  = 65535
 	dindSocketPort      = 2375
 	rangeParts          = 2
 )
@@ -27,7 +28,7 @@ func ExpandDindPorts(ranges []*velez_api.DindPortRange, socketPort *uint32) ([]u
 
 	for _, r := range ranges {
 		from, to := r.GetFromPort(), r.GetToPort()
-		if from == 0 || to > 65535 || from > to {
+		if from == 0 || to > maxDindPortNumber || from > to {
 			return nil, "ports must be between 1 and 65535 and ranges must be ordered"
 		}
 
@@ -45,8 +46,8 @@ func ExpandDindPorts(ranges []*velez_api.DindPortRange, socketPort *uint32) ([]u
 		}
 	}
 
-	if socketPort != nil {
-		if *socketPort == 0 || *socketPort > 65535 {
+	if socketPort != nil && *socketPort != 0 {
+		if *socketPort > maxDindPortNumber {
 			return nil, "socket port must be between 1 and 65535"
 		}
 
@@ -82,8 +83,13 @@ func BuildDindPublishedPorts(ranges []*velez_api.DindPortRange, exposed bool, ho
 	}
 
 	if exposed {
-		hostP := host
-		port := &velez_api.Port{ServicePortNumber: dindSocketPort, Protocol: velez_api.Port_tcp, ExposedTo: &hostP}
+		port := &velez_api.Port{ServicePortNumber: dindSocketPort, Protocol: velez_api.Port_tcp}
+
+		if host != 0 {
+			hostP := host
+
+			port.ExposedTo = &hostP
+		}
 
 		ports = append(ports, port)
 	}

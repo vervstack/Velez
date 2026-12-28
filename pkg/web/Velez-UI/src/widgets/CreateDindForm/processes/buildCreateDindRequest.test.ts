@@ -37,3 +37,13 @@ describe("buildCreateDindRequest", () => {
         })
     })
 })
+
+describe("auto socket port", () => {
+    it("omits socketHostPort when blank and socketPortError allows empty", async () => {
+        const {socketPortError} = await import("@/widgets/DindPortRangesEditor/processes/portRanges.ts")
+        expect(socketPortError("", [])).toBe("")
+        expect(buildCreateDindRequest({
+            name: "ci", environment: "", isSysboxEnabled: false, exposeSocket: true, socketHostPort: "  ",
+        })).toEqual({name: "ci", environment: undefined, isSysboxEnabled: false, exposeSocket: true})
+    })
+})

@@ -30,14 +30,12 @@ func (s *DindServiceImpl) validateReconfigurePorts(ctx context.Context, req *vel
 
 func (s *DindServiceImpl) IssueDindCertificate(ctx context.Context, req *velez_api.IssueDindCertificate_Request) error {
 	if req.GetEnableSocketExposure() {
-		if req.GetSocketHostPort() == 0 {
-			return rerrors.Wrap(user_errors.New("socket_host_port is required when socket exposure is enabled"))
-		}
-
 		checkReq := &velez_api.CheckDindPorts_Request{
-			SocketHostPort:  req.SocketHostPort,
 			ExcludeDindName: req.GetName(),
 			Environment:     req.Environment,
+		}
+		if req.GetSocketHostPort() != 0 {
+			checkReq.SocketHostPort = req.SocketHostPort
 		}
 
 		err := s.validateReconfigurePorts(ctx, checkReq)
@@ -92,14 +90,12 @@ func (s *DindServiceImpl) SetDindSocketExposure(
 	ctx context.Context, req *velez_api.SetDindSocketExposure_Request,
 ) error {
 	if req.GetExposeSocket() {
-		if req.GetSocketHostPort() == 0 {
-			return rerrors.Wrap(user_errors.New("socket_host_port is required when socket exposure is enabled"))
-		}
-
 		checkReq := &velez_api.CheckDindPorts_Request{
-			SocketHostPort:  req.SocketHostPort,
 			ExcludeDindName: req.GetName(),
 			Environment:     req.Environment,
+		}
+		if req.GetSocketHostPort() != 0 {
+			checkReq.SocketHostPort = req.SocketHostPort
 		}
 
 		err := s.validateReconfigurePorts(ctx, checkReq)

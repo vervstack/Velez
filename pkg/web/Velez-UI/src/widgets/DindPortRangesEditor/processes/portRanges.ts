@@ -33,6 +33,7 @@ export function rowsToRanges(rows: PortRow[]): {ranges: PortRange[]; error: stri
 }
 
 export function socketPortError(portText: string, ranges: PortRange[]): string {
+    if (!portText.trim()) return ""
     if (!validPort(portText)) return "Enter a socket port between 1 and 65535."
     const port = Number(portText)
     return ranges.some((range) => port >= range.fromPort && port <= range.toPort)

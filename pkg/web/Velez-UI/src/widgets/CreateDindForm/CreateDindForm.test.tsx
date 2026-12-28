@@ -3,11 +3,13 @@ import {fireEvent, render, screen, waitFor} from "@testing-library/react"
 
 import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {CreateDindMutation} from "@/processes/queries/dinds.ts"
+import {useSysboxStatusQuery} from "@/processes/queries/settings.ts"
 import CreateDindForm from "@/widgets/CreateDindForm/CreateDindForm.tsx"
 import {buildCreateDindRequest} from "@/widgets/CreateDindForm/processes/buildCreateDindRequest.ts"
 
 vi.mock("@/app/hooks/toaster/Toaster.ts", () => ({useToaster: vi.fn()}))
 vi.mock("@/processes/queries/dinds.ts", () => ({CreateDindMutation: vi.fn()}))
+vi.mock("@/processes/queries/settings.ts", () => ({useSysboxStatusQuery: vi.fn()}))
 
 type CreateMutation = ReturnType<typeof CreateDindMutation>
 type Toaster = ReturnType<typeof useToaster>
@@ -16,7 +18,7 @@ function inputFor(label: string) {
     return screen.getByText(label).previousElementSibling as HTMLInputElement
 }
 
-function renderForm(mutation: Partial<CreateMutation> = {}) {
+function renderForm(mutation: Partial<CreateMutation> = {}, isSysboxRegistered = true) {
     const mutateAsync = vi.fn().mockResolvedValue({})
     const catchGrpc = vi.fn()
     const onCreated = vi.fn()
@@ -25,6 +27,9 @@ function renderForm(mutation: Partial<CreateMutation> = {}) {
         {mutateAsync, ...mutation} as Partial<CreateMutation> as CreateMutation,
     )
     vi.mocked(useToaster).mockReturnValue({bake: vi.fn(), catchGrpc} as Partial<Toaster> as Toaster)
+    vi.mocked(useSysboxStatusQuery).mockReturnValue(
+        {data: {isRuntimeRegistered: isSysboxRegistered}, isLoading: false} as ReturnType<typeof useSysboxStatusQuery>,
+    )
 
     render(<CreateDindForm onCreated={onCreated} onCancel={onCancel}/>)
     return {mutateAsync, catchGrpc, onCreated, onCancel}
@@ -91,6 +96,18 @@ describe("CreateDindForm", () => {
 
         await waitFor(() => expect(catchGrpc).toHaveBeenCalledWith(failure))
         expect(onCreated).not.toHaveBeenCalled()
+    })
+
+    it("disables and unchecks Sysbox and creates without Sysbox when runtime is missing", async () => {
+        const {mutateAsync} = renderForm({}, false)
+        const checkbox = screen.getByRole("checkbox", {name: "Sysbox isolation"})
+        expect(checkbox).toBeDisabled()
+        expect(checkbox).not.toBeChecked()
+
+        typeName("ci")
+        fireEvent.click(screen.getByRole("button", {name: "Create"}))
+
+        await waitFor(() => expect(mutateAsync.mock.calls[0][0].isSysboxEnabled).toBe(false))
     })
 
     it("calls onCancel when Cancel is clicked", () => {

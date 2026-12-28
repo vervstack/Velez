@@ -69,3 +69,13 @@ func Test_DindExposure_Labels(t *testing.T) {
 	_, err = ParseDindPortRanges("1-2,2-3")
 	require.Error(t, err)
 }
+
+func Test_DindExposure_AutoSocketPort(t *testing.T) {
+	t.Parallel()
+
+	ports, reason := BuildDindPublishedPorts(nil, true, 0)
+	require.Empty(t, reason)
+	require.Len(t, ports, 1)
+	require.Equal(t, uint32(2375), ports[0].GetServicePortNumber())
+	require.Nil(t, ports[0].ExposedTo)
+}

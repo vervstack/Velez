@@ -183,6 +183,7 @@ func TestSyncSidecars_RealDocker(t *testing.T) {
 
 	require.Eventually(t, func() bool {
 		running, exists, runErr := runtime.IsContainerRunning(t.Context(), sidecarName)
+
 		return runErr == nil && exists && running
 	}, 2*time.Second, 50*time.Millisecond)
 

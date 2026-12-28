@@ -18,7 +18,10 @@ export function buildCreateDindRequest(form: CreateDindFormState): CreateDindReq
         name: trimmedName,
         environment: undefined,
         isSysboxEnabled: form.isSysboxEnabled,
-        ...(form.exposeSocket ? {exposeSocket: true, socketHostPort: Number(form.socketHostPort)} : {}),
+        ...(form.exposeSocket ? {
+            exposeSocket: true,
+            ...(form.socketHostPort?.trim() ? {socketHostPort: Number(form.socketHostPort)} : {}),
+        } : {}),
         ...(form.portRanges?.length ? {portRanges: form.portRanges} : {}),
     }
 }

@@ -16,6 +16,10 @@
         }
     }
 
+    & .Alert {
+        margin: 0;
+    }
+
     & .ActionsRow {
         display: flex;
         justify-content: flex-end;

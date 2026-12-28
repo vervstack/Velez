@@ -27,3 +27,15 @@ func Test_DindPorts_Inspect(t *testing.T) {
 	}}
 	require.Equal(t, []uint32{8080}, publishedHostPortsFromInspect(info))
 }
+
+func Test_DindSocketHostPortFromInspect(t *testing.T) {
+	t.Parallel()
+
+	info := container.InspectResponse{ContainerJSONBase: &container.ContainerJSONBase{
+		HostConfig: &container.HostConfig{PortBindings: nat.PortMap{
+			"2375/tcp": []nat.PortBinding{{HostPort: "49152"}},
+		}},
+	}}
+	require.Equal(t, uint32(49152), socketHostPortFromInspect(info))
+	require.Zero(t, socketHostPortFromInspect(container.InspectResponse{}))
+}

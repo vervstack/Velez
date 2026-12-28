@@ -10,7 +10,7 @@ import S3Icon from '@/components/base/icons/S3Icon';
 
 
 type NavId = 'controlplane' | 'vcn' | 'networks' | 'containers' | 'services' | 'postgres' | 'registries' | 'runners' | 'dinds' | 's3' | 'dms' | 'couchdb' | 'haproxy' | 'webservers' | 'transfer';
-type ToolId = 'secrets' | 'config' | 'logs' | 'settings';
+type ToolId = 'secrets' | 'config' | 'logs' | 'settings' | 'auth';
 
 interface SidebarProps {
     activeNav: NavId;
@@ -43,6 +43,7 @@ const TOOL_ITEMS = [
     {id: 'secrets', label: 'Secrets', icon: '⊡'},
     {id: 'config', label: 'Config', icon: '≡'},
     {id: 'logs', label: 'Logs', icon: '≈'},
+    {id: 'auth', label: 'Auth', icon: '⚿'},
     {id: 'settings', label: 'Settings', icon: '◈'},
 ];
 

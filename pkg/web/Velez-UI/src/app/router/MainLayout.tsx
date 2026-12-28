@@ -8,7 +8,7 @@ import {Routes} from '@/app/router/Routes';
 import Dialog from "@/app/hooks/dialog/Dialog.tsx";
 
 type NavId = 'controlplane' | 'vcn' | 'networks' | 'containers' | 'services' | 'postgres' | 'registries' | 'runners' | 'dinds' | 's3' | 'dms' | 'couchdb' | 'haproxy' | 'webservers' | 'transfer';
-type ToolId = 'secrets' | 'config' | 'logs' | 'settings';
+type ToolId = 'secrets' | 'config' | 'logs' | 'settings' | 'auth';
 
 const NAV_TO_ROUTE: Record<NavId, string> = {
     controlplane: Routes.ControlPlane,
@@ -48,6 +48,7 @@ const ROUTE_TO_NAV: Record<string, NavId> = {
 
 const TOOL_TO_ROUTE: Record<ToolId, string> = {
     settings: Routes.Settings,
+    auth: Routes.Auth,
     secrets: '',
     config: '',
     logs: '',

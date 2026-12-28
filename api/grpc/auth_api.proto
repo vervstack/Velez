@@ -1,0 +1,71 @@
+syntax = "proto3";
+
+package velez_api;
+
+import "google/api/annotations.proto";
+import "npm.proto";
+
+option go_package = "go.vervstack.ru/velez/pkg/velez_api;velez_api";
+option (npm_package) = "@vervstack/velez";
+
+service AuthAPI {
+  rpc GetAuthCatalog(GetAuthCatalog.Request) returns (GetAuthCatalog.Response) {
+    option (google.api.http) = { get: "/api/auth/catalog" };
+  }
+  rpc IssueToken(IssueToken.Request) returns (IssueToken.Response) {
+    option (google.api.http) = { post: "/api/auth/tokens/issue" body: "*" };
+  }
+  rpc ListTokens(ListTokens.Request) returns (ListTokens.Response) {
+    option (google.api.http) = { get: "/api/auth/tokens/list" };
+  }
+  rpc RevokeToken(RevokeToken.Request) returns (RevokeToken.Response) {
+    option (google.api.http) = { post: "/api/auth/tokens/revoke" body: "*" };
+  }
+}
+
+enum AuthRpcKind {
+  AUTH_RPC_KIND_UNSPECIFIED = 0;
+  AUTH_RPC_KIND_READ_ONLY = 1;
+  AUTH_RPC_KIND_READ_WRITE = 2;
+  AUTH_RPC_KIND_DELETE = 3;
+}
+
+message AuthRpcMethod {
+  string name = 1;
+  string full_method = 2;
+  AuthRpcKind kind = 3;
+}
+
+message AuthRpcGroup {
+  string name = 1;
+  string full_name = 2;
+  repeated AuthRpcMethod methods = 3;
+}
+
+message AuthTokenInfo {
+  string id = 1;
+  string name = 2;
+  string token_prefix = 3;
+  repeated string allowed_methods = 4;
+  string created_at = 5;
+}
+
+message GetAuthCatalog {
+  message Request {}
+  message Response { repeated AuthRpcGroup groups = 1; }
+}
+
+message IssueToken {
+  message Request { string name = 1; repeated string allowed_methods = 2; }
+  message Response { string token = 1; AuthTokenInfo info = 2; }
+}
+
+message ListTokens {
+  message Request {}
+  message Response { repeated AuthTokenInfo tokens = 1; }
+}
+
+message RevokeToken {
+  message Request { string id = 1; }
+  message Response {}
+}

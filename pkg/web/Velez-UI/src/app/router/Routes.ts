@@ -22,6 +22,7 @@ export enum Routes {
     Transfer = '/transfer',
     AutoUpdate = '/auto-update',
     Settings = '/settings',
+    Auth = '/auth',
     Login = '/login'
 }
 

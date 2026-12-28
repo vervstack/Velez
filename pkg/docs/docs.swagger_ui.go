@@ -23,6 +23,10 @@ func Swagger() (p string, handler http.HandlerFunc) {
 
 	specUrls := []swaggerui.SpecURL{
 		{
+			Name: "AuthApi",
+			URL:  path.Join(swaggerPath, "auth_api.swagger.json"),
+		},
+		{
 			Name: "AutoUpdateApi",
 			URL:  path.Join(swaggerPath, "auto_update_api.swagger.json"),
 		},
@@ -107,7 +111,7 @@ func Swagger() (p string, handler http.HandlerFunc) {
 	mux.Handle(BasePath, swaggerui.NewHandler(
 		swaggerui.WithBasePath(BasePath),
 		swaggerui.WithHTMLTitle("Swagger"),
-		swaggerui.WithSpecURLs("AutoUpdateApi", specUrls),
+		swaggerui.WithSpecURLs("AuthApi", specUrls),
 		swaggerui.WithShowExtensions(true),
 	))
 

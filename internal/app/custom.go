@@ -29,6 +29,7 @@ import (
 	"go.vervstack.ru/Velez/internal/middleware"
 	"go.vervstack.ru/Velez/internal/selfswap"
 	"go.vervstack.ru/Velez/internal/service"
+	"go.vervstack.ru/Velez/internal/service/authtokens"
 	"go.vervstack.ru/Velez/internal/service/dms"
 	"go.vervstack.ru/Velez/internal/service/service_manager"
 	"go.vervstack.ru/Velez/internal/service/service_manager/container_manager"
@@ -38,6 +39,7 @@ import (
 	"go.vervstack.ru/Velez/internal/storage"
 	"go.vervstack.ru/Velez/internal/storage/local_storage"
 	"go.vervstack.ru/Velez/internal/transport"
+	"go.vervstack.ru/Velez/internal/transport/auth_api_impl"
 	"go.vervstack.ru/Velez/internal/transport/auto_update_api_impl"
 	"go.vervstack.ru/Velez/internal/transport/container_registry_api_impl"
 	"go.vervstack.ru/Velez/internal/transport/control_plane_api_impl"
@@ -114,6 +116,7 @@ type Custom struct {
 	ContainerRegistryApiImpl *container_registry_api_impl.Impl
 	AutoUpdateApiImpl        *auto_update_api_impl.Impl
 	CronApiImpl              *cron_api_impl.Impl
+	AuthApiImpl              *auth_api_impl.Impl
 
 	serverManager *transport.ServersManager
 
@@ -491,19 +494,24 @@ func (c *Custom) InitApiServer(a *App) error {
 	c.AutoUpdateApiImpl = auto_update_api_impl.New(c.Services)
 	c.CronApiImpl = cron_api_impl.New(c.Services)
 
+	authTokensSvc := authtokens.NewService(c.Services.Secrets())
+
+	c.AuthApiImpl = auth_api_impl.New(authTokensSvc)
+
 	c.serverManager.AddImplementation(a.Ctx,
 		c.ApiGrpcImpl, c.ControlPlaneApiImpl, c.VpnApiImpl, c.ServiceApiImpl, c.TasksApiImpl, c.PgaasApiImpl,
 		c.RunnersApiImpl, c.ContainerRegistryApiImpl, c.SettingsApiImpl, c.DindApiImpl,
 		c.TransferApiImpl, c.S3ApiImpl, c.DmsApiImpl, c.CouchdbApiImpl, c.HaproxyApiImpl,
 		c.WebServerApiImpl, c.NetworkApiImpl,
-		c.AutoUpdateApiImpl, c.CronApiImpl)
+		c.AutoUpdateApiImpl, c.CronApiImpl, c.AuthApiImpl)
 	c.serverManager.AddHttpHandler(docs.Swagger())
 	c.serverManager.AddHttpHandler("/", ui.NewServer())
 
 	if !a.Cfg.Environment.DisableAPISecurity {
 		c.serverManager.AddServerOption(
-			middleware.GrpcIncomingInterceptor(
-				c.NodeClients.LocalStateManager().ValidateVelezPrivateKey))
+			middleware.GrpcScopedAuthInterceptors(
+				c.NodeClients.LocalStateManager().ValidateVelezPrivateKey,
+				authTokensSvc.Authorize)...)
 	}
 
 	c.serverManager.AddServerOption(middleware.LogInterceptor(), middleware.PanicInterceptor())

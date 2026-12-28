@@ -193,6 +193,7 @@ list/filter paths:
 - Standing UI feedback loop: every user correction/request in this project becomes an atomic Trello card on board `Verv` (one end-to-end testable slice per card, Russian text, short desc, checklist `Проверка`, labels UI/Bug as fitting) and is added without asking to Artel roadmap `Velez UI improvements` (`27dadac9-2705-43ad-9b2f-4ce2e5470938`) plus `docs/plans/velez_ui_improvements_roadmap.md`. Use `artel mcp call` CLI. Also derive/record the underlying UI rule in `docs/product-rules/` or the Redsock profile and add a lint/test guard where practical.
 
 - Service page rules: [docs/product-rules/ui-pages.md](docs/product-rules/ui-pages.md).
+- Auth tokens & Auth page rules: [docs/product-rules/auth-tokens.md](docs/product-rules/auth-tokens.md).
 - Self-upgrade tracks and selector UI: [docs/product-rules/self-upgrade.md](docs/product-rules/self-upgrade.md).
 - As-A-Service (AAS) product & engineering contract (read before adding or changing any
   `*AsAService`): [docs/product-rules/as-a-service.md](docs/product-rules/as-a-service.md).

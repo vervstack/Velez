@@ -1,0 +1,283 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "auth_api.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "AuthAPI"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/api/auth/catalog": {
+      "get": {
+        "operationId": "AuthAPI_GetAuthCatalog",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiGetAuthCatalogResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "AuthAPI"
+        ]
+      }
+    },
+    "/api/auth/tokens/issue": {
+      "post": {
+        "operationId": "AuthAPI_IssueToken",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiIssueTokenResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiIssueTokenRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AuthAPI"
+        ]
+      }
+    },
+    "/api/auth/tokens/list": {
+      "get": {
+        "operationId": "AuthAPI_ListTokens",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiListTokensResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "AuthAPI"
+        ]
+      }
+    },
+    "/api/auth/tokens/revoke": {
+      "post": {
+        "operationId": "AuthAPI_RevokeToken",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiRevokeTokenResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiRevokeTokenRequest"
+            }
+          }
+        ],
+        "tags": [
+          "AuthAPI"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "googleRpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "velez_apiAuthRpcGroup": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "fullName": {
+          "type": "string"
+        },
+        "methods": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiAuthRpcMethod"
+          }
+        }
+      }
+    },
+    "velez_apiAuthRpcKind": {
+      "type": "string",
+      "enum": [
+        "AUTH_RPC_KIND_UNSPECIFIED",
+        "AUTH_RPC_KIND_READ_ONLY",
+        "AUTH_RPC_KIND_READ_WRITE",
+        "AUTH_RPC_KIND_DELETE"
+      ],
+      "default": "AUTH_RPC_KIND_UNSPECIFIED"
+    },
+    "velez_apiAuthRpcMethod": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "fullMethod": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/definitions/velez_apiAuthRpcKind"
+        }
+      }
+    },
+    "velez_apiAuthTokenInfo": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "tokenPrefix": {
+          "type": "string"
+        },
+        "allowedMethods": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiGetAuthCatalogResponse": {
+      "type": "object",
+      "properties": {
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiAuthRpcGroup"
+          }
+        }
+      }
+    },
+    "velez_apiIssueTokenRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "allowedMethods": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "velez_apiIssueTokenResponse": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string"
+        },
+        "info": {
+          "$ref": "#/definitions/velez_apiAuthTokenInfo"
+        }
+      }
+    },
+    "velez_apiListTokensResponse": {
+      "type": "object",
+      "properties": {
+        "tokens": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiAuthTokenInfo"
+          }
+        }
+      }
+    },
+    "velez_apiRevokeTokenRequest": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiRevokeTokenResponse": {
+      "type": "object"
+    }
+  }
+}

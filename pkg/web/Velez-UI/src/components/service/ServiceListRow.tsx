@@ -3,7 +3,6 @@ import cn from 'classnames';
 import cls from '@/components/service/ServiceListRow.module.css';
 import StatusDot from '@/components/base/StatusDot';
 import MiniBar from '@/components/base/MiniBar';
-import EnvChip from '@/components/base/chips/EnvChip';
 import IncidentChip from '@/components/base/chips/IncidentChip';
 import FreezeChip from '@/components/base/chips/FreezeChip';
 import ThreeDotMenu from '@/components/complex/ThreeDotMenu/ThreeDotMenu';
@@ -39,11 +38,12 @@ export default function ServiceListRow({ service, menuActions }: ServiceListRowP
                         <span className={cls.restarts}>↺{service.restarts}</span>
                     )}
                 </div>
-                <div className={cls.chips}>
-                    <EnvChip env={service.env} />
-                    {service.incident && <IncidentChip />}
-                    {service.releaseFrozen && <FreezeChip />}
-                </div>
+                {(service.incident || service.releaseFrozen) && (
+                    <div className={cls.chips}>
+                        {service.incident && <IncidentChip />}
+                        {service.releaseFrozen && <FreezeChip />}
+                    </div>
+                )}
             </div>
 
             <div className={cls.nodeCell}>

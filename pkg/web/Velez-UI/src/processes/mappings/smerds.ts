@@ -6,7 +6,6 @@ export interface AppData {
     name: string;
     image: string;
     status: 'running' | 'degraded' | 'stopped';
-    env: string;
     incident: boolean;
     releaseFrozen: boolean;
     node: { id: string; host: string; status: 'online' | 'degraded' | 'offline' };
@@ -26,7 +25,6 @@ export interface ServiceListItem {
     image: string;
     status: 'running' | 'degraded' | 'stopped';
     labels: string[];
-    env: string;
     incident: boolean;
     releaseFrozen: boolean;
     node: { id: string; host: string; status: 'online' | 'degraded' | 'offline' };
@@ -58,7 +56,6 @@ export function mapSmerdToServiceCard(s: Smerd): ServiceCardData {
         mem: 0,
         uptime: '-',
         restarts: 0,
-        env: s.labels?.['env'] ?? 'prod',
         incident: false,
         releaseFrozen: false,
         node: LOCAL_NODE,
@@ -70,7 +67,6 @@ export function mapSmerdToAppData(s: Smerd): AppData {
         name: s.name ?? '',
         image: s.imageName ?? '',
         status: mapSmerdStatus(s.status),
-        env: s.labels?.['env'] ?? 'prod',
         incident: false,
         releaseFrozen: false,
         node: LOCAL_NODE,
@@ -145,7 +141,6 @@ export function mapServiceToListItem(service: ServiceBaseInfo, smerds: Smerd[]):
         image,
         status,
         labels: service.labels ?? [],
-        env: service.env || 'prod',
         incident: false,
         releaseFrozen: false,
         node: LOCAL_NODE,

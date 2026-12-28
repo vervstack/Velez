@@ -9,8 +9,6 @@ function renderFilters(overrides: Partial<Parameters<typeof DeploymentFilters>[0
         onSearchChange: vi.fn(),
         statusFilters: new Set<string>(),
         onToggleStatus: vi.fn(),
-        envFilters: new Set<string>(),
-        onToggleEnv: vi.fn(),
         onClearAll: vi.fn(),
         viewMode: 'kanban' as const,
         onViewModeChange: vi.fn(),
@@ -25,6 +23,13 @@ function renderFilters(overrides: Partial<Parameters<typeof DeploymentFilters>[0
 }
 
 describe('DeploymentFilters', () => {
+    it('does not render environment filter chips', () => {
+        renderFilters();
+
+        expect(screen.queryByText('prod')).not.toBeInTheDocument();
+        expect(screen.queryByText('stage')).not.toBeInTheDocument();
+    });
+
     it('renders the clear button when a filter is active', () => {
         renderFilters({search: 'foo'});
 

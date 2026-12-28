@@ -14,7 +14,6 @@ export default function DeploymentsPage() {
     const toaster = useToaster();
     const [search,        setSearch]        = useState('');
     const [statusFilters, setStatusFilters] = useState<Set<string>>(new Set());
-    const [envFilters,    setEnvFilters]    = useState<Set<string>>(new Set());
     const [viewMode,      setViewMode]      = useState<ViewMode>('kanban');
 
     const smerdsQuery = useListSmerdsQuery();
@@ -36,22 +35,9 @@ export default function DeploymentsPage() {
         });
     }
 
-    function handleToggleEnv(id: string) {
-        setEnvFilters(prev => {
-            const next = new Set(prev);
-            if (next.has(id)) {
-                next.delete(id);
-            } else {
-                next.add(id);
-            }
-            return next;
-        });
-    }
-
     function handleClearAll() {
         setSearch('');
         setStatusFilters(new Set());
-        setEnvFilters(new Set());
     }
 
     function handleServiceAction(serviceId: string, action: string) {
@@ -71,11 +57,8 @@ export default function DeploymentsPage() {
         if (statusFilters.size > 0) {
             result = result.filter(s => statusFilters.has(s.status));
         }
-        if (envFilters.size > 0) {
-            result = result.filter(s => envFilters.has(s.env));
-        }
         return result;
-    }, [services, search, statusFilters, envFilters]);
+    }, [services, search, statusFilters]);
 
     if (smerdsQuery.isLoading) {
         return (
@@ -92,8 +75,6 @@ export default function DeploymentsPage() {
                 onSearchChange={setSearch}
                 statusFilters={statusFilters}
                 onToggleStatus={handleToggleStatus}
-                envFilters={envFilters}
-                onToggleEnv={handleToggleEnv}
                 onClearAll={handleClearAll}
                 viewMode={viewMode}
                 onViewModeChange={setViewMode}

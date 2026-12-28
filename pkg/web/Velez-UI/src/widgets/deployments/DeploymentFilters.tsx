@@ -9,8 +9,6 @@ interface DeploymentFiltersProps {
     onSearchChange: (v: string) => void;
     statusFilters: Set<string>;
     onToggleStatus: (id: string) => void;
-    envFilters: Set<string>;
-    onToggleEnv: (id: string) => void;
     onClearAll: () => void;
     viewMode: ViewMode;
     onViewModeChange: (v: ViewMode) => void;
@@ -23,24 +21,17 @@ const STATUS_OPTIONS = [
     { id: 'stopped',  label: 'Stopped',  color: 'var(--fg-faint)'},
 ];
 
-const ENV_OPTIONS = [
-    { id: 'prod',  label: 'prod',  color: 'var(--cyan)'   },
-    { id: 'stage', label: 'stage', color: 'var(--fg-dim)' },
-];
-
 export default function DeploymentFilters({
     search,
     onSearchChange,
     statusFilters,
     onToggleStatus,
-    envFilters,
-    onToggleEnv,
     onClearAll,
     viewMode,
     onViewModeChange,
     totalCount,
 }: DeploymentFiltersProps) {
-    const hasActiveFilters = statusFilters.size > 0 || envFilters.size > 0 || search !== '';
+    const hasActiveFilters = statusFilters.size > 0 || search !== '';
     const [clearBtnRendered, setClearBtnRendered] = useState(hasActiveFilters);
 
     useEffect(function syncClearBtnRendered() {
@@ -100,29 +91,6 @@ export default function DeploymentFilters({
                 })}
             </div>
 
-            <div className={cls.sep} />
-
-            {/* Env chips */}
-            <div className={cls.chipGroup}>
-                {ENV_OPTIONS.map(function renderEnv(opt) {
-                    const active = envFilters.has(opt.id);
-                    function handleClick() { onToggleEnv(opt.id); }
-                    return (
-                        <button
-                            key={opt.id}
-                            className={cn(cls.filterChip, { [cls.filterChipActive]: active })}
-                            style={active ? {
-                                borderColor: opt.color + '66',
-                                background: opt.color + '18',
-                                color: opt.color,
-                            } : undefined}
-                            onClick={handleClick}
-                        >
-                            {opt.label}
-                        </button>
-                    );
-                })}
-            </div>
 
             {/* Clear */}
             {clearBtnRendered && (

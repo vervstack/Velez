@@ -2,7 +2,6 @@ import HeadscaleIcon from '@/assets/icons/services/headscale.svg';
 import cls from '@/components/services/ServiceCard.module.css';
 import serviceCls from '@/components/service/ServiceCard.module.css';
 import StatusDot from '@/components/base/StatusDot';
-import EnvChip from '@/components/base/chips/EnvChip';
 import IncidentChip from '@/components/base/chips/IncidentChip';
 import FreezeChip from '@/components/base/chips/FreezeChip';
 import ServiceLabelBadge from '@/components/service/ServiceLabelBadge';
@@ -59,11 +58,12 @@ export default function ServiceCard({ service, onOpen, onDeploy }: ServiceCardPr
                 </div>
             </div>
 
-            <div className={serviceCls.chips}>
-                <EnvChip env={service.env} />
-                {service.incident && <IncidentChip />}
-                {service.releaseFrozen && <FreezeChip />}
-            </div>
+            {(service.incident || service.releaseFrozen) && (
+                <div className={serviceCls.chips}>
+                    {service.incident && <IncidentChip />}
+                    {service.releaseFrozen && <FreezeChip />}
+                </div>
+            )}
 
             <ServiceLabelBadge labels={service.labels} />
 

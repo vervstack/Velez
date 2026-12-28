@@ -8,10 +8,11 @@ import {provisioningRefetchInterval} from "@/processes/mappings/provisioning.ts"
 
 export const DINDS_QUERY_KEY = ["dinds"]
 
-export function useListDindsQuery() {
+export function useListDindsQuery(enabled = true) {
     return useQuery({
         queryKey: DINDS_QUERY_KEY,
         queryFn: () => dindsService.listDinds(),
+        enabled,
         refetchInterval: (query) => provisioningRefetchInterval(query.state.data?.provisioning),
     })
 }

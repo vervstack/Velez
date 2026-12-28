@@ -1,5 +1,5 @@
 import cn from 'classnames';
-import {ReactNode, useMemo, useState} from 'react';
+import {ReactNode, useEffect, useMemo, useState} from 'react';
 import {Input} from '@vervstack/chures';
 
 import cls from '@/widgets/sidebar/Sidebar.module.css';
@@ -9,7 +9,7 @@ import VelezIcon from '@/assets/icons/services/velez.svg';
 import S3Icon from '@/components/base/icons/S3Icon';
 
 
-type NavId = 'controlplane' | 'vcn' | 'networks' | 'containers' | 'services' | 'postgres' | 'registries' | 'runners' | 'dinds' | 's3' | 'dms' | 'couchdb' | 'haproxy' | 'webservers' | 'transfer';
+export type NavId = 'controlplane' | 'vcn' | 'networks' | 'containers' | 'services' | 'postgres' | 'registries' | 'runners' | 'dinds' | 's3' | 'dms' | 'couchdb' | 'haproxy' | 'webservers' | 'transfer';
 type ToolId = 'secrets' | 'config' | 'logs' | 'settings' | 'auth';
 
 interface SidebarProps {
@@ -55,6 +55,13 @@ export default function Sidebar({activeNav, onNavChange, onToolNav}: SidebarProp
     const isFiltering = search.trim().length > 0;
     const firstItems = isFiltering ? filteredItems : filteredItems.slice(0, 7);
     const remainingItems = isFiltering ? [] : filteredItems.slice(7);
+    const activeInRemainder = remainingItems.some((item) => item.id === activeNav);
+
+    useEffect(() => {
+        if (!isFiltering && activeInRemainder) {
+            setIsExpanded(true);
+        }
+    }, [activeInRemainder, isFiltering]);
 
     function renderNavItem(n: typeof NAV_ITEMS[number]) {
         return <NavItem key={n.id} id={n.id} label={n.label} icon={n.icon}
@@ -149,6 +156,7 @@ function NavItem({isActive, onNavChange, id, label, icon}: NavItemProps) {
         <div
             key={id}
             className={cn(cls.navItem, {[cls.navItemActive]: isActive})}
+            aria-current={isActive ? 'page' : undefined}
             onClick={handleClick}
         >
             <span className={cls.navIcon}>{icon}</span>

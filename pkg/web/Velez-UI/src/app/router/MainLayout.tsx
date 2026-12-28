@@ -2,12 +2,14 @@ import {Outlet, useNavigate, useLocation} from 'react-router-dom';
 import {Tooltip} from "react-tooltip";
 
 import cls from '@/app/router/MainLayout.module.css';
-import Sidebar from '@/widgets/sidebar/Sidebar';
+import Sidebar, {type NavId} from '@/widgets/sidebar/Sidebar';
 import TopBar from '@/widgets/topbar/TopBar';
 import {Routes} from '@/app/router/Routes';
+import {serviceTypeToNavId} from '@/app/router/serviceNavId.ts';
 import Dialog from "@/app/hooks/dialog/Dialog.tsx";
-
-type NavId = 'controlplane' | 'vcn' | 'networks' | 'containers' | 'services' | 'postgres' | 'registries' | 'runners' | 'dinds' | 's3' | 'dms' | 'couchdb' | 'haproxy' | 'webservers' | 'transfer';
+import {GetServiceByNameQuery} from "@/processes/queries/services.ts";
+import {useListDindsQuery} from "@/processes/queries/dinds.ts";
+import {useListVcnNetworksQuery} from "@/processes/queries/vcn.ts";
 type ToolId = 'secrets' | 'config' | 'logs' | 'settings' | 'auth';
 
 const NAV_TO_ROUTE: Record<NavId, string> = {
@@ -58,7 +60,22 @@ export default function MainLayout() {
     const navigate = useNavigate();
     const location = useLocation();
 
-    const activeNav: NavId = ROUTE_TO_NAV[location.pathname] ?? 'services';
+    const isServiceDetail = location.pathname.startsWith(`${Routes.Service}/`);
+    const serviceKey = isServiceDetail
+        ? decodeURIComponent(location.pathname.slice(Routes.Service.length + 1))
+        : '';
+    const serviceQuery = GetServiceByNameQuery(serviceKey, isServiceDetail);
+    const dindsQuery = useListDindsQuery(isServiceDetail);
+    const networksQuery = useListVcnNetworksQuery(isServiceDetail);
+
+    const activeNav: NavId = isServiceDetail
+        ? serviceTypeToNavId({
+            labels: serviceQuery.data?.labels,
+            serviceName: serviceKey,
+            isDind: dindsQuery.data?.dinds?.some(dind => dind.name === serviceKey) ?? false,
+            isVcn: networksQuery.data?.some(network => network.serviceName === serviceKey) ?? false,
+        })
+        : (ROUTE_TO_NAV[location.pathname] ?? 'services');
 
     function handleNavChange(id: NavId) {
         navigate(NAV_TO_ROUTE[id]);

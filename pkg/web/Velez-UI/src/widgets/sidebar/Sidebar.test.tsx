@@ -43,4 +43,13 @@ describe('Sidebar', () => {
         expect(screen.queryByRole('button', {name: /Show more/})).not.toBeInTheDocument();
     });
 
+    it("marks the active service type current and reveals it from the collapsed section", () => {
+        const Wrapper = createWrapper();
+        render(createElement(Wrapper, null, createElement(Sidebar, {activeNav: 'dinds', onNavChange: vi.fn()})));
+        const dindItem = screen.getByText('Docker daemons').closest('div');
+        const servicesItem = screen.getByText('Services', {selector: 'span'}).closest('div');
+        expect(dindItem).toHaveAttribute('aria-current', 'page');
+        expect(dindItem?.parentElement?.parentElement).toHaveAttribute('aria-hidden', 'false');
+        expect(servicesItem).not.toHaveAttribute('aria-current');
+    });
 });

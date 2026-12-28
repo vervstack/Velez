@@ -5,6 +5,8 @@
 
 ## Этап 1 — Списки экземпляров и страница сервиса (в работе)
 
+- [x] **Подсветка типа открытого сервиса в сайдбаре вместо Services** (карточка Trello `6b32ba92695805a5caa0af1b`, https://trello.com/c/1JMn4JP9, группа Этапа 1 в Artel roadmap): `MainLayout` на `/service/:key` вычисляет `activeNav` через `serviceTypeToNavId` по лейблам/`isDind`/`isVcn`/префиксу имени, свёрнутый хвост `Show more` раскрывается для активного пункта, пункт получает `aria-current="page"`.
+
 - [x] **Иконки Hero для всех AAS-сервисов и pre-commit проверка покрытия** (карточка Trello `6b32b8c8b02fe3250f49549b`, https://trello.com/c/25a8Gpy8, группа Этапа 1 в Artel roadmap): единый реестр `serviceHeroIcons.tsx` (`AAS_HERO_ICONS`, `SERVICE_LABEL_HERO_ICONS`, `PRODUCT_SCREEN_HERO_ICONS`), отдельные `CouchdbIcon`/`WebServerIcon` в Hero и пикере, классификация `GetService` по marker-лейблам контейнера (`service-registry`, `service-dind` и др.), отказ от буквенного `IconBadge`; сторожевой тест `serviceHeroIcons.test.ts` на все `LabelService*` добавлен в `.githooks/pre-commit`.
 
 - [x] **Универсальная страница списка экземпляров сервиса с центральной кнопкой первого элемента и скелетоном** (карточка Trello `6b32b29005592cb800b933fa`, https://trello.com/c/khWxgIqN, группа Этапа 1 в Artel roadmap): общий `InstanceListPage` на `AnimatedList` принимает `ItemComponent` и `useItems`-запрос и внедрён в Postgres, S3, CouchDB, VCN, HAProxy, WebServers, Runners, Docker daemons, Container Registries и DMS; скелетон на время запроса, по центру `Let's create your first <noun>` с ракетой при пустом списке, кнопка `Create <...>` в правом верхнем углу при наличии элементов.

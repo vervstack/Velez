@@ -38,10 +38,11 @@ export function useListServicesQuery(includeInternal: boolean = false) {
     })
 }
 
-export function GetServiceByNameQuery(name: string) {
+export function GetServiceByNameQuery(name: string, enabled = true) {
     return useQuery({
         queryKey: ['service', 'name', name] as const,
         queryFn: () => serviceService.getServiceByName(name),
+        enabled,
     })
 }
 

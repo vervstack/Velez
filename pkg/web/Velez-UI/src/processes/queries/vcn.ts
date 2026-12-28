@@ -26,10 +26,11 @@ function vcnPreauthKeysQueryKey(networkId: string, namespaceId: string) {
     return ["vcn", "preauth-keys", networkId, namespaceId]
 }
 
-export function useListVcnNetworksQuery() {
+export function useListVcnNetworksQuery(enabled = true) {
     return useQuery({
         queryKey: VCN_NETWORKS_QUERY_KEY,
         queryFn: () => vcnService.listNetworks().then((response) => response.networks ?? []),
+        enabled,
     })
 }
 

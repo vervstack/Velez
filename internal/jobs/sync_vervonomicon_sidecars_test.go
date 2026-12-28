@@ -3,6 +3,7 @@ package jobs
 import (
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/docker/docker/api/types/container"
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
@@ -180,10 +181,10 @@ func TestSyncSidecars_RealDocker(t *testing.T) {
 	err = job.Do(t.Context())
 	require.NoError(t, err)
 
-	running, exists, err := runtime.IsContainerRunning(t.Context(), sidecarName)
-	require.NoError(t, err)
-	require.True(t, exists)
-	require.True(t, running)
+	require.Eventually(t, func() bool {
+		running, exists, runErr := runtime.IsContainerRunning(t.Context(), sidecarName)
+		return runErr == nil && exists && running
+	}, 2*time.Second, 50*time.Millisecond)
 
 	value = testJobNameSecond
 	files, err = vervonomicon.WithSidecars(files, "", []verv.Sidecar{entry})

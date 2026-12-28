@@ -26,7 +26,7 @@ interface ButtonProps {
     sm?: boolean;
     borderless?: boolean;
     nopadding?: boolean
-    size?: 'fill' | 'default'
+    size?: 'fill' | 'default' | 'action'
     className?: string
 
     tooltipContent?: string
@@ -53,7 +53,8 @@ export default function Button(
                     [cls.fullWidth]: fullWidth,
                     [cls.borderless]: borderless,
                     [cls.nopadding]: nopadding,
-                    [cls.fill]: size == 'fill'
+                    [cls.fill]: size == 'fill',
+                    [cls.action]: size === 'action'
                 },
                 className,
             )}

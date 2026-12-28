@@ -83,6 +83,8 @@ body {
     /* Misc */
     --radius: 0.75rem; /* 12px — карточки, панели, таблицы */
     --radius-sm: 0.5rem; /* 8px — кнопки, инпуты, контролы */
+    --btn-height: 2.25rem;
+    --btn-icon-size: 0.875rem;
 
     /*    Sidebar */
     --sidebar-width: 13.75rem;

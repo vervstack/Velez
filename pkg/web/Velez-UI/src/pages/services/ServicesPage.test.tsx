@@ -46,18 +46,18 @@ describe('ServicesPage', () => {
 
         expect(screen.queryByRole('button', {name: 'Create service'})).not.toBeInTheDocument()
         expect(screen.getByRole('button', {name: 'Create your first service'})).toBeInTheDocument()
-        expect(screen.queryByText('Show VervStack Services')).not.toBeInTheDocument()
+        expect(screen.getByRole('switch')).toBeInTheDocument()
         expect(screen.queryByText('Show all containers')).not.toBeInTheDocument()
     })
 
-    it('shows top-right Create service when services exist and toggles scope via segments', () => {
+    it('shows top-right Create service when services exist and toggles scope via switch', () => {
         mockServices([{name: 'alpha'}])
         renderPage(<MemoryRouter><ServicesPage/></MemoryRouter>)
 
         expect(screen.getByRole('button', {name: 'Create service'})).toBeInTheDocument()
         expect(screen.getByText('alpha')).toBeInTheDocument()
 
-        fireEvent.click(screen.getByRole('radio', {name: 'All + VervStack'}))
+        fireEvent.click(screen.getByRole('switch'))
         expect(useListServicesQuery).toHaveBeenLastCalledWith(true)
         expect(localStorage.getItem('services.includeInternal')).toBe('true')
     })

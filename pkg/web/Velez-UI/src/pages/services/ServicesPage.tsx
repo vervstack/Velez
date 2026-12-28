@@ -1,5 +1,7 @@
 import {useListVcnNetworksQuery} from "@/processes/queries/vcn.ts";
 import { useMemo, useState, useEffect } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { Toggle } from '@vervstack/chures';
 import { useNavigate } from 'react-router-dom';
 
 import ServiceCard from '@/components/services/ServiceCard';
@@ -24,16 +26,11 @@ import PendingWebServerAdoptions from '@/pages/services/parts/PendingWebServerAd
 import AvailableOnboardings from "@/widgets/AvailableOnboardings/AvailableOnboardings.tsx"
 import FilterBar from '@/components/filters/FilterBar.tsx';
 import FilterSearch from '@/components/filters/FilterSearch.tsx';
-import FilterSegmented from '@/components/filters/FilterSegmented.tsx';
 import FilterButton from '@/components/filters/FilterButton.tsx';
 import FilterCls from '@/components/filters/FilterBar.module.css';
+import AnimatedList from '@/components/AnimatedList/AnimatedList.tsx';
 
 const INCLUDE_INTERNAL_KEY = 'services.includeInternal';
-
-const SCOPE_OPTIONS = [
-    {value: 'user', content: 'Services'},
-    {value: 'all', content: 'All + VervStack'},
-];
 
 function readIncludeInternal(): boolean {
     try {
@@ -58,6 +55,7 @@ export default function ServicesPage() {
 
     const [search, setSearch] = useState('');
     const [includeInternal, setIncludeInternal] = useState(readIncludeInternal);
+    const reduceMotion = useReducedMotion();
 
     useInvalidateOnDialogClose(SERVICES_QUERY_KEY);
 
@@ -103,10 +101,9 @@ export default function ServicesPage() {
         return filterProvisioningBySearch(provisioningTasks ?? [], search);
     }, [search, provisioningTasks]);
 
-    function handleScopeChange(value: string) {
-        const next = value === 'all';
-        setIncludeInternal(next);
-        writeIncludeInternal(next);
+    function handleIncludeInternalChange(value: boolean) {
+        setIncludeInternal(value);
+        writeIncludeInternal(value);
     }
 
     function handleOpen(name: string) {
@@ -134,6 +131,7 @@ export default function ServicesPage() {
 
     const isEmpty = services.length === 0 && (provisioningTasks ?? []).length === 0;
     const countLabel = `${filtered.length + filteredTasks.length} services`;
+    const showCreateButton = !isEmpty && !servicesQuery.isLoading;
 
     let gridContent: React.ReactNode;
     if (servicesQuery.isLoading) {
@@ -151,17 +149,28 @@ export default function ServicesPage() {
     } else {
         gridContent = (
             <>
-                {filteredTasks.map(renderProvisioningRow)}
-                {filtered.map(function renderCard(service) {
-                    return (
-                        <ServiceCard
-                            key={service.name}
-                            service={service}
-                            onOpen={handleOpen}
-                            onDeploy={handleDeploy}
-                        />
-                    );
-                })}
+                {filteredTasks.length > 0 && (
+                    <AnimatedList
+                        items={filteredTasks}
+                        getKey={task => task.taskId ?? ''}
+                        className={cls.tasksList}
+                        renderItem={renderProvisioningRow}
+                    />
+                )}
+                {filtered.length > 0 && (
+                    <AnimatedList
+                        items={filtered}
+                        getKey={s => s.name}
+                        className={cls.servicesGrid}
+                        renderItem={service => (
+                            <ServiceCard
+                                service={service}
+                                onOpen={handleOpen}
+                                onDeploy={handleDeploy}
+                            />
+                        )}
+                    />
+                )}
             </>
         );
     }
@@ -169,20 +178,36 @@ export default function ServicesPage() {
     return (
         <div className={cls.ServicesPageContainer}>
             <FilterBar
-                actions={!isEmpty && !servicesQuery.isLoading ? (
-                    <FilterButton variant="primary" onClick={handleCreate}>
-                        Create service
-                    </FilterButton>
-                ) : undefined}
+                actions={
+                    <AnimatePresence initial={false}>
+                        {showCreateButton && (
+                            <motion.div
+                                key="create-service-action"
+                                className={FilterCls.createAction}
+                                initial={{opacity: 0, scale: 0.94, x: 10}}
+                                animate={{opacity: 1, scale: 1, x: 0}}
+                                exit={{opacity: 0, scale: 0.94, x: 10}}
+                                transition={{duration: reduceMotion ? 0 : 0.2}}
+                            >
+                                <FilterButton variant="primary" onClick={handleCreate}>
+                                    Create service
+                                </FilterButton>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
+                }
             >
                 <FilterSearch
                     value={search} onChange={setSearch}
                     placeholder="Filter services…" ariaLabel="Filter services"
                 />
-                <FilterSegmented
-                    options={SCOPE_OPTIONS} value={includeInternal ? 'all' : 'user'}
-                    onChange={handleScopeChange}
-                />
+                <div className={FilterCls.toggle}>
+                    <Toggle
+                        label="Show VervStack Services"
+                        checked={includeInternal}
+                        onChange={handleIncludeInternalChange}
+                    />
+                </div>
                 <span className={FilterCls.count}>{countLabel}</span>
             </FilterBar>
             <div className={cls.grid}>

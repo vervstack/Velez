@@ -1,0 +1,10 @@
+.root {
+    position: relative;
+    display: grid;
+    gap: 0.75rem;
+    align-content: start;
+}
+
+.item {
+    min-width: 0;
+}

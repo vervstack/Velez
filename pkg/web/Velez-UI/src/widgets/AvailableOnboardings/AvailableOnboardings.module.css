@@ -104,10 +104,25 @@
     min-height: 0;
 }
 
-.ExtraList {
-    display: grid;
-    gap: 0.75rem;
-    padding-top: 0.75rem;
+.ActionIcon {
+    width: var(--btn-icon-size);
+    height: var(--btn-icon-size);
+}
+
+.Spin {
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .Spin {
+        animation: none;
+    }
 }
 
 .AccordionTrigger {

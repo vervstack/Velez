@@ -7,6 +7,9 @@ import {parseGrpcError} from "@vervstack/chures"
 import cls from "@/widgets/AvailableOnboardings/AvailableOnboardings.module.css"
 import type {OnboardingCandidate} from "@/app/api/velez"
 import Button from "@/components/base/Button.tsx"
+import RocketIcon from "@/components/base/icons/RocketIcon.tsx"
+import RefreshIcon from "@/components/base/icons/RefreshIcon.tsx"
+import AnimatedList from "@/components/AnimatedList/AnimatedList.tsx"
 import SkeletonLoader from "@/components/base/SkeletonLoader.tsx"
 import QueryErrorState from "@/components/complex/QueryErrorState/QueryErrorState.tsx"
 import {openOnboardDialog} from "@/dialogs/CreateServiceDialog/openOnboardDialog.tsx"
@@ -17,6 +20,10 @@ import {FetchContainer} from "@/processes/api/velez.ts"
 import {handleOnboardingError, useListOnboardingCandidatesQuery} from "@/processes/queries/services.ts"
 
 const VISIBLE_LIMIT = 2
+
+function candidateKey(candidate: OnboardingCandidate): string {
+    return candidate.containerId ?? candidate.containerName ?? ""
+}
 
 interface Props {
     serviceType?: "headscale" | "s3" | "couchdb"
@@ -105,7 +112,7 @@ export default function AvailableOnboardings({serviceType, search = ""}: Props) 
                     {hasDuplicateName && containerId && ` · ID ${containerId.slice(0, 12)}`}
                 </span>
                 <div className={cls.Action}>
-                    <Button disabled={containerLookup.isPending} onClick={() => handleOnboard(candidate)}>
+                    <Button size="action" leftIcon={<RocketIcon className={cls.ActionIcon}/>} disabled={containerLookup.isPending} onClick={() => handleOnboard(candidate)}>
                         {isLoadingContainer ? "Loading container…" : "Onboard"}
                     </Button>
                 </div>
@@ -133,7 +140,7 @@ export default function AvailableOnboardings({serviceType, search = ""}: Props) 
         <section className={cls.AvailableOnboardingsContainer} aria-labelledby={headingId}>
             <header className={cls.Header}>
                 <h2 id={headingId}>Available onboardings</h2>
-                <Button sm onClick={handleRefresh} disabled={query.isFetching}>Refresh</Button>
+                <Button size="action" leftIcon={<RefreshIcon className={`${cls.ActionIcon} ${query.isFetching ? cls.Spin : ""}`}/>} onClick={handleRefresh} disabled={query.isFetching}>Refresh</Button>
             </header>
             {query.isLoading && (
                 <div className={cls.Skeletons} role="status" aria-label="Loading available onboardings">
@@ -144,7 +151,7 @@ export default function AvailableOnboardings({serviceType, search = ""}: Props) 
             {query.isError && (
                 <QueryErrorState message="Failed to load available onboardings." onRetry={handleRefresh}/>
             )}
-            {headCandidates.map(renderCandidate)}
+            <AnimatedList items={headCandidates} getKey={candidateKey} renderItem={renderCandidate}/>
             {extraCandidates.length > 0 && (
                 <>
                     <AnimatePresence initial={false}>
@@ -157,9 +164,7 @@ export default function AvailableOnboardings({serviceType, search = ""}: Props) 
                                 exit={{height: 0, opacity: 0}}
                                 transition={{duration: reduceMotion ? 0 : 0.22}}
                             >
-                                <div className={cls.ExtraList}>
-                                    {extraCandidates.map(renderCandidate)}
-                                </div>
+                                <AnimatedList items={extraCandidates} getKey={candidateKey} renderItem={renderCandidate}/>
                             </motion.div>
                         )}
                     </AnimatePresence>

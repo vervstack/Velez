@@ -150,3 +150,9 @@ button.ButtonContainer.tile {
         transition: none;
     }
 }
+
+button.ButtonContainer.action {
+    height: var(--btn-height);
+    min-height: var(--btn-height);
+    padding: 0 0.875rem;
+}

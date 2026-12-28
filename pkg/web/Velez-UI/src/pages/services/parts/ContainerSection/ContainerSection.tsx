@@ -1,4 +1,5 @@
 import cls from "@/pages/services/parts/ContainerSection/ContainerSection.module.css"
+import AnimatedList from "@/components/AnimatedList/AnimatedList.tsx"
 import type {LayoutEntry} from "@/pages/services/processes/groupContainers.ts"
 import {containersOfEntry} from "@/pages/services/processes/partitionByRegistration.ts"
 import ComposeGroup from "@/pages/services/parts/ComposeGroup/ComposeGroup.tsx"
@@ -24,8 +25,11 @@ export default function ContainerSection({title, entries, onOpen, onFilterByServ
     return (
         <section className={cls.ContainerSectionContainer}>
             <h2 className={cls.Title}>{title} ({count})</h2>
-            <div className={cls.Entries}>
-                {entries.map(function renderEntry(entry) {
+            <AnimatedList
+                items={entries}
+                getKey={entryKey}
+                className={cls.Entries}
+                renderItem={(entry) => {
                     if (entry.kind === "compose") {
                         return (
                             <ComposeGroup
@@ -45,8 +49,8 @@ export default function ContainerSection({title, entries, onOpen, onFilterByServ
                             onFilterByService={onFilterByService}
                         />
                     )
-                })}
-            </div>
+                }}
+            />
         </section>
     )
 }

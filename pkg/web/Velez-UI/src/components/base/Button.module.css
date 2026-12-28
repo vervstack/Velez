@@ -69,6 +69,11 @@ button.ButtonContainer {
     font-size: 13px;
     display: inline-flex;
     align-items: center;
+
+    & svg {
+        width: var(--btn-icon-size);
+        height: var(--btn-icon-size);
+    }
 }
 
 button.ButtonContainer.primary {

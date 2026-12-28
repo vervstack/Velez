@@ -50,6 +50,7 @@
 - [ ] [Переиспользуемый анимированный список](https://trello.com/c/klSwttWY) — `AnimatedList` (framer-motion popLayout, удаление вверх с угасанием, обратное появление) на списках сервисов, onboardings, контейнеров; анимированная кнопка `Create service` и ровный шаг сетки.
 - [ ] [Тогл Show VervStack Services и размер кнопок](https://trello.com/c/Ga7whQhY) — chures `Toggle` на высоте строки `2.5rem`, иконки ракеты/стрелки и общий размер через CSS-переменные `--btn-height` и `--btn-icon-size`.
 - [ ] **Containers — строки compose и фильтр:** compose-группы снова на всю ширину строки и выше обычных контейнеров, добавлен фильтр `All / Compose / No compose` (Trello `sBcDmfHM`).
+- [ ] **Auto-update: луна RC, скрытые треки self-upgrade, крупный Settings и Add service** (карточка Trello `6b32591a94ec53fc81942542`, https://trello.com/c/5r66l1KD, группа Этапа 3 в Artel roadmap): иконка луны вместо календаря `MON` у RC; треки self-upgrade рендерятся и доступны только при включённом тогле self-upgrade и раскрываются анимацией; крупная кнопка `Settings` с `SettingsIcon` на токенах `--btn-height`/`--btn-icon-size` и `Add service` (`CreateServiceDialog`) в тулбаре и пустом состоянии с рефетчем списка после закрытия диалога.
 - [ ] **Скиллы и правила:** добавить UI skill / правила в `docs/product-rules/` + eslint/stylelint проверки, где реально ловить нарушения автоматически (например запрет raw `<button>` вне базовых компонентов — отдельным решением после оценки объёма).
 
 ## Этап 4 — Полный аудит UI-несоответствий и полировка

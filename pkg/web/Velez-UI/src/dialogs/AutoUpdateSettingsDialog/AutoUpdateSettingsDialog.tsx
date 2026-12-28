@@ -1,6 +1,7 @@
 import {useState} from "react"
 import {useQueryClient} from "@tanstack/react-query"
 import {Dropdown, Toggle} from "@vervstack/chures"
+import {AnimatePresence, motion, useReducedMotion} from "framer-motion"
 
 import cls from "@/dialogs/AutoUpdateSettingsDialog/AutoUpdateSettingsDialog.module.css"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
@@ -72,6 +73,7 @@ function renderSelfUpgradeSection(
     isSelfUpgradeEnabled: boolean,
     isPending: boolean,
     track: SelfUpgradeTrack,
+    reduceMotion: boolean,
     handleSelfUpgradeChange: (isChecked: boolean) => void,
     handleTrackChange: (value: SelfUpgradeTrack) => void,
 ) {
@@ -84,12 +86,25 @@ function renderSelfUpgradeSection(
                 onChange={handleSelfUpgradeChange}
                 disabled={isPending}
             />
-            <div className={cls.TrackOptions} role="radiogroup" aria-label="Self-upgrade track">
-                {TRACK_OPTIONS.map((option) => (
-                    <TrackOption key={option.value} track={option.value} version={option.version} caption={option.caption}
-                        icon={option.icon} selected={track === option.value} disabled={isPending} onChange={handleTrackChange}/>
-                ))}
-            </div>
+            <AnimatePresence initial={false}>
+                {isSelfUpgradeEnabled && (
+                    <motion.div
+                        className={cls.TrackReveal}
+                        initial={{opacity: 0, height: 0}}
+                        animate={{opacity: 1, height: "auto"}}
+                        exit={{opacity: 0, height: 0}}
+                        transition={{duration: reduceMotion ? 0 : 0.2, ease: "easeOut"}}
+                    >
+                        <div className={cls.TrackOptions} role="radiogroup" aria-label="Self-upgrade track">
+                            {TRACK_OPTIONS.map((option) => (
+                                <TrackOption key={option.value} track={option.value} version={option.version}
+                                    caption={option.caption} icon={option.icon} selected={track === option.value}
+                                    disabled={isPending || !isSelfUpgradeEnabled} onChange={handleTrackChange}/>
+                            ))}
+                        </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </section>
     )
 }
@@ -100,6 +115,7 @@ export default function AutoUpdateSettingsDialog() {
     const queryClient = useQueryClient()
     const settingsQuery = useGetSettingsQuery()
     const updateSettings = UpdateSettingsMutation()
+    const reduceMotion = Boolean(useReducedMotion())
     const [draft, setDraft] = useState<AutoUpdateSettings>({})
 
     const settings = settingsQuery.data?.settings
@@ -170,7 +186,8 @@ export default function AutoUpdateSettingsDialog() {
                     handleAutoUpdateChange, handlePeriodChange,
                 )}
                 {renderSelfUpgradeSection(
-                    isSelfUpgradeEnabled, isPending, track, handleSelfUpgradeChange, handleTrackChange,
+                    isSelfUpgradeEnabled, isPending, track, reduceMotion,
+                    handleSelfUpgradeChange, handleTrackChange,
                 )}
             </fieldset>
         )

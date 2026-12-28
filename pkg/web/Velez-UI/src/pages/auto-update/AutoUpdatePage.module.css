@@ -19,11 +19,18 @@
             color: var(--fg);
         }
 
-        & .Period {
+        & .ToolbarEnd {
             margin-left: auto;
-            font-family: var(--font-mono);
-            font-size: 0.75rem;
-            color: var(--fg-dim);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+
+            & .Period {
+                margin-right: 0.5rem;
+                font-family: var(--font-mono);
+                font-size: 0.75rem;
+                color: var(--fg-dim);
+            }
         }
     }
 
@@ -63,6 +70,13 @@
 
         & p {
             margin: 0;
+        }
+
+        & .EmptyActions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
         }
     }
 }

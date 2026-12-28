@@ -23,6 +23,9 @@ vi.mock("@/pages/auto-update/components/AutoUpdateRow/AutoUpdateRow.tsx", () => 
 vi.mock("@/pages/auto-update/components/AutoUpdateTableSkeleton/AutoUpdateTableSkeleton.tsx", () => ({
     default: () => <span>auto-update skeleton</span>,
 }))
+vi.mock("@/dialogs/CreateServiceDialog/CreateServiceDialog.tsx", () => ({
+    default: () => <div>create service dialog</div>,
+}))
 
 type ServicesQuery = ReturnType<typeof useListAutoUpdateServicesQuery>
 
@@ -124,8 +127,38 @@ describe("AutoUpdatePage", () => {
         expect(await dialog.findByText("75s")).toBeInTheDocument()
         expect(dialog.getByRole("switch", {name: "Enable auto-update worker"})).toBeChecked()
         expect(dialog.getByRole("switch", {name: "Enable self-upgrade"})).not.toBeChecked()
-        expect(dialog.getByRole("radio", {name: /every minor version/})).toBeChecked()
+        expect(dialog.queryByRole("radio", {name: /every minor version/})).not.toBeInTheDocument()
+        expect(dialog.queryByText("MON")).not.toBeInTheDocument()
         expect(dialog.getByRole("button", {name: "Save"})).toBeDisabled()
+    })
+
+    it("hides track radios until self-upgrade is enabled and reveals the moon RC option", async () => {
+        renderPage(loaded([{name: "api"}]))
+        fireEvent.click(screen.getByRole("button", {name: "Auto-update settings"}))
+
+        const dialog = within(screen.getByRole("dialog", {name: "Auto-update settings"}))
+        await dialog.findByRole("switch", {name: "Enable self-upgrade"})
+        expect(dialog.queryByRole("radiogroup", {name: "Self-upgrade track"})).not.toBeInTheDocument()
+
+        fireEvent.click(dialog.getByRole("switch", {name: "Enable self-upgrade"}))
+
+        expect(await dialog.findByRole("radio", {name: /every minor version/})).toBeChecked()
+        const rc = dialog.getByRole("radio", {name: /every release candidate/})
+        expect(rc.querySelector("svg")).not.toBeNull()
+        expect(rc.textContent).not.toContain("MON")
+    })
+
+    it("opens CreateServiceDialog from Add service and invalidates auto-update list when dialog closes", async () => {
+        const {invalidateQueries} = renderPage(loaded([]))
+
+        const addButtons = screen.getAllByRole("button", {name: "Add service"})
+        expect(addButtons.length).toBe(2)
+        fireEvent.click(addButtons[0])
+
+        expect(await screen.findByText("create service dialog")).toBeInTheDocument()
+        useDialog.getState().CloseDialog()
+
+        await waitFor(() => expect(invalidateQueries).toHaveBeenCalledWith({queryKey: AUTO_UPDATE_QUERY_KEY}))
     })
 
     it("saves only changed fields, keeps the dialog open while saving, and invalidates the page query", async () => {
@@ -162,7 +195,7 @@ describe("AutoUpdatePage", () => {
 
         const dialog = within(screen.getByRole("dialog", {name: "Auto-update settings"}))
         fireEvent.click(await dialog.findByRole("switch", {name: "Enable self-upgrade"}))
-        fireEvent.click(dialog.getByRole("radio", {name: /every patch/}))
+        fireEvent.click(await dialog.findByRole("radio", {name: /every patch/}))
         fireEvent.click(dialog.getByRole("button", {name: "Save"}))
 
         await waitFor(() => expect(settingsService.updateSettings).toHaveBeenCalledExactlyOnceWith({
@@ -178,6 +211,7 @@ describe("AutoUpdatePage", () => {
         fireEvent.click(screen.getByRole("button", {name: "Auto-update settings"}))
 
         const dialog = within(screen.getByRole("dialog", {name: "Auto-update settings"}))
+        fireEvent.click(await dialog.findByRole("switch", {name: "Enable self-upgrade"}))
         const major = await dialog.findByRole("radio", {name: /every major version/})
         expect(dialog.getByRole("radio", {name: /every minor version/})).toHaveAttribute("aria-checked", "true")
         expect(dialog.getByRole("radio", {name: /every patch/})).toBeInTheDocument()
@@ -187,6 +221,7 @@ describe("AutoUpdatePage", () => {
         fireEvent.click(dialog.getByRole("button", {name: "Save"}))
 
         await waitFor(() => expect(settingsService.updateSettings).toHaveBeenCalledExactlyOnceWith({
+            isSelfUpgradeEnabled: true,
             selfUpgradeTrack: SelfUpgradeTrack.SELF_UPGRADE_TRACK_MAJOR,
         }))
     })

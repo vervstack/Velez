@@ -22,6 +22,7 @@ import (
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
 	"go.vervstack.ru/Velez/internal/storage/container_derived"
+	"go.vervstack.ru/Velez/internal/storage/environments"
 	"go.vervstack.ru/Velez/internal/storage/postgres/generated/deployments_queries"
 )
 
@@ -184,28 +185,20 @@ func (j *backfillLabeledServicesJob) Do(ctx context.Context) error {
 }
 
 func (j *backfillLabeledServicesJob) collectLabeledContainers(ctx context.Context) ([]labeledContainer, error) {
-	environments, err := j.storageContainer.Environments().ListEnvironments(ctx)
+	env, err := environments.Resolve(ctx, j.storageContainer.Environments(), environments.DefaultEnvironmentName)
 	if err != nil {
-		return nil, rerrors.Wrap(err, "error listing environments")
+		return nil, rerrors.Wrap(err, "error resolving environment")
 	}
 
-	var containers []labeledContainer
+	found, err := j.listEnvironmentContainers(ctx, env.Name)
+	if err != nil {
+		log.Ctx(ctx).Warn().Str("environment", env.Name).Err(err).
+			Msg("error listing containers of environment, skipping it in backfill")
 
-	for _, environment := range environments {
-		found, listErr := j.listEnvironmentContainers(ctx, environment.Name)
-		if listErr != nil {
-			log.Ctx(ctx).Warn().
-				Str("environment", environment.Name).
-				Err(listErr).
-				Msg("error listing containers of environment, skipping it in backfill")
-
-			continue
-		}
-
-		containers = append(containers, found...)
+		return nil, nil
 	}
 
-	return containers, nil
+	return found, nil
 }
 
 func (j *backfillLabeledServicesJob) listEnvironmentContainers(

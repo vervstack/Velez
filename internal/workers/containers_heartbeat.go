@@ -17,6 +17,7 @@ import (
 	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
 	"go.vervstack.ru/Velez/internal/domain/labels"
 	"go.vervstack.ru/Velez/internal/storage"
+	"go.vervstack.ru/Velez/internal/storage/environments"
 	"go.vervstack.ru/Velez/internal/storage/postgres/generated/containers_queries"
 )
 
@@ -131,33 +132,28 @@ func (c *containersHeartbeat) observeEnvironments(
 	knownByID map[string]containers_queries.ListContainersByNodeRow,
 	containersStorage storage.ContainersStorage,
 ) ([]string, error) {
-	environments, err := c.state.Environments().ListEnvironments(ctx)
+	env, err := environments.Resolve(ctx, c.state.Environments(), environments.DefaultEnvironmentName)
 	if err != nil {
-		return nil, rerrors.Wrap(err, "error listing environments")
+		return nil, rerrors.Wrap(err, "error resolving environment")
+	}
+
+	runtime, err := c.runtimes.Runtime(ctx, env.Name)
+	if err != nil {
+		return nil, rerrors.Wrapf(err, "error resolving container runtime for environment %s", env.Name)
+	}
+
+	listed, err := runtime.ListAllContainers(ctx, 0)
+	if err != nil {
+		return nil, rerrors.Wrapf(err, "error listing containers for environment %s", env.Name)
 	}
 
 	seen := make([]string, 0, len(knownByID))
+	for _, summary := range listed {
+		seen = append(seen, summary.ID)
 
-	for _, environment := range environments {
-		runtime, runtimeErr := c.runtimes.Runtime(ctx, environment.Name)
-		if runtimeErr != nil {
-			return nil, rerrors.Wrapf(runtimeErr, "error resolving container runtime for environment %s", environment.Name)
-		}
-
-		listed, listErr := runtime.ListAllContainers(ctx, 0)
-		if listErr != nil {
-			return nil, rerrors.Wrapf(listErr, "error listing containers for environment %s", environment.Name)
-		}
-
-		for _, summary := range listed {
-			seen = append(seen, summary.ID)
-
-			err = c.observeContainer(ctx, nodeID, summary, runtime, knownByID, containersStorage)
-			if err != nil {
-				log.Error().Err(err).Str("container_id", summary.ID).Msg("error observing container heartbeat")
-
-				continue
-			}
+		err = c.observeContainer(ctx, nodeID, summary, runtime, knownByID, containersStorage)
+		if err != nil {
+			log.Error().Err(err).Str("container_id", summary.ID).Msg("error observing container heartbeat")
 		}
 	}
 

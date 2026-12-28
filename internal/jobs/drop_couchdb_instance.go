@@ -16,6 +16,7 @@ import (
 	"go.vervstack.ru/Velez/internal/service/secrets"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
+	"go.vervstack.ru/Velez/internal/storage/environments"
 )
 
 const (
@@ -79,24 +80,22 @@ type cleanupCouchdbVolumeJob struct {
 }
 
 func (j *cleanupCouchdbVolumeJob) Do(ctx context.Context) error {
-	envs, err := j.handler.storage.Environments().ListEnvironments(ctx)
+	env, err := environments.Resolve(ctx, j.handler.storage.Environments(), environments.DefaultEnvironmentName)
 	if err != nil {
 		return rerrors.Wrap(err)
 	}
 
-	for _, env := range envs {
-		runtime, resolveErr := j.handler.runtimes.Runtime(ctx, env.Name)
-		if resolveErr != nil {
-			log.Warn().Err(resolveErr).Msg("error resolving runtime for couchdb volume cleanup")
+	runtime, err := j.handler.runtimes.Runtime(ctx, env.Name)
+	if err != nil {
+		log.Warn().Err(err).Msg("error resolving runtime for couchdb volume cleanup")
 
-			continue
-		}
+		return nil
+	}
 
-		for _, name := range []string{j.name + "_data", j.name + "-" + patterns.TailscaleSidecarSuffix} {
-			removeErr := runtime.RemoveVolume(ctx, name)
-			if removeErr != nil {
-				log.Warn().Err(removeErr).Str("volume", name).Msg("error removing couchdb volume")
-			}
+	for _, name := range []string{j.name + "_data", j.name + "-" + patterns.TailscaleSidecarSuffix} {
+		removeErr := runtime.RemoveVolume(ctx, name)
+		if removeErr != nil {
+			log.Warn().Err(removeErr).Str("volume", name).Msg("error removing couchdb volume")
 		}
 	}
 

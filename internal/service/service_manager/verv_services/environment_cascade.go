@@ -37,10 +37,6 @@ type environmentNetworkVolumeAPI interface {
 	VolumeRemove(ctx context.Context, volumeID string, force bool) error
 }
 
-func (v *VervServicesServiceImpl) cascadeRemoveEnvironmentResources(ctx context.Context, suffix string) error {
-	return cascadeRemoveEnvironmentResources(ctx, v.docker, v.docker.Client(), suffix)
-}
-
 // cascadeRemoveEnvironmentResources stops/removes every container, network and
 // volume tagged with labels.SuffixLabel == suffix.
 //

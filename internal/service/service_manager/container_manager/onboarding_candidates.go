@@ -4,7 +4,6 @@ import (
 	"context"
 	"net"
 	"net/url"
-	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -53,12 +52,15 @@ func NewOnboardingScanner(
 }
 
 func (s *OnboardingScanner) Scan(ctx context.Context, nodeName string) ([]OnboardingCandidate, error) {
-	envs, err := s.storage.Environments().ListEnvironments(ctx)
+	env, err := environments.Resolve(ctx, s.storage.Environments(), environments.DefaultEnvironmentName)
 	if err != nil {
-		return nil, rerrors.Wrap(err, "error listing environments for onboarding")
+		return nil, rerrors.Wrap(err, "error resolving environment for onboarding")
 	}
 
-	results := s.scanDaemons(ctx, nodeName, s.groupEnvironments(envs, nodeName))
+	daemon := onboardingDaemon{
+		identity: nodeDaemonIdentity(nodeName, s.nodeDockerHost), environments: []domain.Environment{env},
+	}
+	results := s.scanDaemons(ctx, nodeName, []onboardingDaemon{daemon})
 
 	err = ctx.Err()
 	if err != nil {
@@ -84,14 +86,12 @@ func (s *OnboardingScanner) InspectLocalHeadscale(
 	var isBound bool
 
 	if containersStorage := s.storage.Containers(); containersStorage != nil {
-		envs, listErr := s.storage.Environments().ListEnvironments(ctx)
-		if listErr != nil {
-			return container.InspectResponse{}, rerrors.Wrap(listErr)
+		env, resolveErr := environments.Resolve(ctx, s.storage.Environments(), environments.DefaultEnvironmentName)
+		if resolveErr != nil {
+			return container.InspectResponse{}, rerrors.Wrap(resolveErr)
 		}
 
-		localEnvs := slices.DeleteFunc(slices.Clone(envs), func(env domain.Environment) bool {
-			return env.DockerHost != "" && env.DockerHost != s.nodeDockerHost
-		})
+		localEnvs := []domain.Environment{env}
 
 		boundNames, bindingsErr := onboardingContainers(ctx, containersStorage, localEnvs)
 		if bindingsErr != nil {
@@ -179,41 +179,6 @@ func collectOnboardingCandidates(results []onboardingDaemonResult) ([]Onboarding
 type onboardingDaemon struct {
 	identity     string
 	environments []domain.Environment
-}
-
-func (s *OnboardingScanner) groupEnvironments(envs []domain.Environment, nodeName string) []onboardingDaemon {
-	slices.SortFunc(envs, func(a, b domain.Environment) int {
-		return strings.Compare(a.Name, b.Name)
-	})
-
-	var daemons []onboardingDaemon
-
-	byHost := make(map[string]int)
-
-	for _, env := range envs {
-		host := env.DockerHost
-		if host == "" {
-			host = s.nodeDockerHost
-		}
-
-		index, exists := byHost[host]
-		if !exists {
-			index = len(daemons)
-			byHost[host] = index
-
-			daemon := onboardingDaemon{identity: nodeDaemonIdentity(nodeName, host)}
-
-			daemons = append(daemons, daemon)
-		}
-
-		if env.DockerHost != "" {
-			daemons[index].identity = daemonIdentity(nodeName, host)
-		}
-
-		daemons[index].environments = append(daemons[index].environments, env)
-	}
-
-	return daemons
 }
 
 func daemonIdentity(nodeName, host string) string {

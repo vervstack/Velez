@@ -46,9 +46,7 @@ LEFT JOIN velez.deployment_specifications ds ON ds.id = d.spec_id
 LEFT JOIN velez.services svc ON svc.id = ds.service_id
 WHERE c.node_id = $1
   AND c.deployment_id IS NOT NULL
-  AND (c.environment = $2 OR c.environment = (
-      SELECT e.suffix FROM velez.environments e WHERE e.name = $2
-  ));
+  AND c.environment = $2;
 
 -- name: ListObservedContainers :many
 SELECT c.*, n.name AS node_name, d.spec_id, ds.service_id, svc.name AS service_name,
@@ -58,5 +56,4 @@ JOIN velez.nodes n ON n.id = c.node_id
 LEFT JOIN velez.deployments d ON d.id = c.deployment_id
 LEFT JOIN velez.deployment_specifications ds ON ds.id = d.spec_id
 LEFT JOIN velez.services svc ON svc.id = ds.service_id
-WHERE c.environment = $1
-   OR c.environment = (SELECT e.suffix FROM velez.environments e WHERE e.name = $1);
+WHERE (c.environment = $1 OR $1::text = '');

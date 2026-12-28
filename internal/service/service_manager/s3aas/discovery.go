@@ -78,20 +78,11 @@ func (r instanceRef) webUiHostName() string {
 }
 
 func (s *S3ServiceImpl) discoverInstances(ctx context.Context) ([]instanceRef, error) {
-	environments, err := s.dataStorage.Environments().ListEnvironments(ctx)
+	environment := domain.Environment{Name: "PROD"}
+
+	refs, err := s.discoverInEnvironment(ctx, environment)
 	if err != nil {
-		return nil, rerrors.Wrap(err, "error listing environments")
-	}
-
-	refs := make([]instanceRef, 0)
-
-	for _, environment := range environments {
-		found, discoverErr := s.discoverInEnvironment(ctx, environment)
-		if discoverErr != nil {
-			return nil, rerrors.Wrap(discoverErr)
-		}
-
-		refs = append(refs, found...)
+		return nil, rerrors.Wrap(err)
 	}
 
 	return refs, nil

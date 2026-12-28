@@ -225,7 +225,7 @@ func Test_RecreatedRootNetworks(t *testing.T) {
 
 			ctx := t.Context()
 			environment := test_helper.UniqueName(t, "roles")
-			_, runtimes, cli := newRealUpgradeFixture(t, environment)
+			_, runtimes, cli := newRealUpgradeFixture(t, environment, environment)
 			test_helper.EnsurePulled(t, cli, test_helper.HelloWorldAppImage)
 
 			runtime, err := runtimes.Runtime(ctx, environment)

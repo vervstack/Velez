@@ -12,6 +12,7 @@ import (
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/labels"
 	"go.vervstack.ru/Velez/internal/storage"
+	"go.vervstack.ru/Velez/internal/storage/environments"
 	"go.vervstack.ru/Velez/internal/storage/postgres/generated/deployments_queries"
 )
 
@@ -57,19 +58,15 @@ func (r *DeploymentReconciler) Reconcile(ctx context.Context) error {
 		return nil
 	}
 
-	environments, err := r.storageContainer.Environments().ListEnvironments(ctx)
+	env, err := environments.Resolve(ctx, r.storageContainer.Environments(), environments.DefaultEnvironmentName)
 	if err != nil {
-		return rerrors.Wrap(err, "error listing environments")
+		return rerrors.Wrap(err, "error resolving environment")
 	}
 
-	for _, environment := range environments {
-		reconcileErr := r.reconcileEnvironment(ctx, environment.Name)
-		if reconcileErr != nil {
-			log.Ctx(ctx).Warn().
-				Str("environment", environment.Name).
-				Err(reconcileErr).
-				Msg("error reconciling deployments of environment, skipping it")
-		}
+	err = r.reconcileEnvironment(ctx, env.Name)
+	if err != nil {
+		log.Ctx(ctx).Warn().Str("environment", env.Name).Err(err).
+			Msg("error reconciling deployments of environment, skipping it")
 	}
 
 	return nil

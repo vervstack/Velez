@@ -32,13 +32,8 @@ const (
 // fakeListContainerRuntime, so ListSmerds stays unit-testable without a Docker
 // daemon or the real labelBasedRuntime.
 //
-// Environment-name -> suffix resolution edge cases (unknown environment
-// rejected, empty environment falls back to default, best-effort default
-// without storage, ...) are no longer ContainerServiceImpl's responsibility - they
-// live in environments.Resolve and are covered by
-// internal/clients/node_clients/container_runtime's own tests
-// (resolver_test.go). This fake only proves ListSmerds asks the resolver for
-// the right environment and reacts correctly to what comes back.
+// The resolver applies the default environment regardless of the requested name.
+// This fake checks that ListSmerds forwards the request and propagates runtime errors.
 type fakeRuntimeResolver struct {
 	envs storage.EnvironmentsStorage
 
@@ -198,13 +193,14 @@ func TestListSmerds_PassesEnvironmentToResolver(t *testing.T) {
 	require.Equal(t, testStageEnvironment, resolver.gotEnvironment)
 }
 
-func TestListSmerds_UnknownEnvironmentRejected(t *testing.T) {
+func TestListSmerds_UnknownEnvironmentUsesDefault(t *testing.T) {
 	resolver := &fakeRuntimeResolver{envs: environments.NewStatic(nil, "")}
 
 	req := &velez_api.ListSmerds_Request{Environment: "ghost"}
 
 	_, err := newListManager(resolver).ListSmerds(context.Background(), req)
-	require.Error(t, err)
+	require.NoError(t, err)
+	require.Equal(t, "ghost", resolver.gotEnvironment)
 }
 
 func TestListSmerds_FiltersNonVelezContainers(t *testing.T) {

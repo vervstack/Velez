@@ -78,7 +78,7 @@ type seedWebServerConfigJob struct {
 func (j *seedWebServerConfigJob) Do(ctx context.Context) error {
 	name := j.request.GetName()
 	volumeName := domain.WebServerConfigVolumeName(name)
-	environmentName := j.request.GetEnvironment()
+	environmentName := environments.DefaultEnvironmentName
 
 	environment, err := environments.Resolve(ctx, j.dataStorage.Environments(), environmentName)
 	if err != nil {

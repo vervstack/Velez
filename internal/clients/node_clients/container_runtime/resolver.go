@@ -4,17 +4,14 @@ import (
 	"context"
 	"io"
 	"net/http"
-	"sync"
 
 	"github.com/docker/docker/client"
 	"go.redsock.ru/rerrors"
-	"go.redsock.ru/toolbox/closer"
 
 	"go.vervstack.ru/Velez/internal/clients/node_clients/runtime_policy"
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
-	"go.vervstack.ru/Velez/internal/storage/environments"
 )
 
 const (
@@ -78,43 +75,27 @@ func WithAddressing(addressing Addressing) ResolverOption {
 	}
 }
 
-// resolver is the default RuntimeResolver: one shared Docker connection, one
-// label-based runtime per environment suffix - except for an environment
-// bound to a Docker host other than the node's own, which gets its own
-// dedicated connection instead (see dedicatedRuntime).
+// resolver serves the node's local Docker daemon using its configured suffix.
 type resolver struct {
 	cli         client.APIClient
-	nodeHost    string
 	bakedLabels []string
-	envProvider EnvironmentsProvider
+	suffix      string
 	settings    SettingsProvider
 	addressing  Addressing
-
-	dedicatedMu  sync.Mutex
-	dedicatedCli map[string]client.APIClient
 }
 
-// NewResolver builds the resolver used in production wiring. cli is the node's
-// shared Docker connection (node_clients.Docker().Client()), nodeHost that same
-// connection's resolved address (node_clients.Docker().Host()) - the value an
-// environment's DockerHost must equal to be served off cli rather than a
-// dedicated connection - and bakedLabels the node's configured CustomLabels.
+func WithDefaultSuffix(suffix string) ResolverOption {
+	return func(r *resolver) { r.suffix = suffix }
+}
+
 func NewResolver(
 	cli client.APIClient,
 	nodeHost string,
 	bakedLabels []string,
-	envProvider EnvironmentsProvider,
+	_ EnvironmentsProvider,
 	opts ...ResolverOption,
 ) RuntimeResolver {
-	r := &resolver{
-		cli:          cli,
-		nodeHost:     nodeHost,
-		bakedLabels:  bakedLabels,
-		envProvider:  envProvider,
-		dedicatedCli: make(map[string]client.APIClient),
-		addressing:   NewAddressing(nodeHost),
-	}
-
+	r := &resolver{cli: cli, bakedLabels: bakedLabels, addressing: NewAddressing(nodeHost)}
 	for _, opt := range opts {
 		opt(r)
 	}
@@ -122,35 +103,8 @@ func NewResolver(
 	return r
 }
 
-// Runtime re-reads the environment's row on every call - see RuntimeResolver.
-func (r *resolver) Runtime(ctx context.Context, environment string) (ContainerRuntime, error) {
-	var envStorage storage.EnvironmentsStorage
-
-	if r.envProvider != nil {
-		envStorage = r.envProvider.Environments()
-	}
-
-	env, err := environments.Resolve(ctx, envStorage, environment)
-	if err != nil {
-		return nil, rerrors.Wrap(err, "error resolving environment")
-	}
-
-	if env.DockerHost != "" && env.DockerHost != r.nodeHost {
-		dedicatedCli, dedicatedErr := r.dedicatedClient(env.DockerHost)
-		if dedicatedErr != nil {
-			return nil, rerrors.Wrapf(dedicatedErr,
-				"error connecting to dedicated docker host '%s' for environment '%s'", env.DockerHost, env.Name)
-		}
-
-		directRuntime := newDirectRuntime(dedicatedCli, r.bakedLabels)
-
-		directRuntime.settings = r.settings
-		directRuntime.addressing = r.addressing.forDaemonHost(env.DockerHost)
-
-		return directRuntime, nil
-	}
-
-	runtime := newLabelBasedRuntime(r.cli, env.Suffix, r.bakedLabels)
+func (r *resolver) Runtime(_ context.Context, _ string) (ContainerRuntime, error) {
+	runtime := newLabelBasedRuntime(r.cli, r.suffix, r.bakedLabels)
 
 	runtime.settings = r.settings
 	runtime.addressing = r.addressing
@@ -201,60 +155,11 @@ func (r *resolver) NestedRuntime(
 	return nested, cli, nil
 }
 
-// outerDaemon resolves the environment's runtime together with the raw client
-// of the daemon it talks to.
 func (r *resolver) outerDaemon(ctx context.Context, environment string) (client.APIClient, ContainerRuntime, error) {
-	var envStorage storage.EnvironmentsStorage
-
-	if r.envProvider != nil {
-		envStorage = r.envProvider.Environments()
-	}
-
-	env, err := environments.Resolve(ctx, envStorage, environment)
-	if err != nil {
-		return nil, nil, rerrors.Wrap(err, "error resolving environment")
-	}
-
-	outerRuntime, err := r.Runtime(ctx, environment)
+	runtime, err := r.Runtime(ctx, environment)
 	if err != nil {
 		return nil, nil, rerrors.Wrap(err)
 	}
 
-	if env.DockerHost != "" && env.DockerHost != r.nodeHost {
-		dedicatedCli, dedicatedErr := r.dedicatedClient(env.DockerHost)
-		if dedicatedErr != nil {
-			return nil, nil, rerrors.Wrap(dedicatedErr, "error connecting to dedicated docker host")
-		}
-
-		return dedicatedCli, outerRuntime, nil
-	}
-
-	return r.cli, outerRuntime, nil
-}
-
-// dedicatedClient returns the cached client.APIClient for dockerHost,
-// building and caching one on first use. Cached rather than reconnected on
-// every call - a dedicated engine is a real TCP connection, unlike the
-// resolver's own cli which is handed in already built - and registered with
-// closer.Add the same way node_clients/docker.NewClientWithOpts registers the
-// node's shared connection, so it's closed on process shutdown.
-func (r *resolver) dedicatedClient(dockerHost string) (client.APIClient, error) {
-	r.dedicatedMu.Lock()
-	defer r.dedicatedMu.Unlock()
-
-	cached, ok := r.dedicatedCli[dockerHost]
-	if ok {
-		return cached, nil
-	}
-
-	cli, err := client.NewClientWithOpts(client.WithHost(dockerHost), client.WithAPIVersionNegotiation())
-	if err != nil {
-		return nil, rerrors.Wrap(err, "error building dedicated docker client")
-	}
-
-	closer.Add(cli.Close)
-
-	r.dedicatedCli[dockerHost] = cli
-
-	return cli, nil
+	return r.cli, runtime, nil
 }

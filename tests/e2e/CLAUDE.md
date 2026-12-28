@@ -86,31 +86,18 @@ package-level matrix, not a separate cluster-only list. A `Plane` cell does not 
 its own — it's a routing point, not a bundle of options — so a suite that needs `WithMatreshka()`
 still passes it explicitly.
 
-## Environment axis: name IS the wire value
+## Environment axis: one Velez = one environment
 
-`velez_api.CreateSmerd_Request.Environment` (and `ListSmerds_Request.Environment`, etc.) *is* the
-environment's name — there is no separate `suffix` field to plumb through a test. Concretely:
+Velez is hard single-environment: `environment` on wire requests (`CreateSmerd_Request.Environment`,
+`ListSmerds_Request.Environment`, etc.) is ignored by the backend and resolves to the node's single
+default environment. Never write test cases that expect cross-environment isolation.
 
-- `environments.DefaultEnvironmentName` (`"PROD"`) is the real production sentinel for the node's
-  own/default environment. `internal/storage/environments/static.go`'s `NewStatic` always seeds a
-  row under that exact name, so sending it explicitly resolves identically to sending `""`. Use
-  the named constant in test tables instead of `""` or a repeated `"PROD"` literal — it reads the
-  same as any other environment case instead of needing a magic-empty-string special case.
-- A non-default environment's suffix **is its own name** (`NewStatic` seeds `(name, name)` for
-  every other registered environment). So a table of environment cases needs exactly one field,
-  not `{name, environment}` or `{environment, suffix}` — collapsing those was a real PR review
-  fix (#70), not a hypothetical.
-- **`ContainerSuffix` (`WithContainerSuffix`) is a different axis**: it's the *default/PROD*
-  environment's suffix for this one fixture, generated from `t.Name()`
-  (`dockerSafeToken(t.Name())` in `suite_container_runtime_test.go`) so two parallel tests
-  deploying to PROD never collide in Docker's global container namespace. It exists only because
-  one Docker engine can host multiple environments (`SeparationLabelBased`); it is meaningless
-  once `SeparationDedicatedEngine` is wired — a dedicated engine already isolates by construction
-  and gets no suffix.
-- Register every non-default environment a fixture needs via `WithEnvironments([]string)` —
-  derive that list from the same table driving the test cases (see
-  `containerRuntimeExtraEnvironments()`) instead of hand-listing it a second time, so a new table
-  row can't drift out of sync with what's actually registered on the fixture.
+- `environments.DefaultEnvironmentName` (`"PROD"`) is the single environment returned by `ListEnvironments`.
+  Create/Update/DeleteEnvironment RPCs fail with `FailedPrecondition`.
+- `ContainerSuffix` (`WithContainerSuffix`) sets that single default environment's suffix — used by
+  fixtures (`dockerSafeToken(t.Name())`) so two parallel tests deploying to the default environment never
+  collide in Docker's global container namespace. Always test names and labels against that default suffix,
+  regardless of what `environment` string the request carried.
 
 ## Avoid N nested loops in one function
 

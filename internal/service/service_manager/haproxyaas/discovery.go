@@ -25,20 +25,9 @@ type instanceRef struct {
 }
 
 func (s *HaproxyServiceImpl) discoverInstances(ctx context.Context, name string) ([]instanceRef, error) {
-	environments, err := s.dataStorage.Environments().ListEnvironments(ctx)
+	refs, err := s.discoverInEnvironment(ctx, "PROD", name)
 	if err != nil {
-		return nil, rerrors.Wrap(err, "error listing environments")
-	}
-
-	var refs []instanceRef
-
-	for _, environment := range environments {
-		found, discoverErr := s.discoverInEnvironment(ctx, environment.Name, name)
-		if discoverErr != nil {
-			return nil, rerrors.Wrap(discoverErr)
-		}
-
-		refs = append(refs, found...)
+		return nil, rerrors.Wrap(err)
 	}
 
 	return refs, nil

@@ -3,7 +3,6 @@ package address_book
 import (
 	"context"
 	"errors"
-	"maps"
 	"sync"
 
 	"github.com/rs/zerolog/log"
@@ -17,6 +16,7 @@ import (
 	"go.vervstack.ru/Velez/internal/service"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
+	"go.vervstack.ru/Velez/internal/storage/environments"
 )
 
 var _ service.AddressBook = (*AddressBookImpl)(nil)
@@ -153,30 +153,21 @@ func (b *AddressBookImpl) runRebuild(ctx context.Context) (err error) {
 }
 
 func (b *AddressBookImpl) crawl(ctx context.Context, progress *rebuildProgress) (map[string]serviceAddresses, error) {
-	environments, err := b.dataStorage.Environments().ListEnvironments(ctx)
+	env, err := environments.Resolve(ctx, b.dataStorage.Environments(), environments.DefaultEnvironmentName)
 	if err != nil {
-		return nil, rerrors.Wrap(err, "error listing environments")
+		return nil, rerrors.Wrap(err, "error resolving environment")
 	}
 
-	progress.addSteps(len(environments) + 1)
+	progress.addSteps(1)
+	progress.addSteps(1)
 
-	discovered := make(map[string]webUiDiscovery)
+	discovered, discoverErr := b.discoverEnvironment(ctx, env)
 
-	for _, env := range environments {
-		found, discoverErr := b.discoverEnvironment(ctx, env)
+	progress.step()
 
-		progress.step()
-
-		if discoverErr != nil {
-			log.Ctx(ctx).Warn().
-				Str("environment", env.Name).
-				Err(discoverErr).
-				Msg("error discovering environment web uis")
-
-			continue
-		}
-
-		maps.Copy(discovered, found)
+	if discoverErr != nil {
+		log.Ctx(ctx).Warn().Str("environment", env.Name).Err(discoverErr).
+			Msg("error discovering environment web uis")
 	}
 
 	nodes := b.vcnNodes(ctx)

@@ -6,6 +6,9 @@ import (
 )
 
 var (
+	ErrSingleEnvironmentMode = rerrors.NewUserError(
+		"this Velez instance runs single-environment mode", codes.FailedPrecondition)
+
 	// ErrEnvironmentRequired is returned when a request that must be scoped
 	// to an environment carries an empty environment name. proto3 has no
 	// `required` keyword, so this is where "required" actually gets

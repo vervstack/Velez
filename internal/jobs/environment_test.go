@@ -124,9 +124,8 @@ func TestResolveEnvironmentSuffix_EmptyNameWithoutProviderIsUnscoped(t *testing.
 	require.Empty(t, suffix)
 }
 
-// The default environment and an explicitly named one must not collide: each
-// resolves to its own suffix.
-func TestResolveEnvironmentSuffix_ExplicitEnvironmentGetsOwnSuffix(t *testing.T) {
+// Every name resolves to the configured default suffix.
+func TestResolveEnvironmentSuffix_ExplicitEnvironmentGetsDefaultSuffix(t *testing.T) {
 	ctx := context.Background()
 	provider := &envProvider{storage: environments.NewStatic([]string{testEnvStage}, testProdSuffix)}
 
@@ -137,18 +136,19 @@ func TestResolveEnvironmentSuffix_ExplicitEnvironmentGetsOwnSuffix(t *testing.T)
 	require.NoError(t, err)
 
 	require.Equal(t, testProdSuffix, defaultSuffix)
-	require.Equal(t, testEnvStage, stageSuffix)
-	require.NotEqual(t, defaultSuffix, stageSuffix)
+	require.Equal(t, defaultSuffix, stageSuffix)
 }
 
-func TestResolveEnvironmentSuffix_UnknownEnvironmentErrors(t *testing.T) {
-	_, err := resolveEnvironmentSuffix(context.Background(), newEnvProvider(""), "ghost")
-	require.Error(t, err)
+func TestResolveEnvironmentSuffix_UnknownEnvironmentUsesDefault(t *testing.T) {
+	suffix, err := resolveEnvironmentSuffix(context.Background(), newEnvProvider(testProdSuffix), "ghost")
+	require.NoError(t, err)
+	require.Equal(t, testProdSuffix, suffix)
 }
 
-func TestResolveEnvironmentSuffix_NoProviderErrors(t *testing.T) {
-	_, err := resolveEnvironmentSuffix(context.Background(), nil, testEnvStage)
-	require.Error(t, err)
+func TestResolveEnvironmentSuffix_NoProviderUsesEmptySuffix(t *testing.T) {
+	suffix, err := resolveEnvironmentSuffix(context.Background(), nil, testEnvStage)
+	require.NoError(t, err)
+	require.Empty(t, suffix)
 }
 
 // --- createContainerJob threading ------------------------------------------
@@ -208,10 +208,8 @@ func TestCreateContainerJob_EmptyEnvironmentStampsDefaultSuffix(t *testing.T) {
 	require.Equal(t, []string{testProdSuffix}, docker.containerCreateSuffixes)
 }
 
-// Two containers with the same logical name in two different environments must
-// be stamped with two different suffixes - that's what makes them distinct
-// Docker resources.
-func TestCreateContainerJob_SameNameInTwoEnvironmentsGetsDistinctSuffixes(t *testing.T) {
+// Requests with different environment names use the same default suffix.
+func TestCreateContainerJob_EnvironmentNamesUseDefaultSuffix(t *testing.T) {
 	docker := newFakeDocker()
 
 	docker.containerCreateErr = rerrors.New("stop here")
@@ -237,11 +235,14 @@ func TestCreateContainerJob_SameNameInTwoEnvironmentsGetsDistinctSuffixes(t *tes
 		require.Error(t, err)
 	}
 
-	require.Equal(t, []string{testProdSuffix, testEnvStage}, docker.containerCreateSuffixes)
+	require.Equal(t, []string{testProdSuffix, testProdSuffix}, docker.containerCreateSuffixes)
 }
 
-func TestCreateContainerJob_UnknownEnvironmentFailsJob(t *testing.T) {
+func TestCreateContainerJob_UnknownEnvironmentUsesDefaultSuffix(t *testing.T) {
 	docker := newFakeDocker()
+
+	docker.containerCreateErr = rerrors.New("stop here")
+
 	nodeClients := newFakeNodeClients(docker)
 
 	payload := &velez_api.CreateSmerdTaskPayload{}
@@ -256,5 +257,5 @@ func TestCreateContainerJob_UnknownEnvironmentFailsJob(t *testing.T) {
 
 	err := job.Do(context.Background())
 	require.Error(t, err)
-	require.Empty(t, docker.containerCreateSuffixes, "container must not be created")
+	require.Equal(t, []string{testProdSuffix}, docker.containerCreateSuffixes)
 }

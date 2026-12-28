@@ -55,8 +55,14 @@ type Storage struct {
 	txManager *sqldb.TxManager
 }
 
-func New(db *sql.DB, dsn string) *Storage {
-	return &Storage{
+type Option func(*Storage)
+
+func WithDefaultSuffix(suffix string) Option {
+	return func(s *Storage) { s.environmentsStorage = environments.NewDefault(suffix) }
+}
+
+func New(db *sql.DB, dsn string, opts ...Option) *Storage {
+	st := &Storage{
 		vervonomiconStorage: newVervonomiconStorage(db),
 		cronJobsStorage:     newCronJobsStorage(db),
 		nodeStorage:         newNodeStorage(db),
@@ -72,7 +78,7 @@ func New(db *sql.DB, dsn string) *Storage {
 		serviceResourcesStorage:    newServiceResourcesStorage(db),
 		tasksStorage:               newTasksStorage(db, dsn),
 		jobsStorage:                newJobsStorage(db),
-		environmentsStorage:        environments.NewPg(db),
+		environmentsStorage:        environments.NewDefault(""),
 		registriesStorage:          registries.NewPg(db),
 		resourceBoxesStorage:       newResourceBoxesStorage(db),
 		secretsStorage:             secrets.NewPg(db),
@@ -88,6 +94,12 @@ func New(db *sql.DB, dsn string) *Storage {
 		networksStorage:            newNetworksStorage(db),
 		txManager:                  sqldb.NewTxManager(db),
 	}
+
+	for _, opt := range opts {
+		opt(st)
+	}
+
+	return st
 }
 
 // IsStatefull is always true: this backend is Postgres.

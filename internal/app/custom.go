@@ -170,6 +170,7 @@ func (c *Custom) Init(a *App) (err error) {
 		a.Cfg.Environment.CustomLabels,
 		c.ClusterClients.StateManager(),
 		container_runtime.WithSettings(settingsProvider),
+		container_runtime.WithDefaultSuffix(a.Cfg.Environment.ContainerSuffix),
 		container_runtime.WithAddressing(addressing))
 
 	// NewNodeClients couldn't seed the port manager's occupied-port view itself
@@ -456,7 +457,8 @@ func (c *Custom) InitApiServer(a *App) error {
 
 	c.ApiGrpcImpl = velez_api_impl.NewImpl(a.Cfg, c.Services, c.JobsEngine, c.runtimeResolver,
 		c.NodeClients.PortManagerContainer())
-	c.ControlPlaneApiImpl = control_plane_api_impl.New(c.Services, c.JobsEngine, c.VcnNetworks)
+	c.ControlPlaneApiImpl = control_plane_api_impl.New(
+		c.Services, c.JobsEngine, c.VcnNetworks, a.Cfg.Environment.ContainerSuffix)
 	c.VpnApiImpl = vcn_api_impl.New(c.ClusterClients, c.JobsEngine, c.VcnNetworks, c.VcnNetworks,
 		vcn_api_impl.VervonomiconDependencies{Storage: c.Services.StorageContainer(), Runtimes: c.runtimeResolver})
 	c.ServiceApiImpl = service_api_impl.New(c.Services, c.JobsEngine, c.onboarding)

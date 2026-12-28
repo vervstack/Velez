@@ -16,6 +16,7 @@ import (
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
 	observed "go.vervstack.ru/Velez/internal/storage/containers"
+	"go.vervstack.ru/Velez/internal/storage/environments"
 	"go.vervstack.ru/Velez/internal/storage/postgres/generated/containers_queries"
 )
 
@@ -95,20 +96,14 @@ func (s *Service) ListInstances(ctx context.Context, paging domain.Paging) ([]do
 }
 
 func (s *Service) discover(ctx context.Context, name string) ([]instanceRef, error) {
-	environments, err := s.dataStorage.Environments().ListEnvironments(ctx)
+	environment, err := environments.Resolve(ctx, s.dataStorage.Environments(), environments.DefaultEnvironmentName)
 	if err != nil {
-		return nil, rerrors.Wrap(err, "error listing WebServer environments")
+		return nil, rerrors.Wrap(err, "error resolving WebServer environment")
 	}
 
-	var refs []instanceRef
-
-	for _, environment := range environments {
-		found, discoverErr := s.discoverInEnvironment(ctx, environment.Name, name)
-		if discoverErr != nil {
-			return nil, rerrors.Wrap(discoverErr)
-		}
-
-		refs = append(refs, found...)
+	refs, err := s.discoverInEnvironment(ctx, environment.Name, name)
+	if err != nil {
+		return nil, rerrors.Wrap(err)
 	}
 
 	pending, err := s.pendingRefs(ctx, name)
@@ -265,35 +260,27 @@ func GetBoundInstance(
 		return domain.WebServer{}, rerrors.Wrap(user_errors.ErrWebServerNotFound)
 	}
 
-	envs, err := dataStorage.Environments().ListEnvironments(ctx)
+	environment, err := environments.Resolve(ctx, dataStorage.Environments(), environments.DefaultEnvironmentName)
 	if err != nil {
 		return domain.WebServer{}, rerrors.Wrap(err)
 	}
 
 	svc := &Service{dataStorage: dataStorage}
 
-	for _, environment := range envs {
-		runtime, runtimeErr := runtimes.Runtime(ctx, environment.Name)
-		if runtimeErr != nil {
-			return domain.WebServer{}, rerrors.Wrap(runtimeErr)
-		}
-
-		refs, refsErr := svc.boundRefs(ctx, environment.Name, name, runtime)
-		if refsErr != nil {
-			return domain.WebServer{}, rerrors.Wrap(refsErr)
-		}
-
-		instance, describeErr := describeFirst(ctx, refs)
-		if rerrors.Is(describeErr, user_errors.ErrWebServerNotFound) {
-			continue
-		}
-
-		if describeErr != nil {
-			return domain.WebServer{}, rerrors.Wrap(describeErr)
-		}
-
-		return instance, nil
+	runtime, err := runtimes.Runtime(ctx, environment.Name)
+	if err != nil {
+		return domain.WebServer{}, rerrors.Wrap(err)
 	}
 
-	return domain.WebServer{}, rerrors.Wrap(user_errors.ErrWebServerNotFound)
+	refs, err := svc.boundRefs(ctx, environment.Name, name, runtime)
+	if err != nil {
+		return domain.WebServer{}, rerrors.Wrap(err)
+	}
+
+	instance, err := describeFirst(ctx, refs)
+	if err != nil {
+		return domain.WebServer{}, rerrors.Wrap(err)
+	}
+
+	return instance, nil
 }

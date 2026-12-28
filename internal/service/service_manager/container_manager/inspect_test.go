@@ -106,15 +106,16 @@ func TestInspectSmerd_NotFound_ReturnsError(t *testing.T) {
 	require.Nil(t, smerd)
 }
 
-// A failure to resolve the environment (unknown environment, storage error,
-// etc.) propagates as an error.
-func TestInspectSmerd_UnknownEnvironmentRejected(t *testing.T) {
-	resolver := &fakeRuntimeResolver{envs: environments.NewStatic(nil, "")}
+func TestInspectSmerd_UnknownEnvironmentUsesDefault(t *testing.T) {
+	resolver := &fakeRuntimeResolver{
+		envs: environments.NewStatic(nil, ""), inspectResp: newInspectContainerResponse(inspectTestName),
+		inspectFound: true,
+	}
 	api := &fakeImageInspectAPI{}
 
 	smerd, err := newTestContainerManager(api, resolver).InspectSmerd(context.Background(), "ghost-env", "container-id")
-	require.Error(t, err)
-	require.Nil(t, smerd)
+	require.NoError(t, err)
+	require.Equal(t, inspectTestName, smerd.GetName())
 }
 
 // An unexpected error from the resolved runtime's Inspect call propagates.

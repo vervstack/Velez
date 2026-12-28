@@ -15,7 +15,6 @@ import (
 	"go.vervstack.ru/Velez/internal/clients/node_clients/docker/dockerutils/parser"
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/labels"
-	"go.vervstack.ru/Velez/internal/storage/environments"
 	"go.vervstack.ru/Velez/internal/storage/postgres/generated/containers_queries"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -122,12 +121,7 @@ func (c *ContainerServiceImpl) ListLiveContainers(
 func (c *ContainerServiceImpl) listClusterContainers(
 	ctx context.Context, req *velez_api.ListContainers_Request,
 ) (*velez_api.ListContainers_Response, error) {
-	environment := req.GetEnvironment()
-	if environment == "" {
-		environment = environments.DefaultEnvironmentName
-	}
-
-	rows, err := c.containers.Containers().ListObservedContainers(ctx, environment)
+	rows, err := c.containers.Containers().ListObservedContainers(ctx, "")
 	if err != nil {
 		return nil, errors.Wrap(err, "error listing observed containers")
 	}

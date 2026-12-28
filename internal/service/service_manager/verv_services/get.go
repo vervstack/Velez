@@ -14,7 +14,6 @@ import (
 	"go.vervstack.ru/Velez/internal/service/dms"
 	"go.vervstack.ru/Velez/internal/service/service_manager/webserveraas"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
-	"go.vervstack.ru/Velez/internal/storage/environments"
 )
 
 func (v *VervServicesServiceImpl) Get(ctx context.Context, r domain.GetServiceReq) (domain.Service, error) {
@@ -134,9 +133,6 @@ func withoutDindHost(hosts []string, dindName string) []string {
 	})
 }
 
-// findServiceSmerd preserves the default environment lookup. WebServers can
-// also be deployed to another environment, so look for that exact service
-// there when the default environment has no container.
 func (v *VervServicesServiceImpl) findServiceSmerd(
 	ctx context.Context, name string,
 ) (*velez_api.Smerd, string, error) {
@@ -149,34 +145,6 @@ func (v *VervServicesServiceImpl) findServiceSmerd(
 
 	if len(resp.GetSmerds()) > 0 {
 		return resp.GetSmerds()[0], "", nil
-	}
-
-	if !v.dataStorage.IsStatefull() {
-		return nil, "", nil
-	}
-
-	envs, err := v.environments().ListEnvironments(ctx)
-	if err != nil {
-		return nil, "", rerrors.Wrap(err, "error listing environments")
-	}
-
-	req.Label[labels.WebServerInstanceLabel] = name
-
-	for _, environment := range envs {
-		if environment.Name == environments.DefaultEnvironmentName {
-			continue
-		}
-
-		req.Environment = environment.Name
-
-		resp, err = v.containerService.ListSmerds(ctx, req)
-		if err != nil {
-			continue
-		}
-
-		if len(resp.GetSmerds()) > 0 {
-			return resp.GetSmerds()[0], environment.Name, nil
-		}
 	}
 
 	return nil, "", nil

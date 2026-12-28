@@ -341,7 +341,7 @@ func (s *ContainerRegistryLifecycleSuite) Test_ContainerRegistryLifecycle_Reject
 
 	const isolatedEnvironment = "ISOLATEDREGISTRY"
 
-	env := s.plane.NewEnvironment(t, WithEnvironments([]string{isolatedEnvironment}))
+	env := s.plane.NewEnvironment(t)
 	name := publishingInstanceName("reg-iso", s.plane.Mode, "off")
 	req := &velez_api.CreateRegistryInstance_Request{
 		Name: name, IsPortPublished: proto.Bool(false), Environment: proto.String(isolatedEnvironment),

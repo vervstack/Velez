@@ -64,8 +64,7 @@ SELECT id,
        claimed_at,
        claimed_by,
        created_at,
-       updated_at,
-       environment_id
+       updated_at
 FROM velez.tasks
 WHERE action = ANY (sqlc.arg(actions)::text[])
   AND (status IN ('PENDING', 'RUNNING')

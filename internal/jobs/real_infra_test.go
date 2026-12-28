@@ -72,17 +72,23 @@ func (n dockerOnlyNodeClients) TransferIO() transfer_io.TransferIO {
 // fixtures through the resolved runtime and assert against real
 // ContainerInspect results.
 func newRealUpgradeFixture(
-	t *testing.T, envName string,
+	t *testing.T, envName string, defaultSuffixOpt ...string,
 ) (service.ContainerService, container_runtime.RuntimeResolver, client.APIClient) {
 	t.Helper()
 
 	cli := test_helper.NewRealDockerAPI(t)
 	realDocker := test_helper.NewRealDocker(t)
 
-	envs := environments.NewStatic([]string{envName}, "")
+	defaultSuffix := ""
+	if len(defaultSuffixOpt) > 0 {
+		defaultSuffix = defaultSuffixOpt[0]
+	}
+
+	envs := environments.NewStatic([]string{envName}, defaultSuffix)
 	provider := staticEnvironmentsProvider{envs: envs}
 
-	runtimes := container_runtime.NewResolver(cli, realDocker.Host(), nil, provider)
+	runtimes := container_runtime.NewResolver(cli, realDocker.Host(), nil, provider,
+		container_runtime.WithDefaultSuffix(defaultSuffix))
 
 	nodeClients := dockerOnlyNodeClients{docker: realDocker}
 

@@ -29,7 +29,8 @@
 - [x] Удалить Environment `Dropdown` во всех экранах `CreateServiceDialog` (CouchDB, S3, Postgres, Registry, WebServerScreen, WebServerDetailsStep, Runner/Dind — проверить аудитом) и текстовые вводы окружения (единый паттерн: ни пикеров, ни инпутеров).
 - [x] Удалить `EnvironmentsSettings` из `SettingsPage`, диалоги `EnvironmentCreateDialog`, `EnvironmentManageDialog`, `EnvironmentDeleteDialog`, связанные запросы/мутации и тесты.
 - [x] Убрать оставшиеся отображения `instance.environment` и фильтрации по environment (например HAProxy `PostgresDetail`) — проверить, что HAProxy backend selection не ломается при одном окружении.
-- [x] Backend proto (`environment` поля, `ListEnvironments`/`CreateEnvironment` RPC, `internal/storage/environments`) НЕ удаляем — обратная совместимость и внешние клиенты сохраняются; бэкенд при пустом `environment` резолвит дефолтное окружение.
+- [x] **Backend Go/Postgres multi-environments — удалить (решение 2026-12-28):** убрать `environments` CRUD/хранилище и переключение Docker runtime/suffix по `environment`; удалить таблицу `velez.environments` и `environment_id` колонки миграцией с регенерацией `sqlc` пиннутой версии `v1.30.0`. Wire proto сигнатуры и поля сохранить (совместимость клиентов): `environment` в запросах игнорируется, `ListEnvironments` отдаёт один дефолтный контур, CRUD RPC возвращают ошибку отключения. Trello card: `6b3221f123229b81b46d8082`.
+- [ ] **Danger zone для Drop/Remove на странице сервиса** (карточка Trello `6b3221d7a514436a8ddcd010`, добавлена в Artel roadmap группу Этапа 1): отдельная секция внизу страницы сервиса с `ConfirmDialog`, не в шапке.
 
 ## Этап 3 — Дизайн-система, общие компоненты и PortManager
 
@@ -54,8 +55,8 @@
 
 ## Открытые вопросы к пользователю
 
-1. **Drop/Remove после уборки из шапки:** сейчас удаляем кнопки совсем (как запрошено). Нужно ли вернуть удаление позже в виде скрытого раздела `Danger zone` внутри страницы сервиса, или удаление сервиса вообще должно быть только через внешний сценарий?
-2. **Бэкенд environments:** сейчас убираем окружения только из UI и слоёв вызовов фронта (запросы с `environment: ""`), сохраняя proto/RPC для обратной совместимости. Если нужна также полная выпилка multi-environment из Go-бэкенда и БД — это отдельный, более крупный этап с миграциями.
+1. **Drop/Remove:** решено — карточка `Danger zone` заведена (`6b3221d7a514436a8ddcd010`) и добавлена в Artel roadmap; реализация отдельной партией.
+2. **Бэкенд environments:** решено — multi-environments удаляем из Go и Postgres сразу (wire proto сохраняем для совместимости).
 
 ## Заметки по внешним агентам и reg.cloud
 

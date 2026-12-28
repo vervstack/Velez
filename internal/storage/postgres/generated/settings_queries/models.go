@@ -245,13 +245,12 @@ type VelezCronSlot struct {
 }
 
 type VelezDeployment struct {
-	ID            int64
-	NodeID        int32
-	SpecID        int64
-	CreatedAt     time.Time
-	UpdatedAt     time.Time
-	Status        VelezDeploymentStatus
-	EnvironmentID int64
+	ID        int64
+	NodeID    int32
+	SpecID    int64
+	CreatedAt time.Time
+	UpdatedAt time.Time
+	Status    VelezDeploymentStatus
 }
 
 type VelezDeploymentSpecification struct {
@@ -270,24 +269,14 @@ type VelezDindInstance struct {
 	UpdatedAt       time.Time
 }
 
-type VelezEnvironment struct {
-	ID         int64
-	Name       string
-	Suffix     string
-	CreatedAt  time.Time
-	UpdatedAt  time.Time
-	DockerHost string
-}
-
 type VelezJob struct {
-	ID            int64
-	TaskID        int64
-	JobName       string
-	Status        VelezJobStatus
-	Error         sql.NullString
-	CreatedAt     time.Time
-	UpdatedAt     time.Time
-	EnvironmentID int64
+	ID        int64
+	TaskID    int64
+	JobName   string
+	Status    VelezJobStatus
+	Error     sql.NullString
+	CreatedAt time.Time
+	UpdatedAt time.Time
 }
 
 type VelezNetwork struct {
@@ -313,7 +302,6 @@ type VelezNode struct {
 	CpuPercent    sql.NullFloat64
 	MemPercent    sql.NullFloat64
 	Region        string
-	EnvironmentID int64
 	MemUsedBytes  int64
 	MemTotalBytes int64
 }
@@ -397,11 +385,10 @@ type VelezSecret struct {
 }
 
 type VelezService struct {
-	ID            int64
-	Name          string
-	CreatedAt     time.Time
-	EnvironmentID int64
-	DisplayName   string
+	ID          int64
+	Name        string
+	CreatedAt   time.Time
+	DisplayName string
 }
 
 type VelezServiceDependency struct {
@@ -410,17 +397,15 @@ type VelezServiceDependency struct {
 	Proto         string
 	CreatedAt     time.Time
 	UpdatedAt     time.Time
-	EnvironmentID int64
 }
 
 type VelezServiceResource struct {
-	ServiceName   string
-	ResourceName  string
-	ResourceType  string
-	Status        string
-	CreatedAt     time.Time
-	UpdatedAt     time.Time
-	EnvironmentID int64
+	ServiceName  string
+	ResourceName string
+	ResourceType string
+	Status       string
+	CreatedAt    time.Time
+	UpdatedAt    time.Time
 }
 
 type VelezSetting struct {
@@ -446,17 +431,16 @@ type VelezSharedVolume struct {
 }
 
 type VelezTask struct {
-	ID            int64
-	EntityID      string
-	Action        string
-	Status        VelezTaskStatus
-	Context       pqtype.NullRawMessage
-	Error         sql.NullString
-	ClaimedAt     sql.NullTime
-	ClaimedBy     sql.NullString
-	CreatedAt     time.Time
-	UpdatedAt     time.Time
-	EnvironmentID int64
+	ID        int64
+	EntityID  string
+	Action    string
+	Status    VelezTaskStatus
+	Context   pqtype.NullRawMessage
+	Error     sql.NullString
+	ClaimedAt sql.NullTime
+	ClaimedBy sql.NullString
+	CreatedAt time.Time
+	UpdatedAt time.Time
 }
 
 type VelezTransfer struct {

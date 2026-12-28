@@ -18,6 +18,7 @@ import (
 	"go.vervstack.ru/Velez/internal/service/secrets"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
 	"go.vervstack.ru/Velez/internal/storage"
+	"go.vervstack.ru/Velez/internal/storage/environments"
 )
 
 const (
@@ -152,20 +153,18 @@ type s3InstanceLocator struct {
 }
 
 func (l *s3InstanceLocator) locate(ctx context.Context) (s3InstanceTarget, error) {
-	environments, err := l.dataStorage.Environments().ListEnvironments(ctx)
+	env, err := environments.Resolve(ctx, l.dataStorage.Environments(), environments.DefaultEnvironmentName)
 	if err != nil {
-		return s3InstanceTarget{}, rerrors.Wrap(err, "error listing environments")
+		return s3InstanceTarget{}, rerrors.Wrap(err, "error resolving environment")
 	}
 
-	for _, environment := range environments {
-		target, isFound, findErr := l.locateInEnvironment(ctx, environment.Name)
-		if findErr != nil {
-			return s3InstanceTarget{}, rerrors.Wrap(findErr)
-		}
+	target, isFound, err := l.locateInEnvironment(ctx, env.Name)
+	if err != nil {
+		return s3InstanceTarget{}, rerrors.Wrap(err)
+	}
 
-		if isFound {
-			return target, nil
-		}
+	if isFound {
+		return target, nil
 	}
 
 	svc, err := l.dataStorage.Services().GetByName(ctx, domain.S3ServiceName(l.name))

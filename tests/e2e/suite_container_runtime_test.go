@@ -20,8 +20,6 @@ const (
 	// Test_ContainerRuntime_Matrix's doc comment.
 	containerRuntimeSmerdName = "e2e_ctr_runtime"
 
-	containerRuntimeStageEnvName = "STAGE"
-
 	StateModeStateless StateMode = "stateless"
 
 	// StateModeStatefull: a real postgres plugin instance
@@ -66,7 +64,6 @@ var (
 	// table avoid a second field.
 	containerRuntimeEnvironments = []string{
 		environments.DefaultEnvironmentName,
-		containerRuntimeStageEnvName,
 	}
 
 	// containerRuntimeStateModes: only StateModeStateless is wired today -
@@ -82,8 +79,7 @@ var (
 // CreateSmerd through the real gRPC/transport path, then assertions against
 // the live Docker daemon that a container actually exists. It stays untagged
 // (no //go:build) so it keeps running in every `make e2e-group GROUP=rest` invocation,
-// local and CI - see suite_container_runtime_scoping_test.go for more
-// involved cases, gated behind the e2e_full build tag.
+// local and CI.
 //
 // It is a matrix over Plane (matrix_test.go: single-node/cluster x
 // docker/... backend x env-separation-way x running-mode) x environment x
@@ -94,10 +90,7 @@ var (
 // while the t.Run tree still lets you target one cell directly
 // (-run Matrix/single-node.docker.../PROD/stateless/hello-world).
 //
-// Every environment case shares one smerdName on purpose: that is what
-// proves labelSuffixResolver's guarantee that Smerd.Name stays env-agnostic
-// even though the real Docker container name differs per environment (see
-// runContainerRuntimeCase).
+// The logical name stays separate from the suffixed Docker container name.
 func Test_ContainerRuntime_Matrix(t *testing.T) {
 	t.Parallel()
 
@@ -123,8 +116,7 @@ func runContainerRuntimePlane(t *testing.T, plane Plane) {
 	nodeSuffix := dockerSafeToken(t.Name())
 
 	env := plane.NewEnvironment(t,
-		WithContainerSuffix(nodeSuffix),
-		WithEnvironments(containerRuntimeExtraEnvironments()))
+		WithContainerSuffix(nodeSuffix))
 
 	for _, environment := range containerRuntimeEnvironments {
 		t.Run(environment, func(t *testing.T) {
@@ -137,24 +129,6 @@ func runContainerRuntimePlane(t *testing.T, plane Plane) {
 // levels) into a string safe to append to a Docker container name.
 func dockerSafeToken(s string) string {
 	return strings.NewReplacer("/", "_", " ", "_").Replace(s)
-}
-
-// containerRuntimeExtraEnvironments collects every non-default environment
-// name out of containerRuntimeEnvironments, in the shape WithEnvironments
-// wants - so adding a table row is the only edit needed to also register it
-// on the fixture. environments.DefaultEnvironmentName is excluded: it's
-// already seeded by NewStatic regardless, and re-listing it is a no-op there
-// (see static.go's NewStatic).
-func containerRuntimeExtraEnvironments() []string {
-	var envs []string
-
-	for _, environment := range containerRuntimeEnvironments {
-		if environment != environments.DefaultEnvironmentName {
-			envs = append(envs, environment)
-		}
-	}
-
-	return envs
 }
 
 // runContainerRuntimeEnvironmentCase iterates the state-mode axis for one

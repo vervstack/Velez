@@ -16,7 +16,8 @@ import (
 type Impl struct {
 	velez_api.UnimplementedControlPlaneAPIServer
 
-	jobsEngine jobs.Engine
+	jobsEngine    jobs.Engine
+	defaultSuffix string
 
 	nodeService   service.NodeService
 	pluginService service.PluginService
@@ -24,10 +25,11 @@ type Impl struct {
 	networks      service.VcnService
 }
 
-func New(srv service.Services, jobsEngine jobs.Engine, networks service.VcnService) *Impl {
+func New(srv service.Services, jobsEngine jobs.Engine, networks service.VcnService, defaultSuffix string) *Impl {
 	return &Impl{
 		UnimplementedControlPlaneAPIServer: velez_api.UnimplementedControlPlaneAPIServer{},
 		jobsEngine:                         jobsEngine,
+		defaultSuffix:                      defaultSuffix,
 
 		nodeService:   srv.NodeService(),
 		pluginService: srv.PluginService(),

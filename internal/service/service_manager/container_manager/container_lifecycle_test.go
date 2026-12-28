@@ -63,13 +63,15 @@ func TestContainerLifecycle(t *testing.T) {
 	_, err = svc.PreviewRegisterContainer(ctx, preview)
 	require.ErrorIs(t, err, user_errors.ErrPreviewRequestMismatch)
 
-	err = svc.StartContainer(ctx, created.ID, "PROD")
+	missingID := uuid.NewString()
+
+	err = svc.StartContainer(ctx, missingID, "PROD")
 	require.ErrorIs(t, err, user_errors.ErrNoSuchContainer)
 
-	err = svc.StopContainer(ctx, created.ID, "PROD")
+	err = svc.StopContainer(ctx, missingID, "PROD")
 	require.ErrorIs(t, err, user_errors.ErrNoSuchContainer)
 
-	err = svc.RestartContainer(ctx, created.ID, "PROD")
+	err = svc.RestartContainer(ctx, missingID, "PROD")
 	require.ErrorIs(t, err, user_errors.ErrNoSuchContainer)
 
 	err = svc.StartContainer(ctx, created.ID, testStageEnvironment)

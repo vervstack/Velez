@@ -128,7 +128,7 @@ func (s *VervonomiconSuite) Test_EnvironmentOverlay() {
 	t := s.T()
 	t.Parallel()
 
-	env := s.plane.NewEnvironment(t, WithEnvironments([]string{vervStagingEnv}))
+	env := s.plane.NewEnvironment(t)
 	ctx := t.Context()
 	dockerAPI := env.DockerClient()
 
@@ -151,10 +151,6 @@ func (s *VervonomiconSuite) Test_EnvironmentOverlay() {
 	baseReq := newVervonomiconRequest(vervEnvSvcName, tag, "")
 
 	env.CreateSmerd(t, baseReq)
-
-	stagingReq := newVervonomiconRequest(vervEnvSvcName, tag, vervStagingEnv)
-
-	env.CreateSmerd(t, stagingReq)
 
 	defaultVervReq := &velez_api.GetVervonomicon_Request{ServiceName: vervEnvSvcName}
 

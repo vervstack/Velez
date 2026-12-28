@@ -19,7 +19,6 @@ type VervServicesServiceImpl struct {
 	dataStorage storage.Storage
 
 	containerService service.ContainerService
-	docker           node_clients.Docker
 
 	// runtimes resolves the ContainerRuntime serving a given environment -
 	// see docs/container_runtimes. Stop/Restart/Remove/GetServiceMetrics
@@ -43,7 +42,7 @@ type VervServicesServiceImpl struct {
 func New(
 	dataStorage storage.Storage,
 	containerService service.ContainerService,
-	docker node_clients.Docker,
+	_ node_clients.Docker,
 	runtimes container_runtime.RuntimeResolver,
 	vervSource service.VervonomiconSource,
 	configService service.ConfigurationService,
@@ -53,7 +52,6 @@ func New(
 		dataStorage: dataStorage,
 
 		containerService: containerService,
-		docker:           docker,
 		runtimes:         runtimes,
 		vervSource:       vervSource,
 		configService:    configService,
@@ -71,23 +69,12 @@ func (v *VervServicesServiceImpl) SetCronJobs(cronJobs CronJobWriter) {
 	v.cronJobs = cronJobs
 }
 
-// environments returns the environments storage of whatever storage backend is
-// currently live. It's resolved per call (rather than cached in a field) so a
-// runtime swap from local_storage to postgres - see
-// cluster_clients.ClusterStateManagerContainer.Set - is picked up immediately.
-// This replaces the old, separate storage.EnvironmentsStorageContainer, which
-// duplicated the swap mechanism the state manager container already provides.
-func (v *VervServicesServiceImpl) environments() storage.EnvironmentsStorage {
-	return v.dataStorage.Environments()
-}
-
-// registries mirrors environments() - resolved per call so a runtime storage
-// swap is picked up immediately.
+// registries is resolved per call so runtime storage swaps are picked up.
 func (v *VervServicesServiceImpl) registries() storage.RegistriesStorage {
 	return v.dataStorage.Registries()
 }
 
-// boxes mirrors environments() - resolved per call so a runtime storage swap
+// boxes is resolved per call so a runtime storage swap
 // is picked up immediately.
 func (v *VervServicesServiceImpl) boxes() storage.ResourceBoxesStorage {
 	return v.dataStorage.ResourceBoxes()

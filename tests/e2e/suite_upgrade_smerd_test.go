@@ -28,27 +28,18 @@ type upgradeSmerdTestCase struct {
 }
 
 const (
-	upgradeDefaultName  = "e2e_upgrade_default"
-	upgradeSuffixedName = "e2e_upgrade_suffixed"
-	upgradeSuffixedEnv  = "E2EUPGSTAGE"
+	upgradeDefaultName = "e2e_upgrade_default"
 )
 
 // Serial: rows share fixed container names.
 func (s *UpgradeSmerdSuite) Test_UpgradeSmerd_Matrix() {
 	cases := []upgradeSmerdTestCase{
 		{environment: "", smerdName: upgradeDefaultName},
-		{environment: upgradeSuffixedEnv, smerdName: upgradeSuffixedName},
 	}
 
 	for _, tc := range cases {
 		s.T().Run(caseEnvName(tc.environment), func(t *testing.T) {
-			var opts []TestEnvOpt
-
-			if tc.environment != "" {
-				opts = append(opts, WithEnvironments([]string{tc.environment}))
-			}
-
-			env := s.plane.NewEnvironment(t, opts...)
+			env := s.plane.NewEnvironment(t)
 
 			created := env.CreateSmerd(t, newCreateSmerdRequest(tc))
 			require.Equal(t, velez_api.Smerd_running, created.GetStatus())

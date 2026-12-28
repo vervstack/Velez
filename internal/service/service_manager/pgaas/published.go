@@ -9,6 +9,7 @@ import (
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/labels"
+	"go.vervstack.ru/Velez/internal/storage/environments"
 )
 
 const (
@@ -33,43 +34,32 @@ func (p publishedContainer) exposedPort(containerPort int32) *uint32 {
 }
 
 // publishedContainers maps the VervServiceLabel value to the container's port
-// bindings, with one container listing per environment.
+// bindings from the default environment.
 func (s *PostgresServiceImpl) publishedContainers(
 	ctx context.Context, labelFilter map[string]string,
 ) (map[string]publishedContainer, error) {
-	environments, err := s.dataStorage.Environments().ListEnvironments(ctx)
+	environment, err := environments.Resolve(ctx, s.dataStorage.Environments(), environments.DefaultEnvironmentName)
 	if err != nil {
-		return nil, rerrors.Wrap(err, "error listing environments")
+		return nil, rerrors.Wrap(err, "error resolving environment")
 	}
 
-	if len(environments) == 0 {
-		environments = []domain.Environment{{}}
+	runtime, err := s.runtimes.Runtime(ctx, environment.Name)
+	if err != nil {
+		return nil, rerrors.Wrap(err, "error resolving container runtime")
+	}
+
+	listReq := &velez_api.ListSmerds_Request{Environment: environment.Name, Label: labelFilter}
+
+	list, err := runtime.ListContainers(ctx, listReq)
+	if err != nil {
+		return nil, rerrors.Wrap(err, "error listing containers")
 	}
 
 	out := make(map[string]publishedContainer)
 
-	for _, environment := range environments {
-		runtime, runtimeErr := s.runtimes.Runtime(ctx, environment.Name)
-		if runtimeErr != nil {
-			return nil, rerrors.Wrap(runtimeErr, "error resolving container runtime")
-		}
-
-		listReq := &velez_api.ListSmerds_Request{
-			Environment: environment.Name,
-			Label:       labelFilter,
-		}
-
-		list, listErr := runtime.ListContainers(ctx, listReq)
-		if listErr != nil {
-			return nil, rerrors.Wrap(listErr, "error listing containers")
-		}
-
-		for _, summary := range list {
-			name, ok := summary.Labels[labels.VervServiceLabel]
-			if !ok {
-				continue
-			}
-
+	for _, summary := range list {
+		name, ok := summary.Labels[labels.VervServiceLabel]
+		if ok {
 			out[name] = publishedContainer{environment: environment, ports: summary.Ports}
 		}
 	}

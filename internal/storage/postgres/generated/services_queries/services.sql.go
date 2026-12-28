@@ -62,7 +62,7 @@ func (q *Queries) DeleteByName(ctx context.Context, name string) error {
 }
 
 const getByName = `-- name: GetByName :one
-SELECT id, name, created_at, environment_id, display_name
+SELECT id, name, created_at, display_name
 FROM velez.services
 WHERE name = $1
     FETCH FIRST 1 ROWS ONLY
@@ -75,7 +75,6 @@ func (q *Queries) GetByName(ctx context.Context, name string) (VelezService, err
 		&i.ID,
 		&i.Name,
 		&i.CreatedAt,
-		&i.EnvironmentID,
 		&i.DisplayName,
 	)
 	return i, err

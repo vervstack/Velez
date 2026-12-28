@@ -20,7 +20,6 @@ import (
 )
 
 const (
-	networkApiIsolationEnv  = "E2ENETAPIOTHER"
 	networkApiClusterSuffix = "netapi-cluster"
 
 	networkApiBridgeName = "bridge"
@@ -36,12 +35,11 @@ func networkApiSuffix(t *testing.T) string {
 	return dockerSafeToken(t.Name())
 }
 
-func newNetworkApiEnvironment(t *testing.T, extraEnvironments ...string) *TestEnvironment {
+func newNetworkApiEnvironment(t *testing.T) *TestEnvironment {
 	t.Helper()
 
 	return Planes[0].NewEnvironment(t,
-		WithContainerSuffix(networkApiSuffix(t)),
-		WithEnvironments(extraEnvironments))
+		WithContainerSuffix(networkApiSuffix(t)))
 }
 
 func newCreateNetworkRequest(
@@ -632,54 +630,6 @@ func Test_NetworkApi_ForeignNetworks(t *testing.T) {
 
 	_, err = env.NetworkClient().ConnectContainer(t.Context(), newConnectContainerRequest(bridge.GetId(), member.name, ""))
 	requireStatusCode(t, err, codes.FailedPrecondition)
-}
-
-func Test_NetworkApi_EnvironmentIsolation(t *testing.T) {
-	t.Parallel()
-
-	suffix := networkApiSuffix(t)
-	otherEnv := networkApiIsolationEnv
-	env := newNetworkApiEnvironment(t, otherEnv)
-
-	netA := createNetwork(t, env, newCreateNetworkRequest("iso_a", "", false, true))
-	netB := createNetwork(t, env, newCreateNetworkRequest("iso_b", otherEnv, false, true))
-
-	require.Nil(t, findNetworkById(listNetworks(t, env, "", false), netB.GetId()))
-	require.Nil(t, findNetworkById(listNetworks(t, env, otherEnv, false), netA.GetId()))
-	require.NotNil(t, findNetworkById(listNetworks(t, env, otherEnv, false), netB.GetId()))
-
-	require.Nil(t, findNetworkById(listNetworks(t, env, "", true), netB.GetId()),
-		"another environment's managed network must stay hidden even with foreign networks included")
-
-	_, err := env.NetworkClient().GetNetwork(t.Context(), newGetNetworkRequest(netB.GetId(), ""))
-	requireStatusCode(t, err, codes.NotFound)
-
-	_, err = env.NetworkClient().GetNetwork(t.Context(), newGetNetworkRequest(netA.GetId(), otherEnv))
-	requireStatusCode(t, err, codes.NotFound)
-
-	_, err = env.NetworkClient().DeleteNetwork(t.Context(), newDeleteNetworkRequest(netB.GetId(), ""))
-	requireStatusCode(t, err, codes.NotFound)
-
-	_, err = env.NetworkClient().DeleteNetwork(t.Context(), newDeleteNetworkRequest(netA.GetId(), otherEnv))
-	requireStatusCode(t, err, codes.NotFound)
-
-	require.NotNil(t, getNetwork(t, env, netA.GetId(), ""), "a refused delete must leave the network in place")
-	require.NotNil(t, getNetwork(t, env, netB.GetId(), otherEnv), "a refused delete must leave the network in place")
-
-	containerB := startNetworkApiContainer(t, env, "iso_cont_b", otherEnv)
-
-	_, err = env.NetworkClient().ConnectContainer(t.Context(),
-		newConnectContainerRequest(netA.GetId(), containerB.dockerName, ""))
-	requireStatusCode(t, err, codes.NotFound)
-
-	connectContainer(t, env, newConnectContainerRequest(netB.GetId(), containerB.name, otherEnv))
-	requireMember(t, getNetwork(t, env, netB.GetId(), otherEnv), containerB)
-
-	containerA := startNetworkApiContainer(t, env, "iso_cont_a", suffix)
-
-	_, err = env.NetworkClient().ConnectContainer(t.Context(),
-		newConnectContainerRequest(netB.GetId(), containerA.dockerName, otherEnv))
-	requireStatusCode(t, err, codes.NotFound)
 }
 
 func Test_NetworkApi_LegacyConnectionsStillWork(t *testing.T) {

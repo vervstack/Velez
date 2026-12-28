@@ -663,7 +663,7 @@ func TestPauseOldContainerJob_Success(t *testing.T) {
 	err = runtime.CreateNetwork(context.Background(), env.VervNetwork)
 	require.NoError(t, err)
 
-	vervNetName := env.VervNetwork + "_" + testUpgradeEnv
+	vervNetName := env.VervNetwork
 
 	// Registration order matters: t.Cleanup runs LIFO, and by the end of this
 	// test (after job.Rollback reconnects the container - see below) the
@@ -902,14 +902,14 @@ func TestPrepareUpgradeVervConfigJob_Success(t *testing.T) {
 		"expected image labels merged into request labels")
 	require.Equal(t, testUpgradeSvcName, payload.GetRequest().GetLabels()[labels.ComposeGroupLabel])
 
-	expectedNetName := networkName + "_" + testUpgradeEnv
+	expectedNetName := networkName
 
 	t.Cleanup(func() {
 		_ = cli.NetworkRemove(context.Background(), expectedNetName)
 	})
 
 	_, err = cli.NetworkInspect(context.Background(), expectedNetName, network.InspectOptions{})
-	require.NoError(t, err, "expected the extra network to be created, suffixed to the environment")
+	require.NoError(t, err, "expected the extra network to be created with the default suffix")
 
 	err = j.Rollback(context.Background())
 	require.NoError(t, err)
@@ -988,10 +988,7 @@ func TestRenameContainerJob_Do_ResolvesRuntimeAndRenamesViaRuntime(t *testing.T)
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	// A non-default named environment's suffix defaults to its own name
-	// (environments.NewStatic's seeding rule), so the renamed container's
-	// real Docker name is newName + "_" + testUpgradeEnv.
-	suffixedNewName := newName + "_" + testUpgradeEnv
+	suffixedNewName := newName
 
 	inspected, err := cli.ContainerInspect(context.Background(), suffixedNewName)
 	if err != nil {
@@ -1048,7 +1045,7 @@ func TestRenameContainerJob_Rollback_RenamesBackToOldNameViaRuntime(t *testing.T
 		t.Fatalf("unexpected rollback error: %v", err)
 	}
 
-	suffixedOldName := oldName + "_" + testUpgradeEnv
+	suffixedOldName := oldName
 
 	inspected, err := cli.ContainerInspect(context.Background(), suffixedOldName)
 	if err != nil {

@@ -4,11 +4,21 @@ import {defineConfig, loadEnv} from 'vite'
 import react from '@vitejs/plugin-react'
 
 export default ({mode}: { mode: string }) => {
-    process.env = {...process.env, ...loadEnv(mode, process.cwd())};
+    const env = loadEnv(mode, process.cwd(), '');
+    process.env = {...process.env, ...env};
+    const proxyTarget = env.VITE_VELEZ_PROXY_TARGET || 'http://localhost:53890';
 
     return defineConfig({
         base: '/',
         plugins: [react()],
+        server: {
+            proxy: {
+                '/api': {
+                    target: proxyTarget,
+                    changeOrigin: true,
+                },
+            },
+        },
 
         build: {
             rollupOptions: {

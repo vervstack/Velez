@@ -18,6 +18,14 @@ export default (function (_a) {
     return defineConfig({
         base: '/',
         plugins: [react()],
+        server: {
+            proxy: {
+                '/api': {
+                    target: 'http://localhost:53890',
+                    changeOrigin: true,
+                },
+            },
+        },
         build: {
             rollupOptions: {
                 output: {

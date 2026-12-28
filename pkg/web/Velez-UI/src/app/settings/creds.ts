@@ -1,6 +1,7 @@
 import {create} from 'zustand';
 import {InitReq, SettingsBase} from "@/app/settings/state.ts";
 import {StoreApiKey, StorePathPrefix} from "@/processes/api/api.ts";
+import {defaultBackendUrl} from "@/app/settings/defaults.ts";
 
 type Credentials = {
     token: string
@@ -15,8 +16,8 @@ type Credentials = {
 const ls = getFromLocalStorage()
 
 export const useCredentialsStore = create<Credentials>((set, get) => ({
-    url: ls.backendUrl,
-    token: ls.authHeader,
+    url: ls.backendUrl || defaultBackendUrl(),
+    token: ls.authHeader || '',
 
     setToken: (token: string) => {
         set({token})

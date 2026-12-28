@@ -1,7 +1,7 @@
 .ToastContainer {
     position: fixed;
 
-    right: 0;
+    right: 1.25rem;
     top: calc(5vh + 1.5em);
     width: clamp(25vw, 392px, 95vw);
 

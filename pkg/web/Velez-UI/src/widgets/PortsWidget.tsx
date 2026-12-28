@@ -1,10 +1,10 @@
 import {useEffect, useMemo, useState} from "react"
 
-import {Port} from "@/model/smerds/Smerds.ts";
-import PortMapping from "@/components/smerd/PortMapping.tsx";
-import ValuesMapping from "@/components/complex/mapping/ValuesMapping.tsx";
-import {expandAvailablePorts, isPortAvailable} from "@/processes/availablePorts.ts";
-import {useVersionQuery} from "@/processes/queries/version.ts";
+import PortMapping from "@/components/smerd/PortMapping.tsx"
+import ValuesMapping from "@/components/complex/mapping/ValuesMapping.tsx"
+import {Port} from "@/model/smerds/Smerds.ts"
+import {expandAvailablePorts, isPortAvailable} from "@/processes/availablePorts.ts"
+import {useVersionQuery} from "@/processes/queries/version.ts"
 
 interface PortsWidgetProps {
     ports: Port[]
@@ -14,7 +14,7 @@ interface PortsWidgetProps {
     onValidityChange?: (hasInvalidPorts: boolean) => void
 }
 
-export default function PortsWidget({ports, onChange, onValidityChange}: PortsWidgetProps) {
+export default function PortsWidget({ports, onChange, isRunning, onValidityChange}: PortsWidgetProps) {
     const [validity, setValidity] = useState<Record<number, {port: number | null, isValid: boolean}>>({})
     const versionQuery = useVersionQuery()
     const configuredRanges = versionQuery.data?.availablePorts ?? []
@@ -47,8 +47,7 @@ export default function PortsWidget({ports, onChange, onValidityChange}: PortsWi
             return
         }
 
-        ports.push({servicePort: 80, exposedPort: 80})
-        onChange(ports)
+        onChange([...ports, {servicePort: 80, exposedPort: 80}])
     }
 
     function onIndexDelete(index: number) {
@@ -57,37 +56,36 @@ export default function PortsWidget({ports, onChange, onValidityChange}: PortsWi
         }
 
         setValidity({})
-        ports = ports.filter((_, i) => i !== index)
-        onChange(ports)
+        onChange(ports.filter((_, i) => i !== index))
     }
 
     function onPortChange(index: number) {
         return (portFrom: number, portTo: number | null) => {
-            if (!onChange) return undefined
+            if (!onChange) return
 
-            ports[index].servicePort = portFrom
-            ports[index].exposedPort = portTo
-            onChange(ports)
+            onChange(ports.map((p, i) => (i === index ? {servicePort: portFrom, exposedPort: portTo} : p)))
         }
     }
 
     return (
         <ValuesMapping
-            header={"Ports:"}
+            header="Ports:"
             onAdd={addPort}
             onDelete={onIndexDelete}
         >
-            {ports.map((p: Port, index: number) =>
+            {ports.map((p: Port, index: number) => (
                 <PortMapping
                     key={index}
                     portFrom={p.servicePort}
+                    portTo={p.exposedPort}
+                    isRunning={isRunning}
                     onValidityChange={(isValid) => setValidity((previous) => ({
                         ...previous, [index]: {port: p.exposedPort, isValid},
                     }))}
-                    portTo={p.exposedPort}
                     onChange={onPortChange(index)}
-                    exposedPortError={exposedPortError(p)}/>
-            )}
+                    exposedPortError={exposedPortError(p)}
+                />
+            ))}
         </ValuesMapping>
     )
 }

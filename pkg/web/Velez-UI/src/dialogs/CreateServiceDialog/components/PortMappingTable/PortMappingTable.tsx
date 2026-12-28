@@ -1,8 +1,8 @@
 import cn from "classnames"
 import {Checkbox} from "@vervstack/chures"
 
+import PortPairInput from "@/components/complex/PortMappingsEditor/PortPairInput.tsx"
 import cls from "@/dialogs/CreateServiceDialog/components/PortMappingTable/PortMappingTable.module.css"
-import PortInput from "@/components/base/PortInput.tsx"
 import {PortMappingRow} from "@/dialogs/CreateServiceDialog/processes/portMapping.ts"
 
 const VOLUMES_TEXT = "Container has volumes: it is stopped (kept, not deleted) before the new one starts."
@@ -36,10 +36,12 @@ export default function PortMappingTable({rows, hasVolumes, isInvalid, onRowsCha
             </div>,
             row.isExported
                 ? <div key={key + ":new"} className={cls.PortCell}>
-                    <PortInput value={row.newHost === "" ? null : Number(row.newHost)}
-                        onChange={handleNewHostChange}
+                    <PortPairInput
+                        hostPort={row.newHost === "" ? null : Number(row.newHost)}
+                        onHostPortChange={handleNewHostChange}
                         isCurrentPort={row.newHost !== "" && Number(row.newHost) === row.currentHost}
-                        onValidityChange={(isValid) => onPortValidityChange(index, row.newHost, isValid)}/>
+                        onValidityChange={(isValid) => onPortValidityChange(index, row.newHost, isValid)}
+                    />
                 </div>
                 : <span key={key + ":unpublished"} className={cls.Muted}>Not exported</span>,
         ]

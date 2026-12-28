@@ -1,57 +1,10 @@
 .PortMappingContainer {
     width: 100%;
     height: 100%;
-
-    padding: 0.25em;
-
+    padding: 0.25rem;
     display: flex;
     justify-content: stretch;
     align-items: center;
-    gap: 0.25em;
-
+    gap: 0.5rem;
     box-sizing: border-box;
-}
-
-.PortsPair {
-    width: 100%;
-    display: flex;
-
-    justify-content: center;
-    align-items: center;
-}
-
-.MapArrow {
-    width: 1em;
-    height: 1em;
-}
-
-.Port {
-    width: 100%;
-    height: 100%;
-
-    cursor: help;
-
-    text-align: center;
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-}
-
-.ActionButton {
-    cursor: pointer;
-    width: var(--action-button-size);
-    height: var(--action-button-size);
-
-    transition: scale 0.25s ease;
-
-    display: flex;
-    justify-content: center;
-    align-items: start;
-}
-
-.ActionButton:hover {
-    color: darkcyan;
-    scale: 1.1;
 }

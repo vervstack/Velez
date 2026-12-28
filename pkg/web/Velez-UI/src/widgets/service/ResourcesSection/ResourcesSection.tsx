@@ -5,6 +5,8 @@ import type {DockerContainer} from '@/app/api/velez'
 import {Routes} from '@/app/router/Routes.ts'
 import QueryErrorState from '@/components/complex/QueryErrorState/QueryErrorState.tsx'
 import SkeletonLoader from '@/components/base/SkeletonLoader.tsx'
+import StatusDot from '@/components/base/StatusDot.tsx'
+import {mapContainerStatusToDot, containerStatusLabel} from '@/processes/mappings/containers.ts'
 import {serviceContainerFilter, useListContainersQuery} from '@/processes/queries/containers.ts'
 import {useGetServiceAboutQuery, useGetServiceGraphQuery, useGetServiceResourcesQuery, useGetVervonomiconQuery} from '@/processes/queries/services'
 import {mergeResourcesWithReconciliation} from '@/processes/vervonomicon.ts'
@@ -61,7 +63,11 @@ export default function ResourcesSection({serviceName}: ResourcesSectionProps) {
             <div className={cls.Grid}>
                 {roots.map(container => (
                     <Link className={cls.Card} key={container.id} to={`${Routes.Container}/${encodeURIComponent(container.id ?? '')}`}>
-                        <span className={cls.Name}>{container.name || container.id} {container.linkedServiceName && <span className={cls.Chip}>{container.linkedServiceName}</span>}</span>
+                        <span className={cls.Name}>
+                            <StatusDot status={mapContainerStatusToDot(container.status)} tooltip={containerStatusLabel(container.status)} pulse={false}/>
+                            <span>{container.name || container.id}</span>{" "}
+                            {container.linkedServiceName && <span className={cls.Chip}>{container.linkedServiceName}</span>}
+                        </span>
                         <span className={cls.Detail}>{container.imageName}</span>
                     </Link>
                 ))}
@@ -71,7 +77,11 @@ export default function ResourcesSection({serviceName}: ResourcesSectionProps) {
                     const isHost = owner !== undefined && rootOwners.has(owner)
                     return (
                         <Link className={cls.Card} key={sidecar.containerId} to={`${Routes.Container}/${encodeURIComponent(sidecar.containerId)}`}>
-                            <span className={cls.Name}>{sidecar.name} {isHost && <span className={cls.Chip}>host</span>}</span>
+                            <span className={cls.Name}>
+                                {container && <StatusDot status={mapContainerStatusToDot(container.status)} tooltip={containerStatusLabel(container.status)} pulse={false}/>}
+                                <span>{sidecar.name}</span>{" "}
+                                {isHost && <span className={cls.Chip}>host</span>}
+                            </span>
                             <span className={cls.Detail}>{sidecar.imageName}</span>
                         </Link>
                     )

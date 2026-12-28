@@ -6,8 +6,22 @@
 
 .Header {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-end;
     align-items: center;
+}
+
+.SkeletonStack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.Empty {
+    margin: 0;
+    padding: 3rem 1rem;
+    width: 100%;
+    text-align: center;
+    color: var(--fg-dim);
 }
 
 .TableWrapper {

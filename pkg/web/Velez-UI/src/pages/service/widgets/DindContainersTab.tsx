@@ -12,12 +12,15 @@ export default function DindContainersTab({name, environment}: Props) {
     const containers = query.data?.containers ?? []
     return <div className={cls.Container}>
         <div className={cls.Header}>
-            <span>{containers.length} containers inside {name}</span>
             <Button variant="secondary" onClick={() => void query.refetch()}>Refresh</Button>
         </div>
-        {query.isLoading && <SkeletonLoader shape="block" width="100%" height="8rem"/>}
+        {query.isLoading && <div className={cls.SkeletonStack} aria-busy="true">
+            <SkeletonLoader shape="block" width="100%" height="2.75rem"/>
+            <SkeletonLoader shape="block" width="100%" height="2.75rem"/>
+            <SkeletonLoader shape="block" width="100%" height="2.75rem"/>
+        </div>}
         {query.isError && <QueryErrorState onRetry={() => void query.refetch()}/>}
         {!query.isLoading && !query.isError && (containers.length ? <ContainerTable containers={containers}/> :
-            <p>No containers inside this Docker daemon.</p>)}
+            <p className={cls.Empty}>No containers inside this Docker daemon.</p>)}
     </div>
 }

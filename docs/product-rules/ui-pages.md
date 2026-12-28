@@ -43,7 +43,12 @@
   - Поддержанные AAS-иконки (`AAS_HERO_ICONS`): `postgres` (`PostgresIcon`), `s3` (`S3Icon`), `couchdb` (`CouchdbIcon`), `registry` (`RegistryIcon`), `dind` (`DindIcon`), `haproxy` (`ProxyIcon`), `webserver` (`WebServerIcon`), `gitlabRunner` (`GitlabIcon`), `githubRunner` (`GithubIcon`), `dms` (`CloudflareIcon`). VCN в Hero — `headscale.svg`, generic/core — `ServiceIcon`.
   - Backend `GetService` (`enrichServiceAbout` → `classifySmerdLabels`) выставляет `service-dind`/`service-pgaas`/`service-s3`/`service-couchdb`/`service-registry`/`service-haproxy`/`service-runner-*` по marker-лейблам контейнера (`velez.dind`, `velez.pgaas` и т.д.), поэтому иконка не зависит от наличия подстроки `dind` в имени экземпляра.
   - Сторожевой тест `serviceHeroIcons.test.ts` читает все `LabelService*` из `internal/domain/service_labels.go` и падает, если хотя бы один лейбл (или новая AAS-карточка пикера) не имеет иконки. Тест запускается первым шагом в `.githooks/pre-commit`.
-- Блок с заголовком `Observability & Tools` убран. Сами инструменты (logs, metrics/grafana, traces, errors/sentry, git) располагаются сразу под блоком статистики и занимают по ширине ровно ширину блока статистики (та же сетка). Каждая плитка инструмента содержит собственную иконку и цветовой акцент (Logs — `--cyan`, Metrics — `--green`, Traces — `--violet`, Errors — `--amber`, Git — `--blue`), а не голый текстовый прямоугольник.
+- Блок с заголовком `Observability & Tools` убран. Сами инструменты (logs, metrics/grafana, traces, errors/sentry, git) располагаются сразу под блоком статистики и занимают по ширине ровно ширину блока статистики (та же сетка). Плитки инструментов — спокойные нейтральные (`--fg-mid`, `--bg2`, нейтральная рамка `--border-s`), без ярких разноцветных акцентов (решение 2026-12-28, отменяет прежние цветовые акценты плиток). Иконка стоит **слева** от текста в одну строку. До подключения подсервисов все плитки недоступны: при наведении `cursor: not-allowed` и тултип `not available` (при появлении рабочей ссылки — `cursor: pointer` и переход на подсервис).
+
+## Ресурсы и Vervonomicon на странице сервиса (2026-12-28)
+
+- В `ResourcesSection` на каждой карточке контейнера (корневого и sidecar, если контейнер найден) слева от имени рендерится общий `StatusDot`, отображающий реальное состояние контейнера через `mapContainerStatusToDot(container.status)` с тултипом текстового статуса.
+- В `Vervonomicon` пустое состояние (`this service doesn't have a .verv/ descriptor` + кнопка `Build vervonomicon`) — вертикальный flex-контейнер по центру с явным `gap` (`1rem`) между текстом и кнопкой, скругление карточек через `var(--radius)`.
 
 ## Базовые UI-атомы и компоненты
 

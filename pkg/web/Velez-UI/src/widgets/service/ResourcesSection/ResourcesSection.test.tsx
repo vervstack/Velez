@@ -8,7 +8,7 @@ vi.mock('@/processes/queries/containers.ts', () => ({
     serviceContainerFilter: () => [{field: 'service'}],
     useListContainersQuery: (filters?: unknown[]) => ({data: {containers: filters
         ? [{id: 'root', name: 'app', imageName: 'app:1'}]
-        : [{id: 'root'}, {id: 'side', networkOwnerContainerId: 'root'}, {id: 'other'}]}}),
+        : [{id: 'root', status: 'running'}, {id: 'side', status: 'exited', networkOwnerContainerId: 'root'}, {id: 'other'}]}}),
 }))
 vi.mock('@/processes/queries/services', () => ({
     useGetServiceResourcesQuery: () => ({data: []}),
@@ -30,5 +30,6 @@ describe('ResourcesSection', () => {
         expect(screen.getByRole('link', {name: /ui.*ui:1/}).textContent).not.toContain('host')
         expect(screen.getByRole('link', {name: /db.*Service/}).getAttribute('href')).toBe('/service/db')
         expect(screen.queryByText('external')).toBeNull()
+        expect(document.querySelector('[data-tooltip-content="exited"]')).not.toBeNull()
     })
 })

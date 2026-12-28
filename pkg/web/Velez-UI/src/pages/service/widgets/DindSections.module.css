@@ -1,11 +1,11 @@
 .Card {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
-    margin-top: 1.5rem;
-    padding: 1rem 1.25rem;
+    gap: 1rem;
+    margin-top: 0;
+    padding: 1.25rem;
     background: var(--bg3);
-    border: 0.0625rem solid var(--border);
+    border: 0.0625rem solid var(--border-s);
     border-radius: var(--radius);
 }
 
@@ -22,4 +22,96 @@
 
 .Wrap {
     overflow-wrap: anywhere;
+}
+
+.Text {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--fg-mid);
+}
+
+.MetaGrid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    padding: 0.25rem 0;
+}
+
+.MetaItem {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+}
+
+.MetaLabel {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    color: var(--fg-dim);
+}
+
+.Mono {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    overflow-wrap: anywhere;
+}
+
+.Panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem;
+    background: var(--bg2);
+    border: 0.0625rem solid var(--border-s);
+    border-radius: var(--radius);
+}
+
+.Row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.Row > .MetaLabel {
+    min-width: 7rem;
+}
+
+.Code {
+    flex: 1;
+    min-width: 0;
+    padding: 0.5rem 0.75rem;
+    background: var(--bg);
+    border: 0.0625rem solid var(--border-s);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--fg);
+    overflow-wrap: anywhere;
+}
+
+.PemList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.PemItem {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.PemBlock {
+    margin: 0;
+    max-height: 8rem;
+    overflow: auto;
+    padding: 0.75rem;
+    background: var(--bg);
+    border: 0.0625rem solid var(--border-s);
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--fg-mid);
 }

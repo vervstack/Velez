@@ -32,3 +32,11 @@ export function AclIcon() {
     return <Icon><path d="M8 1 14 3v4c0 4-2 6-6 8-4-2-6-4-6-8V3z"/></Icon>;
 }
 
+export function CertificateIcon() {
+    return <Icon><path d="M8 1 14 3v4c0 4-2 6-6 8-4-2-6-4-6-8V3z"/><path d="m5.5 7.5 1.7 1.7 3.3-3.4"/></Icon>;
+}
+
+export function PortExposureIcon() {
+    return <Icon><rect x="2" y="5" width="5" height="6" rx="1"/><rect x="9" y="5" width="5" height="6" rx="1"/><path d="M4.5 2v3m7-3v3m-7 6v3m7-3v3"/></Icon>;
+}
+

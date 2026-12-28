@@ -1,3 +1,5 @@
+import {useState} from "react"
+import {useQuery} from "@tanstack/react-query"
 import {ConfirmDialog} from "@vervstack/chures"
 
 import cls from "@/pages/service/widgets/DindSections.module.css"
@@ -7,10 +9,26 @@ import Button from "@/components/base/Button.tsx"
 import SkeletonLoader from "@/components/base/SkeletonLoader.tsx"
 import QueryErrorState from "@/components/complex/QueryErrorState/QueryErrorState.tsx"
 import IssueDindCertificateDialog from "@/dialogs/IssueDindCertificateDialog/IssueDindCertificateDialog.tsx"
+import {dindsService} from "@/processes/api/dinds.ts"
 import {buildDockerHostLine, downloadDindBundle} from "@/processes/dindBundleDownload.ts"
 import {IssueDindCertificateMutation, useDindCertificateQuery} from "@/processes/queries/dinds.ts"
 
 interface Props { name: string; environment?: string }
+
+function CopyButton({value, disabled}: { value: string; disabled?: boolean }) {
+    const [copied, setCopied] = useState(false)
+    async function copy() {
+        try {
+            await navigator.clipboard.writeText(value)
+            setCopied(true)
+            setTimeout(() => setCopied(false), 1500)
+        } catch {
+            setCopied(false)
+        }
+    }
+    return <Button variant="secondary" size="action" disabled={disabled || !value}
+        onClick={() => void copy()}>{copied ? "Copied" : "Copy"}</Button>
+}
 
 export default function DindCertificateSection({name, environment}: Props) {
     const query = useDindCertificateQuery(name, environment)
@@ -18,6 +36,11 @@ export default function DindCertificateSection({name, environment}: Props) {
     const {OpenDialog, CloseDialog} = useDialog()
     const toaster = useToaster()
     const cert = query.data
+    const bundleQuery = useQuery({
+        queryKey: ["dinds", "client-bundle", name, environment ?? ""],
+        queryFn: () => dindsService.getDindClientBundle({name, environment}),
+        enabled: Boolean(cert?.hasCertificate),
+    })
 
     function openIssue() {
         OpenDialog(<IssueDindCertificateDialog name={name} environment={environment} initialExposeSocket/>)
@@ -37,21 +60,84 @@ export default function DindCertificateSection({name, environment}: Props) {
     }
     if (query.isLoading) return <SkeletonLoader shape="block" width="100%" height="8rem"/>
     if (query.isError) return <QueryErrorState onRetry={() => void query.refetch()}/>
+
+    const host = window.location.hostname
+    const port = cert?.socketHostPort || 2375
+    const endpoint = `${host}:${port}`
+    const dockerHostUrl = `tcp://${endpoint}`
+    const envLine = buildDockerHostLine(host, cert?.socketHostPort)
+    const bundle = bundleQuery.data
+    const pems = [
+        {label: "CA certificate (ca.pem)", value: bundle?.caPem || cert?.caPem || ""},
+        {label: "Client certificate (cert.pem)", value: bundle?.certPem || ""},
+        {label: "Client private key (key.pem)", value: bundle?.keyPem || ""},
+    ]
+
     return (
         <section className={cls.Card}>
             <h2 className={cls.Title}>Certificate</h2>
             {!cert?.hasCertificate ? <>
-                <p>No mTLS certificate issued for this daemon. Issue one to connect securely.</p>
+                <p className={cls.Text}>No mTLS certificate issued for this daemon. Issue one to connect securely.</p>
                 <div className={cls.Actions}><Button onClick={openIssue}>Issue certificate</Button></div>
             </> : <>
-                <p>{cert.socketExposed ? `mTLS enabled on host port ${cert.socketHostPort}` :
-                    "mTLS certificates issued · socket exposure disabled"}</p>
-                {cert.expiresAt && <p>Expires: {new Date(cert.expiresAt as never).toLocaleString()}</p>}
-                <p className={cls.Wrap}>CA fingerprint: <code>{cert.caFingerprint || "-"}</code></p>
-                <code className={cls.Wrap}>{buildDockerHostLine(window.location.hostname, cert.socketHostPort)}</code>
-                <p>Set DOCKER_CERT_PATH to the folder containing the three PEM files.</p>
+                <div className={cls.MetaGrid}>
+                    <div className={cls.MetaItem}>
+                        <span className={cls.MetaLabel}>Mode</span>
+                        <span className={cls.Text}>{cert.socketExposed ? "mTLS exposed" : "mTLS (socket private)"}</span>
+                    </div>
+                    <div className={cls.MetaItem}>
+                        <span className={cls.MetaLabel}>Expires</span>
+                        <span className={cls.Text}>{cert.expiresAt ? new Date(cert.expiresAt as never).toLocaleString() : "-"}</span>
+                    </div>
+                    <div className={cls.MetaItem}>
+                        <span className={cls.MetaLabel}>CA fingerprint</span>
+                        <code className={cls.Mono}>{cert.caFingerprint || "-"}</code>
+                    </div>
+                </div>
+
+                <div className={cls.Panel}>
+                    <div className={cls.Row}>
+                        <span className={cls.MetaLabel}>IP + port</span>
+                        <code className={cls.Code}>{endpoint}</code>
+                        <CopyButton value={endpoint}/>
+                    </div>
+                    <div className={cls.Row}>
+                        <span className={cls.MetaLabel}>DOCKER_HOST</span>
+                        <code className={cls.Code}>{dockerHostUrl}</code>
+                        <CopyButton value={dockerHostUrl}/>
+                    </div>
+                    <div className={cls.Row}>
+                        <span className={cls.MetaLabel}>Env snippet</span>
+                        <code className={cls.Code}>{envLine}</code>
+                        <CopyButton value={envLine}/>
+                    </div>
+                    <p className={cls.Text}>Set DOCKER_CERT_PATH to the folder containing the three PEM files.</p>
+                </div>
+
+                <div className={cls.Panel}>
+                    <div className={cls.Row}>
+                        <span className={cls.MetaLabel}>Client certificates</span>
+                        <Button variant="secondary" size="action"
+                            disabled={!bundle?.caPem && !cert.caPem}
+                            onClick={() => {
+                                const allPem = pems.map(item => item.value).filter(Boolean).join("\n")
+                                void navigator.clipboard.writeText(allPem).catch(() => undefined)
+                            }}>Copy all PEM</Button>
+                    </div>
+                    {bundleQuery.isLoading ? <SkeletonLoader shape="block" width="100%" height="10rem"/> :
+                        <div className={cls.PemList}>
+                            {pems.map(item => <div key={item.label} className={cls.PemItem}>
+                                <div className={cls.Row}>
+                                    <span className={cls.MetaLabel}>{item.label}</span>
+                                    <CopyButton value={item.value}/>
+                                </div>
+                                <pre className={cls.PemBlock}>{item.value || "Unavailable"}</pre>
+                            </div>)}
+                        </div>}
+                </div>
+
                 <div className={cls.Actions}>
-                    <Button onClick={() => void downloadDindBundle(name, environment, cert.socketHostPort)
+                    <Button variant="primary" onClick={() => void downloadDindBundle(name, environment, cert.socketHostPort)
                         .catch(toaster.catchGrpc)}>Download client bundle</Button>
                     <Button onClick={openRotate}>Rotate certificates</Button>
                     {!cert.socketExposed && <Button onClick={openIssue}>Expose socket with mTLS</Button>}

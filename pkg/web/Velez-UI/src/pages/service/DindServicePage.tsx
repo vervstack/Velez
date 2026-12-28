@@ -6,20 +6,25 @@ import ServiceLifecycleActions from "@/pages/service/widgets/ServiceLifecycleAct
 import DindCertificateSection from "@/pages/service/widgets/DindCertificateSection.tsx"
 import DindExposureSection from "@/pages/service/widgets/DindExposureSection.tsx"
 import DindContainersTab from "@/pages/service/widgets/DindContainersTab.tsx"
-import {PeersIcon} from "@/pages/service/widgets/tabIcons.tsx"
+import {CertificateIcon, PeersIcon, PortExposureIcon} from "@/pages/service/widgets/tabIcons.tsx"
 import type {ServiceTab, TabInfo} from "@/pages/service/widgets/tabs.ts"
 
-const dindTabs: TabInfo[] = [{id: "containers", label: "Containers", icon: PeersIcon}]
+const dindTabs: TabInfo[] = [
+    {id: "certificate", label: "Certificate", icon: CertificateIcon},
+    {id: "ports", label: "Port exposure", icon: PortExposureIcon},
+    {id: "containers", label: "Containers", icon: PeersIcon},
+]
 
 export default function DindServicePage() {
     const params = useParams<Record<string, string>>()
     const key = params["key"] || ""
     const environment = undefined
-    const renderExtraTab = useCallback((tab: ServiceTab) => tab === "containers" ?
-        <DindContainersTab name={key} environment={environment}/> : null, [key, environment])
+    const renderExtraTab = useCallback((tab: ServiceTab) => {
+        if (tab === "certificate") return <DindCertificateSection name={key} environment={environment}/>
+        if (tab === "ports") return <DindExposureSection name={key} environment={environment}/>
+        if (tab === "containers") return <DindContainersTab name={key} environment={environment}/>
+        return null
+    }, [key, environment])
     return <ServiceDetailLayout serviceName={key} headerActions={<ServiceLifecycleActions serviceName={key}/>}
-        extraTabs={dindTabs} renderExtraTab={renderExtraTab} extraContent={<>
-            <DindCertificateSection name={key} environment={environment}/>
-            <DindExposureSection name={key} environment={environment}/>
-        </>}/>
+        extraTabs={dindTabs} renderExtraTab={renderExtraTab}/>
 }

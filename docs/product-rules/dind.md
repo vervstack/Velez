@@ -87,13 +87,23 @@ Users manage a list of single TCP ports and port ranges (1:1 mapping: host port
 The DinD service page is a dedicated DinD page (`DindServicePage`, selected via
 `ServiceRouteDispatch` for DinD instances) with tabs:
 
-- **Overview** — the standard service info/lifecycle content plus the
-  Certificate section and the exposed-ports section.
+- **Overview** — the standard service info/lifecycle content only. DinD's
+  Certificate and Port exposure sections are never appended to Overview
+  (decision 2026-12-28: Overview stays a single clean view).
+- **Certificate** — a dedicated tab holding the Certificate section. Besides
+  status/expiry/fingerprint and Issue/Rotate/Download actions, it offers
+  one-click copy for the `DOCKER_HOST` endpoint (`tcp://<ip>:<port>`), the full
+  env snippet, and each PEM (`ca.pem`, `cert.pem`, `key.pem`) from the client
+  bundle, laid out as clean rows/blocks rather than plain text-on-text.
+- **Port exposure** — a dedicated tab holding `DindExposureSection` (socket
+  exposure toggle and inner-container port/range editor).
 - **Containers** — a separate tab listing containers running **inside** the DinD
   daemon (not outer Velez services): name, image, state/status, ports, and
   created time, via a `ListDindContainers` RPC implemented over
   `RuntimeResolver.NestedRuntime` (exec tunnel into the inner daemon). No extra
-  network attachment or published port is required to populate this tab.
+  network attachment or published port is required to populate this tab. It does
+  not render a `N containers inside …` counter; loading shows skeleton rows and
+  the `No containers inside this Docker daemon.` empty state is centered.
 
 ## DinD create & mTLS form behavior
 

@@ -3,7 +3,8 @@ import {ComponentType} from "react";
 import {OverviewIcon, UsersIcon, PeersIcon, ApiKeysIcon, RoutesIcon, AclIcon}
     from "@/pages/service/widgets/tabIcons.tsx";
 
-export type ServiceTab = 'overview' | 'users' | 'peers' | 'api-keys' | 'routes' | 'acl' | 'containers';
+export type ServiceTab = 'overview' | 'users' | 'peers' | 'api-keys' | 'routes' | 'acl'
+    | 'containers' | 'certificate' | 'ports';
 
 export interface TabInfo {
     id: ServiceTab;

@@ -4,7 +4,6 @@ import {Tooltip} from "react-tooltip";
 import cls from '@/app/router/MainLayout.module.css';
 import Sidebar from '@/widgets/sidebar/Sidebar';
 import TopBar from '@/widgets/topbar/TopBar';
-import Toaster from '@/segments/Toaster';
 import {Routes} from '@/app/router/Routes';
 import Dialog from "@/app/hooks/dialog/Dialog.tsx";
 
@@ -87,7 +86,6 @@ export default function MainLayout() {
             </div>
 
             <Dialog/>
-            <Toaster/>
             <Tooltip id="root-tooltip" className={cls.AppTooltip}/>
         </div>
     );

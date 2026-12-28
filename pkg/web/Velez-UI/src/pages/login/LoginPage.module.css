@@ -31,3 +31,14 @@
         color: var(--fg);
     }
 }
+
+.ErrorBanner {
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--red, #e5484d);
+    background: rgba(229, 72, 77, 0.12);
+    color: var(--fg);
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    word-break: break-word;
+}

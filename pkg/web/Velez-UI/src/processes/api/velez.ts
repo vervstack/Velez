@@ -24,6 +24,8 @@ import {
     FinishOnboardingResponse,
     ListContainerImageVersionsRequest,
     ListContainerImageVersionsResponse,
+    ListVolumesRequest,
+    ListVolumesResponse,
     WatchContainerLogsRequest,
     WatchContainerLogsResponse,
     SelfRedeployRequest,
@@ -207,6 +209,13 @@ export async function FetchImageVersionsForImage(image: string): Promise<ListCon
         image,
     }
     return VelezAPI.ListContainerImageVersions(req, GetInitReq())
+}
+
+export async function FetchVolumes(includeUsage = false): Promise<ListVolumesResponse> {
+    const req: ListVolumesRequest = {
+        includeUsage,
+    }
+    return VelezAPI.ListVolumes(req, GetInitReq())
 }
 
 

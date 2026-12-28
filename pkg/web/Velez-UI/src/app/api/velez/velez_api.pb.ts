@@ -373,6 +373,22 @@ export type SearchImagesResponse = {
 
 export type SearchImages = Record<string, never>;
 
+export type VolumeInfo = {
+  name?: string;
+  sizeBytes?: string;
+};
+
+export type ListVolumesRequest = {
+  includeUsage?: boolean;
+};
+
+export type ListVolumesResponse = {
+  volumes?: VolumeInfo[];
+  totalSizeBytes?: string;
+};
+
+export type ListVolumes = Record<string, never>;
+
 export type SelfRedeployRequest = {
   image?: string;
 };
@@ -457,6 +473,9 @@ export class VelezAPI {
   }
   static SearchImages(this:void, req: SearchImagesRequest, initReq?: fm.InitReq): Promise<SearchImagesResponse> {
     return fm.fetchRequest<SearchImagesResponse>(`/api/images`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});
+  }
+  static ListVolumes(this:void, req: ListVolumesRequest, initReq?: fm.InitReq): Promise<ListVolumesResponse> {
+    return fm.fetchRequest<ListVolumesResponse>(`/api/volumes?${fm.renderURLSearchParams(req, [])}`, {...initReq, method: "GET"});
   }
   static SelfRedeploy(this:void, req: SelfRedeployRequest, initReq?: fm.InitReq): Promise<SelfRedeployResponse> {
     return fm.fetchRequest<SelfRedeployResponse>(`/api/self-redeploy`, {...initReq, method: "POST", body: JSON.stringify(req, fm.replacer)});

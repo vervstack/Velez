@@ -151,6 +151,12 @@ service VelezAPI {
     };
   }
 
+  rpc ListVolumes(ListVolumes.Request) returns (ListVolumes.Response) {
+    option (google.api.http) = {
+      get: "/api/volumes"
+    };
+  }
+
   rpc SelfRedeploy(SelfRedeploy.Request) returns (SelfRedeploy.Response) {
     option (google.api.http) = {
       post: "/api/self-redeploy"
@@ -603,6 +609,24 @@ message SearchImages {
   message Response{
     repeated SearchImageItem images = 1;
   };
+}
+
+message VolumeInfo {
+  string name = 1;
+  // Disk space occupied by the volume in bytes; absent when include_usage is false or driver size is unknown.
+  optional int64 size_bytes = 2;
+}
+
+message ListVolumes {
+  message Request {
+    // false: fast VolumeList metadata only (no UsageData scan). true: also compute per-volume sizes via Docker DiskUsage.
+    bool include_usage = 1;
+  }
+  message Response {
+    repeated VolumeInfo volumes = 1;
+    // Sum of known volume sizes; absent unless include_usage is true.
+    optional int64 total_size_bytes = 2;
+  }
 }
 
 message SelfRedeploy {

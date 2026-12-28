@@ -40,6 +40,7 @@ const (
 	VelezAPI_MakeConnections_FullMethodName            = "/velez_api.VelezAPI/MakeConnections"
 	VelezAPI_BreakConnections_FullMethodName           = "/velez_api.VelezAPI/BreakConnections"
 	VelezAPI_SearchImages_FullMethodName               = "/velez_api.VelezAPI/SearchImages"
+	VelezAPI_ListVolumes_FullMethodName                = "/velez_api.VelezAPI/ListVolumes"
 	VelezAPI_SelfRedeploy_FullMethodName               = "/velez_api.VelezAPI/SelfRedeploy"
 )
 
@@ -74,6 +75,7 @@ type VelezAPIClient interface {
 	MakeConnections(ctx context.Context, in *MakeConnections_Request, opts ...grpc.CallOption) (*MakeConnections_Response, error)
 	BreakConnections(ctx context.Context, in *BreakConnections_Request, opts ...grpc.CallOption) (*BreakConnections_Response, error)
 	SearchImages(ctx context.Context, in *SearchImages_Request, opts ...grpc.CallOption) (*SearchImages_Response, error)
+	ListVolumes(ctx context.Context, in *ListVolumes_Request, opts ...grpc.CallOption) (*ListVolumes_Response, error)
 	SelfRedeploy(ctx context.Context, in *SelfRedeploy_Request, opts ...grpc.CallOption) (*SelfRedeploy_Response, error)
 }
 
@@ -304,6 +306,16 @@ func (c *velezAPIClient) SearchImages(ctx context.Context, in *SearchImages_Requ
 	return out, nil
 }
 
+func (c *velezAPIClient) ListVolumes(ctx context.Context, in *ListVolumes_Request, opts ...grpc.CallOption) (*ListVolumes_Response, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ListVolumes_Response)
+	err := c.cc.Invoke(ctx, VelezAPI_ListVolumes_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 func (c *velezAPIClient) SelfRedeploy(ctx context.Context, in *SelfRedeploy_Request, opts ...grpc.CallOption) (*SelfRedeploy_Response, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(SelfRedeploy_Response)
@@ -345,6 +357,7 @@ type VelezAPIServer interface {
 	MakeConnections(context.Context, *MakeConnections_Request) (*MakeConnections_Response, error)
 	BreakConnections(context.Context, *BreakConnections_Request) (*BreakConnections_Response, error)
 	SearchImages(context.Context, *SearchImages_Request) (*SearchImages_Response, error)
+	ListVolumes(context.Context, *ListVolumes_Request) (*ListVolumes_Response, error)
 	SelfRedeploy(context.Context, *SelfRedeploy_Request) (*SelfRedeploy_Response, error)
 	mustEmbedUnimplementedVelezAPIServer()
 }
@@ -418,6 +431,9 @@ func (UnimplementedVelezAPIServer) BreakConnections(context.Context, *BreakConne
 }
 func (UnimplementedVelezAPIServer) SearchImages(context.Context, *SearchImages_Request) (*SearchImages_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method SearchImages not implemented")
+}
+func (UnimplementedVelezAPIServer) ListVolumes(context.Context, *ListVolumes_Request) (*ListVolumes_Response, error) {
+	return nil, status.Error(codes.Unimplemented, "method ListVolumes not implemented")
 }
 func (UnimplementedVelezAPIServer) SelfRedeploy(context.Context, *SelfRedeploy_Request) (*SelfRedeploy_Response, error) {
 	return nil, status.Error(codes.Unimplemented, "method SelfRedeploy not implemented")
@@ -814,6 +830,24 @@ func _VelezAPI_SearchImages_Handler(srv interface{}, ctx context.Context, dec fu
 	return interceptor(ctx, in, info, handler)
 }
 
+func _VelezAPI_ListVolumes_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ListVolumes_Request)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(VelezAPIServer).ListVolumes(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: VelezAPI_ListVolumes_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(VelezAPIServer).ListVolumes(ctx, req.(*ListVolumes_Request))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 func _VelezAPI_SelfRedeploy_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
 	in := new(SelfRedeploy_Request)
 	if err := dec(in); err != nil {
@@ -918,6 +952,10 @@ var VelezAPI_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "SearchImages",
 			Handler:    _VelezAPI_SearchImages_Handler,
+		},
+		{
+			MethodName: "ListVolumes",
+			Handler:    _VelezAPI_ListVolumes_Handler,
 		},
 		{
 			MethodName: "SelfRedeploy",

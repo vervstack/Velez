@@ -1,0 +1,37 @@
+.ResourcesGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+    width: 100%;
+    max-width: 24rem;
+    justify-self: center;
+}
+
+.TileValue {
+    font-family: var(--font-mono);
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--fg);
+}
+
+.TileLabel {
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    color: var(--fg-dim);
+}
+
+.TileFooter {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+}
+
+.TileSize {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    color: var(--cyan);
+    white-space: nowrap;
+}

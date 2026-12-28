@@ -8,13 +8,14 @@ const VARIANT_MAP: Record<NonNullable<ButtonProps['variant']>, ButtonVariant> = 
     danger: 'danger',
     warn: 'secondary',
     ghost: 'ghost',
+    tile: 'ghost',
 };
 
 interface ButtonProps {
     children?: React.ReactNode;
     /** @deprecated use children */
     title?: string;
-    variant?: 'primary' | 'secondary' | 'danger' | 'warn' | 'ghost';
+    variant?: 'primary' | 'secondary' | 'danger' | 'warn' | 'ghost' | 'tile';
     onClick?: () => void;
     disabled?: boolean;
     /** @deprecated use disabled */
@@ -26,6 +27,7 @@ interface ButtonProps {
     borderless?: boolean;
     nopadding?: boolean
     size?: 'fill' | 'default'
+    className?: string
 
     tooltipContent?: string
     ariaLabel?: string
@@ -36,7 +38,7 @@ export default function Button(
         children, title, variant = 'secondary', onClick,
         disabled, isDisabled, type = 'button', leftIcon, fullWidth,
         sm, borderless = false, nopadding = false, size = 'default',
-        tooltipContent, ariaLabel
+        className, tooltipContent, ariaLabel
     }: ButtonProps) {
     const isOff = disabled ?? isDisabled;
 
@@ -53,6 +55,7 @@ export default function Button(
                     [cls.nopadding]: nopadding,
                     [cls.fill]: size == 'fill'
                 },
+                className,
             )}
             onClick={onClick}
             disabled={isOff}

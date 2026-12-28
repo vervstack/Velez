@@ -41,6 +41,7 @@ func (s *ServiceImpl) ListContainerImageVersions(
 		}
 
 		slices.Sort(tags)
+
 		resp.Tags = tags
 
 		return resp, nil

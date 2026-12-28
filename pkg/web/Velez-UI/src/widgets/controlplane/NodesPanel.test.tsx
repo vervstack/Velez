@@ -5,6 +5,8 @@ import NodesPanel from '@/widgets/controlplane/NodesPanel';
 import {NodeBaseInfo, NodeStatus} from '@/app/api/velez';
 import {VervPlugin} from '@/model/services/VervPlugins';
 
+vi.mock('@/components/node/NodeResourcesGrid', () => ({default: () => null}));
+
 vi.mock('react-router-dom', () => ({
     useNavigate: () => vi.fn(),
 }));

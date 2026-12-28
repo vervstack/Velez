@@ -9,6 +9,8 @@ import ControlPlanePage from "@/pages/controlplane/ControlPlanePage"
 import {IsStatefullModeEnabled, ListNodesQuery, ListPluginsQuery} from "@/processes/queries/control_plane"
 import {openStatefullPgDialog} from "@/dialogs/PluginManageDialog/plugins/openStatefullPgDialog"
 
+vi.mock("@/components/node/NodeResourcesGrid", () => ({default: () => null}))
+
 vi.mock("@/processes/queries/control_plane", () => ({
     ListNodesQuery: vi.fn(),
     ListPluginsQuery: vi.fn(),

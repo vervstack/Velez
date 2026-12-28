@@ -1,9 +1,11 @@
-import {describe, expect, it} from 'vitest';
+import {describe, expect, it, vi} from 'vitest';
 import {render, screen} from '@testing-library/react';
 
 import NodeHealthList from '@/widgets/controlplane/NodeHealthList';
 import {NodeBaseInfo, VervPluginType} from '@/app/api/velez';
 import {VervPlugin} from '@/model/services/VervPlugins.tsx';
+
+vi.mock('@/components/node/NodeResourcesGrid', () => ({default: () => null}));
 
 function buildPlugin(type: VervPluginType, serviceName: string, nodeIds: string[]): VervPlugin {
     const plugin = new VervPlugin(type, serviceName);

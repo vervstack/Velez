@@ -5,6 +5,8 @@ import NodeCard from '@/components/node/NodeCard';
 import {NodeBaseInfo, VervPluginType} from '@/app/api/velez';
 import {VervPlugin} from '@/model/services/VervPlugins.tsx';
 
+vi.mock('@/components/node/NodeResourcesGrid', () => ({default: () => null}));
+
 const node: NodeBaseInfo = {id: 'node-1', name: 'node-1'};
 
 function buildPlugin(type: VervPluginType, serviceName: string): VervPlugin {

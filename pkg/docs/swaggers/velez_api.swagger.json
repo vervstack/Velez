@@ -762,6 +762,37 @@
           "VelezAPI"
         ]
       }
+    },
+    "/api/volumes": {
+      "get": {
+        "operationId": "VelezAPI_ListVolumes",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiListVolumesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "includeUsage",
+            "description": "false: fast VolumeList metadata only (no UsageData scan). true: also compute per-volume sizes via Docker DiskUsage.",
+            "in": "query",
+            "required": false,
+            "type": "boolean"
+          }
+        ],
+        "tags": [
+          "VelezAPI"
+        ]
+      }
     }
   },
   "definitions": {
@@ -1618,6 +1649,23 @@
         }
       }
     },
+    "velez_apiListVolumesResponse": {
+      "type": "object",
+      "properties": {
+        "volumes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiVolumeInfo"
+          }
+        },
+        "totalSizeBytes": {
+          "type": "string",
+          "format": "int64",
+          "description": "Sum of known volume sizes; absent unless include_usage is true."
+        }
+      }
+    },
     "velez_apiLogStream": {
       "type": "string",
       "enum": [
@@ -2299,6 +2347,19 @@
         },
         "isReadOnly": {
           "type": "boolean"
+        }
+      }
+    },
+    "velez_apiVolumeInfo": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "sizeBytes": {
+          "type": "string",
+          "format": "int64",
+          "description": "Disk space occupied by the volume in bytes; absent when include_usage is false or driver size is unknown."
         }
       }
     },

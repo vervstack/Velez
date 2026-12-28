@@ -5,6 +5,7 @@ import StatusDot from '@/components/base/StatusDot';
 import Badge from '@/components/base/Badge';
 import MiniBar from '@/components/base/MiniBar';
 import Button from '@/components/base/Button';
+import NodeResourcesGrid from '@/components/node/NodeResourcesGrid';
 import {NodeBaseInfo, NodeStatus} from "@/app/api/velez";
 import {VervPlugin} from "@/model/services/VervPlugins";
 
@@ -96,10 +97,7 @@ export default function NodeCard({node, plugins, onShell, onDrain, onRedeploy}: 
                 </div>
             </div>
 
-            <div className={cls.servicesBlock}>
-                <span className={cls.servicesCount}>{servicesCount}</span>
-                <span className={cls.servicesLabel}>services</span>
-            </div>
+            <NodeResourcesGrid servicesCount={servicesCount}/>
 
             <div className={cls.actions}>
                 {onRedeploy && (

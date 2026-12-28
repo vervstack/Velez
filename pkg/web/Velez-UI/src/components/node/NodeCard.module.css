@@ -85,26 +85,6 @@
 .valueRed   { color: var(--red); }
 .valueAmber { color: var(--amber); }
 
-.servicesBlock {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    justify-self: end;
-}
-
-.servicesCount {
-    font-family: var(--font-mono);
-    font-size: 1.375rem;
-    color: var(--fg);
-    font-weight: 500;
-}
-
-.servicesLabel {
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    color: var(--fg-dim);
-}
-
 .actions {
     display: flex;
     flex-direction: column;

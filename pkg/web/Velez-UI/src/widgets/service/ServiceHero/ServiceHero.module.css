@@ -69,8 +69,6 @@
     text-overflow: ellipsis;
 }
 
-.IconBadge { font-size: 0.65rem; color: var(--fg-dim); }
-
 .Description {
     font-family: 'Comfortaa', sans-serif;
     font-size: 0.84375rem;

@@ -5,10 +5,13 @@ import {Routes} from "@/app/router/Routes.ts"
 // truth these strings must match.
 const AAS_ROUTES: {label: string; route: Routes}[] = [
     {label: "service-runner-gitlab", route: Routes.Runners},
+    {label: "service-runner-github", route: Routes.Runners},
     {label: "service-pgaas", route: Routes.Postgres},
     {label: "service-couchdb", route: Routes.Couchdb},
     {label: "service-s3", route: Routes.S3},
+    {label: "service-registry", route: Routes.ContainerRegistry},
     {label: "service-haproxy", route: Routes.Haproxy},
+    {label: "service-webserver", route: Routes.WebServers},
     {label: "service-dind", route: Routes.Dinds},
 ]
 

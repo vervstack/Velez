@@ -30,4 +30,13 @@ describe('ServiceHero', () => {
     it('shows a dash when CPU is unavailable', () => {
         expect(renderHero().getByText('—')).toBeTruthy()
     })
+
+    it('renders the dind icon instead of initials for a label-classified dind service', () => {
+        vi.mocked(useGetServiceMetricsQuery).mockReturnValue({
+            data: {replicas: '1 / 1', replicasDesired: 1, uptime: '', mem: 0, memMax: 0},
+        } as Partial<MetricsQuery> as MetricsQuery)
+        const {container} = render(<ServiceHero serviceName="builder" labels={['service-dind']}/>)
+        expect(container.querySelector('h1')?.parentElement?.querySelector('svg')).toBeTruthy()
+        expect(screen.queryByText('BU')).toBeNull()
+    })
 })

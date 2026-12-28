@@ -9,6 +9,9 @@ describe("aasRouteForLabels", () => {
         expect(aasRouteForLabels(["service-pgaas"])).toBe(Routes.Postgres)
         expect(aasRouteForLabels(["service-s3"])).toBe(Routes.S3)
         expect(aasRouteForLabels(["service-dind"])).toBe(Routes.Dinds)
+        expect(aasRouteForLabels(["service-registry"])).toBe(Routes.ContainerRegistry)
+        expect(aasRouteForLabels(["service-runner-github"])).toBe(Routes.Runners)
+        expect(aasRouteForLabels(["service-webserver"])).toBe(Routes.WebServers)
     })
 
     it("returns undefined when no label maps to an AAS page", () => {

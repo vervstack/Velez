@@ -3,6 +3,7 @@ package verv_services
 import (
 	"context"
 	"slices"
+	"strings"
 
 	"github.com/rs/zerolog/log"
 	"go.redsock.ru/rerrors"
@@ -26,12 +27,10 @@ func (v *VervServicesServiceImpl) Get(ctx context.Context, r domain.GetServiceRe
 		return domain.Service{}, rerrors.Wrap(err, "error getting service by name from storage")
 	}
 
-	// GetByName backends don't all populate Labels (only the single-node
-	// synthetic-velez path does). Derive the core/app classification here so
-	// the detail response carries the same labels the service list shows.
-	// Resource-type classification is intentionally not done here - it needs
-	// the resource-name lookup the list path has, and the detail page only
-	// branches on "service-core".
+	// GetByName backends don't all populate Labels. Derive the prefix-based
+	// classification here as a fallback; enrichServiceAbout refines it from
+	// the container's AAS marker labels once a smerd is found. Resource-type
+	// classification is intentionally skipped on this path.
 	if len(service.Labels) == 0 {
 		service.Labels = domain.ClassifyService(service.Name, "", false)
 	}
@@ -90,8 +89,8 @@ func (v *VervServicesServiceImpl) enrichServiceAbout(ctx context.Context, svc *d
 		return nil
 	}
 
-	if lbl[labels.WebServerInstanceLabel] == svc.Name {
-		svc.Labels = []string{domain.LabelServiceWebServer}
+	if classLabels := classifySmerdLabels(svc.Name, lbl); len(classLabels) > 0 {
+		svc.Labels = classLabels
 	}
 
 	svc.About = domain.AboutService{
@@ -109,6 +108,36 @@ func (v *VervServicesServiceImpl) enrichServiceAbout(ctx context.Context, svc *d
 
 // enrichServiceProxy reads the proxy from the container's env: a container
 // listing carries no env, only an inspect does.
+func classifySmerdLabels(serviceName string, lbl map[string]string) []string {
+	switch {
+	case lbl[labels.WebServerInstanceLabel] == serviceName:
+		return []string{domain.LabelServiceWebServer}
+	case lbl[labels.DindInstanceLabel] != "":
+		return []string{domain.LabelServiceDind}
+	case lbl[labels.PgaasInstanceLabel] != "":
+		return []string{domain.LabelServicePgaas}
+	case lbl[labels.S3InstanceLabel] != "":
+		return []string{domain.LabelServiceS3}
+	case lbl[labels.CouchdbInstanceLabel] != "":
+		return []string{domain.LabelServiceCouchdb}
+	case lbl[labels.RegistryaasInstanceLabel] != "":
+		return []string{domain.LabelServiceRegistry}
+	case lbl[labels.HaproxyInstanceLabel] != "":
+		return []string{domain.LabelServiceHaproxy}
+	case lbl[labels.RunnerInstanceLabel] != "":
+		provider := strings.ToUpper(lbl[labels.RunnerProviderLabel])
+		if strings.Contains(provider, "GITLAB") {
+			return []string{domain.LabelServiceRunnerGitlab}
+		}
+
+		if strings.Contains(provider, "GITHUB") {
+			return []string{domain.LabelServiceRunnerGithub}
+		}
+	}
+
+	return nil
+}
+
 func (v *VervServicesServiceImpl) enrichServiceProxy(
 	ctx context.Context, svc *domain.Service, environment, containerId string,
 ) error {

@@ -3,13 +3,8 @@ import {useListVcnNetworksQuery} from '@/processes/queries/vcn.ts'
 import cls from '@/widgets/service/ServiceHero/ServiceHero.module.css'
 
 import { useGetServiceAboutQuery, useGetServiceMetricsQuery } from '@/processes/queries/services'
-import { deriveRunnerDisplayName, isGitlabRunnerName } from '@/processes/mappings/runnerDisplay.ts'
-import GitlabIcon from '@/components/base/icons/GitlabIcon.tsx'
-import PostgresIcon from '@/components/base/icons/PostgresIcon.tsx'
-import S3Icon from '@/components/base/icons/S3Icon.tsx'
-import DindIcon from '@/components/base/icons/DindIcon.tsx'
-import ProxyIcon from '@/components/base/icons/ProxyIcon.tsx'
-import RegistryIcon from '@/components/base/icons/RegistryIcon.tsx'
+import { deriveRunnerDisplayName } from '@/processes/mappings/runnerDisplay.ts'
+import {resolveServiceHeroIcon} from '@/widgets/service/ServiceHero/serviceHeroIcons.tsx'
 import ObservabilityTools from '@/widgets/service/ObservabilityTools/ObservabilityTools.tsx'
 
 interface ServiceHeroProps {
@@ -93,14 +88,7 @@ export default function ServiceHero({serviceName, serviceStatus, labels = []}: S
 
     const displayName = network?.name || about?.originalName || deriveRunnerDisplayName(serviceName)
     const description = about?.description || 'No description available.'
-    const type = `${labels.join(' ')} ${about?.type ?? ''} ${serviceName}`.toLowerCase()
-    const Icon = type.includes('pgaas') || type.includes('postgres') ? PostgresIcon
-        : type.includes('s3') ? S3Icon
-        : type.includes('dind') ? DindIcon
-        : type.includes('haproxy') || type.includes('webserver') ? ProxyIcon
-        : type.includes('registry') ? RegistryIcon
-        : type.includes('gitlab') || type.includes('runner') || isGitlabRunnerName(serviceName) ? GitlabIcon
-        : null
+    const Icon = resolveServiceHeroIcon({labels, serviceType: about?.type, serviceName})
     const port = about?.port || ''
     const repo = about?.repo || ''
 
@@ -109,7 +97,7 @@ export default function ServiceHero({serviceName, serviceStatus, labels = []}: S
             <div className={cls.LeftWrapper}>
                 <div className={cls.NameRow}>
                     <span className={`${cls.StatusDot} ${statusDotClass(serviceStatus)}`} />
-                    {network ? <img className={cls.HeroIcon} src={HeadscaleIcon} alt=""/> : Icon ? <Icon className={cls.HeroIcon}/> : <span className={cls.IconBadge} aria-hidden="true">{(about?.type || serviceName).slice(0, 2).toUpperCase()}</span>}
+                    {network ? <img className={cls.HeroIcon} src={HeadscaleIcon} alt=""/> : <Icon className={cls.HeroIcon}/>}
                     <h1 className={cls.ServiceName}>{aboutQuery.isLoading || networksQuery.isLoading ? "" : displayName}</h1>
                 </div>
 

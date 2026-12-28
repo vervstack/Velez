@@ -9,6 +9,8 @@ import PostgresIcon from "@/components/base/icons/PostgresIcon.tsx"
 import RegistryIcon from "@/components/base/icons/RegistryIcon.tsx"
 import S3Icon from "@/components/base/icons/S3Icon.tsx"
 import ServiceIcon from "@/components/base/icons/ServiceIcon.tsx"
+import CouchdbIcon from "@/components/base/icons/CouchdbIcon.tsx"
+import WebServerIcon from "@/components/base/icons/WebServerIcon.tsx"
 
 export type ServiceScreen = "picker" | "generic" | "postgres" | "registry" | "s3" | "dind"
     | "githubRunner" | "gitlabRunner" | "webServer" | "couchdb"
@@ -29,7 +31,7 @@ export const PRODUCT_CARDS: ProductCard[] = [
         description: "Run any Docker image, optionally from Git",
         icon: ServiceIcon,
     },
-    {screen: "couchdb", title: "CouchDB", description: "A managed CouchDB instance", icon: ServiceIcon},
+    {screen: "couchdb", title: "CouchDB", description: "A managed CouchDB instance", icon: CouchdbIcon},
     {screen: "postgres", title: "PostgreSQL", description: "A managed PostgreSQL database instance", icon: PostgresIcon},
     {
         screen: "registry",
@@ -38,7 +40,7 @@ export const PRODUCT_CARDS: ProductCard[] = [
         icon: RegistryIcon,
     },
     {screen: "s3", title: "S3 storage", description: "An S3-compatible object storage instance", icon: S3Icon},
-    {screen: "webServer", title: "WebServer", description: "An nginx web server", icon: ServiceIcon},
+    {screen: "webServer", title: "WebServer", description: "An nginx web server", icon: WebServerIcon},
     {
         screen: "dind",
         title: "Docker in Docker",

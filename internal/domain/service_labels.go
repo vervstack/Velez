@@ -17,6 +17,7 @@ const (
 	LabelServiceS3           = "service-s3"
 	LabelServiceCouchdb      = "service-couchdb"
 	LabelServiceHaproxy      = "service-haproxy"
+	LabelServiceRegistry     = "service-registry"
 	LabelServiceWebServer    = "service-webserver"
 	LabelServiceDind         = "service-dind"
 	LabelServiceDms          = "service-dms"
@@ -85,6 +86,10 @@ func ClassifyService(name string, resourceType string, isDind bool) []string {
 
 	if strings.HasPrefix(name, labels.HaproxyNamePrefix) {
 		return []string{LabelServiceHaproxy}
+	}
+
+	if strings.HasPrefix(name, labels.RegistryaasNamePrefix) {
+		return []string{LabelServiceRegistry}
 	}
 
 	if isDind {

@@ -304,6 +304,7 @@ Do not build new infrastructure for any of the items below.
 - [ ] Onboarding flow (default scope; cutting it needs explicit approval) verified against a real pre-existing container and covered by automated tests.
 - [ ] List page (`/<engine>`) with empty, loading, and error states.
 - [ ] Create wizard screen in `CreateServiceDialog` with task progress.
+- [ ] Hero icon assigned in `serviceHeroIcons.tsx` (`AAS_HERO_ICONS` + `SERVICE_LABEL_HERO_ICONS` for the engine's `LabelService*`, plus the matching `PRODUCT_CARDS` icon). Every `LabelService*` constant in `internal/domain/service_labels.go` must have an entry — `serviceHeroIcons.test.ts` enforces this in `.githooks/pre-commit`.
 - [ ] Provisioning rows (`ProvisioningRow`) fed by `List...Response.provisioning`.
 - [ ] Connection & credentials section on `/service/:key` (masked secrets, internal/external/VPN endpoints).
 - [ ] Drop action on `/service/:key` with danger confirmation and full cleanup job.

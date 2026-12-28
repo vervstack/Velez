@@ -23,6 +23,7 @@ func Test_ClassifyService(t *testing.T) {
 		{"pgaas", "pgaas_db", "", false, []string{domain.LabelServicePgaas}},
 		{"s3", "s3_files", "", false, []string{domain.LabelServiceS3}},
 		{"dind", "builder", "", true, []string{domain.LabelServiceDind}},
+		{"registry", "cr_images", "", false, []string{domain.LabelServiceRegistry}},
 		{"core", "matreshka", "", false, []string{domain.LabelServiceCore}},
 		{"app", "my-app", "", false, []string{domain.LabelServiceApp}},
 	}

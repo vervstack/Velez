@@ -1,6 +1,9 @@
 #!/bin/sh
 set -e
 
+echo "Running service hero icon coverage test..."
+(cd pkg/web/Velez-UI && ./node_modules/.bin/vitest run src/widgets/service/ServiceHero/serviceHeroIcons.test.ts)
+
 echo "Running golangci-lint..."
 golangci-lint run --fix ./...
 

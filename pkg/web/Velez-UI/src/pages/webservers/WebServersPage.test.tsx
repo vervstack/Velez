@@ -59,7 +59,7 @@ describe("WebServersPage", () => {
     it("shows the empty state when there are no instances and no provisioning tasks", () => {
         renderPage(loaded([]))
 
-        expect(screen.getByText("No WebServers on this node.")).toBeInTheDocument()
+        expect(screen.getByRole("button", {name: "Let's create your first webserver"})).toBeInTheDocument()
     })
 
     it("renders instance rows with a count", () => {
@@ -74,7 +74,7 @@ describe("WebServersPage", () => {
         renderPage(loaded([], [runningCreateTask("main")]))
 
         expect(screen.getByText("provisioning main")).toBeInTheDocument()
-        expect(screen.queryByText("No WebServers on this node.")).not.toBeInTheDocument()
+        expect(screen.queryByText("Let's create your first webserver")).not.toBeInTheDocument()
     })
 
     it("hides the real row of an instance that is still provisioning but keeps counting it", () => {
@@ -93,7 +93,7 @@ describe("WebServersPage", () => {
     })
 
     it("opens the onboard wizard from the toolbar button", () => {
-        renderPage(loaded([]))
+        renderPage(loaded([{name: "main"}]))
 
         fireEvent.click(screen.getByRole("button", {name: "Create webserver"}))
 

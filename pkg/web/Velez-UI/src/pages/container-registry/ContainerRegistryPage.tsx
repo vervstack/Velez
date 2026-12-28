@@ -1,104 +1,61 @@
-import {useEffect, useMemo} from "react"
+import {useMemo} from "react"
 
-import cls from "@/pages/container-registry/ContainerRegistryPage.module.css"
-import type {ProvisioningTask} from "@/app/api/velez/velez_common.pb"
+import type {RegistryInstance} from "@/app/api/velez"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
-import {useToaster} from "@/app/hooks/toaster/Toaster.ts"
 import {isInstanceProvisioning} from "@/processes/mappings/provisioning.ts"
 import {
     REGISTRY_INSTANCES_QUERY_KEY,
     useListRegistryInstancesQuery,
 } from "@/processes/queries/registry_instances.ts"
 import {sortRegistryInstancesByName} from "@/processes/mappings/registry_instances.ts"
-import Button from "@/components/base/Button.tsx"
-import InstanceCount from "@/components/InstanceCount/InstanceCount.tsx"
 import CreateServiceDialog from "@/dialogs/CreateServiceDialog/CreateServiceDialog.tsx"
 import RegistryInstanceRow from "@/pages/container-registry/components/RegistryInstanceRow/RegistryInstanceRow.tsx"
-import ProvisioningRow from "@/widgets/ProvisioningRow/ProvisioningRow.tsx"
-import ContainerRegistryEmptyState
-    from "@/pages/container-registry/components/ContainerRegistryEmptyState/ContainerRegistryEmptyState.tsx"
+import InstanceListPage, {type InstanceListData} from "@/components/service/InstanceListPage/InstanceListPage.tsx"
 
 // Mirrors labels.RegistryaasNamePrefix in internal/domain/labels/verv_labels.go: the listed instance
 // name is the service name, while the create task's entity id is the bare name the user typed.
 const REGISTRY_NAME_PREFIX = "cr_"
 
 const COLUMNS = ["", "Name", "Storage", "Created", ""]
+const COLUMNS_TEMPLATE = "1.25rem 1fr 9rem 6rem 12rem"
+
+function RegistryListItem({item}: {item: RegistryInstance}) {
+    return <RegistryInstanceRow instance={item}/>
+}
 
 export default function ContainerRegistryPage() {
     const {OpenDialog} = useDialog()
-    const toaster = useToaster()
+    const query = useListRegistryInstancesQuery()
 
-    const instancesQuery = useListRegistryInstancesQuery()
-    useEffect(() => {
-        if (instancesQuery.error) toaster.catchGrpc(instancesQuery.error)
-    }, [instancesQuery.error])
-
-    const instances = useMemo(
-        () => sortRegistryInstancesByName(instancesQuery.data?.instances ?? []),
-        [instancesQuery.data]
-    )
-
-    const tasks = useMemo(() => instancesQuery.data?.provisioning ?? [], [instancesQuery.data])
-    const visibleInstances = useMemo(
-        () => instances.filter(
+    const tasks = useMemo(() => query.data?.provisioning ?? [], [query.data])
+    const items = useMemo(
+        () => sortRegistryInstancesByName(query.data?.instances ?? []).filter(
             (instance) => !isInstanceProvisioning(instance.name ?? "", tasks, REGISTRY_NAME_PREFIX)
         ),
-        [instances, tasks]
+        [query.data, tasks],
     )
 
     function handleCreate() {
         OpenDialog(<CreateServiceDialog initialScreen="registry"/>)
     }
 
-    function renderColumnHeader(label: string, i: number) {
-        return <span key={i} className={cls.headerCell}>{label}</span>
-    }
-
-    function renderProvisioningRow(task: ProvisioningTask) {
-        return (
-            <ProvisioningRow
-                key={task.taskId}
-                task={task}
-                noun="container registry"
-                prefix={REGISTRY_NAME_PREFIX}
-                queryKey={REGISTRY_INSTANCES_QUERY_KEY}
-            />
-        )
-    }
-
-    function renderRow(instance: typeof instances[number]) {
-        return <RegistryInstanceRow key={instance.name} instance={instance}/>
-    }
-
-    let content: React.ReactNode
-    if (instancesQuery.isLoading) {
-        content = <div className={cls.loading}>Loading…</div>
-    } else if (instances.length === 0 && tasks.length === 0) {
-        content = <ContainerRegistryEmptyState onCreate={handleCreate}/>
-    } else {
-        content = (
-            <div className={cls.table}>
-                <div className={cls.tableHeader}>
-                    {COLUMNS.map(renderColumnHeader)}
-                </div>
-                {tasks.map(renderProvisioningRow)}
-                {visibleInstances.map(renderRow)}
-            </div>
-        )
+    function useItems(): InstanceListData<RegistryInstance> {
+        return {items, totalCount: query.data?.instances?.length ?? 0, tasks, isLoading: query.isLoading, isError: query.isError, error: query.error, refetch: query.refetch}
     }
 
     return (
-        <div className={cls.ContainerRegistryPageContainer}>
-            <div className={cls.toolbar}>
-                <h1 className={cls.pageTitle}>Container Registries</h1>
-                <InstanceCount count={instances.length} label="instances" isLoading={instancesQuery.isLoading}/>
-                <div className={cls.toolbarRight}>
-                    <Button variant="primary" onClick={handleCreate}>
-                        Create registry
-                    </Button>
-                </div>
-            </div>
-            {content}
-        </div>
+        <InstanceListPage
+            title="Container Registries"
+            noun="container registry"
+            createLabel="Create registry"
+            onCreate={handleCreate}
+            useItems={useItems}
+            getKey={(item) => item.name ?? ""}
+            ItemComponent={RegistryListItem}
+            errorMessage="Failed to load container registries."
+            columns={COLUMNS}
+            columnsTemplate={COLUMNS_TEMPLATE}
+            provisioning={{noun: "container registry", prefix: REGISTRY_NAME_PREFIX, queryKey: REGISTRY_INSTANCES_QUERY_KEY}}
+        />
     )
 }

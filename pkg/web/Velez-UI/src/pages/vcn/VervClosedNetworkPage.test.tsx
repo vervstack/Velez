@@ -94,7 +94,7 @@ describe("VCN available onboardings", () => {
         fireEvent.click(within(dialog).getByRole("button", {name: "Onboard"}))
 
         fireEvent.click(await screen.findByRole("button", {name: "Done"}))
-        expect(await screen.findByRole("rowheader", {name: "office-vpn"})).toBeInTheDocument()
+        expect(await screen.findByRole("button", {name: "office-vpn"})).toBeInTheDocument()
         expect(screen.queryByRole("region", {name: "Available onboardings"})).not.toBeInTheDocument()
     })
 })

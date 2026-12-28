@@ -48,7 +48,7 @@ describe("RunnersPage", () => {
         renderPage({runners: [], provisioning: [RUNNING_TASK]})
 
         expect(screen.getByText("Creating runner: build")).toBeInTheDocument()
-        expect(screen.queryByText("No runners on this node.")).not.toBeInTheDocument()
+        expect(screen.queryByText("Let's create your first runner")).not.toBeInTheDocument()
     })
 
     it("shows the count skeleton instead of a zero count while loading", () => {
@@ -67,7 +67,7 @@ describe("RunnersPage", () => {
     it("shows the empty state when there are no runners and no tasks", () => {
         renderPage({runners: [], provisioning: []})
 
-        expect(screen.getByText("No runners on this node.")).toBeInTheDocument()
+        expect(screen.getByRole("button", {name: "Let's create your first runner"})).toBeInTheDocument()
     })
 
     it("hides the provider-prefixed row of a runner that is still being created", () => {

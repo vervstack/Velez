@@ -38,7 +38,7 @@ describe("ContainerRegistryPage", () => {
 
         render(<MemoryRouter><ContainerRegistryPage/></MemoryRouter>)
 
-        expect(screen.getByText("No container registries on this node.")).toBeInTheDocument()
+        expect(screen.getByRole("button", {name: "Let's create your first container registry"})).toBeInTheDocument()
     })
 
     it("renders a provisioning row and no empty state when only a create task exists", () => {

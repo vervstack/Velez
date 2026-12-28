@@ -36,7 +36,7 @@ describe("DmsPage", () => {
 
     it("shows an informative empty state", async () => {
         renderPage()
-        expect(await screen.findByText(/manage domains and DNS records/)).toBeInTheDocument()
+        expect(await screen.findByRole("button", {name: "Let's create your first DMS instance"})).toBeInTheDocument()
     })
 
     it("shows a retryable error", async () => {
@@ -45,9 +45,9 @@ describe("DmsPage", () => {
         expect(await screen.findByText("Failed to load DMS instances.")).toBeInTheDocument()
     })
 
-    it("requires a name and API token before creating an instance", () => {
+    it("requires a name and API token before creating an instance", async () => {
         renderPage()
-        fireEvent.click(screen.getByRole("button", {name: "Create DMS"}))
+        fireEvent.click(await screen.findByRole("button", {name: "Let's create your first DMS instance"}))
         const dialog = screen.getByRole("dialog")
         expect(within(dialog).getByText("Cloudflare API Token")).toBeInTheDocument()
         expect(within(dialog).queryByText("Token Label (optional)")).not.toBeInTheDocument()
@@ -64,7 +64,7 @@ describe("DmsPage", () => {
 
     it("checks a token without saving it", async () => {
         renderPage()
-        fireEvent.click(screen.getByRole("button", {name: "Create DMS"}))
+        fireEvent.click(await screen.findByRole("button", {name: "Let's create your first DMS instance"}))
         const dialog = screen.getByRole("dialog")
         fireEvent.change(dialog.querySelector('input[type="password"]')!, {target: {value: "secret"}})
         fireEvent.click(within(dialog).getByRole("button", {name: "Ping token"}))
@@ -76,7 +76,7 @@ describe("DmsPage", () => {
 
     it("adds a token after creating the instance", async () => {
         renderPage()
-        fireEvent.click(screen.getByRole("button", {name: "Create DMS"}))
+        fireEvent.click(await screen.findByRole("button", {name: "Let's create your first DMS instance"}))
         const dialog = screen.getByRole("dialog")
         fireEvent.change(within(dialog).getAllByRole("textbox")[0], {target: {value: "dns"}})
         fireEvent.change(dialog.querySelector('input[type="password"]')!, {target: {value: "secret"}})
@@ -88,7 +88,7 @@ describe("DmsPage", () => {
     it("explains when token addition fails after creation", async () => {
         vi.mocked(dmsService.addDmsToken).mockRejectedValue(new Error("invalid token"))
         renderPage()
-        fireEvent.click(screen.getByRole("button", {name: "Create DMS"}))
+        fireEvent.click(await screen.findByRole("button", {name: "Let's create your first DMS instance"}))
         const dialog = screen.getByRole("dialog")
         fireEvent.change(within(dialog).getAllByRole("textbox")[0], {target: {value: "dns"}})
         fireEvent.change(dialog.querySelector('input[type="password"]')!, {target: {value: "bad"}})

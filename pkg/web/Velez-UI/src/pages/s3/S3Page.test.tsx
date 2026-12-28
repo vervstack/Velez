@@ -23,9 +23,6 @@ vi.mock("@/pages/s3/components/S3InstanceDetail/S3InstanceDetail.tsx", () => ({d
 vi.mock("@/pages/s3/components/S3InstanceRow/S3InstanceRow.tsx", () => ({
     default: ({instance}: { instance: S3Instance }) => <span>instance {instance.name}</span>,
 }))
-vi.mock("@/components/S3ListSkeleton/S3ListSkeleton.tsx", () => ({
-    default: () => <span>s3 skeleton</span>,
-}))
 vi.mock("@/widgets/ProvisioningRow/ProvisioningRow.tsx", () => ({
     default: ({task}: { task: ProvisioningTask }) => <span>provisioning {task.entityId}</span>,
 }))
@@ -84,14 +81,14 @@ describe("S3Page", () => {
     it("shows the empty state when there are no instances and no create tasks", () => {
         renderPage(loaded([]))
 
-        expect(screen.getByText("No S3 instances on this node.")).toBeInTheDocument()
+        expect(screen.getByRole("button", {name: "Let's create your first S3 instance"})).toBeInTheDocument()
     })
 
     it("renders a provisioning row and no empty state when only a create task exists", () => {
         renderPage(loaded([], [runningCreateTask("main")]))
 
         expect(screen.getByText("provisioning main")).toBeInTheDocument()
-        expect(screen.queryByText("No S3 instances on this node.")).not.toBeInTheDocument()
+        expect(screen.queryByText("Let's create your first S3 instance")).not.toBeInTheDocument()
     })
 
     it("hides the real row of an instance that is still provisioning but keeps counting it", () => {
@@ -105,7 +102,7 @@ describe("S3Page", () => {
     it("shows the skeleton while loading", () => {
         renderPage({isLoading: true})
 
-        expect(screen.getByText("s3 skeleton")).toBeInTheDocument()
+        expect(screen.getByTestId("instance-list-skeleton")).toBeInTheDocument()
     })
 
     it("shows a count skeleton instead of 0 instances while loading", () => {

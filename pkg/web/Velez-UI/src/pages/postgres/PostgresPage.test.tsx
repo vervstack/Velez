@@ -48,13 +48,13 @@ describe("PostgresPage", () => {
         renderPage({instances: [], provisioning: [RUNNING_TASK]})
 
         expect(screen.getByText("Creating database: orders")).toBeInTheDocument()
-        expect(screen.queryByText("No Postgres instances on this node.")).not.toBeInTheDocument()
+        expect(screen.queryByText("Let's create your first database")).not.toBeInTheDocument()
     })
 
     it("shows the empty state when there are no instances and no tasks", () => {
         renderPage({instances: [], provisioning: []})
 
-        expect(screen.getByText("No Postgres instances on this node.")).toBeInTheDocument()
+        expect(screen.getByRole("button", {name: "Let's create your first database"})).toBeInTheDocument()
     })
 
     it("hides the prefixed instance row of a database that is still being created", () => {

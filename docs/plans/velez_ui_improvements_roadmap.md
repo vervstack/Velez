@@ -5,6 +5,7 @@
 
 ## Этап 1 — Списки экземпляров и страница сервиса (в работе)
 
+- [x] **Универсальная страница списка экземпляров сервиса с центральной кнопкой первого элемента и скелетоном** (карточка Trello `6b32b29005592cb800b933fa`, https://trello.com/c/khWxgIqN, группа Этапа 1 в Artel roadmap): общий `InstanceListPage` на `AnimatedList` принимает `ItemComponent` и `useItems`-запрос и внедрён в Postgres, S3, CouchDB, VCN, HAProxy, WebServers, Runners, Docker daemons, Container Registries и DMS; скелетон на время запроса, по центру `Let's create your first <noun>` с ракетой при пустом списке, кнопка `Create <...>` в правом верхнем углу при наличии элементов.
 - [ ] **Списки (PG, VCN, S3, CouchDB, HAProxy):**
   - [x] клик по имени открывает страницу (никаких кнопок `Details` для внутренних сервисов);
   - [x] убрать колонки `Environment`, порты/маппинг портов, логины и кнопки/раскрытия `Credentials` (PG, VCN, S3, CouchDB, HAProxy; Registry/WebServers — в Этапе 4 по аудиту);

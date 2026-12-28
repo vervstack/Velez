@@ -1,5 +1,6 @@
 import {afterEach, describe, expect, it, vi} from "vitest"
 import {fireEvent, render, screen} from "@testing-library/react"
+import {MemoryRouter} from "react-router-dom"
 
 import type {DindInfo} from "@/app/api/velez/dind_api.pb"
 import {ProvisioningTaskStatus} from "@/app/api/velez/velez_common.pb"
@@ -21,9 +22,6 @@ vi.mock("@/widgets/ProvisioningRow/ProvisioningRow.tsx", () => ({
     default: ({task}: { task: ProvisioningTask }) => <span>provisioning {task.entityId}</span>,
 }))
 vi.mock("@/dialogs/CreateServiceDialog/CreateServiceDialog.tsx", () => ({default: () => null}))
-vi.mock("@/pages/dinds/components/DindsTableSkeleton/DindsTableSkeleton.tsx", () => ({
-    default: () => <span>dinds skeleton</span>,
-}))
 
 type DindsQuery = ReturnType<typeof useListDindsQuery>
 type DropMutation = ReturnType<typeof DropDindMutation>
@@ -38,7 +36,7 @@ function renderPage(query: Partial<DindsQuery>) {
     vi.mocked(useDialog).mockReturnValue({OpenDialog, CloseDialog: vi.fn()} as Partial<Dialog> as Dialog)
     vi.mocked(useToaster).mockReturnValue({bake: vi.fn(), catchGrpc: vi.fn()} as Partial<Toaster> as Toaster)
 
-    render(<DindsPage/>)
+    render(<MemoryRouter><DindsPage/></MemoryRouter>)
     return {refetch, OpenDialog}
 }
 
@@ -79,14 +77,14 @@ describe("DindsPage", () => {
     it("shows the empty state when there are no daemons", () => {
         renderPage(loaded([]))
 
-        expect(screen.getByText("No Docker daemons on this node.")).toBeInTheDocument()
+        expect(screen.getByRole("button", {name: "Let's create your first Docker daemon"})).toBeInTheDocument()
     })
 
     it("renders a provisioning row and no empty state when only a create task exists", () => {
         renderPage(loaded([], [runningCreateTask("ci")]))
 
         expect(screen.getByText("provisioning ci")).toBeInTheDocument()
-        expect(screen.queryByText("No Docker daemons on this node.")).not.toBeInTheDocument()
+        expect(screen.queryByText("Let's create your first Docker daemon")).not.toBeInTheDocument()
     })
 
     it("hides the real row of a daemon that is still provisioning but keeps counting it", () => {
@@ -99,8 +97,8 @@ describe("DindsPage", () => {
     it("shows the skeleton while loading", () => {
         renderPage({isLoading: true})
 
-        expect(screen.getByText("dinds skeleton")).toBeInTheDocument()
-        expect(screen.queryByText("No Docker daemons on this node.")).not.toBeInTheDocument()
+        expect(screen.getByTestId("instance-list-skeleton")).toBeInTheDocument()
+        expect(screen.queryByText("Let's create your first Docker daemon")).not.toBeInTheDocument()
     })
 
     it("shows a retry-capable error state that refetches", () => {
@@ -113,7 +111,7 @@ describe("DindsPage", () => {
     })
 
     it("opens the create-service dialog on the Docker daemon screen when Create Docker daemon is clicked", () => {
-        const {OpenDialog} = renderPage(loaded([]))
+        const {OpenDialog} = renderPage(loaded([{name: "ci"}]))
 
         fireEvent.click(screen.getByText("Create Docker daemon"))
 

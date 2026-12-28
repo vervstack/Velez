@@ -10,15 +10,15 @@ import {useDropVcnNetworkMutation, useVcnNetworkQuery} from "@/processes/queries
 import cls from "@/pages/vcn/components/VcnNetworkRow/VcnNetworkRow.module.css"
 
 interface Props {
-    network: VcnNetwork
+    item: VcnNetwork
     onOpen: (networkId: string) => void
 }
 
-export default function VcnNetworkRow({network, onOpen}: Props) {
+export default function VcnNetworkRow({item, onOpen}: Props) {
     const {OpenDialog, CloseDialog, LockClosing, UnlockClosing} = useDialog()
     const toaster = useToaster()
-    const networkId = network.id ?? ""
-    const name = network.name || networkId || "Unnamed network"
+    const networkId = item.id ?? ""
+    const name = item.name || networkId || "Unnamed network"
     const detailsQuery = useVcnNetworkQuery(networkId)
     const dropNetwork = useDropVcnNetworkMutation()
     const isUnavailable = !networkId || detailsQuery.isError
@@ -41,7 +41,7 @@ export default function VcnNetworkRow({network, onOpen}: Props) {
     }
 
     function handleDrop() {
-        const message = network.source === "deployed"
+        const message = item.source === "deployed"
             ? `Dropping ${name} deletes its Headscale data, peers, and API keys.`
             : `Dropping ${name} removes its registration from Velez.`
         OpenDialog(
@@ -69,11 +69,11 @@ export default function VcnNetworkRow({network, onOpen}: Props) {
     }
 
     function renderName() {
-        if (network.serviceName) {
+        if (item.serviceName) {
             return (
                 <Link
                     className={cls.NameLink}
-                    to={`${Routes.Service}/${encodeURIComponent(network.serviceName)}`}
+                    to={`${Routes.Service}/${encodeURIComponent(item.serviceName)}`}
                 >
                     {name}
                 </Link>
@@ -94,13 +94,13 @@ export default function VcnNetworkRow({network, onOpen}: Props) {
     }
 
     return (
-        <tr className={cls.VcnNetworkRowContainer}>
-            <th scope="row">{renderName()}</th>
-            <td className={cls.Source}>{network.source || "Unknown"}</td>
-            <td>{renderStatus()}</td>
-            <td>{renderCount()}</td>
-            <td>{renderActions()}</td>
-        </tr>
+        <div className={cls.VcnNetworkRowContainer}>
+            <div className={cls.Cell}>{renderName()}</div>
+            <div className={`${cls.Cell} ${cls.Source}`}>{item.source || "Unknown"}</div>
+            <div className={cls.Cell}>{renderStatus()}</div>
+            <div className={cls.Cell}>{renderCount()}</div>
+            <div className={cls.Cell}>{renderActions()}</div>
+        </div>
     )
 
     function renderActions() {
@@ -109,7 +109,7 @@ export default function VcnNetworkRow({network, onOpen}: Props) {
                 {isUnavailable && networkId && (
                     <Button onClick={handleRetry} disabled={detailsQuery.isFetching}>Retry</Button>
                 )}
-                {network.source !== "deployed" && <Button
+                {item.source !== "deployed" && <Button
                     variant="danger"
                     onClick={handleDrop}
                     disabled={!networkId || dropNetwork.isPending}

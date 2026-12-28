@@ -20,7 +20,7 @@ export default function NodesPanel({nodes, plugins, onShell, onDrain, onRedeploy
     return (
         <div className={cls.NodesPanelContainer}>
             {nodes.length > GRAPH_THRESHOLD
-                ? <NodeTopologyGraph nodes={nodes} plugins={plugins} onRedeploy={onRedeploy}/>
+                ? <NodeTopologyGraph nodes={nodes} plugins={plugins}/>
                 : <NodeHealthList nodes={nodes} plugins={plugins}
                                  onShell={onShell} onDrain={onDrain} onRedeploy={onRedeploy}/>
             }

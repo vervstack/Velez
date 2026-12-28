@@ -201,6 +201,14 @@ export async function FetchImageVersions(containerId: string): Promise<ListConta
     return VelezAPI.ListContainerImageVersions(req, GetInitReq())
 }
 
+export async function FetchImageVersionsForImage(image: string): Promise<ListContainerImageVersionsResponse> {
+    const req: ListContainerImageVersionsRequest = {
+        containerId: "_",
+        image,
+    }
+    return VelezAPI.ListContainerImageVersions(req, GetInitReq())
+}
+
 
 export async function FetchNodeHardware(initReq: InitReq): Promise<GetHardwareResponse> {
     return VelezAPI.GetHardware({}, initReq)

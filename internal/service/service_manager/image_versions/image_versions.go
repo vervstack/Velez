@@ -3,8 +3,13 @@ package image_versions
 import (
 	"context"
 	"slices"
+	"strings"
 
+	"github.com/distribution/reference"
 	"github.com/docker/docker/client"
+	"github.com/google/go-containerregistry/pkg/authn"
+	"github.com/google/go-containerregistry/pkg/name"
+	"github.com/google/go-containerregistry/pkg/v1/remote"
 	"go.redsock.ru/rerrors"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
@@ -28,6 +33,18 @@ func (s *ServiceImpl) ListContainerImageVersions(
 	req *velez_api.ListContainerImageVersions_Request,
 ) (*velez_api.ListContainerImageVersions_Response, error) {
 	resp := &velez_api.ListContainerImageVersions_Response{}
+
+	if repoImage := strings.TrimSpace(req.GetImage()); repoImage != "" {
+		tags, err := listTagsForRepository(ctx, repoImage)
+		if err != nil {
+			return nil, rerrors.Wrap(err, "error listing tags for image repository")
+		}
+
+		slices.Sort(tags)
+		resp.Tags = tags
+
+		return resp, nil
+	}
 
 	runtime, err := s.runtimes.Runtime(ctx, req.GetEnvironment())
 	if err != nil {
@@ -69,4 +86,26 @@ func (s *ServiceImpl) ListContainerImageVersions(
 	resp.Tags = tags
 
 	return resp, nil
+}
+
+func listTagsForRepository(ctx context.Context, imageRef string) ([]string, error) {
+	named := repositoryFromConfigImage(imageRef)
+	if named == nil {
+		return nil, rerrors.New("invalid image repository reference: " + imageRef)
+	}
+
+	repo, err := name.NewRepository(reference.Domain(named) + "/" + reference.Path(named))
+	if err != nil {
+		return nil, rerrors.Wrap(err, "error parsing repository")
+	}
+
+	tags, err := remote.List(repo,
+		remote.WithContext(ctx),
+		remote.WithAuth(authn.Anonymous),
+	)
+	if err != nil {
+		return nil, rerrors.Wrap(err, "error listing registry tags")
+	}
+
+	return tags, nil
 }

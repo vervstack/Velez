@@ -82,12 +82,18 @@ it("omits the cluster lock overlay in cluster mode", () => {
     expect(screen.queryByRole("button", {name: "Setup cluster"})).not.toBeInTheDocument()
 })
 
-it("places a Redeploy button inside the Node Health header that opens the redeploy dialog", () => {
-    renderPage([])
+it("renders a Redeploy button on every node card (also with multiple nodes) that opens the redeploy dialog", () => {
+    renderPage([], {
+        isClusterMode: true,
+        nodes: [
+            {id: "node-1", name: "node-1", status: NodeStatus.NodeStatus_Online},
+            {id: "node-2", name: "node-2", status: NodeStatus.NodeStatus_Online},
+        ],
+    })
 
-    const redeployButton = screen.getByRole("button", {name: "Redeploy"})
-    expect(redeployButton).toBeInTheDocument()
+    const redeployButtons = screen.getAllByRole("button", {name: "Redeploy"})
+    expect(redeployButtons).toHaveLength(2)
 
-    fireEvent.click(redeployButton)
+    fireEvent.click(redeployButtons[0])
     expect(useDialog.getState().children).toHaveLength(1)
 })

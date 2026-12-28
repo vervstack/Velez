@@ -41,7 +41,7 @@
 
 .InputContainer:not(.Borderless) input {
     border: 1px solid var(--border-s);
-    border-radius: var(--vs-radius-sm);
+    border-radius: var(--radius-sm);
     transition: border-color 0.2s;
 }
 

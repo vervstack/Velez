@@ -97,6 +97,7 @@ export type ListContainers = Record<string, never>;
 export type ListContainerImageVersionsRequest = {
   containerId?: string;
   environment?: string;
+  image?: string;
 };
 
 export type ListContainerImageVersionsResponse = {

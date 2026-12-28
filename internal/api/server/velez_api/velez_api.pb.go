@@ -1644,9 +1644,12 @@ func (x *ListContainers_Response) GetContainers() []*DockerContainer {
 }
 
 type ListContainerImageVersions_Request struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	ContainerId   string                 `protobuf:"bytes,1,opt,name=container_id,json=containerId,proto3" json:"container_id,omitempty"`
-	Environment   string                 `protobuf:"bytes,2,opt,name=environment,proto3" json:"environment,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Ignored when image is set (pass any non-empty path placeholder such as "_").
+	ContainerId string `protobuf:"bytes,1,opt,name=container_id,json=containerId,proto3" json:"container_id,omitempty"`
+	Environment string `protobuf:"bytes,2,opt,name=environment,proto3" json:"environment,omitempty"`
+	// Optional exact repository to list tags for (e.g. "vervstack/velez"). When set, container_id is ignored.
+	Image         string `protobuf:"bytes,3,opt,name=image,proto3" json:"image,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1695,9 +1698,16 @@ func (x *ListContainerImageVersions_Request) GetEnvironment() string {
 	return ""
 }
 
+func (x *ListContainerImageVersions_Request) GetImage() string {
+	if x != nil {
+		return x.Image
+	}
+	return ""
+}
+
 type ListContainerImageVersions_Response struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Every tag of the image repository whose manifest digest equals the running image's digest.
+	// Tags of the explicit image repository, or of the digest-matched repository when container_id was used.
 	// Empty when the image cannot be resolved (locally built, digest gone from the registry, registry unreachable).
 	Tags          []string `protobuf:"bytes,1,rep,name=tags,proto3" json:"tags,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -4384,11 +4394,12 @@ const file_velez_api_proto_rawDesc = "" +
 	"\bResponse\x12:\n" +
 	"\n" +
 	"containers\x18\x01 \x03(\v2\x1a.velez_api.DockerContainerR\n" +
-	"containers\"\x8c\x01\n" +
-	"\x1aListContainerImageVersions\x1aN\n" +
+	"containers\"\xa2\x01\n" +
+	"\x1aListContainerImageVersions\x1ad\n" +
 	"\aRequest\x12!\n" +
 	"\fcontainer_id\x18\x01 \x01(\tR\vcontainerId\x12 \n" +
-	"\venvironment\x18\x02 \x01(\tR\venvironment\x1a\x1e\n" +
+	"\venvironment\x18\x02 \x01(\tR\venvironment\x12\x14\n" +
+	"\x05image\x18\x03 \x01(\tR\x05image\x1a\x1e\n" +
 	"\bResponse\x12\x12\n" +
 	"\x04tags\x18\x01 \x03(\tR\x04tags\"n\n" +
 	"\x10FinishOnboarding\x1aN\n" +

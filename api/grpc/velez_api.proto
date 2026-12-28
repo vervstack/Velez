@@ -266,11 +266,14 @@ message ListContainers {
 
 message ListContainerImageVersions {
   message Request {
+    // Ignored when image is set (pass any non-empty path placeholder such as "_").
     string container_id = 1;
     string environment = 2;
+    // Optional exact repository to list tags for (e.g. "vervstack/velez"). When set, container_id is ignored.
+    string image = 3;
   }
   message Response {
-    // Every tag of the image repository whose manifest digest equals the running image's digest.
+    // Tags of the explicit image repository, or of the digest-matched repository when container_id was used.
     // Empty when the image cannot be resolved (locally built, digest gone from the registry, registry unreachable).
     repeated string tags = 1;
   }

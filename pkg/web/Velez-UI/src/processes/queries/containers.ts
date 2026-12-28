@@ -1,4 +1,4 @@
-import {keepPreviousData, useMutation, useQuery, useQueryClient} from '@tanstack/react-query'
+import {keepPreviousData, queryOptions, useMutation, useQuery, useQueryClient} from '@tanstack/react-query'
 
 import {
     ContainerFilter,
@@ -8,7 +8,13 @@ import {
     RegisterContainerRequest,
 } from '@/app/api/velez'
 import {useDebouncedValue} from '@/app/hooks/useDebouncedValue'
-import {FetchContainers, FetchContainer, FetchImageVersions, velezService} from '@/processes/api/velez'
+import {
+    FetchContainers,
+    FetchContainer,
+    FetchImageVersions,
+    FetchImageVersionsForImage,
+    velezService,
+} from '@/processes/api/velez'
 
 export const CONTAINERS_QUERY_KEY = ['containers'] as const
 export const CONTAINER_QUERY_KEY = ['container'] as const
@@ -91,6 +97,15 @@ export function useImageVersionsQuery(containerId: string, enabled = true) {
         queryKey: [...IMAGE_VERSIONS_QUERY_KEY, containerId] as const,
         queryFn: () => FetchImageVersions(containerId),
         enabled,
+    })
+}
+
+export function imageVersionsForRepoQueryOptions(repo: string) {
+    return queryOptions({
+        queryKey: [...IMAGE_VERSIONS_QUERY_KEY, 'repo', repo] as const,
+        queryFn: () => FetchImageVersionsForImage(repo),
+        enabled: repo.trim().length > 0,
+        staleTime: 60_000,
     })
 }
 

@@ -198,12 +198,20 @@
         "parameters": [
           {
             "name": "containerId",
+            "description": "Ignored when image is set (pass any non-empty path placeholder such as \"_\").",
             "in": "path",
             "required": true,
             "type": "string"
           },
           {
             "name": "environment",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "image",
+            "description": "Optional exact repository to list tags for (e.g. \"vervstack/velez\"). When set, container_id is ignored.",
             "in": "query",
             "required": false,
             "type": "string"
@@ -1537,7 +1545,7 @@
           "items": {
             "type": "string"
           },
-          "description": "Every tag of the image repository whose manifest digest equals the running image's digest.\nEmpty when the image cannot be resolved (locally built, digest gone from the registry, registry unreachable)."
+          "description": "Tags of the explicit image repository, or of the digest-matched repository when container_id was used.\nEmpty when the image cannot be resolved (locally built, digest gone from the registry, registry unreachable)."
         }
       }
     },

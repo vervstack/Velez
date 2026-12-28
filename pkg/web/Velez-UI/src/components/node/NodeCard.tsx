@@ -4,7 +4,7 @@ import cls from '@/components/node/NodeCard.module.css';
 import StatusDot from '@/components/base/StatusDot';
 import Badge from '@/components/base/Badge';
 import MiniBar from '@/components/base/MiniBar';
-import IconButton from '@/components/base/IconButton';
+import Button from '@/components/base/Button';
 import {NodeBaseInfo, NodeStatus} from "@/app/api/velez";
 import {VervPlugin} from "@/model/services/VervPlugins";
 
@@ -19,6 +19,7 @@ interface NodeCardProps {
 
     onShell?: () => void;
     onDrain?: () => void;
+    onRedeploy?: () => void;
 }
 
 function mapNodeStatus(status?: NodeStatus): 'online' | 'offline' | 'degraded' | 'stopped' {
@@ -38,7 +39,7 @@ function isMetricAmber(percent: number): boolean {
     return percent > 60 && percent <= 80;
 }
 
-export default function NodeCard({node, plugins, onShell, onDrain}: NodeCardProps) {
+export default function NodeCard({node, plugins, onShell, onDrain, onRedeploy}: NodeCardProps) {
     const cpuPercent = node.cpuPercent ?? 0;
     const memPercent = node.memPercent ?? 0;
     const servicesCount = Number(node.servicesCount ?? 0);
@@ -101,8 +102,11 @@ export default function NodeCard({node, plugins, onShell, onDrain}: NodeCardProp
             </div>
 
             <div className={cls.actions}>
-                <IconButton label="shell" title="Not implemented yet" onClick={onShell} disabled/>
-                <IconButton label="drain" title="Not implemented yet" danger onClick={onDrain} disabled/>
+                {onRedeploy && (
+                    <Button onClick={onRedeploy}>Redeploy</Button>
+                )}
+                <Button onClick={onShell} disabled tooltipContent="Not implemented yet">shell</Button>
+                <Button variant="danger" onClick={onDrain} disabled tooltipContent="Not implemented yet">drain</Button>
             </div>
 
             {plugins.length > 0 && (

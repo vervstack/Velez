@@ -76,3 +76,7 @@
 - Используются `codex` (`gpt-6.1-terra`, effort `low`) и `agy` (`gemini-4-hydrogen-low`, effort `low`) параллельно, без fallback на harness-субагентов.
 - Каждому запуску ведётся отчёт и запись в `~/.artel/agent-reports/` (модель, задача, длительность, exit code, результат проверок, оценка качества).
 - reg.cloud Foundation Models: endpoint `https://foundation-models.api.cloud.ru/v1` (OpenAI-compatible). Ключ из сессии проходит `GET /models`, но `POST /chat/completions` возвращает `invalid api key secret` — нужен рабочий ключ инференса (или проверка прав/секрета ключа в консоли reg.cloud). Дешёвые модели там: `qwen/qwen3.7-flash`, `deepseek-ai/DeepSeek-V4.1-Flash-1214`, `z-ai/glm-4.7-flash`; из запрошенных — `moonshotai/kimi-k2.7-code` и `MiniMaxAI/MiniMax-M3` (проверить стоимость в биллинге перед массовыми прогонами). Для запуска ничего доустанавливать не нужно — достаточно прямых HTTP-вызовов или флагов `-c model_providers...` у Codex CLI.
+
+## Auth-токены для бинарей (новая страница Auth)
+
+- [ ] **Страница Auth и scoped-токены** (карточка `6b32959c369d5e8f9b85ea86`): выпуск отдельного токена на каждый логин бинаря, таблица токенов (revoke, без хранения plaintext), дерево чекбоксов по proto-сервисам и RPC-методам, быстрые фильтры/выбор `Read-only` / `Read-write` / `Delete`; мастер `VelezKey` сохраняет полный доступ для обратной совместимости. Детали: `docs/product-rules/auth-tokens.md` после подтверждения открытых продуктовых решений.

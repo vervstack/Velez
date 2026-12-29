@@ -42,9 +42,8 @@ export default function PickerScreen({suggestedScreen, enabledScreens, selectedS
         const CardIcon = card.icon
 
         return (
-            <div key={card.screen} className={cn(cls.CardWrapper, hasOverlay && cls.HasOverlay)}
+            <div key={card.screen} className={cn(cls.CardWrapper, (hasOverlay || isSuggested) && cls.HasOverlay)}
                  title={tooltip || undefined}>
-                {isSuggested && <Badge label="Suggested" dim="var(--cyan-dim)"/>}
                 <Choice
                     title={card.title}
                     sub={card.description}
@@ -54,6 +53,11 @@ export default function PickerScreen({suggestedScreen, enabledScreens, selectedS
                     disabled={isDisabled}
                     onClick={handleClick}
                 />
+                {isSuggested && (
+                    <span className={cls.SuggestedBadge}>
+                        <Badge label="Suggested" dim="var(--cyan-dim)"/>
+                    </span>
+                )}
                 {hasOverlay && (
                     <div className={cls.DisabledMeta}>
                         {tooltip && (

@@ -1,36 +1,72 @@
-import {describe, expect, it, vi} from "vitest"
-import {fireEvent, render, screen} from "@testing-library/react"
+import {beforeEach, describe, expect, it, vi} from "vitest"
+import {fireEvent, render, screen, waitFor} from "@testing-library/react"
+import {QueryClient, QueryClientProvider} from "@tanstack/react-query"
 
 import ImageVersionPicker from "@/dialogs/CreateServiceDialog/components/ImageVersionPicker/ImageVersionPicker.tsx"
+import {FetchImageVersionsForImage, ListImages} from "@/processes/api/velez.ts"
+
+vi.mock("@/processes/api/velez.ts", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("@/processes/api/velez.ts")>()),
+    ListImages: vi.fn(),
+    FetchImageVersionsForImage: vi.fn(),
+}))
 
 function renderPicker(image = "couchdb", tag = "latest") {
     const onImageChange = vi.fn()
     const onTagChange = vi.fn()
-    render(<ImageVersionPicker image={image} tag={tag} onImageChange={onImageChange} onTagChange={onTagChange}/>)
+    const qc = new QueryClient({defaultOptions: {queries: {retry: false}}})
+    render(
+        <QueryClientProvider client={qc}>
+            <ImageVersionPicker image={image} tag={tag} onImageChange={onImageChange} onTagChange={onTagChange}/>
+        </QueryClientProvider>,
+    )
     return {onImageChange, onTagChange}
 }
 
 describe("ImageVersionPicker", () => {
-    it("shows editable image and version inputs prefilled with current values", () => {
+    beforeEach(() => {
+        vi.clearAllMocks()
+        vi.mocked(ListImages).mockResolvedValue({images: [{name: "postgres"}, {name: "postgres:alpine"}]} as never)
+        vi.mocked(FetchImageVersionsForImage).mockResolvedValue({tags: ["latest", "16", "15"]} as never)
+    })
+
+    it("shows current image and version values on the dropdown triggers", () => {
         renderPicker("couchdb", "3.5.1")
 
-        expect(screen.getByDisplayValue("couchdb")).toBeEnabled()
-        expect(screen.getByDisplayValue("3.5.1")).toBeEnabled()
+        expect(screen.getByText("couchdb")).toBeInTheDocument()
+        expect(screen.getByText("3.5.1")).toBeInTheDocument()
     })
 
-    it("reports typed image and version values", () => {
-        const {onImageChange, onTagChange} = renderPicker()
+    it("searches Docker Hub and reports a picked image", async () => {
+        const {onImageChange} = renderPicker("postgres", "18")
+        const triggers = screen.getAllByRole("button", {expanded: false})
 
-        fireEvent.change(screen.getByDisplayValue("couchdb"), {target: {value: "apache/couchdb"}})
-        fireEvent.change(screen.getByDisplayValue("latest"), {target: {value: "3.4"}})
+        fireEvent.click(triggers[0])
+        await waitFor(() => expect(ListImages).toHaveBeenCalled())
+        fireEvent.change(await screen.findByPlaceholderText("Search Docker Hub"), {target: {value: "pos"}})
+        await waitFor(() => expect(ListImages).toHaveBeenCalledWith("pos", expect.any(Object)))
 
-        expect(onImageChange).toHaveBeenCalledWith("apache/couchdb")
-        expect(onTagChange).toHaveBeenCalledWith("3.4")
+        const options = await screen.findAllByText("postgres")
+        const optionRow = options.find(el => el.className.includes("OptionRow"))
+        expect(optionRow).toBeDefined()
+        fireEvent.mouseDown(optionRow!)
+
+        expect(onImageChange).toHaveBeenCalledWith("postgres")
     })
 
-    it("flags an empty image", () => {
-        renderPicker("", "latest")
+    it("loads tags for the image and reports a picked version", async () => {
+        const {onTagChange} = renderPicker("postgres", "18")
 
-        expect(screen.getByText("Image is required")).toBeInTheDocument()
+        await waitFor(() => expect(FetchImageVersionsForImage).toHaveBeenCalledWith("postgres"), {timeout: 2000})
+
+        const triggers = screen.getAllByRole("button", {expanded: false})
+        fireEvent.click(triggers[triggers.length - 1])
+
+        await screen.findAllByText("16")
+        const optionRow = screen.getAllByText("16").find(el => el.className.includes("OptionRow"))
+        expect(optionRow).toBeDefined()
+        fireEvent.mouseDown(optionRow!)
+
+        expect(onTagChange).toHaveBeenCalledWith("16")
     })
 })

@@ -10,6 +10,11 @@ import type {OnboardFormState} from "@/dialogs/CreateServiceDialog/processes/onb
 import {initialRoles, pickService} from "@/dialogs/CreateServiceDialog/processes/registerRoles.ts"
 
 vi.mock("@/processes/queries/control_plane.ts", () => ({IsStatefullModeEnabled: vi.fn()}))
+vi.mock("@/processes/api/velez.ts", async (importOriginal) => ({
+    ...(await importOriginal<typeof import("@/processes/api/velez.ts")>()),
+    ListImages: vi.fn().mockResolvedValue({images: []}),
+    FetchImageVersionsForImage: vi.fn().mockResolvedValue({tags: ["16"]}),
+}))
 
 const CONTAINER: DockerContainer = {
     id: "c1",
@@ -301,19 +306,28 @@ describe("AdoptForm", () => {
         })
     })
 
-    it("sends imageName and imageTag only after the user edits image or version", () => {
+    it("sends imageName and imageTag only after the user edits image or version", async () => {
         const {onFormChange} = renderForm({isClusterMode: true})
 
         expect(lastForm(onFormChange).request).not.toHaveProperty("imageName")
         expect(lastForm(onFormChange).request).not.toHaveProperty("imageTag")
 
-        fireEvent.change(screen.getByDisplayValue("postgres"), {target: {value: "ghcr.io/org/postgres"}})
-        fireEvent.change(screen.getByDisplayValue("16"), {target: {value: "17.2"}})
+        fireEvent.click(screen.getAllByRole("button", {expanded: false})[0])
+        fireEvent.change(await screen.findByPlaceholderText("Search Docker Hub"),
+            {target: {value: "ghcr.io/org/postgres"}})
+        await waitFor(() => expect(document.querySelector("[class*='CreateRow']")).not.toBeNull())
+        fireEvent.mouseDown(document.querySelector("[class*='CreateRow']")!)
+        await waitFor(() => expect(screen.getByText("ghcr.io/org/postgres")).toBeInTheDocument())
 
-        expect(lastForm(onFormChange).request).toMatchObject({
+        fireEvent.click(screen.getAllByRole("button", {expanded: false})[1])
+        fireEvent.change(await screen.findByPlaceholderText("Search tags"), {target: {value: "17.3"}})
+        await waitFor(() => expect(document.querySelector("[class*='CreateRow']")).not.toBeNull())
+        fireEvent.mouseDown(document.querySelector("[class*='CreateRow']")!)
+
+        await waitFor(() => expect(lastForm(onFormChange).request).toMatchObject({
             imageName: "ghcr.io/org/postgres",
-            imageTag: "17.2",
-        })
+            imageTag: "17.3",
+        }))
     })
     it("sends the original root as container_id with role ids and service settings when roles are split", () => {
         const group: AdoptGroup = {

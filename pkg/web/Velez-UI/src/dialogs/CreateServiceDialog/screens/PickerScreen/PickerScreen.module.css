@@ -13,6 +13,13 @@
             padding-bottom: 2.6rem;
         }
 
+        & .SuggestedBadge {
+            position: absolute;
+            right: 0.75rem;
+            bottom: 0.65rem;
+            pointer-events: none;
+        }
+
         & .DisabledMeta {
             position: absolute;
             right: 0.75rem;

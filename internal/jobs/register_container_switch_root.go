@@ -110,6 +110,11 @@ func (j *switchRootJob) Do(ctx context.Context) error {
 		return rerrors.Wrap(err)
 	}
 
+	err = j.pullMemberOverrideImages(ctx, runtime, plan)
+	if err != nil {
+		return rerrors.Wrap(err)
+	}
+
 	sidecars := j.sidecars()
 
 	err = releaseOriginal(ctx, runtime, sidecars, plan.OldRootName, oldRoot.ID)
@@ -223,6 +228,50 @@ func (j *switchRootJob) Rollback(ctx context.Context) error {
 
 func (j *switchRootJob) sidecars() *recreateSidecarsJob {
 	return newRecreateSidecarsJob(j.runtimes, registerSidecarGroup{payload: j.payload})
+}
+
+// pullMemberOverrideImages pulls every member image an image override changes
+// before releaseOriginal moves any container aside. Unlike UpgradeSmerd (which
+// runs prepareUpgradeImageJob), switch_root creates containers directly via
+// ContainerCreate, which does not pull missing tags itself.
+func (j *switchRootJob) pullMemberOverrideImages(
+	ctx context.Context, runtime container_runtime.ContainerRuntime, plan switchRootPlan,
+) error {
+	group := registerSidecarGroup{payload: j.payload}
+	pulled := make(map[string]struct{})
+
+	for _, name := range plan.Members {
+		info, found, err := runtime.InspectAny(ctx, name)
+		if err != nil {
+			return rerrors.Wrap(err, "error inspecting member before image pull")
+		}
+
+		if !found || info.Config == nil {
+			return rerrors.Wrap(user_errors.ErrRegisterContainerNotFound, name)
+		}
+
+		memberImage, err := serviceMemberImage(group, name, info.Config.Image)
+		if err != nil {
+			return rerrors.Wrap(err, "error resolving member image")
+		}
+
+		if memberImage == info.Config.Image {
+			continue
+		}
+
+		if _, alreadyPulled := pulled[memberImage]; alreadyPulled {
+			continue
+		}
+
+		_, err = runtime.PullImage(ctx, memberImage)
+		if err != nil {
+			return rerrors.Wrap(err, "error pulling member target image")
+		}
+
+		pulled[memberImage] = struct{}{}
+	}
+
+	return nil
 }
 
 func inspectSwitchContainer(

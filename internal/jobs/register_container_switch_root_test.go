@@ -3,14 +3,19 @@ package jobs
 import (
 	"testing"
 
+	cerrdefs "github.com/containerd/errdefs"
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/api/types/network"
+	"github.com/docker/docker/client"
 	"github.com/docker/go-connections/nat"
 	"github.com/stretchr/testify/require"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
+	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
 	"go.vervstack.ru/Velez/internal/domain/labels"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
+	"go.vervstack.ru/Velez/internal/storage/environments"
+	"go.vervstack.ru/Velez/tests/test_helper"
 )
 
 const (
@@ -325,4 +330,139 @@ func Test_SwitchedRootLabels(t *testing.T) {
 		require.Contains(t, stamped, labels.Sidecar)
 		require.Equal(t, testSwitchOldRootId, stamped[labels.OnboardedFromLabel])
 	})
+}
+
+type switchPullSetup struct {
+	runtimes   container_runtime.RuntimeResolver
+	cli        client.APIClient
+	payload    *velez_api.RegisterContainerTaskPayload
+	memberName string
+	oldRoot    container.InspectResponse
+	newRoot    container.InspectResponse
+	member     container.InspectResponse
+}
+
+func newSwitchPullSetup(t *testing.T) switchPullSetup {
+	t.Helper()
+
+	_, runtimes, cli, _ := characterizationFixture(t, environments.DefaultEnvironmentName)
+
+	const baseImage = "alpine:3.20"
+
+	test_helper.EnsurePulled(t, cli, baseImage)
+
+	name := characterizationName("switch-pull")
+	networkName := name + "-net"
+	characterizationNetwork(t, cli, networkName)
+
+	sleepCfg := func() *container.Config {
+		return &container.Config{Image: baseImage, Entrypoint: []string{"sleep"}, Cmd: []string{"300"}}
+	}
+
+	oldRootName := name + "-old"
+	oldNetCfg := &network.NetworkingConfig{
+		EndpointsConfig: map[string]*network.EndpointSettings{networkName: {}},
+	}
+	oldRootHost := &container.HostConfig{NetworkMode: container.NetworkMode(networkName)}
+	oldRoot := characterizationContainer(t, cli, oldRootName, sleepCfg(), oldRootHost, oldNetCfg)
+
+	newRootName := name + "-new"
+	newRoot := characterizationContainer(t, cli, newRootName, sleepCfg(), oldRootHost, nil)
+
+	memberName := name + "-svc"
+	memberHost := &container.HostConfig{
+		NetworkMode: container.NetworkMode("container:" + oldRoot.ID),
+	}
+	member := characterizationContainer(t, cli, memberName, sleepCfg(), memberHost, nil)
+
+	payload := &velez_api.RegisterContainerTaskPayload{
+		Environment:               environments.DefaultEnvironmentName,
+		ServiceName:               name,
+		ContainerName:             memberName,
+		ContainerId:               member.ID,
+		RootContainerId:           newRoot.ID,
+		RootContainerName:         newRootName,
+		PreviousRootContainerId:   oldRoot.ID,
+		PreviousRootContainerName: oldRootName,
+		SidecarContainerNames:     []string{oldRootName, memberName},
+	}
+
+	return switchPullSetup{
+		runtimes:   runtimes,
+		cli:        cli,
+		payload:    payload,
+		memberName: memberName,
+		oldRoot:    oldRoot,
+		newRoot:    newRoot,
+		member:     member,
+	}
+}
+
+func Test_SwitchRoot_PullsUnpulledTargetImage(t *testing.T) {
+	t.Parallel()
+
+	setup := newSwitchPullSetup(t)
+	ctx := t.Context()
+
+	chosenTag := ""
+
+	for _, candidate := range []string{"3.19", "3.21", "3.22", "3.23", "3.17"} {
+		_, err := setup.cli.ImageInspect(ctx, "alpine:"+candidate)
+		if cerrdefs.IsNotFound(err) {
+			chosenTag = candidate
+
+			break
+		}
+	}
+
+	require.NotEmpty(t, chosenTag, "expected at least one alpine tag absent locally to test pulling")
+
+	targetImage := "alpine"
+
+	setup.payload.TargetImage = &targetImage
+	setup.payload.ImageTag = &chosenTag
+
+	job := newSwitchRootJob(setup.runtimes, setup.payload)
+	err := job.Do(ctx)
+	require.NoError(t, err)
+
+	expectedImage, err := resolveImage("alpine:3.20", targetImage, chosenTag)
+	require.NoError(t, err)
+
+	updated, err := setup.cli.ContainerInspect(ctx, setup.memberName)
+	require.NoError(t, err)
+	require.Equal(t, expectedImage, updated.Config.Image)
+
+	_, err = setup.cli.ImageInspect(ctx, expectedImage)
+	require.NoError(t, err)
+}
+
+func Test_SwitchRoot_PullFailureLeavesOriginalsUntouched(t *testing.T) {
+	t.Parallel()
+
+	setup := newSwitchPullSetup(t)
+	ctx := t.Context()
+
+	targetImage := "alpine"
+	missingTag := "definitely-missing-tag-0x9z"
+
+	setup.payload.TargetImage = &targetImage
+	setup.payload.ImageTag = &missingTag
+
+	job := newSwitchRootJob(setup.runtimes, setup.payload)
+	err := job.Do(ctx)
+	require.Error(t, err)
+
+	for name, wantID := range map[string]string{
+		setup.oldRoot.Name[1:]: setup.oldRoot.ID,
+		setup.newRoot.Name[1:]: setup.newRoot.ID,
+		setup.memberName:       setup.member.ID,
+	} {
+		current, inspectErr := setup.cli.ContainerInspect(ctx, name)
+		require.NoError(t, inspectErr)
+		require.Equal(t, wantID, current.ID)
+
+		_, backupErr := setup.cli.ContainerInspect(ctx, name+sidecarBackupSuffix)
+		require.True(t, cerrdefs.IsNotFound(backupErr))
+	}
 }

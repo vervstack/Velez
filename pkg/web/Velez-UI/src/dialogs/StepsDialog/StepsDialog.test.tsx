@@ -230,6 +230,31 @@ describe('StepsDialog', () => {
         expect(screen.getByText('Finish')).not.toBeVisible();
     });
 
+    it('sizes finalStep with the shared content-sized surface instead of fixed vw/vh sizes', async () => {
+        const {default: progressCls} = await import('@/widgets/TaskProgressScreen/TaskProgressScreen.module.css');
+        const {default: cls} = await import('@/dialogs/StepsDialog/StepsDialog.module.css');
+
+        render(
+            <StepsDialog<TestContext>
+                steps={[{name: 'first', label: 'First', component: FirstScreen}]}
+                initialContext={{name: 'initial'}}
+                size="large"
+                finalStep={TestFinalStep}
+            />
+        );
+
+        const wizardContainer = screen.getByTestId('steps-dialog-container');
+        expect(wizardContainer).toHaveClass(cls.Large);
+        expect(wizardContainer).not.toHaveClass(progressCls.DialogSurface);
+
+        fireEvent.click(screen.getByText('Finish'));
+
+        const finalContainer = screen.getByTestId('steps-dialog-container');
+        expect(finalContainer).toHaveClass(progressCls.DialogSurface);
+        expect(finalContainer).not.toHaveClass(cls.Large);
+        expect(finalContainer).not.toHaveClass(cls.Default);
+    });
+
     it('returns from finalStep to the completed form with its context intact', () => {
         render(
             <StepsDialog<TestContext>

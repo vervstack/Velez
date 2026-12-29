@@ -1,4 +1,4 @@
-import cls from "@/dialogs/ProvisioningProgressDialog/ProvisioningProgressDialog.module.css"
+import progressCls from "@/widgets/TaskProgressScreen/TaskProgressScreen.module.css"
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
 import {queryClient} from "@/app/queryClient.ts"
 import DialogShell from "@/components/DialogShell/DialogShell.tsx"
@@ -24,7 +24,7 @@ export default function ProvisioningProgressDialog({title, entityId, action, que
     }
 
     return (
-        <div className={cls.ProvisioningProgressDialogContainer}>
+        <div data-testid="provisioning-progress-dialog" className={progressCls.DialogSurface}>
             <DialogShell title={title} onClose={CloseDialog} isFlush>
                 <TaskProgressScreen
                     title={title}

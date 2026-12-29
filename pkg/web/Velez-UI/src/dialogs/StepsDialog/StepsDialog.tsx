@@ -7,6 +7,7 @@ import StepsDialogFooter from '@/dialogs/StepsDialog/StepsDialogFooter.tsx';
 import StepsDialogStepper from '@/dialogs/StepsDialog/StepsDialogStepper.tsx';
 import {ConfirmFinishProps, FinalStepProps, Step} from '@/dialogs/StepsDialog/Step.ts';
 import cls from '@/dialogs/StepsDialog/StepsDialog.module.css';
+import progressCls from '@/widgets/TaskProgressScreen/TaskProgressScreen.module.css';
 
 export interface StepsDialogProps<TContext> {
     steps: Step<TContext>[];
@@ -147,7 +148,14 @@ export default function StepsDialog<TContext extends object>(
     const ConfirmFinishComponent = confirmFinish;
 
     return (
-        <div className={cn(cls.StepsDialogContainer, size === 'large' && cls.Large)}>
+        <div
+            data-testid="steps-dialog-container"
+            className={cn(
+                cls.StepsDialogContainer,
+                !showFinalStep && (size === 'large' ? cls.Large : cls.Default),
+                showFinalStep && progressCls.DialogSurface,
+            )}
+        >
             <StepsDialogHeader
                 header={header}
                 isLoading={effectiveIsLoading}

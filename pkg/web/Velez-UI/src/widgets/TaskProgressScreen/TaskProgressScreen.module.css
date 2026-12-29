@@ -1,3 +1,10 @@
+.DialogSurface {
+    width: min(64rem, 90vw);
+    max-width: var(--dialog-max-width);
+    height: auto;
+    max-height: var(--dialog-max-height);
+}
+
 .ProgressContainer {
     display: flex;
     flex: 1;

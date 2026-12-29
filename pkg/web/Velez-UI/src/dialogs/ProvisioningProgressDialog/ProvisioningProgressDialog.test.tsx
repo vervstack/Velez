@@ -5,6 +5,7 @@ import {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
 import Button from "@/components/base/Button.tsx"
 import ProvisioningProgressDialog
     from "@/dialogs/ProvisioningProgressDialog/ProvisioningProgressDialog.tsx"
+import progressCls from "@/widgets/TaskProgressScreen/TaskProgressScreen.module.css"
 
 const started = vi.fn()
 
@@ -37,6 +38,12 @@ afterEach(() => {
 })
 
 describe("ProvisioningProgressDialog", () => {
+    it("uses the shared content-sized dialog surface so width matches the onboarding final step", () => {
+        renderDialog()
+
+        expect(screen.getByTestId("provisioning-progress-dialog")).toHaveClass(progressCls.DialogSurface)
+    })
+
     it("shows the title in the dialog header", () => {
         renderDialog()
 

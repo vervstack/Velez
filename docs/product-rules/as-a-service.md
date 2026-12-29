@@ -328,6 +328,13 @@ Do not build new infrastructure for any of the items below.
 
 **Onboarding & recreation**
 
+- [ ] `verify_pg_login` verifies Postgres credentials via `psql` executed inside the
+      candidate container (`ExecInspectedContainer` against the container's own
+      interface IP, never `127.0.0.1` loopback which stock Postgres `pg_hba.conf`
+      marks `trust`), not by TCP from Velez's process: unpublished candidates with
+      no shared Docker network (e.g. Velez via `make serve-sc` from a workstation)
+      have no `ContainerAddress` route before recreation. Non-zero psql exit fails
+      with `ErrPgLoginFailed` before recreation runs.
 - [ ] Verify the candidate appears on both the Services page and the service's
       list page, and the Services-page button opens the full multi-step
       onboarding wizard (`openOnboardDialog`, starting on step 1 Containers with

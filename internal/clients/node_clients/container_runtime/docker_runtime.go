@@ -487,39 +487,7 @@ func (r *dockerRuntime) Exec(
 		return nil, 0, rerrors.Wrap(user_errors.ErrNoSuchContainer)
 	}
 
-	execResp, err := r.cli.ContainerExecCreate(ctx, resolvedID, cfg)
-	if err != nil {
-		return nil, 0, rerrors.Wrap(err, "error calling exec create on container via docker api")
-	}
-
-	if !cfg.AttachStdout && !cfg.AttachStderr {
-		return nil, 0, nil
-	}
-
-	attachResp, err := r.cli.ContainerExecAttach(ctx, execResp.ID, container.ExecAttachOptions{})
-	if err != nil {
-		return nil, 0, rerrors.Wrap(err, "error calling exec attach on container via docker api")
-	}
-	defer attachResp.Close()
-
-	dataOut := bytes.NewBuffer(nil)
-
-	if cfg.Tty {
-		_, err = io.Copy(dataOut, attachResp.Reader)
-	} else {
-		_, err = stdcopy.StdCopy(dataOut, dataOut, attachResp.Reader)
-	}
-
-	if err != nil {
-		return nil, 0, rerrors.Wrap(err, "error during copying bytes from attached to container exec")
-	}
-
-	inspectResp, err := r.cli.ContainerExecInspect(ctx, execResp.ID)
-	if err != nil {
-		return nil, 0, rerrors.Wrap(err, "error inspecting container exec result")
-	}
-
-	return asciiSymbolsOnly(dataOut.Bytes()), inspectResp.ExitCode, nil
+	return r.execInContainer(ctx, resolvedID, cfg)
 }
 
 // CopyFromContainer reads the single file at filePath out of the tar stream
@@ -553,6 +521,32 @@ func ReadInspectedContainerFile(ctx context.Context, runtime ContainerRuntime, i
 	}
 
 	return reader.copyFromInspectedContainer(ctx, id, filePath)
+}
+
+// ExecInspectedContainer is for callers that already inspected the container
+// (e.g. an un-onboarded candidate without Velez labels) and need to run cfg in
+// it by exact container ID without the owned-container label filter.
+func ExecInspectedContainer(
+	ctx context.Context, runtime ContainerRuntime, id string, cfg container.ExecOptions,
+) ([]byte, int, error) {
+	execer, ok := runtime.(interface {
+		execInContainer(ctx context.Context, id string, cfg container.ExecOptions) ([]byte, int, error)
+	})
+	if !ok {
+		out, exitCode, err := runtime.Exec(ctx, id, cfg)
+		if err != nil {
+			return nil, 0, rerrors.Wrap(err)
+		}
+
+		return out, exitCode, nil
+	}
+
+	out, exitCode, err := execer.execInContainer(ctx, id, cfg)
+	if err != nil {
+		return nil, 0, rerrors.Wrap(err)
+	}
+
+	return out, exitCode, nil
 }
 
 // CopyToContainer wraps content into a one-entry tar and extracts it into
@@ -935,6 +929,44 @@ func (r *dockerRuntime) fillMemberAliases(ctx context.Context, info *NetworkInfo
 // container was found but belongs to a different environment (a real,
 // labeled container that just isn't r's to remove). Only an unexpected
 // inspect failure (Docker unreachable, etc.) is surfaced as err.
+func (r *dockerRuntime) execInContainer(
+	ctx context.Context, id string, cfg container.ExecOptions,
+) ([]byte, int, error) {
+	execResp, err := r.cli.ContainerExecCreate(ctx, id, cfg)
+	if err != nil {
+		return nil, 0, rerrors.Wrap(err, "error calling exec create on container via docker api")
+	}
+
+	if !cfg.AttachStdout && !cfg.AttachStderr {
+		return nil, 0, nil
+	}
+
+	attachResp, err := r.cli.ContainerExecAttach(ctx, execResp.ID, container.ExecAttachOptions{})
+	if err != nil {
+		return nil, 0, rerrors.Wrap(err, "error calling exec attach on container via docker api")
+	}
+	defer attachResp.Close()
+
+	dataOut := bytes.NewBuffer(nil)
+
+	if cfg.Tty {
+		_, err = io.Copy(dataOut, attachResp.Reader)
+	} else {
+		_, err = stdcopy.StdCopy(dataOut, dataOut, attachResp.Reader)
+	}
+
+	if err != nil {
+		return nil, 0, rerrors.Wrap(err, "error during copying bytes from attached to container exec")
+	}
+
+	inspectResp, err := r.cli.ContainerExecInspect(ctx, execResp.ID)
+	if err != nil {
+		return nil, 0, rerrors.Wrap(err, "error inspecting container exec result")
+	}
+
+	return asciiSymbolsOnly(dataOut.Bytes()), inspectResp.ExitCode, nil
+}
+
 func (r *dockerRuntime) resolveOwnedContainer(
 	ctx context.Context,
 	identifier string,

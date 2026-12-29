@@ -2,20 +2,18 @@ package jobs
 
 import (
 	"context"
-	"database/sql"
-	"net"
+	"fmt"
+	"slices"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/docker/docker/api/types/container"
-	"github.com/rs/zerolog/log"
 	"go.redsock.ru/rerrors"
-	"go.vervstack.ru/matreshka/pkg/matreshka/resources"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/container_runtime"
 	"go.vervstack.ru/Velez/internal/clients/node_clients/docker/dockerutils/parser"
-	"go.vervstack.ru/Velez/internal/clients/sqldb"
 	"go.vervstack.ru/Velez/internal/domain"
 	"go.vervstack.ru/Velez/internal/domain/register_preview"
 	"go.vervstack.ru/Velez/internal/patterns/db_patterns/pg_pattern"
@@ -35,10 +33,9 @@ const (
 	pgaasSecretKey          = "password"
 	pgaasPendingSecretScope = "pgaas-pending"
 
-	pgSslModeDisable = "disable"
-
 	registeredPgDefaultDbName = "postgres"
 	registeredPgLoginTimeout  = 10 * time.Second
+	pgConnectTimeoutEnv       = "PGCONNECT_TIMEOUT=5"
 )
 
 type pgLogin struct {
@@ -192,58 +189,75 @@ func loadPgLogin(
 	return login, nil
 }
 
-// pgLoginDsn addresses the container's Postgres the way the runtime says Velez
-// reaches it: over a shared Docker network or through the published port.
-func pgLoginDsn(address string, login pgLogin) (string, error) {
-	host, portText, err := net.SplitHostPort(address)
-	if err != nil {
-		return "", rerrors.Wrap(err, "error splitting pg address")
+// containerPrimaryIP picks one of the container's own interface IPs (sorted
+// network name order, deterministic). The official Postgres image marks
+// 127.0.0.1/32 as trust in pg_hba.conf, so psql must connect to this address
+// (not loopback) to exercise real password authentication.
+func containerPrimaryIP(info container.InspectResponse) string {
+	if info.NetworkSettings == nil {
+		return s3LoopbackHost
 	}
 
-	port, err := strconv.ParseUint(portText, 10, 64)
-	if err != nil {
-		return "", rerrors.Wrap(err, "error parsing pg port")
+	names := make([]string, 0, len(info.NetworkSettings.Networks))
+	for name := range info.NetworkSettings.Networks {
+		names = append(names, name)
 	}
 
-	cfg := &resources.Postgres{
-		Host:    host,
-		Port:    port,
-		User:    login.superuser,
-		Pwd:     login.password,
-		DbName:  login.dbName,
-		SslMode: pgSslModeDisable,
+	slices.Sort(names)
+
+	for _, name := range names {
+		endpoint := info.NetworkSettings.Networks[name]
+		if endpoint != nil && endpoint.IPAddress != "" {
+			return endpoint.IPAddress
+		}
 	}
 
-	return cfg.ConnectionString() + "&application_name=RegisterContainer", nil
+	return s3LoopbackHost
 }
 
-func pingPgLogin(ctx context.Context, dsn string) error {
-	conn, err := sql.Open(sqldb.Dialect, dsn)
-	if err != nil {
-		return rerrors.Wrap(err, "error opening connection to postgres")
-	}
-
-	defer func() {
-		closeErr := conn.Close()
-		if closeErr != nil {
-			log.Error().Err(closeErr).Msg("error closing postgres connection when verifying login")
-		}
-	}()
-
-	pingCtx, cancel := context.WithTimeout(ctx, registeredPgLoginTimeout)
+// verifyPgLoginExec authenticates psql against Postgres inside the candidate
+// container on its own interface IP, so verification works for unpublished
+// containers and when Velez shares no Docker network with them.
+func verifyPgLoginExec(
+	ctx context.Context,
+	runtime container_runtime.ContainerRuntime,
+	info container.InspectResponse,
+	login pgLogin,
+) error {
+	execCtx, cancel := context.WithTimeout(ctx, registeredPgLoginTimeout)
 	defer cancel()
 
-	err = conn.PingContext(pingCtx)
+	cfg := container.ExecOptions{
+		Env: []string{"PGPASSWORD=" + login.password, pgConnectTimeoutEnv},
+		Cmd: []string{
+			"psql", "-h", containerPrimaryIP(info), "-p", strconv.Itoa(pgDefaultPort),
+			"-U", login.superuser, "-d", login.dbName, "-w", "-v", "ON_ERROR_STOP=1", "-tAc", "SELECT 1",
+		},
+		AttachStdout: true,
+		AttachStderr: true,
+	}
+
+	output, exitCode, err := container_runtime.ExecInspectedContainer(execCtx, runtime, info.ID, cfg)
 	if err != nil {
-		return rerrors.Wrap(rerrors.Join(user_errors.ErrPgLoginFailed, err))
+		return rerrors.Wrap(err, "error executing psql login check")
+	}
+
+	if exitCode != 0 {
+		detail := strings.TrimSpace(string(output))
+		failure := rerrors.Join(
+			user_errors.ErrPgLoginFailed,
+			rerrors.New(fmt.Sprintf("psql exited with code %d: %s", exitCode, detail)),
+		)
+
+		return rerrors.Wrap(failure)
 	}
 
 	return nil
 }
 
-// verifyPgLoginJob opens a real connection with the resolved login before
-// anything is written or restarted. The password is never put into the
-// payload.
+// verifyPgLoginJob checks the resolved login inside the candidate container
+// before anything is written or restarted. The password is never put into the
+// payload or logged.
 type verifyPgLoginJob struct {
 	runtimes container_runtime.RuntimeResolver
 	secrets  secrets.Store
@@ -268,17 +282,12 @@ func (j *verifyPgLoginJob) Do(ctx context.Context) error {
 		return rerrors.Wrap(err)
 	}
 
-	address, err := registeredContainerAddress(ctx, j.runtimes, j.req, info, pgDefaultPort)
+	runtime, err := j.runtimes.Runtime(ctx, j.req.GetEnvironment())
 	if err != nil {
-		return rerrors.Wrap(err)
+		return rerrors.Wrap(err, "error resolving container runtime")
 	}
 
-	dsn, err := pgLoginDsn(address, login)
-	if err != nil {
-		return rerrors.Wrap(err)
-	}
-
-	err = pingPgLogin(ctx, dsn)
+	err = verifyPgLoginExec(ctx, runtime, info, login)
 	if err != nil {
 		return rerrors.Wrap(err)
 	}

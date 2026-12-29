@@ -2,13 +2,18 @@ package jobs
 
 import (
 	"testing"
+	"time"
 
+	"github.com/docker/docker/api/types/container"
 	"github.com/stretchr/testify/require"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/domain/labels"
 	"go.vervstack.ru/Velez/internal/patterns/db_patterns/pg_pattern"
+	"go.vervstack.ru/Velez/internal/service/secrets"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
+	"go.vervstack.ru/Velez/internal/storage/environments"
+	"go.vervstack.ru/Velez/tests/test_helper"
 )
 
 const (
@@ -127,23 +132,68 @@ func Test_RegisteredLabels_PgPatternStampsPgaasLabel(t *testing.T) {
 	require.Equal(t, registeredServiceLabels(testRegisterServiceName), genericLabels)
 }
 
-func Test_PgLoginDsn_UsesRuntimeAddress(t *testing.T) {
+func Test_VerifyPgLoginJob_UnpublishedUnlabeledContainer(t *testing.T) {
 	t.Parallel()
 
-	login := pgLogin{superuser: testPgUser, password: testPgPassword, dbName: testPgDbName}
+	cli := test_helper.NewRealDockerAPI(t)
+	_, runtimes, _ := newRealUpgradeFixture(t, environments.DefaultEnvironmentName)
 
-	dsn, err := pgLoginDsn("172.17.0.5:5432", login)
+	const image = "postgres:17-alpine"
+
+	test_helper.EnsurePulled(t, cli, image)
+
+	name := test_helper.UniqueName(t, "pg_unpublished_onboard")
+	cfg := &container.Config{
+		Image: image,
+		Env: []string{
+			"POSTGRES_USER=" + testPgUser,
+			"POSTGRES_PASSWORD=" + testPgPassword,
+			"POSTGRES_DB=" + testPgDbName,
+		},
+	}
+
+	hostCfg := &container.HostConfig{}
+	created, err := cli.ContainerCreate(t.Context(), cfg, hostCfg, nil, nil, name)
 	require.NoError(t, err)
-	require.Contains(t, dsn, "172.17.0.5")
-	require.Contains(t, dsn, "5432")
+	t.Cleanup(func() { test_helper.RemoveContainer(t, cli, created.ID) })
 
-	publishedDsn, err := pgLoginDsn("sc:30019", login)
+	err = cli.ContainerStart(t.Context(), created.ID, container.StartOptions{})
 	require.NoError(t, err)
-	require.Contains(t, publishedDsn, "sc")
-	require.Contains(t, publishedDsn, "30019")
 
-	_, err = pgLoginDsn("no-port", login)
-	require.Error(t, err)
+	runtime, err := runtimes.Runtime(t.Context(), environments.DefaultEnvironmentName)
+	require.NoError(t, err)
+
+	info, found, err := runtime.InspectAny(t.Context(), created.ID)
+	require.NoError(t, err)
+	require.True(t, found)
+
+	_, err = runtime.ContainerAddress(info, pgDefaultPort)
+	require.ErrorIs(t, err, user_errors.ErrContainerPortNotPublished)
+
+	payload := &velez_api.RegisterContainerTaskPayload{
+		ContainerId: created.ID,
+		ServiceName: name,
+	}
+	job := &verifyPgLoginJob{
+		runtimes: runtimes,
+		secrets:  secrets.New(newSyncNetworksTestStorage(t)),
+		req:      payload,
+		pg:       payload,
+		ctx:      payload,
+	}
+
+	require.Eventually(t, func() bool {
+		return job.Do(t.Context()) == nil
+	}, 60*time.Second, time.Second)
+	require.Equal(t, testPgUser, payload.GetPgSuperuser())
+
+	badLogin := pgLogin{
+		superuser: testPgUser,
+		password:  "wrong-password",
+		dbName:    testPgDbName,
+	}
+	err = verifyPgLoginExec(t.Context(), runtime, info, badLogin)
+	require.ErrorIs(t, err, user_errors.ErrPgLoginFailed)
 }
 
 func Test_ResolvePgLogin_PasswordPrecedenceEnvThenPendingThenStored(t *testing.T) {

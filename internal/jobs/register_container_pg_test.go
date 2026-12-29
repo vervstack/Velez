@@ -192,6 +192,7 @@ func Test_VerifyPgLoginJob_UnpublishedUnlabeledContainer(t *testing.T) {
 		password:  "wrong-password",
 		dbName:    testPgDbName,
 	}
+
 	err = verifyPgLoginExec(t.Context(), runtime, info, badLogin)
 	require.ErrorIs(t, err, user_errors.ErrPgLoginFailed)
 }

@@ -25,3 +25,23 @@ Never use `ListSmerds_Request.Name` to select a service's containers (removing `
 `dind-gitlab`); filter by the exact `Label: {VERV_SERVICE: name}` instead. `VervService.Remove`
 also refuses (`ErrServiceHasDependents`, listing the dependents) while `VERV_DEPENDS_ON` callers or
 runners on the service's DinD exist.
+
+## UpgradeDeploy alone does not recreate containers synchronously
+
+`vervServices.UpgradeDeploy` only inserts a `SCHEDULEDUPGRADE` row consumed asynchronously by
+`deploy_watcher`; `UpgradeSmerd`'s `captureOldContainerJob` rebuilds `CreateSmerd_Request` from
+the old container and applies `PortsOverride`/`VolumesOverride`/`Extra*` (and `CommandOverride`
+from `78094e73`). Verify `deploy_watcher` forwards the intended spec diffs and set
+`stop_old_first` for DinD so old and new daemons never share `/var/lib/docker` or host ports.
+Inside a job, poll deployment status in the DB rather than assuming a single job worker (the
+taskWorker runs 4 goroutines). Also: `UpgradeSmerd` does not forward removed DinD networks —
+known test failure on `Test_Runner_UpdateConfig_RedeployRewritesDindLabel`.
+
+## docker:dind --tlsverify covers every TCP listener on the daemon
+
+`dockerd --tlsverify` applies to every TCP socket — there is no plaintext `2375` next to mTLS on
+the same port. For mTLS-exposed DinD keep `DOCKER_TLS_CERTDIR=""` and pass explicit `-H tcp://0.0.0.0:2375
+--tlsverify ...` flags (note `parser.FromCommand` splits `Command` on spaces), and write the PEMs
+onto the certs volume via a helper container before `deploy_dind` so dockerd does not crash-loop
+while waiting for cert files. Clients then need TLS + client certs on `2375` (or use the published
+mTLS port separately from any inner-network plaintext listener).

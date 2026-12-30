@@ -1,7 +1,9 @@
+import {isTailscaleSidecar} from "@/dialogs/CreateServiceDialog/processes/isTailscaleSidecar.ts"
 import cls from "@/dialogs/CreateServiceDialog/screens/OnboardContainersScreen/OnboardContainersScreen.module.css"
 import type {DockerContainer} from "@/app/api/velez"
 import {StepScreenProps} from "@/dialogs/StepsDialog/Step.ts"
-import ContainerOverviewRow from "@/dialogs/CreateServiceDialog/components/ContainerOverviewRow/ContainerOverviewRow.tsx"
+import ContainerOverviewRow
+    from "@/dialogs/CreateServiceDialog/components/ContainerOverviewRow/ContainerOverviewRow.tsx"
 import RootChangeWarning from "@/dialogs/CreateServiceDialog/components/RootChangeWarning/RootChangeWarning.tsx"
 import {
     isRootChanged,
@@ -14,6 +16,7 @@ import {pickRoot, pickService, serviceIdOf} from "@/dialogs/CreateServiceDialog/
 export default function OnboardContainersScreen(props: StepScreenProps<OnboardContext>) {
     const {updateContext, ...context} = props
     const {containers, roles} = context
+    const newRoot = containers.find((member) => member.id === roles.rootId)
     const isReadOnly = containers.length === 1
     const memberIds = containers.map((member) => member.id ?? "")
 
@@ -51,6 +54,7 @@ export default function OnboardContainersScreen(props: StepScreenProps<OnboardCo
             {isReadOnly && <p className={cls.Note}>Only one container: nothing to choose.</p>}
             <RootChangeWarning
                 isVisible={isRootChanged(context)}
+                isTailscaleSidecar={isTailscaleSidecar(newRoot)}
                 oldRootName={nameOfContainer(context, context.container.id ?? "")}
                 newRootName={nameOfContainer(context, roles.rootId)}
             />

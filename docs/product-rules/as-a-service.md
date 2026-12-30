@@ -328,6 +328,36 @@ Do not build new infrastructure for any of the items below.
 
 **Onboarding & recreation**
 
+- [ ] A Tailscale sidecar becoming the network root (`switch_root`, `network_mode` owner)
+      is a supported target topology for any service, never rejected by role rules.
+      Because switching restarts `tailscaled` and forces a fresh login to its login
+      server, `switch_root` with a Tailscale new root must:
+      - pre-flight reachability of the login server (`<login-server>/key`, parsed from
+        `TS_EXTRA_ARGS --login-server` with the Tailscale default fallback) from inside
+        the candidate container (via `ExecInspectedContainer`, which does not require
+        Velez ownership labels) before `releaseOriginal` stops or moves anything; on
+        unreachable control plane the job fails with a clear user-facing error and all
+        original containers keep running under their original IDs;
+      - gate completion after new root + members start and BEFORE
+        `SetSwitchedServiceContainerId` (the `Rollback` commit point) and
+        `dropSwitchBackups`: Tailscale new root reports `tailscale status --json`
+        `BackendState == "Running"` with a non-empty `TailscaleIPs` list (read via
+        `ExecInspectedContainer`, not label-gated `Exec`) and the service member
+        container is running. On timeout/failure the job returns an error without
+        setting `SwitchedServiceContainerId` so the worker's Rollback restores the
+        original containers and backups are preserved;
+      - apply this pre-flight + gate to every Tailscale new root (fresh and old):
+        freshly created Tailscale containers have no cached session and also require
+        `/key` reachability at first boot. Freshly created sidecars created directly
+        by VCN bootstrap already fail their own `isTailnetHealthy` check, but a root
+        switch must never leave a half-logged-out `ts` namespace committed.
+- [ ] On the wizard Containers step (`OnboardContainersScreen` / `RootChangeWarning`),
+      switching an existing running Tailscale sidecar to network root shows an explicit
+      warning (in addition to the generic root-change warning) that switching restarts
+      the Tailscale tunnel, temporarily takes its Tailscale IP offline, and disrupts
+      services/clients that reach workloads via that Tailscale IP until `tailscaled`
+      re-authenticates (and that the workload's namespace becomes dependent on the
+      sidecar staying online).
 - [ ] `verify_pg_login` verifies Postgres credentials via `psql` executed inside the
       candidate container (`ExecInspectedContainer` against the container's own
       interface IP, never `127.0.0.1` loopback which stock Postgres `pg_hba.conf`

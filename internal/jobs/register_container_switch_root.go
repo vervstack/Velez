@@ -1,10 +1,13 @@
 package jobs
 
 import (
+	"bytes"
 	"context"
+	"encoding/json"
 	"maps"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/docker/docker/api/types/container"
 	"github.com/docker/docker/api/types/network"
@@ -20,7 +23,9 @@ import (
 )
 
 const (
-	stepSwitchRoot = "switch_root"
+	stepSwitchRoot              = "switch_root"
+	defaultSwitchHealthTimeout  = 90 * time.Second
+	defaultSwitchHealthInterval = 2 * time.Second
 
 	defaultNetworkMode   = "default"
 	defaultBridgeNetwork = "bridge"
@@ -77,14 +82,19 @@ func newSwitchRootPlan(payload *velez_api.RegisterContainerTaskPayload) switchRo
 // every other member are recreated joined to it. All or nothing: Rollback puts the originals back, up to the point
 // the switch is committed.
 type switchRootJob struct {
-	runtimes container_runtime.RuntimeResolver
-	payload  *velez_api.RegisterContainerTaskPayload
+	runtimes       container_runtime.RuntimeResolver
+	payload        *velez_api.RegisterContainerTaskPayload
+	healthTimeout  time.Duration
+	healthInterval time.Duration
 }
 
 func newSwitchRootJob(
 	runtimes container_runtime.RuntimeResolver, payload *velez_api.RegisterContainerTaskPayload,
 ) *switchRootJob {
-	return &switchRootJob{runtimes: runtimes, payload: payload}
+	return &switchRootJob{
+		runtimes: runtimes, payload: payload,
+		healthTimeout: defaultSwitchHealthTimeout, healthInterval: defaultSwitchHealthInterval,
+	}
 }
 
 func (j *switchRootJob) Do(ctx context.Context) error {
@@ -115,6 +125,13 @@ func (j *switchRootJob) Do(ctx context.Context) error {
 		return rerrors.Wrap(err)
 	}
 
+	if isTailscaleContainer(newRoot.Config) {
+		err = checkTailscaleLoginServer(ctx, runtime, newRoot)
+		if err != nil {
+			return rerrors.Wrap(err)
+		}
+	}
+
 	sidecars := j.sidecars()
 
 	err = releaseOriginal(ctx, runtime, sidecars, plan.OldRootName, oldRoot.ID)
@@ -138,6 +155,13 @@ func (j *switchRootJob) Do(ctx context.Context) error {
 		err = sidecars.recreate(ctx, runtime, name, networkMode)
 		if err != nil {
 			return rerrors.Wrap(err, "error rejoining "+name)
+		}
+	}
+
+	if isTailscaleContainer(newRoot.Config) {
+		err = j.waitForTailscaleRoot(ctx, runtime, newRootId)
+		if err != nil {
+			return rerrors.Wrap(err)
 		}
 	}
 
@@ -177,13 +201,14 @@ func (j *switchRootJob) Rollback(ctx context.Context) error {
 	sidecars := j.sidecars()
 	group := registerSidecarGroup{payload: j.payload}
 	failures := make([]error, 0)
+	restored := make(map[string]bool)
 
 	for _, name := range plan.Members {
 		isOurs := func(containerLabels map[string]string) bool {
 			return isRegisteredMemberOf(group, name, containerLabels)
 		}
 
-		_, err = sidecars.restoreAside(ctx, runtime, name, isOurs)
+		restored[name], err = sidecars.restoreAside(ctx, runtime, name, isOurs)
 		if err != nil {
 			failures = append(failures, rerrors.Wrap(err, "error restoring "+name))
 		}
@@ -193,7 +218,7 @@ func (j *switchRootJob) Rollback(ctx context.Context) error {
 		return containerLabels[labels.OnboardedFromLabel] == plan.OldRootId
 	}
 
-	_, err = sidecars.restoreAside(ctx, runtime, plan.NewRootName, isNewRootOurs)
+	restored[plan.NewRootName], err = sidecars.restoreAside(ctx, runtime, plan.NewRootName, isNewRootOurs)
 	if err != nil {
 		failures = append(failures, rerrors.Wrap(err, "error restoring "+plan.NewRootName))
 	}
@@ -206,7 +231,7 @@ func (j *switchRootJob) Rollback(ctx context.Context) error {
 	started := make(map[string]bool, len(startOrder))
 
 	for _, name := range startOrder {
-		if started[name] {
+		if started[name] || !restored[name] {
 			continue
 		}
 
@@ -627,4 +652,119 @@ func attachMovedNetworks(
 	}
 
 	return nil
+}
+
+func isTailscaleContainer(config *container.Config) bool {
+	if config == nil {
+		return false
+	}
+
+	if strings.Contains(strings.ToLower(config.Image), "tailscale") {
+		return true
+	}
+
+	for _, env := range config.Env {
+		if strings.HasPrefix(env, "TS_HOSTNAME=") || strings.HasPrefix(env, "TS_AUTHKEY=") {
+			return true
+		}
+	}
+
+	return false
+}
+
+func tailscaleLoginServer(config *container.Config) string {
+	const fallback = "https://controlplane.tailscale.com"
+
+	for _, env := range config.Env {
+		args, ok := strings.CutPrefix(env, "TS_EXTRA_ARGS=")
+		if !ok {
+			continue
+		}
+
+		fields := strings.Fields(args)
+		for i, field := range fields {
+			value, found := strings.CutPrefix(field, "--login-server=")
+			if !found && field == "--login-server" && i+1 < len(fields) {
+				value, found = fields[i+1], true
+			}
+
+			if found && value != "" {
+				return strings.TrimRight(value, "/")
+			}
+		}
+	}
+
+	return fallback
+}
+
+func checkTailscaleLoginServer(
+	ctx context.Context, runtime container_runtime.ContainerRuntime, root container.InspectResponse,
+) error {
+	server := tailscaleLoginServer(root.Config)
+	opts := container.ExecOptions{
+		Cmd:          []string{"wget", "-S", "-O", "/dev/null", "-T", "5", server + "/key"},
+		AttachStdout: true, AttachStderr: true,
+	}
+	output, _, _ := container_runtime.ExecInspectedContainer(ctx, runtime, root.ID, opts)
+
+	if bytes.Contains(output, []byte("HTTP/")) {
+		return nil
+	}
+
+	message := "Tailscale login server " + server + " is unreachable from this container before any containers " +
+		"were changed; check direct network or proxy access"
+	err := user_errors.NewUserError(message)
+
+	return rerrors.Wrap(err)
+}
+
+func (j *switchRootJob) waitForTailscaleRoot(
+	ctx context.Context, runtime container_runtime.ContainerRuntime, id string,
+) error {
+	ctx, cancel := context.WithTimeout(ctx, j.healthTimeout)
+	defer cancel()
+
+	ticker := time.NewTicker(j.healthInterval)
+
+	defer ticker.Stop()
+
+	for {
+		running, _, err := runtime.IsContainerRunning(ctx, j.payload.GetContainerName())
+		if err == nil && running && switchedTailnetHealthy(ctx, runtime, id) {
+			return nil
+		}
+
+		select {
+		case <-ctx.Done():
+			message := "Tailscale root failed to join the tailnet or the service is not ready; " +
+				"the group is being rolled back"
+			failure := user_errors.NewUserError(message)
+
+			return rerrors.Wrap(failure)
+		case <-ticker.C:
+		}
+	}
+}
+
+func switchedTailnetHealthy(ctx context.Context, runtime container_runtime.ContainerRuntime, id string) bool {
+	opts := container.ExecOptions{Cmd: []string{"tailscale", "status", "--json"}, AttachStdout: true}
+	output, code, err := container_runtime.ExecInspectedContainer(ctx, runtime, id, opts)
+
+	if err != nil || code != 0 {
+		return false
+	}
+
+	start := bytes.IndexByte(output, '{')
+	if start < 0 {
+		return false
+	}
+
+	var status struct {
+		BackendState string   `json:"BackendState"`
+		TailscaleIps []string `json:"TailscaleIPs"`
+	}
+
+	err = json.Unmarshal(output[start:], &status)
+
+	return err == nil && status.BackendState == "Running" && len(status.TailscaleIps) > 0
 }

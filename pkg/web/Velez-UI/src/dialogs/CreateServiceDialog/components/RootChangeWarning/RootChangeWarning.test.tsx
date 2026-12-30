@@ -32,4 +32,19 @@ describe("RootChangeWarning", () => {
 
         expect(screen.getByRole("status")).toHaveTextContent("In cluster mode the containers are recreated too")
     })
+    it("shows the Tailscale warning when a sidecar becomes root", () => {
+        render(<RootChangeWarning isVisible isTailscaleSidecar oldRootName="app" newRootName="vpn"/>)
+
+        expect(screen.getByText("Tailscale root switch")).toBeInTheDocument()
+    })
+
+    it("hides the Tailscale warning when the root is unchanged or the candidate is not a Tailscale sidecar", () => {
+        const {rerender} = render(
+            <RootChangeWarning isVisible={false} isTailscaleSidecar oldRootName="app" newRootName="vpn"/>,
+        )
+        expect(screen.queryByText("Tailscale root switch")).not.toBeInTheDocument()
+        rerender(<RootChangeWarning isVisible oldRootName="app" newRootName="vpn"/>)
+        expect(screen.queryByText("Tailscale root switch")).not.toBeInTheDocument()
+    })
+
 })

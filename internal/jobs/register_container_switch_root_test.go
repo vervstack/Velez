@@ -2,6 +2,7 @@ package jobs
 
 import (
 	"testing"
+	"time"
 
 	cerrdefs "github.com/containerd/errdefs"
 	"github.com/docker/docker/api/types/container"
@@ -345,6 +346,12 @@ type switchPullSetup struct {
 func newSwitchPullSetup(t *testing.T) switchPullSetup {
 	t.Helper()
 
+	return newSwitchPullSetupWithEnv(t, nil)
+}
+
+func newSwitchPullSetupWithEnv(t *testing.T, env []string) switchPullSetup {
+	t.Helper()
+
 	_, runtimes, cli, _ := characterizationFixture(t, environments.DefaultEnvironmentName)
 
 	const baseImage = "alpine:3.20"
@@ -367,7 +374,11 @@ func newSwitchPullSetup(t *testing.T) switchPullSetup {
 	oldRoot := characterizationContainer(t, cli, oldRootName, sleepCfg(), oldRootHost, oldNetCfg)
 
 	newRootName := name + "-new"
-	newRoot := characterizationContainer(t, cli, newRootName, sleepCfg(), oldRootHost, nil)
+	newRootCfg := sleepCfg()
+
+	newRootCfg.Env = env
+
+	newRoot := characterizationContainer(t, cli, newRootName, newRootCfg, oldRootHost, nil)
 
 	memberName := name + "-svc"
 	memberHost := &container.HostConfig{
@@ -461,6 +472,104 @@ func Test_SwitchRoot_PullFailureLeavesOriginalsUntouched(t *testing.T) {
 		current, inspectErr := setup.cli.ContainerInspect(ctx, name)
 		require.NoError(t, inspectErr)
 		require.Equal(t, wantID, current.ID)
+
+		_, backupErr := setup.cli.ContainerInspect(ctx, name+sidecarBackupSuffix)
+		require.True(t, cerrdefs.IsNotFound(backupErr))
+	}
+}
+
+func Test_TailscaleContainer(t *testing.T) {
+	cases := []struct {
+		name   string
+		config *container.Config
+		want   bool
+	}{
+		{"image", &container.Config{Image: "TAILSCALE/tailscale:latest"}, true},
+		{"hostname", &container.Config{Image: "busybox", Env: []string{"TS_HOSTNAME=test"}}, true},
+		{"auth key", &container.Config{Env: []string{"TS_AUTHKEY=key"}}, true},
+		{"database", &container.Config{Image: "postgres:16"}, false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) { require.Equal(t, tc.want, isTailscaleContainer(tc.config)) })
+	}
+}
+
+func Test_TailscaleLoginServer(t *testing.T) {
+	cases := []struct {
+		name string
+		env  []string
+		want string
+	}{
+		{"equals", []string{"TS_EXTRA_ARGS=--login-server=https://example.com/"}, "https://example.com"},
+		{"separate", []string{"TS_EXTRA_ARGS=--other --login-server https://example.com/"}, "https://example.com"},
+		{"default", nil, "https://controlplane.tailscale.com"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			cfg := &container.Config{Env: tc.env}
+			require.Equal(t, tc.want, tailscaleLoginServer(cfg))
+		})
+	}
+}
+
+func Test_SwitchRoot_TailscalePreflightLeavesOriginals(t *testing.T) {
+	t.Parallel()
+
+	env := []string{"TS_HOSTNAME=ts-test", "TS_EXTRA_ARGS=--login-server=http://127.0.0.1:1"}
+	setup := newSwitchPullSetupWithEnv(t, env)
+	ctx := t.Context()
+	job := newSwitchRootJob(setup.runtimes, setup.payload)
+	err := job.Do(ctx)
+	require.Error(t, err)
+
+	err = job.Rollback(ctx)
+	require.NoError(t, err)
+
+	originals := map[string]string{
+		setup.oldRoot.Name[1:]: setup.oldRoot.ID,
+		setup.newRoot.Name[1:]: setup.newRoot.ID,
+		setup.memberName:       setup.member.ID,
+	}
+	for name, id := range originals {
+		current, inspectErr := setup.cli.ContainerInspect(ctx, name)
+		require.NoError(t, inspectErr)
+		require.Equal(t, id, current.ID)
+		require.True(t, current.State.Running)
+	}
+}
+
+func Test_SwitchRoot_TailscaleGateRollsBack(t *testing.T) {
+	t.Parallel()
+
+	serverName := characterizationName("switch-login")
+	env := []string{"TS_HOSTNAME=ts-test", "TS_EXTRA_ARGS=--login-server=http://" + serverName + ":8080"}
+	setup := newSwitchPullSetupWithEnv(t, env)
+	serverCmd := "while true; do printf 'HTTP/1.1 200 OK\\r\\nContent-Length: 2\\r\\nConnection: close\\r\\n\\r\\nok' | " +
+		"nc -w 2 -l -p 8080; done"
+	serverConfig := &container.Config{Image: "alpine:3.20", Entrypoint: []string{"sh", "-c"}, Cmd: []string{serverCmd}}
+	serverHost := &container.HostConfig{NetworkMode: setup.oldRoot.HostConfig.NetworkMode}
+	characterizationContainer(t, setup.cli, serverName, serverConfig, serverHost, nil)
+
+	ctx := t.Context()
+	job := newSwitchRootJob(setup.runtimes, setup.payload)
+
+	job.healthTimeout = 4 * time.Second
+	job.healthInterval = 500 * time.Millisecond
+
+	err := job.Do(ctx)
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "being rolled back")
+	require.Empty(t, setup.payload.GetSwitchedServiceContainerId())
+
+	err = job.Rollback(ctx)
+	require.NoError(t, err)
+
+	for _, original := range []container.InspectResponse{setup.oldRoot, setup.newRoot, setup.member} {
+		name := original.Name[1:]
+		current, inspectErr := setup.cli.ContainerInspect(ctx, name)
+		require.NoError(t, inspectErr)
+		require.Equal(t, original.ID, current.ID)
+		require.Equal(t, original.HostConfig.NetworkMode, current.HostConfig.NetworkMode)
 
 		_, backupErr := setup.cli.ContainerInspect(ctx, name+sidecarBackupSuffix)
 		require.True(t, cerrdefs.IsNotFound(backupErr))

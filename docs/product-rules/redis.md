@@ -42,15 +42,37 @@ Feature plan: `docs/plans/redis_as_a_service.md`.
   - `replica-announce-ip` / `replica-announce-port` (or explicit config) ensures
     the master and Sentinels see a reachable replica address, not `127.0.0.1`.
 - **Sentinel automatic failover:** once a group has at least one replica
-  (>=2 Redis nodes), every node in the group runs a Sentinel companion container
-  (`redis-sentinel` from the same Redis image) sharing the node's network
-  namespace (`network_mode: container:<rootId>`, labels `VERV_SERVICE` and
-  `Sidecar="true"`), following the S3 WebUI sidecar pattern so redeploy and Drop
-  handle it. Sentinel publishes its client port via the root container's port
-  bindings (`26379` container port).
-  - Sentinel quorum defaults to the majority of configured Sentinels (`N/2 + 1`).
-  - UI notes that 3 nodes give real 1-node-failure tolerance (2-node quorum
-    cannot elect a leader when one node is down).
+  (>=2 Redis nodes), every node in the group gets a Sentinel container
+  (`redis-sentinel` from the same Redis image) running in its **own independent
+  network namespace** on the same environment Docker network — verified on real
+  Docker 2027-01-01: a Sentinel sharing the master's netns loses its network when
+  the master stops and cannot run failover. With independent Sentinels 2 of 2
+  reached quorum and promoted the replica in ~8s preserving data.
+  - Sentinel containers carry `VERV_SERVICE = <nodeServiceName>` (so group
+    cleanup via `VervServicesService.Remove` removes them and Drop cleans them),
+    `RedisSentinelLabel` (non-empty group name), `RedisSentinelForLabel` (owner
+    Redis node service name), and `RedisGroupLabel` — and do **not** set
+    `RedisInstanceLabel` or `Sidecar="true"` (so they never appear as separate
+    Redis instances or get treated as netns-sharing sidecars).
+  - Sentinel config uses `sentinel monitor velez-master <masterReachableHost> 6379
+    <quorum>` (never `127.0.0.1` unless master is on this loopback — peers must
+    monitor the same reachable master address), `sentinel auth-pass velez-master
+    <password>`, top-level `requirepass <password>` (client/Sentinel auth; NOT
+    `masterauth` — `masterauth` is a redis-server directive, verified pitfall),
+    `sentinel down-after-milliseconds velez-master 5000`,
+    `sentinel failover-timeout velez-master 20000`, `sentinel parallel-syncs
+    velez-master 1`, `sentinel resolve-hostnames yes`. Sentinels auto-discover
+    peers via the master's `__sentinel__:hello` pub/sub channel — there is no
+    `SENTINEL MEET` command (`SENTINEL MEET` returned unknown subcommand in lab;
+    `CLUSTER MEET` is Redis Cluster only).
+  - Redis nodes use `--replica-announce-ip <ownReachableIP>` (and
+    `--replica-announce-port` for cross-machine published links) so replicas and
+    promoted masters are never advertised as `127.0.0.1`.
+  - Sentinel quorum defaults to `N/2 + 1` of configured Sentinels; with 2
+    Sentinels and quorum 2 both Sentinels survive a Redis master container stop.
+    UI notes 3 nodes tolerate a full host failure.
+  - Sentinel publishes its own container `26379` port on a host port when peers
+    are cross-machine (its own network namespace has its own port bindings).
 - **Live master resolution:** `GetRedisInstanceCredentials` resolves the current
   master from a reachable Sentinel (`SENTINEL get-master-addr-by-name`) when
   Sentinels are configured, falling back to the configured master endpoint when

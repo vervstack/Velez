@@ -127,7 +127,8 @@ const (
 	RedisRoleLabel     = "velez.redis.role"
 	RedisMasterLabel   = "velez.redis.master"
 	// RedisSentinelLabel marks a Redis Sentinel companion sidecar (value: group name).
-	RedisSentinelLabel = "velez.redis.sentinel"
+	RedisSentinelLabel    = "velez.redis.sentinel"
+	RedisSentinelForLabel = "velez.redis.sentinel-for"
 
 	// ClickhouseInstanceLabel marks a ClickHouse AAS container (value: instance
 	// service name). Keeper/cluster topology is derived from labels + rendered config.

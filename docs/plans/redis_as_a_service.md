@@ -120,54 +120,46 @@ Resolve new node's reachable Redis endpoint for master link and announce:
   `master_link_status:up`) → **ensure Sentinel companions on all group nodes**
   → sync addresses.
 
-### Sentinel companions (S3 WebUI sidecar pattern — `internal/jobs/create_s3_web_ui.go`)
+### Sentinel companions (independent containers — VERIFIED on real Docker 2027-01-01)
 
-- When group node count >=2, ensure one Sentinel container per group Redis node
-  (idempotent: find existing by `VERV_SERVICE = <rootService>` AND non-empty
-  `labels.RedisSentinelLabel` or `labels.Sidecar` + `RedisSentinelLabel`).
-- Sidecar spec: image `redis:7.4`, `HostConfig.NetworkMode =
-  container.NetworkMode("container:" + rootContainerID)`, labels:
-  `VERV_SERVICE = rootService`, `labels.Sidecar = "true"`,
-  `RedisSentinelLabel = group`, `DisplayNameLabel` etc. `PortBindings` on
-  sidecar empty; **root publishes Sentinel port 26379** (host port allocated via
-  port manager and published on root — for roots created before Sentinel existed,
-  root's port bindings need host port added via `VervServicesService` deploy /
-  recreate OR simpler: Sentinel listens on `26379` on shared netns and
-  `sentinel announce-port` uses reachable port; for local Docker sidecars on
-  same user-defined bridge network other Sentinels/clients can also reach
-  `<rootContainerIP>:26379` without host publishing — implement host port
-  publishing on root via container port recreation ONLY if not already reachable,
-  and always record `sentinel_exposed_port` in labels when published).
-- Run sidecar via `sh -c` writing `/tmp/sentinel.conf` from env (`SENTINEL_QUORUM`,
-  `MASTER_ADDR`, `MASTER_PORT`, `ANNOUNCE_IP`, `ANNOUNCE_PORT`, `SENTINEL_PASSWORD`,
-  `MASTER_PASSWORD`) then `exec redis-sentinel /tmp/sentinel.conf`:
-  - `port 0.0.0.0`? Bind `0.0.0.0` (`bind 0.0.0.0`, `protected-mode no` so external
-    clients/Sentinels can connect — password guard `requirepass` and `masterauth`
-    on Sentinel: set Sentinel `requirepass` = Redis admin password and
-    `masterauth` = Redis admin password so Sentinels authenticate to Redis and
-    optionally each other `sentinel auth-pass`? If `requirepass` on Sentinel then
-    `SENTINEL get-master-addr-by-name` needs `-a password` — fine, Velez has it.
-    Keep `protected-mode no` + `bind 0.0.0.0`, `requirepass` = group password,
-    `masterauth` = group password for Redis auth).
-  - `sentinel monitor velez-master <masterAddr> <masterPort> <quorum>` (quorum =
-    majority of group nodes, minimum 1; for 2 nodes = 2 — UI shows note that 3
-    nodes tolerate 1 node failure).
-  - `sentinel down-after-milliseconds velez-master 5000`,
-    `sentinel failover-timeout velez-master 30000`, `sentinel parallel-syncs velez-master 1`,
-    `sentinel resolve-hostnames yes` + `sentinel announce-hostnames yes`.
-  - `sentinel announce-ip <announceIP>` and `sentinel announce-port <port>` when
-    peer reachability needs explicit announce (use root published host IP or
-    internal container IP on shared Docker network).
-  - Peers discovery: after all Sentinels up, run `SENTINEL meet <peerHost> <peerPort>`
-    from each Sentinel to others (via `redis-cli -h 127.0.0.1 -p 26379 -a <pw>
-    --no-auth-warning SENTINEL meet ...` exec on each root) so Sentinels form one
-    cluster without config file pre-listing peers. Idempotent (Sentinel dedupes).
-- Reuse runtime `ContainerCreate` + start/`Restart` pattern from
-  `deployGarageWebUiJob` with `Rollback` cleanup. Containers carry `Sidecar` and
-  `VERV_SERVICE` labels so `VervServicesService.Remove(DropRunningInstances:
-  true)` and `discoverSidecars`/`recreateSidecarsJob` handle them (verify
-  `recreateSidecarsJob` copies env/cmd — since Sentinel config is generated from
-  inline `sh -c` env vars in `Cmd`, cloned `Cmd`+`Env` recreates identical config).
+- **Do NOT share root network namespace for Sentinel.** Lab proved that when
+  `docker stop <master>` stops root, a netns-sharing sidecar loses its network
+  namespace connectivity and failover stalls forever. Independent Sentinels on
+  the Docker network failed over in ~8s with data preserved.
+- One Sentinel container per group Redis node once group size >=2. Image
+  `redis:7.4` (`redis-sentinel` via `sh -c 'printf ... > /tmp/sentinel.conf &&
+  exec redis-sentinel /tmp/sentinel.conf'`, env vars `PW`, `SIP`, `MIP`, `MPORT`,
+  `QUORUM` expanded by container shell — config is deterministic from Cmd/Env).
+- Labels: `VERV_SERVICE = <nodeFullServiceName>` (grouped under root, removed by
+  `VervServicesService.Remove`), `RedisSentinelLabel = <group>` (non-empty),
+  `RedisSentinelForLabel = <nodeFullServiceName>`,
+  `RedisGroupLabel = <group>`. Do NOT set `RedisInstanceLabel` or `Sidecar` label
+  and do NOT set `NetworkMode` to `container:`. Connect sidecar to root's
+  environment Docker network (`Networks` on create request — inspect how S3/
+  Tailscale or vervonomicon env network binding finds network name; also connect
+  additional extra networks if needed). Publish container `26379` on allocated
+  host port (persist `SentinelExposedPort` in `AddRedisNodeTaskPayload` and label
+  on Sentinel) when cross-machine peers/clients reach it; for same-host Docker
+  network peers use container IP/DNS directly.
+- Verified Sentinel config lines (see `docs/product-rules/redis.md` for exact
+  directives and pitfalls): `bind 0.0.0.0`, `protected-mode no`, `port 26379`,
+  `requirepass <pw>`, `sentinel monitor velez-master <masterReachableHost> <port> <quorum>`,
+  `sentinel auth-pass velez-master <pw>` (top-level `masterauth` does NOT work for
+  Sentinel!), `down-after-milliseconds 5000`, `failover-timeout 20000`,
+  `parallel-syncs 1`, `resolve-hostnames yes`, `announce-ip <sip>` / `announce-port
+  <sport>` when cross-machine reachability needs explicit advertise (safe to set
+  on same-host to Sentinel's own container IP and 26379 — verified).
+- Peer discovery is AUTOMATIC via master pub/sub `__sentinel__:hello` — never call
+  `SENTINEL meet` (does not exist). Verify with `SENTINEL sentinels velez-master`
+  and `SENTINEL ckquorum velez-master`.
+- Redis node command for replicas/masters in group must include
+  `--replica-announce-ip $(hostname -i)` (or explicit `replica_announce_host`
+  override for cross-machine published link) so failover never advertises
+  loopback. Apply announce config to existing master/replicas via `CONFIG SET
+  replica-announce-ip` or recreate cleanly with config — keep simple and idempotent.
+- Create/drop sidecars directly via runtime `ContainerCreate` + start pattern
+  (like `deployGarageWebUiJob`) with `Rollback` removal on failure; select
+  existing Sentinels by `RedisSentinelForLabel` + `VERV_SERVICE` (exact labels).
 
 ### Live credentials, topology, drop
 

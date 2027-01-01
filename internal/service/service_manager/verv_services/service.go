@@ -2,6 +2,7 @@ package verv_services
 
 import (
 	"context"
+	"time"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
 	"go.vervstack.ru/Velez/internal/clients/node_clients"
@@ -37,6 +38,12 @@ type VervServicesServiceImpl struct {
 	configService service.ConfigurationService
 
 	addressBook service.AddressBook
+
+	resourceTasks            DeclarativeTaskEngine
+	redisResources           DeclarativeRedisCredentials
+	clickhouseResources      DeclarativeClickhouseCredentials
+	instanceLookup           declarativeInstanceLookup
+	resourceProvisionTimeout time.Duration
 }
 
 func New(
@@ -48,6 +55,8 @@ func New(
 	configService service.ConfigurationService,
 	addressBook service.AddressBook,
 ) *VervServicesServiceImpl {
+	instanceLookup := &runtimeInstanceLookup{runtimes: runtimes}
+
 	return &VervServicesServiceImpl{
 		dataStorage: dataStorage,
 
@@ -56,6 +65,7 @@ func New(
 		vervSource:       vervSource,
 		configService:    configService,
 		addressBook:      addressBook,
+		instanceLookup:   instanceLookup,
 	}
 }
 

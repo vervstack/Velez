@@ -5,6 +5,8 @@ import (
 
 	"github.com/rs/zerolog/log"
 	"go.redsock.ru/rerrors"
+	"go.vervstack.ru/matreshka/pkg/matreshka"
+
 	"go.vervstack.ru/Velez/internal/api/clients/matreshka/pkg/matreshka_api"
 
 	"go.vervstack.ru/Velez/internal/api/server/velez_api"
@@ -33,20 +35,22 @@ func (v *VervServicesServiceImpl) reconcileResources(
 		return nil, rerrors.Wrap(err, "error getting existing service resource bindings")
 	}
 
+	_, hosts := v.readResourceMatreshka(ctx, serviceName)
+
+	return vervonomicon.ReconcileResources(resources, bindings, hosts), nil
+}
+
+// readResourceMatreshka reads the service's live matreshka config and extracts
+// data_sources hosts. A matreshka config that cannot be read is not a failure:
+// its absence carries the same meaning as an entry with a placeholder host.
+func (v *VervServicesServiceImpl) readResourceMatreshka(
+	ctx context.Context, serviceName string,
+) (matreshka.AppConfig, map[string]string) {
 	meta := domain.ConfigMeta{
 		Name:     configutils.AppendPrefix(matreshka_api.ConfigType_verv, serviceName),
 		ConfType: matreshka_api.ConfigType_verv,
 		Format:   velez_api.ConfigFormat_env,
 	}
-
-	// A matreshka config that cannot be read is not a reconciliation failure.
-	// matreshka is one of two independent signals here (the other being the
-	// service_resources bindings above), and its absence carries the same
-	// meaning as an entry with a placeholder host: no live connection is
-	// known. Hard-failing here would take GetVervonomicon down with matreshka
-	// - and a service that never had a matreshka config at all could never be
-	// reconciled.
-	var hosts map[string]string
 
 	appConfig, err := v.configService.GetVervFromApi(ctx, meta)
 	if err != nil {
@@ -54,9 +58,9 @@ func (v *VervServicesServiceImpl) reconcileResources(
 			Str("service_name", serviceName).
 			Err(err).
 			Msg("could not read matreshka config for resource reconciliation, continuing on bindings alone")
-	} else {
-		hosts = vervonomicon.DataSourceHosts(appConfig)
+
+		return matreshka.AppConfig{}, nil
 	}
 
-	return vervonomicon.ReconcileResources(resources, bindings, hosts), nil
+	return appConfig, vervonomicon.DataSourceHosts(appConfig)
 }

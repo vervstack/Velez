@@ -17,14 +17,12 @@ import (
 // req.Image, merges the req.Environment overlay, resolves it into a
 // CreateSmerd.Request and proceeds exactly as CreateNewDeploy does from
 // there - per docs/features/vervonomicon.md, only the primary app container
-// is resolved this wave; ingress is a later wave's concern.
+// is resolved here; ingress is a later wave's concern.
 //
-// resources[] is reconciled (see reconcileResources) but not yet provisioned:
-// no resource type in this codebase has a reusable per-service provisioning
-// path today (see docs/features/vervonomicon.md's "Resource reconciliation"
-// and the wave 3b report) - an already_connected resource correctly gets
-// nothing created, and a must_provision one is logged and left for a later
-// wave to actually provision, rather than inventing a new provisioner here.
+// resources[] redis and clickhouse entries are auto-provisioned and bound to
+// smerdRequest.Env before CreateNewDeploy per
+// docs/product-rules/resources-provisioning.md; other resource types are
+// reconciled and logged only.
 func (v *VervServicesServiceImpl) CreateDeployFromVervonomicon(
 	ctx context.Context, req domain.CreateDeployFromVervonomiconReq,
 ) error {
@@ -49,6 +47,11 @@ func (v *VervServicesServiceImpl) CreateDeployFromVervonomicon(
 	smerdRequest, err := resolver.ResolveRequest(ctx, descriptor, req.Environment, req.Image)
 	if err != nil {
 		return rerrors.Wrap(err, "error resolving vervonomicon deployment request")
+	}
+
+	err = v.provisionDeclarativeResources(ctx, req, descriptor, smerdRequest)
+	if err != nil {
+		return rerrors.Wrap(err, "error provisioning vervonomicon resources")
 	}
 
 	crons := vervonomicon.ResolveCrons(descriptor, req.ServiceName, req.Environment)
@@ -80,12 +83,15 @@ func (v *VervServicesServiceImpl) CreateDeployFromVervonomicon(
 }
 
 // logResourceDecisions surfaces every resources.yaml entry's reconciliation
-// outcome at deploy time. A must_provision entry is not acted on this wave -
-// see CreateDeployFromVervonomicon's doc comment - so it's logged as a
-// warning to make the deferral visible rather than silent.
+// outcome at deploy time. Unsupported must_provision entries are logged as
+// warnings and never block deploy; redis/clickhouse provisioning outcomes are
+// logged by provisionDeclarativeResources.
 func logResourceDecisions(serviceName string, decisions []domain.ResourceReconciliation) {
 	for _, decision := range decisions {
-		if decision.Status == domain.ResourceMustProvision {
+		isAutoProvisioned := decision.Type == domain.RedisResourceType ||
+			decision.Type == domain.ClickhouseDescriptorName
+
+		if decision.Status == domain.ResourceMustProvision && !isAutoProvisioned {
 			logResourceDecision(log.Warn(), serviceName, decision)
 
 			continue

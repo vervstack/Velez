@@ -25,6 +25,7 @@ const (
 // repo's testing rules (no fakes for Docker/Postgres-facing code).
 type fakeServiceResourcesStorage struct {
 	getResourcesFunc func(ctx context.Context, serviceName string) ([]domain.BoundResource, error)
+	upsertFunc       func(ctx context.Context, serviceName, resourceName, resourceType string) error
 }
 
 func (f *fakeServiceResourcesStorage) GetResources(
@@ -37,7 +38,13 @@ func (f *fakeServiceResourcesStorage) GetResources(
 	return nil, nil
 }
 
-func (f *fakeServiceResourcesStorage) UpsertResource(_ context.Context, _, _, _ string) error {
+func (f *fakeServiceResourcesStorage) UpsertResource(
+	ctx context.Context, owner, resourceName, resourceType string,
+) error {
+	if f.upsertFunc != nil {
+		return f.upsertFunc(ctx, owner, resourceName, resourceType)
+	}
+
 	return nil
 }
 

@@ -78,6 +78,12 @@ func reconcileOne(
 }
 
 func hasLiveConnection(bindsTo string, dataSourceHosts map[string]string) bool {
+	return HasLiveConnection(bindsTo, dataSourceHosts)
+}
+
+// HasLiveConnection reports whether bindsTo is configured with a non-placeholder
+// host in dataSourceHosts.
+func HasLiveConnection(bindsTo string, dataSourceHosts map[string]string) bool {
 	if bindsTo == "" {
 		return false
 	}
@@ -88,6 +94,12 @@ func hasLiveConnection(bindsTo string, dataSourceHosts map[string]string) bool {
 	}
 
 	return !placeholderHosts[host]
+}
+
+// IsPlaceholderHost reports whether host is one of the local-dev placeholder
+// values a repo's committed config.yaml carries.
+func IsPlaceholderHost(host string) bool {
+	return placeholderHosts[host]
 }
 
 // DataSourceHosts extracts the currently configured host for every

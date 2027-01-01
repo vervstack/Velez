@@ -236,6 +236,8 @@ func New(
 		autoUpdateService:   autoUpdateService,
 	}
 
+	vervServices.SetDeclarativeResourceProvisioning(jobsEngine, sm.redisService, sm.clickhouseService)
+
 	// TODO VERV-128
 	// go handleConfigurationSubscription(configService, sm)
 

@@ -76,7 +76,8 @@ func (fakeTransactor) Execute(fn func(tx *sql.Tx) error) error {
 // injectable GetByName, used to exercise the ServiceID-resolution error path
 // added to CreateNewDeploy/UpgradeDeploy.
 type testServicesStorageWithGetByName struct {
-	getByNameFunc func(ctx context.Context, name string) (domain.Service, error)
+	getByNameFunc      func(ctx context.Context, name string) (domain.Service, error)
+	upsertServiceCalls int
 }
 
 func (m *testServicesStorageWithGetByName) List(
@@ -94,6 +95,8 @@ func (m *testServicesStorageWithGetByName) GetByName(ctx context.Context, name s
 }
 
 func (m *testServicesStorageWithGetByName) UpsertService(_ context.Context, _ string, _ string) error {
+	m.upsertServiceCalls++
+
 	return nil
 }
 
@@ -112,6 +115,9 @@ type testDeploymentsStorage struct {
 	getSpecificationByIdFunc func(ctx context.Context, id int64) (deployments_queries.GetSpecificationByIdRow, error)
 
 	createSpecificationCalls int
+	createSpecificationFunc  func(
+		ctx context.Context, params deployments_queries.CreateSpecificationParams,
+	) (int64, error)
 }
 
 func (m *testDeploymentsStorage) List(
@@ -141,9 +147,13 @@ func (m *testDeploymentsStorage) CreateDeployment(
 }
 
 func (m *testDeploymentsStorage) CreateSpecification(
-	_ context.Context, _ deployments_queries.CreateSpecificationParams,
+	ctx context.Context, params deployments_queries.CreateSpecificationParams,
 ) (int64, error) {
 	m.createSpecificationCalls++
+
+	if m.createSpecificationFunc != nil {
+		return m.createSpecificationFunc(ctx, params)
+	}
 
 	return 0, nil
 }

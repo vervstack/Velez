@@ -7,6 +7,7 @@ export * from './runners_api.pb';
 export * from './verv_closed_network.pb';
 export * from './tasks.pb';
 export * from './container_registry_api.pb';
+export * from './clickhouse_api.pb';
 export * from './auth_api.pb';
 
 export { VelezAPI } from './velez_api.pb';

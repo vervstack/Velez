@@ -16,6 +16,7 @@ import (
 	"go.vervstack.ru/Velez/internal/service/secrets"
 	"go.vervstack.ru/Velez/internal/service/service_manager/address_book"
 	"go.vervstack.ru/Velez/internal/service/service_manager/autoupdate"
+	"go.vervstack.ru/Velez/internal/service/service_manager/clickhouseaas"
 	"go.vervstack.ru/Velez/internal/service/service_manager/configresolver"
 	"go.vervstack.ru/Velez/internal/service/service_manager/configurator"
 	"go.vervstack.ru/Velez/internal/service/service_manager/container_manager"
@@ -67,6 +68,7 @@ type ServiceManager struct {
 	transferOutService       service.TransferOutService
 	s3Service                service.S3Service
 	couchdbService           service.CouchdbService
+	clickhouseService        service.ClickhouseService
 	haproxyService           service.HaproxyService
 	webServerService         service.WebServerService
 	networkService           service.NetworkService
@@ -210,6 +212,10 @@ func New(
 			clusterClients.StateManager(), vervServices, secretsStore, jobsEngine,
 			runtimeResolver, clusterClients.Vpn(),
 		),
+		clickhouseService: clickhouseaas.New(
+			clusterClients.StateManager(), vervServices, secretsStore, jobsEngine,
+			runtimeResolver, clusterClients.Vpn(),
+		),
 		haproxyService: haproxyaas.New(
 			clusterClients.StateManager(), configResolver, jobsEngine, runtimeResolver, nodeClients.Docker(), secretsStore,
 		),
@@ -308,6 +314,10 @@ func (s *ServiceManager) S3() service.S3Service {
 
 func (s *ServiceManager) Couchdb() service.CouchdbService {
 	return s.couchdbService
+}
+
+func (s *ServiceManager) Clickhouse() service.ClickhouseService {
+	return s.clickhouseService
 }
 
 func (s *ServiceManager) Networks() service.NetworkService {

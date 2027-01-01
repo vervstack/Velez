@@ -3,7 +3,7 @@ import {isProvisioningActive, provisioningName} from "@/processes/mappings/provi
 
 // Instance names of AsAService kinds are stored in Docker with these prefixes;
 // the matching task keeps the bare name as its entity id.
-const SERVICE_NAME_PREFIXES = ["", "pgaas_", "cr_", "s3_", "gitlab_runner_", "github_runner_"]
+const SERVICE_NAME_PREFIXES = ["", "pgaas_", "cr_", "s3_", "couchdb_", "clickhouse_", "gitlab_runner_", "github_runner_"]
 
 export function isServiceProvisioning(serviceName: string, tasks: ProvisioningTask[]): boolean {
     return tasks.some((task) => {

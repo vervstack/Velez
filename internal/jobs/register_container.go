@@ -194,6 +194,12 @@ func (h *registerContainerHandler) buildStandardRegistrationJobs(
 		jobs = append(jobs, NamedJob{Name: "verify_couchdb_login", Job: verify})
 	}
 
+	if payload.GetPattern() == velez_api.ServicePattern_SERVICE_PATTERN_CLICKHOUSE {
+		verify := &verifyClickhouseOnboardJob{runtimes: h.runtimes, secrets: h.secrets, payload: payload}
+
+		jobs = append(jobs, NamedJob{Name: "verify_clickhouse_login", Job: verify})
+	}
+
 	if isRunner {
 		secretsJob := NamedJob{
 			Name: stepStoreRunnerSecrets,
@@ -437,7 +443,9 @@ func (h *registerContainerHandler) appendOnboardDescriptor(
 		jobs = append(jobs, h.newOnboardDescriptorJob(payload))
 	}
 
+	jobs = h.appendClickhouseOnboardJobs(jobs, payload)
 	jobs = append(jobs, syncJob)
+
 	if payload.GetOnboardPreviewSecretOwner() == "" {
 		return jobs
 	}
@@ -1101,6 +1109,17 @@ func (j *recreateWithLabelsJob) Do(ctx context.Context) error {
 		}
 
 		payload.ExtraEnv = couchdbMissingEnv(containerEnv, login)
+	}
+
+	if j.req.GetPattern() == velez_api.ServicePattern_SERVICE_PATTERN_CLICKHOUSE {
+		containerEnv := parser.ToDockerEnv(info.Config.Env)
+
+		extraEnv, envErr := clickhouseRecreateExtraEnv(ctx, j.secrets, j.req.GetServiceName(), j.req, containerEnv)
+		if envErr != nil {
+			return rerrors.Wrap(envErr)
+		}
+
+		payload.ExtraEnv = extraEnv
 	}
 
 	if j.runner != nil {

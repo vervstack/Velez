@@ -1,4 +1,5 @@
 import type {Ref} from "react";
+import {useNavigate} from "react-router-dom";
 import {ChevronDownIcon, Dropdown} from "@vervstack/chures";
 
 import cls from "@/pages/service/widgets/ServiceLifecycleActions.module.css";
@@ -15,19 +16,24 @@ import PlayIcon from "@/components/base/icons/PlayIcon.tsx";
 import StopIcon from "@/components/base/icons/StopIcon.tsx";
 import WebServerReloadErrorDialog from "@/dialogs/WebServerReloadErrorDialog/WebServerReloadErrorDialog.tsx";
 import {useReloadWebServerMutation} from "@/processes/queries/webserver.ts";
+import {Routes} from "@/app/router/Routes.ts";
+import {aasRouteForLabels} from "@/processes/mappings/aasRoutes.ts";
+import ClickhouseDropDialog from "@/dialogs/ClickhouseDropDialog/ClickhouseDropDialog.tsx";
 
 interface Props { serviceName: string }
 
-type ActionId = "stop" | "start" | "reload";
+type ActionId = "stop" | "start" | "reload" | "drop";
 
 export default function ServiceLifecycleActions({serviceName}: Props) {
     const toaster = useToaster();
     const {OpenDialog, CloseDialog} = useDialog();
+    const navigate = useNavigate();
     const serviceQuery = GetServiceByNameQuery(serviceName);
     const {isInFlight} = useUpgradeProgress(serviceName);
     const reloadWebServer = useReloadWebServerMutation();
     const running = serviceQuery.data?.status === DeploymentStatus.RUNNING;
     const isWebServer = serviceQuery.data?.labels?.includes(WEBSERVER_LABEL) ?? false;
+    const isClickhouse = serviceQuery.data?.labels?.includes("service-clickhouse") ?? false;
     const reloadDisabled = isInFlight || reloadWebServer.isPending || !running;
 
     const options = [
@@ -36,6 +42,7 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
             : {id: "start" as ActionId, name: "Start"},
     ];
     if (isWebServer) options.push({id: "reload" as ActionId, name: "Reload"});
+    if (isClickhouse) options.push({id: "drop" as ActionId, name: "Drop"});
 
     function handleStop() {
         const toast: Toast = {title: "Service stopped", description: serviceName, level: "Info"} as Toast;
@@ -52,13 +59,21 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
             .then(() => toaster.bake({title: "WebServer reloaded", description: serviceName, level: "Info"} as Toast))
             .catch((e: Error) => OpenDialog(<WebServerReloadErrorDialog serviceName={serviceName} output={e.message} onClose={CloseDialog}/>));
     }
+    function handleDropped() {
+        navigate(aasRouteForLabels(serviceQuery.data?.labels) ?? Routes.Clickhouse);
+    }
+    function openDropDialog() {
+        OpenDialog(<ClickhouseDropDialog name={serviceName} onDropped={handleDropped}/>);
+    }
     function handleChange(ids: string[]) {
         const id = ids[0];
         if (id === "stop") handleStop();
         else if (id === "start") handleRestart();
         else if (id === "reload" && !reloadDisabled) handleReload();
+        else if (id === "drop" && isClickhouse) openDropDialog();
     }
     function optionIcon(id: string) {
+        if (id === "drop") return <StopIcon className={cls.StopOptionIcon}/>;
         if (id === "stop") return <StopIcon className={cls.StopOptionIcon}/>;
         if (id === "start") return <PlayIcon className={cls.StartOptionIcon}/>;
         return <RefreshIcon className={cls.ReloadOptionIcon}/>;
@@ -75,7 +90,7 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
             renderOption={(opt, state) => {
                 const id = (typeof opt === "string" ? opt : opt.id) as ActionId;
                 const label = typeof opt === "string" ? opt : opt.name;
-                const disabled = id === "reload" ? reloadDisabled : isInFlight;
+                const disabled = id === "reload" ? reloadDisabled : id === "drop" ? false : isInFlight;
                 return (
                     <div
                         role="option"

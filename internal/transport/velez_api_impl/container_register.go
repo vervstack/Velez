@@ -95,6 +95,7 @@ func (impl *Impl) RegisterContainer(
 	}
 
 	applyCouchdbPattern(payload, req)
+	applyClickhousePattern(payload, req)
 
 	if isRunner {
 		fillRunnerPayload(payload, req.GetRunner())
@@ -144,7 +145,7 @@ func (impl *Impl) RegisterContainer(
 		payload.RegistryPendingSecretOwner = entityId
 	}
 
-	err = impl.putPendingCouchdbPassword(ctx, req)
+	err = impl.putPendingClickhouseAndCouchdbSecrets(ctx, payload, entityId, req)
 	if err != nil {
 		return nil, rerrors.Wrap(err)
 	}
@@ -161,6 +162,7 @@ func (impl *Impl) RegisterContainer(
 		impl.dropPendingRegistrySecret(ctx, entityId)
 		impl.dropPendingOnboardPreview(ctx, entityId)
 		impl.dropPendingCouchdbPassword(ctx, couchdbBareName(req.GetServiceName()))
+		impl.dropPendingClickhousePassword(ctx, payload.GetClickhousePendingSecretOwner())
 
 		return nil, rerrors.Wrap(err, "error enqueuing register_container task")
 	}
@@ -389,6 +391,13 @@ func validateRegisterPatterns(req *velez_api.RegisterContainer_Request) error {
 
 	if req.GetCouchdb() != nil {
 		err := validateCouchdbPattern(req.GetCouchdb())
+		if err != nil {
+			return rerrors.Wrap(err)
+		}
+	}
+
+	if req.GetClickhouse() != nil {
+		err := validateClickhousePattern(req.GetClickhouse())
 		if err != nil {
 			return rerrors.Wrap(err)
 		}

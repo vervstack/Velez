@@ -38,6 +38,7 @@ type Services interface {
 	TransfersOut() TransferOutService
 	S3() S3Service
 	Couchdb() CouchdbService
+	Clickhouse() ClickhouseService
 	Haproxy() HaproxyService
 	WebServer() WebServerService
 	Networks() NetworkService
@@ -354,6 +355,25 @@ type S3Service interface {
 }
 
 // CouchdbService - CouchDB-as-a-Service instances and their databases.
+// ClickhouseService - ClickHouse-as-a-Service instances, topology and databases.
+type ClickhouseService interface {
+	CreateInstance(
+		ctx context.Context, req *velez_api.CreateClickhouseInstance_Request,
+	) (*velez_api.CreateClickhouseInstance_Response, error)
+	ListInstances(ctx context.Context) (*velez_api.ListClickhouseInstances_Response, error)
+	DropInstance(ctx context.Context, name string) (*velez_api.DropClickhouseInstance_Response, error)
+	GetInstanceCredentials(ctx context.Context, name string) (*velez_api.GetClickhouseInstanceCredentials_Response, error)
+	AddNode(ctx context.Context, req *velez_api.AddClickhouseNode_Request) (*velez_api.AddClickhouseNode_Response, error)
+	GetTopology(ctx context.Context, name string) (*velez_api.GetClickhouseTopology_Response, error)
+	ListDatabases(ctx context.Context, instanceName string) (*velez_api.ListClickhouseDatabases_Response, error)
+	CreateDatabase(
+		ctx context.Context, req *velez_api.CreateClickhouseDatabase_Request,
+	) (*velez_api.CreateClickhouseDatabase_Response, error)
+	DeleteDatabase(
+		ctx context.Context, req *velez_api.DeleteClickhouseDatabase_Request,
+	) (*velez_api.DeleteClickhouseDatabase_Response, error)
+}
+
 type CouchdbService interface {
 	CreateInstance(
 		ctx context.Context, req *velez_api.CreateCouchdbInstance_Request,

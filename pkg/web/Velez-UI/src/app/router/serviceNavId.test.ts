@@ -7,6 +7,7 @@ describe("serviceTypeToNavId", () => {
         [["service-pgaas"], "postgres"],
         [["service-s3"], "s3"],
         [["service-couchdb"], "couchdb"],
+        [["service-clickhouse"], "clickhouse"],
         [["service-registry"], "registries"],
         [["service-dind"], "dinds"],
         [["service-haproxy"], "haproxy"],

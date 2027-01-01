@@ -8,6 +8,7 @@ const AAS_ROUTES: {label: string; route: Routes}[] = [
     {label: "service-runner-github", route: Routes.Runners},
     {label: "service-pgaas", route: Routes.Postgres},
     {label: "service-couchdb", route: Routes.Couchdb},
+    {label: "service-clickhouse", route: Routes.Clickhouse},
     {label: "service-s3", route: Routes.S3},
     {label: "service-registry", route: Routes.ContainerRegistry},
     {label: "service-haproxy", route: Routes.Haproxy},

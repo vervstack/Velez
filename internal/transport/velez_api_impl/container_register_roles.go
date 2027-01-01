@@ -148,13 +148,13 @@ func findContainerByIdPrefix(containers []*velez_api.DockerContainer, idPrefix s
 	return nil
 }
 
-// validateRecreateFreeRequest refuses runner/registry pattern overlays on role changes and port overrides in
+// validateRecreateFreeRequest refuses runner/registry/clickhouse pattern overlays on role changes and port overrides in
 // cluster mode (cluster binds existing containers without recreating the root). CouchDB/Postgres/Generic
 // patterns, image overrides and member bind links are applied during role-change recreation.
 func validateRecreateFreeRequest(
 	req *velez_api.RegisterContainer_Request, unsupportedErr error, isClusterMode bool,
 ) error {
-	isSupportedPattern := req.GetRegistry() == nil && req.GetRunner() == nil
+	isSupportedPattern := req.GetRegistry() == nil && req.GetRunner() == nil && req.GetClickhouse() == nil
 	hasClusterPorts := isClusterMode && (len(req.GetPorts()) != 0 || req.GetReplaceRootPorts())
 
 	if !isSupportedPattern || hasClusterPorts {

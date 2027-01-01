@@ -18,6 +18,7 @@ import {registerPatternOf, runnerProviderOf} from "@/dialogs/CreateServiceDialog
 import GenericAdoptScreen from "@/dialogs/CreateServiceDialog/screens/GenericAdoptScreen/GenericAdoptScreen.tsx"
 import PostgresAdoptScreen from "@/dialogs/CreateServiceDialog/screens/PostgresAdoptScreen/PostgresAdoptScreen.tsx"
 import CouchdbAdoptScreen from "@/dialogs/CreateServiceDialog/screens/CouchdbAdoptScreen/CouchdbAdoptScreen.tsx"
+import ClickhouseAdoptScreen from "@/dialogs/CreateServiceDialog/screens/ClickhouseAdoptScreen/ClickhouseAdoptScreen.tsx"
 import RegistryAdoptScreen from "@/dialogs/CreateServiceDialog/screens/RegistryAdoptScreen/RegistryAdoptScreen.tsx"
 import RunnerAdoptScreen from "@/dialogs/CreateServiceDialog/screens/RunnerAdoptScreen/RunnerAdoptScreen.tsx"
 import {runnersService} from "@/processes/api/runners.ts"
@@ -103,6 +104,9 @@ export default function OnboardReviewScreen(props: StepScreenProps<OnboardContex
         }
         if (screen === "couchdb") {
             return <CouchdbAdoptScreen container={serviceContainer} onFormChange={handleFormChange}/>
+        }
+        if (screen === "clickhouse") {
+            return <ClickhouseAdoptScreen container={serviceContainer} onFormChange={handleFormChange}/>
         }
         if (screen === "registry") {
             return <RegistryAdoptScreen container={serviceContainer} onFormChange={handleFormChange}/>

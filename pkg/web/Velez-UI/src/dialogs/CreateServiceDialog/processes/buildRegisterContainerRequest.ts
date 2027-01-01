@@ -9,7 +9,7 @@ import {parseConcurrent} from "@/processes/parseConcurrent.ts"
 import {validateInstanceName} from "@/processes/mappings/instanceName.ts"
 import {ResolvedLink} from "@/dialogs/CreateServiceDialog/processes/bindMounts.ts"
 
-export type RegisterPattern = "generic" | "postgres" | "couchdb" | "registry" | "runner"
+export type RegisterPattern = "generic" | "postgres" | "couchdb" | "clickhouse" | "registry" | "runner"
 
 export interface PgLogin {
     superuser: string
@@ -17,6 +17,11 @@ export interface PgLogin {
 }
 
 export interface CouchdbLogin {
+    username: string
+    password: string
+}
+
+export interface ClickhouseLogin {
     username: string
     password: string
 }
@@ -45,6 +50,7 @@ export interface RegisterContainerForm {
     pattern: RegisterPattern
     pgLogin?: PgLogin
     couchdbLogin?: CouchdbLogin
+    clickhouseLogin?: ClickhouseLogin
     registryLogin?: RegistryLogin
     runner?: RunnerForm
     links: ResolvedLink[]
@@ -71,6 +77,12 @@ function couchdbBareInstanceName(serviceName: string): string {
 function isCouchdbInvalid(form: RegisterContainerForm): boolean {
     if (form.pattern !== "couchdb") return false
     const bare = couchdbBareInstanceName(form.serviceName)
+    return !bare || validateInstanceName(bare) !== undefined
+}
+
+function isClickhouseInvalid(form: RegisterContainerForm): boolean {
+    if (form.pattern !== "clickhouse") return false
+    const bare = form.serviceName.trim().replace(/^clickhouse_/i, "")
     return !bare || validateInstanceName(bare) !== undefined
 }
 
@@ -130,6 +142,7 @@ function isInvalid(form: RegisterContainerForm): boolean {
     if (isRegistryLoginIncomplete(form)) return true
     if (isRunnerInvalid(form)) return true
     if (isCouchdbInvalid(form)) return true
+    if (isClickhouseInvalid(form)) return true
     return !form.isClusterMode && form.isKeepingPorts && form.ports.length > 0
 }
 
@@ -163,6 +176,20 @@ export function buildRegisterContainerRequest(form: RegisterContainerForm): Regi
             ...base,
             serviceName: prefixedName,
             couchdb: {
+                instanceName: bareName,
+                ...(login?.username.trim() ? {adminUsername: login.username.trim()} : {}),
+                ...(login?.password ? {adminPassword: login.password} : {}),
+            },
+        }
+    }
+
+    if (form.pattern === "clickhouse") {
+        const bareName = form.serviceName.trim().replace(/^clickhouse_/i, "")
+        const login = form.clickhouseLogin
+        return {
+            ...base,
+            serviceName: `clickhouse_${bareName}`,
+            clickhouse: {
                 instanceName: bareName,
                 ...(login?.username.trim() ? {adminUsername: login.username.trim()} : {}),
                 ...(login?.password ? {adminPassword: login.password} : {}),

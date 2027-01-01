@@ -8,6 +8,8 @@ describe("aasRouteForLabels", () => {
         expect(aasRouteForLabels(["service-runner-gitlab"])).toBe(Routes.Runners)
         expect(aasRouteForLabels(["service-pgaas"])).toBe(Routes.Postgres)
         expect(aasRouteForLabels(["service-s3"])).toBe(Routes.S3)
+        expect(aasRouteForLabels(["service-clickhouse"])).toBe(Routes.Clickhouse)
+        expect(aasRouteForLabels(["service-couchdb"])).toBe(Routes.Couchdb)
         expect(aasRouteForLabels(["service-dind"])).toBe(Routes.Dinds)
         expect(aasRouteForLabels(["service-registry"])).toBe(Routes.ContainerRegistry)
         expect(aasRouteForLabels(["service-runner-github"])).toBe(Routes.Runners)

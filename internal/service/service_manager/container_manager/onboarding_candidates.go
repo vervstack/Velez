@@ -305,6 +305,8 @@ func onboardingServiceType(info container.Summary, isBound bool) string {
 		return "s3"
 	case "couchdb":
 		return "couchdb"
+	case "clickhouse-server":
+		return "clickhouse"
 	}
 
 	serviceType := registerPatternDescriptors[suggestedPattern(info.Image)]

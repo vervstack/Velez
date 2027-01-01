@@ -15,6 +15,12 @@ vi.mock("@/processes/queries/services.ts", () => ({
 }))
 vi.mock("@/processes/queries/networks.ts", () => ({useNetworkStatusQuery: () => ({data: {isClusterMode: false}})}))
 vi.mock("@/widgets/service/PgConnectionSection/PgConnectionSection.tsx", () => ({default: () => null}))
+vi.mock("@/widgets/service/ObservabilityConnectionSection/ObservabilityConnectionSection.tsx", () => ({
+    default: ({serviceName}: {serviceName: string}) => <div className="mock-section" data-testid="obs-connection-section">{serviceName}</div>,
+}))
+vi.mock("@/widgets/service/ObservabilityConnectionSection/PostgresMetricsSection.tsx", () => ({
+    default: ({serviceName}: {serviceName: string}) => <div className="mock-section" data-testid="pg-metrics-section">{serviceName}</div>,
+}))
 vi.mock("@/widgets/service/ServiceHero/ServiceHero.tsx", () => ({default: () => null}))
 vi.mock("@/widgets/service/ObservabilityTools/ObservabilityTools.tsx", () => ({default: () => null}))
 vi.mock("@/widgets/service/CronsSection/CronsSection.tsx", () => ({default: () => null}))
@@ -23,15 +29,17 @@ vi.mock("@/widgets/service/ServiceGraph/ServiceGraph.tsx", () => ({default: () =
 vi.mock("@/widgets/service/DeploymentHistory/DeploymentHistory.tsx", () => ({default: () => null}))
 vi.mock("@/widgets/service/Vervonomicon/Vervonomicon.tsx", () => ({default: () => null}))
 vi.mock("@/widgets/S3Credentials/S3Credentials.tsx", () => ({
-    default: ({instanceName}: {instanceName: string}) => <div>S3 credentials for {instanceName}</div>,
+    default: ({instanceName}: {instanceName: string}) => <div className="mock-section">S3 credentials for {instanceName}</div>,
 }))
 
 type ServiceQuery = ReturnType<typeof GetServiceByNameQuery>
 type DeploymentsQuery = ReturnType<typeof ListDeploymentsByServiceNameQuery>
 type AboutQuery = ReturnType<typeof useGetServiceAboutQuery>
 
-function renderTab(serviceName: string) {
-    vi.mocked(GetServiceByNameQuery).mockReturnValue({data: {name: serviceName}} as Partial<ServiceQuery> as ServiceQuery)
+function renderTab(serviceName: string, labels?: string[]) {
+    vi.mocked(GetServiceByNameQuery).mockReturnValue(
+        {data: {name: serviceName, labels}} as Partial<ServiceQuery> as ServiceQuery,
+    )
     vi.mocked(ListDeploymentsByServiceNameQuery).mockReturnValue(
         {data: {deployments: []}} as Partial<DeploymentsQuery> as DeploymentsQuery
     )
@@ -67,5 +75,16 @@ describe("ServiceOverviewTab", () => {
         renderTab("postgres_main")
 
         expect(screen.queryByText(/S3 credentials for/)).toBeNull()
+    })
+
+    it("renders Postgres metrics section only for Postgres AAS services", () => {
+        renderTab("postgres_main", ["service-pgaas"])
+        expect(screen.getByTestId("pg-metrics-section")).toHaveTextContent("postgres_main")
+    })
+
+    it("does not render Postgres metrics section for non-Postgres services", () => {
+        renderTab("grafana_main", ["service-grafana"])
+        expect(screen.queryByTestId("pg-metrics-section")).toBeNull()
+        expect(screen.getByTestId("obs-connection-section")).toHaveTextContent("grafana_main")
     })
 })

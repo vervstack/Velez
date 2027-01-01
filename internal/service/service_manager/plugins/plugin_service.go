@@ -51,13 +51,19 @@ func (p *pluginServiceImpl) ListPlugins(ctx context.Context) (*pb.ListPlugins_Re
 
 	isEnabled, _ := p.worker.WorkerSettings()
 
-	if obsStorage := storage.ObservabilityOf(p.storage); obsStorage != nil {
+	if obsStorage := storage.ObservabilityOf(p.storage); obsStorage != nil &&
+		!hasPluginType(active, pb.VervPluginType_grafana) {
 		grafanaCfg, cfgErr := obsStorage.GetConfig(ctx)
-		if cfgErr == nil && (grafanaCfg.GrafanaLink.Source != "" || len(grafanaCfg.LogScrape.Allow) > 0) {
-			active = append(active, &pb.Plugin{
+		if cfgErr == nil && grafanaCfg.GrafanaLink.Source != "" {
+			grafanaPlugin := &pb.Plugin{
 				Type:  pb.VervPluginType_grafana,
 				State: pb.VervPlugin_running,
-			})
+			}
+			if grafanaCfg.GrafanaLink.ServiceName != "" {
+				grafanaPlugin.ServiceName = grafanaCfg.GrafanaLink.ServiceName
+			}
+
+			active = append(active, grafanaPlugin)
 		}
 	}
 
@@ -115,4 +121,14 @@ func listInactivePlugins(activePlugins []*pb.Plugin) []*pb.Plugin {
 	}
 
 	return disabled
+}
+
+func hasPluginType(plugins []*pb.Plugin, target pb.VervPluginType) bool {
+	for _, p := range plugins {
+		if p.GetType() == target {
+			return true
+		}
+	}
+
+	return false
 }

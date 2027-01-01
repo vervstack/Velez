@@ -1,0 +1,21 @@
+app:
+  image: victoriametrics/victoria-metrics:v1.115.0
+  command: "-storageDataPath=/storage -httpListenAddr=:8428"
+
+  ports:
+    - port: 8428
+      protocol: tcp
+
+  volumes:
+    - name: victoriametrics-data
+      path: /storage
+
+  healthcheck:
+    command: wget -q -O /dev/null http://127.0.0.1:8428/health || exit 1
+    interval_second: 5
+    timeout_second: 3
+    retries: 24
+
+  restart: unless_stopped
+
+  box: small

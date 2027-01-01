@@ -1,0 +1,294 @@
+.GrafanaFormContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 44rem;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.Section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+    padding: 1rem;
+    border: 0.0625rem solid var(--border-s);
+    border-radius: var(--radius);
+    background: var(--bg2);
+}
+
+.SectionHeader {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.SectionTitle {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--fg);
+}
+
+.HintText {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--fg-mid);
+
+    & code {
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        color: var(--fg);
+        background: var(--bg3);
+        padding: 0.0625rem 0.375rem;
+        border-radius: var(--radius-sm);
+    }
+}
+
+.MonoCode {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--fg);
+    overflow-wrap: anywhere;
+}
+
+.SubtleCode {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--fg-dim);
+}
+
+.FieldGroup {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+.FieldLabel {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--fg-mid);
+}
+
+.LinkEditor {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.BackendList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.BackendCard {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.875rem;
+    border: 0.0625rem solid var(--border-s);
+    border-radius: var(--radius);
+    background: var(--bg);
+}
+
+.BackendHeader {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.LinkEditorGrow {
+    min-width: 0;
+}
+
+.PingRow {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.PingInputGrow {
+    flex: 1;
+    min-width: 0;
+}
+
+.LinkStatus {
+    padding: 0.5rem 0.75rem;
+    border: 0.0625rem solid var(--border-s);
+    border-radius: var(--radius-sm);
+    background: var(--bg3);
+    color: var(--fg-mid);
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+}
+
+.DeployBox {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.875rem;
+    border: 0.0625rem solid var(--border-s);
+    border-radius: var(--radius);
+    background: var(--bg);
+}
+
+.CheckboxGrid {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+}
+
+.ToggleRow {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.NoticeBanner {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0.625rem 0.875rem;
+    border: 0.0625rem solid var(--border-s);
+    border-radius: var(--radius-sm);
+    background: var(--bg3);
+    color: var(--fg-mid);
+    font-size: 0.8125rem;
+}
+
+.SuccessBanner {
+    border-color: var(--green);
+    color: var(--fg);
+}
+
+.ErrorBanner {
+    border-color: var(--red);
+    background: var(--red-dim);
+    color: var(--red);
+}
+
+.ErrorText {
+    margin: 0;
+    color: var(--red);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.OkText {
+    color: var(--green);
+    font-size: 0.8125rem;
+}
+
+.PendingText {
+    color: var(--fg-mid);
+    font-size: 0.8125rem;
+}
+
+.FooterRow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.FooterActions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.75rem;
+    margin-left: auto;
+}
+
+.LocalOverlay {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background: rgb(0 0 0 / 60%);
+}
+
+.LocalDialogCard {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 30rem;
+    max-width: 100%;
+}
+
+.ConfirmCard {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.DialogFields {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+}
+
+.ActionsRow {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+.UrlCell {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--fg-mid);
+}
+
+.TypeCell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+}
+
+.TableToolbarLabel {
+    font-size: 0.8125rem;
+    color: var(--fg-mid);
+}
+
+.ListSection {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.EmptyHint {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--fg-dim);
+}
+
+.ProgressWrapper {
+    min-height: 12rem;
+}

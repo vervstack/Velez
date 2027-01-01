@@ -1,0 +1,28 @@
+app:
+  image: grafana/tempo:2.7.2
+  command: "-config.file=/etc/tempo.yaml"
+
+  ports:
+    - port: 3200
+      protocol: tcp
+    - port: 4317
+      protocol: tcp
+    - port: 4318
+      protocol: tcp
+
+  volumes:
+    - name: tempo-data
+      path: /var/tempo
+
+  # tempo.yaml is written via CreateSmerd.Request.plain by the service layer.
+  # Only 3200 is optionally host-published by the service layer; OTLP 4317/4318
+  # stay on the environment network unless explicitly exposed by the caller.
+  healthcheck:
+    command: wget -q -O /dev/null http://127.0.0.1:3200/ready || exit 1
+    interval_second: 5
+    timeout_second: 3
+    retries: 36
+
+  restart: unless_stopped
+
+  box: small

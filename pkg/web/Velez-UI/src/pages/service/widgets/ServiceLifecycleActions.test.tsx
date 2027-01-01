@@ -10,6 +10,10 @@ const mocks = vi.hoisted(() => ({
     labels: ["service-webserver"] as string[],
     dropClickhouse: vi.fn().mockResolvedValue({entityId: "clickhouse_demo", action: "drop_clickhouse_instance"}),
     dropRedis: vi.fn().mockResolvedValue({entityId: "redis_cache", action: "drop_redis_instance"}),
+    dropGrafana: vi.fn().mockResolvedValue({entityId: "grafana_main", action: "drop_grafana_instance"}),
+    dropLoki: vi.fn().mockResolvedValue({entityId: "loki_main", action: "drop_loki_instance"}),
+    dropVictoriaMetrics: vi.fn().mockResolvedValue({entityId: "victoriametrics_main", action: "drop_victoriametrics_instance"}),
+    dropTempo: vi.fn().mockResolvedValue({entityId: "tempo_main", action: "drop_tempo_instance"}),
 }))
 
 vi.mock("@/processes/queries/services.ts", () => ({
@@ -23,6 +27,18 @@ vi.mock("@/processes/queries/clickhouse.ts", () => ({
 vi.mock("@/processes/queries/redis.ts", () => ({
     DropRedisInstanceMutation: () => ({mutateAsync: mocks.dropRedis, isPending: false}),
 }))
+vi.mock("@/processes/queries/grafana_aas.ts", () => ({
+    useDropGrafanaInstanceMutation: () => ({mutateAsync: mocks.dropGrafana, isPending: false}),
+}))
+vi.mock("@/processes/queries/loki_aas.ts", () => ({
+    useDropLokiInstanceMutation: () => ({mutateAsync: mocks.dropLoki, isPending: false}),
+}))
+vi.mock("@/processes/queries/victoria_metrics_aas.ts", () => ({
+    useDropVictoriaMetricsInstanceMutation: () => ({mutateAsync: mocks.dropVictoriaMetrics, isPending: false}),
+}))
+vi.mock("@/processes/queries/tempo_aas.ts", () => ({
+    useDropTempoInstanceMutation: () => ({mutateAsync: mocks.dropTempo, isPending: false}),
+}))
 
 function LocationProbe() {
     const location = useLocation()
@@ -33,6 +49,10 @@ afterEach(() => {
     mocks.labels = ["service-webserver"]
     mocks.dropClickhouse.mockClear()
     mocks.dropRedis.mockClear()
+    mocks.dropGrafana.mockClear()
+    mocks.dropLoki.mockClear()
+    mocks.dropVictoriaMetrics.mockClear()
+    mocks.dropTempo.mockClear()
     useDialog.setState({children: null, IsClickOffClosesDialog: true})
 })
 
@@ -115,4 +135,35 @@ describe("ServiceLifecycleActions", () => {
         expect(mocks.dropClickhouse).not.toHaveBeenCalled()
         await waitFor(() => expect(screen.getByTestId("location").textContent).toBe("/redis"))
     })
+
+    it.each([
+        ["service-grafana", "grafana_main", "Drop Grafana instance?", "dropGrafana", "/grafana"],
+        ["service-loki", "loki_main", "Drop Loki instance?", "dropLoki", "/loki"],
+        ["service-victoriametrics", "victoriametrics_main", "Drop VictoriaMetrics instance?", "dropVictoriaMetrics", "/victoria-metrics"],
+        ["service-tempo", "tempo_main", "Drop Tempo instance?", "dropTempo", "/tempo"],
+    ] as const)(
+        "offers Drop for %s and navigates back to the engine list after confirmation",
+        async (label, serviceName, title, mockKey, targetRoute) => {
+            mocks.labels = [label]
+            render(
+                <MemoryRouter initialEntries={[`/service/${serviceName}`]}>
+                    <ServiceLifecycleActions serviceName={serviceName}/>
+                    <Dialog/>
+                    <LocationProbe/>
+                </MemoryRouter>,
+            )
+
+            fireEvent.click(screen.getByLabelText("Service actions"))
+            fireEvent.mouseDown(screen.getByRole("option", {name: "Drop"}))
+
+            expect(screen.getByText(title)).toBeTruthy()
+            expect(screen.getByText(/data volume permanently deleted/i)).toBeTruthy()
+
+            const dropButtons = screen.getAllByRole("button", {name: "Drop"})
+            fireEvent.click(dropButtons[dropButtons.length - 1]!)
+
+            await waitFor(() => expect(mocks[mockKey]).toHaveBeenCalledWith(serviceName))
+            await waitFor(() => expect(screen.getByTestId("location").textContent).toBe(targetRoute))
+        },
+    )
 })

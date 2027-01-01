@@ -17,7 +17,7 @@ import (
 	"go.redsock.ru/rerrors"
 )
 
-//go:embed postgres couchdb registry registry_ui github_runner gitlab_runner garage garage-webui buildkit binfmt haproxy webserver redis clickhouse kafka
+//go:embed postgres couchdb registry registry_ui github_runner gitlab_runner garage garage-webui buildkit binfmt haproxy webserver redis clickhouse kafka grafana loki victoriametrics tempo alloy
 var descriptors embed.FS
 
 // Read returns the builtin descriptor files for name ("postgres", "couchdb",

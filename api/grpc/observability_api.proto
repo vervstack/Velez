@@ -181,6 +181,9 @@ message UpdateServiceObservability {
   message Response {
     ServiceObservability observability = 1;
     ObservabilityConfig config = 2;
+    // entity_id/action of the Alloy apply task when an override changed Alloy targets.
+    string entity_id = 3;
+    string action = 4;
   }
 }
 

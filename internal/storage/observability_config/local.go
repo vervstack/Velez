@@ -25,30 +25,24 @@ func (s *localStore) GetConfig(_ context.Context) (domain.ObservabilityConfig, e
 		return domain.DefaultObservabilityConfig(), nil
 	}
 
-	copied := *cfg
-
-	copied.LogScrape.Allow = append([]string(nil), cfg.LogScrape.Allow...)
-	copied.LogScrape.Deny = append([]string(nil), cfg.LogScrape.Deny...)
-
-	return copied, nil
+	return withDefaults(*cfg), nil
 }
 
 func (s *localStore) SaveConfig(
 	_ context.Context, cfg domain.ObservabilityConfig,
 ) (domain.ObservabilityConfig, error) {
 	state := s.state.GetForUpdate()
-	copied := cfg
+	copied := withDefaults(cfg)
+	stored := cloneConfig(copied)
 
-	copied.LogScrape.Allow = append([]string(nil), cfg.LogScrape.Allow...)
-	copied.LogScrape.Deny = append([]string(nil), cfg.LogScrape.Deny...)
-	state.Settings.ObservabilityConfig = &copied
+	state.Settings.ObservabilityConfig = &stored
 
 	err := s.state.SaveAndRelease(state)
 	if err != nil {
 		return domain.ObservabilityConfig{}, rerrors.Wrap(err, "error persisting local observability config")
 	}
 
-	return copied, nil
+	return cloneConfig(copied), nil
 }
 
 func (s *localStore) GetServiceOverride(
@@ -56,13 +50,20 @@ func (s *localStore) GetServiceOverride(
 ) (domain.ServiceObservabilityOverride, error) {
 	overrides := s.state.Get().Settings.ObservabilityOverrides
 
-	return overrides[serviceKey], nil
+	return cloneOverride(overrides[serviceKey]), nil
 }
 
 func (s *localStore) ListServiceOverrides(
 	_ context.Context,
 ) (domain.ServiceObservabilityOverrides, error) {
-	return maps.Clone(s.state.Get().Settings.ObservabilityOverrides), nil
+	src := s.state.Get().Settings.ObservabilityOverrides
+	out := make(map[string]domain.ServiceObservabilityOverride, len(src))
+
+	for k, v := range src {
+		out[k] = cloneOverride(v)
+	}
+
+	return out, nil
 }
 
 func (s *localStore) UpsertServiceOverride(
@@ -75,7 +76,9 @@ func (s *localStore) UpsertServiceOverride(
 		overrides = make(map[string]domain.ServiceObservabilityOverride, 1)
 	}
 
-	overrides[serviceKey] = cfg
+	stored := cloneOverride(cfg)
+
+	overrides[serviceKey] = stored
 	state.Settings.ObservabilityOverrides = overrides
 
 	err := s.state.SaveAndRelease(state)
@@ -83,7 +86,7 @@ func (s *localStore) UpsertServiceOverride(
 		return domain.ServiceObservabilityOverride{}, rerrors.Wrap(err, "error persisting service observability override")
 	}
 
-	return cfg, nil
+	return cloneOverride(stored), nil
 }
 
 func (s *localStore) DeleteServiceOverride(_ context.Context, serviceKey string) error {

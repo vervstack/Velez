@@ -1,0 +1,8 @@
+version: "1"
+
+service:
+  name: tempo
+  description: Builtin Tempo instance, provisioned by Velez Tempo-as-a-Service.
+  tags: [observability, builtin]
+
+box: small

@@ -1,0 +1,8 @@
+version: "1"
+
+service:
+  name: loki
+  description: Builtin Loki instance, provisioned by Velez Loki-as-a-Service.
+  tags: [observability, builtin]
+
+box: small

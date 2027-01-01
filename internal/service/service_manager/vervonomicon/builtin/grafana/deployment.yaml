@@ -1,0 +1,23 @@
+app:
+  image: grafana/grafana:12.3
+
+  ports:
+    - port: 3000
+      protocol: tcp
+
+  volumes:
+    - name: grafana-data
+      path: /var/lib/grafana
+
+  # GF_SECURITY_ADMIN_USER and GF_SECURITY_ADMIN_PASSWORD are overlaid by the
+  # service layer from secrets.Store. Provisioning files are delivered via
+  # CreateSmerd.Request.plain before first start.
+  healthcheck:
+    command: curl -f http://127.0.0.1:3000/api/health || exit 1
+    interval_second: 5
+    timeout_second: 3
+    retries: 36
+
+  restart: unless_stopped
+
+  box: small

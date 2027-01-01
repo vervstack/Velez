@@ -38,7 +38,7 @@ func (s *pgStore) GetConfig(ctx context.Context) (domain.ObservabilityConfig, er
 func (s *pgStore) SaveConfig(
 	ctx context.Context, cfg domain.ObservabilityConfig,
 ) (domain.ObservabilityConfig, error) {
-	raw, err := json.Marshal(cfg)
+	raw, err := json.Marshal(withDefaults(cfg))
 	if err != nil {
 		return domain.ObservabilityConfig{}, rerrors.Wrap(err, "error encoding observability settings")
 	}
@@ -120,7 +120,7 @@ func decodeConfig(raw []byte) domain.ObservabilityConfig {
 		return domain.DefaultObservabilityConfig()
 	}
 
-	return cfg
+	return withDefaults(cfg)
 }
 
 func decodeOverride(raw []byte) domain.ServiceObservabilityOverride {
@@ -131,5 +131,5 @@ func decodeOverride(raw []byte) domain.ServiceObservabilityOverride {
 		return domain.ServiceObservabilityOverride{}
 	}
 
-	return ov
+	return cloneOverride(ov)
 }

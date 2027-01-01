@@ -1,6 +1,6 @@
 # Observability: Grafana AAS, плагин Grafana, Alloy и ссылки со страницы сервиса
 
-Статус: **продуктовые решения зафиксированы пользователем** (2027-01-01, три раунда
+Статус: **реализовано и проверено e2e** (продуктовые решения зафиксированы пользователем 2027-01-01) (2027-01-01, три раунда
 уточнений). Канонические правила: `docs/product-rules/observability.md`, общий
 AAS-контракт: `docs/product-rules/as-a-service.md` (вырезы §2.4 и §2.6 согласованы).
 
@@ -89,11 +89,15 @@ AAS-контракт: `docs/product-rules/as-a-service.md` (вырезы §2.4 �
 - **Почему не `velez.plugins` для конфига**: `velez.plugins` хранит только
   `(plugin_type PK, service_id)` и существует только в Postgres. Для конфига
   плагина и линковок нужна отдельная модель хранения, единая для обоих режимов:
-  - новый proto `api/grpc/grafana_api.proto` (или `observability_api.proto` —
-    имя сервиса `ObservabilityAPI` чище отражает логи/метрики/трейсы, при этом
-    плагин в `VervPluginType` называется `grafana`; выбрать `ObservabilityAPI` в
-    `observability_api.proto`, чтобы не смешивать конфиг стека с CRUD Grafana
-    AAS) — REST/gRPC методы:
+  - новые proto `api/grpc/grafana_api.proto` (`GrafanaAPI`), `loki_api.proto`
+    (`LokiAPI`), `victoria_metrics_api.proto` (`VictoriaMetricsAPI`),
+    `tempo_api.proto` (`TempoAPI`) с `Create...Instance`/`List...Instances`/
+    `Drop...Instance`/`Get...InstanceCredentials` — создание Grafana с опциями
+    `include_loki`/`include_victoria_metrics`/`include_tempo`/`include_alloy`
+    разворачивает весь выбранный стек одной durable-задачей (поэтому отдельного
+    `DeployObservabilityStack` RPC нет — мастер и кнопка Deploy stack в плагине
+    вызывают `GrafanaAPI.CreateGrafanaInstance`), а `observability_api.proto`
+    (`ObservabilityAPI`) содержит методы:
     - `GetObservabilityConfig` / `UpdateObservabilityConfig` (глобальная привязка
       Grafana — source: `velez_instance` с `service_key` или `external` с `url`;
       traces destination (Tempo URL / instance); metrics backend (VM URL /
@@ -336,11 +340,10 @@ AAS-контракт: `docs/product-rules/as-a-service.md` (вырезы §2.4 �
 
 1. **Контракт и codegen (общий фундамент, делается первым одним куском)**:
    `VervPluginType_grafana = 9` в `control_plane_api.proto`, новый
-   `observability_api.proto` (`ObservabilityAPI`) + `grafana_api.proto` (и при
-   необходимости `loki_api.proto`/`victoria_metrics_api.proto`/`tempo_api.proto`
-   — либо общий `backends` CRUD по типу движка; проще отдельные маленькие proto
-   по образцу `redis_api.proto` для каждого движка с `Create/List/Drop/
-   GetCredentials` и типизированными экранами, единый transport helper),
+   отдельные proto по образцу `redis_api.proto` для каждого движка
+   (`grafana_api.proto`, `loki_api.proto`, `victoria_metrics_api.proto`,
+   `tempo_api.proto` с `Create/List/Drop/GetCredentials` и единый generic core
+   в `observabilityaas`) + `observability_api.proto` (`ObservabilityAPI`),
    плоские payload'ы в `tasks.proto`, миграция + sqlc для конфига плагина и
    overrides, новые `LabelService*` + `classifySmerdLabels` + `service_labels.go`,
    vervonomicon поля `metrics`, `metrics_path`, `otel_port`. Запуск `make codegen`
@@ -427,3 +430,37 @@ AAS-контракт: `docs/product-rules/as-a-service.md` (вырезы §2.4 �
   7. Перезапуск Velez после создания: credentials, инстансы, плагин, шаблоны и
      конфиг Alloy читаются из Postgres/контейнеров/volume, без потери состояния
      и без обращения к внешнему чужому Promtail.
+
+
+## 6. Статус реализации и фактическая верификация (2027-01-01)
+
+Реализовано и проверено на живом Docker (без моков Docker/Postgres):
+- Четыре AAS-движка (label-derived, без satellite таблиц и in-memory кэшей) +
+  builtin дескрипторы `grafana` (`grafana/grafana:12.3`), `loki` (`grafana/loki:3.4.2`),
+  `victoriametrics` (`victoriametrics/victoria-metrics:v1.115.0`), `tempo`
+  (`grafana/tempo:2.7.2`), `alloy` (`grafana/alloy:v1.9.1`, команда positional path
+  `run /etc/alloy/config.alloy` — у Alloy v1.9 нет флага `--config.file`).
+- Grafana create задача разворачивает выбранных компаньонов и Grafana, пишет
+  datasource YAML (UID `loki`, `victoriametrics`, `tempo`) и дашборды
+  `velez-service-overview`/`velez-postgres` и синхронизирует линковку плагина,
+  затем ставит задачу `apply_observability_config`. Отдельного RPC
+  `DeployObservabilityStack` нет — UI использует `CreateGrafanaInstance`.
+- `ObservabilityAPI` (7 RPC): `GetObservabilityConfig`, `UpdateObservabilityConfig`,
+  `PingObservabilityTarget`, `GetServiceObservability`, `UpdateServiceObservability`,
+  `SetPostgresMetricsExporter` (6 RPC в proto:
+  Alloy apply ставится через `UpdateObservabilityConfig`/`UpdateServiceObservability`
+  или автоматически в конце create задачи). Изменение metrics-override в
+  `UpdateServiceObservability` тоже ставит задачу `apply_observability_config` и
+  возвращает `entity_id`/`action` в ответе — ручной повторный `UpdateConfig` для
+  применения метрик не требуется.
+- Cross-slice `docker_it` (7 тестов на реальном Docker, `-p 1`) прошли на итоговом дереве.
+- Группа e2e `observability` (`make e2e-group GROUP=observability`, DinD изолирован):
+  3 теста `Test_Observability*` (`parallel: 1`) прошли дважды подряд и дополнительно
+  повторены после добавления авто-apply метрик. Образ `velez:e2e` собирался из текущего
+  дерева. Дополнительно в `tests/e2e/helper_environment.go` исправлен пропущенный
+  `grpc.WithStreamInterceptor` auth заголовка для `WatchTask` стримов.
+- Известные ограничения первого объёма: cluster multi-node раскладка Alloy на
+  удалённые ноды ходит на их Docker TCP `2375` (`cluster_apply.go`) — если у нод
+  Docker TCP закрыт, Alloy ставится на локальную ноду и ошибки удалённых нод
+  агрегируются; автоматической инъекции `OTEL_*` env в работающие сервисы без
+  пересоздания нет (приложения экспортируют OTLP в endpoint Alloy).

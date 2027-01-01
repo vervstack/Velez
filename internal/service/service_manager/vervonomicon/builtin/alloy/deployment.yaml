@@ -1,0 +1,28 @@
+app:
+  image: grafana/alloy:v1.9.1
+  # Alloy `run` takes the config path positionally (there is no --config.file
+  # flag in Alloy v1.9.1). /etc/alloy/config.alloy is injected and rewritten by
+  # the Velez Grafana plugin via CopyToContainer + POST /-/reload, never baked
+  # here so the shape-only descriptor carries no collector config.
+  command: "run /etc/alloy/config.alloy --storage.path=/var/lib/alloy --server.http.listen-addr=0.0.0.0:12345"
+
+  labels:
+    velez.observability.alloy: "true"
+
+  ports:
+    - port: 12345
+      protocol: tcp
+
+  volumes:
+    - name: alloy-data
+      path: /var/lib/alloy
+
+  healthcheck:
+    exec: ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/12345"]
+    interval_second: 10
+    timeout_second: 5
+    retries: 12
+
+  restart: unless_stopped
+
+  box: small

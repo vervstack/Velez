@@ -1230,6 +1230,9 @@ type UpdateServiceObservability_Response struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Observability *ServiceObservability  `protobuf:"bytes,1,opt,name=observability,proto3" json:"observability,omitempty"`
 	Config        *ObservabilityConfig   `protobuf:"bytes,2,opt,name=config,proto3" json:"config,omitempty"`
+	// entity_id/action of the Alloy apply task when an override changed Alloy targets.
+	EntityId      string `protobuf:"bytes,3,opt,name=entity_id,json=entityId,proto3" json:"entity_id,omitempty"`
+	Action        string `protobuf:"bytes,4,opt,name=action,proto3" json:"action,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1276,6 +1279,20 @@ func (x *UpdateServiceObservability_Response) GetConfig() *ObservabilityConfig {
 		return x.Config
 	}
 	return nil
+}
+
+func (x *UpdateServiceObservability_Response) GetEntityId() string {
+	if x != nil {
+		return x.EntityId
+	}
+	return ""
+}
+
+func (x *UpdateServiceObservability_Response) GetAction() string {
+	if x != nil {
+		return x.Action
+	}
+	return ""
 }
 
 type SetPostgresMetricsExporter_Request struct {
@@ -1455,7 +1472,7 @@ const file_observability_api_proto_rawDesc = "" +
 	"\vservice_key\x18\x01 \x01(\tR\n" +
 	"serviceKey\x1aQ\n" +
 	"\bResponse\x12E\n" +
-	"\robservability\x18\x01 \x01(\v2\x1f.velez_api.ServiceObservabilityR\robservability\"\x92\x05\n" +
+	"\robservability\x18\x01 \x01(\v2\x1f.velez_api.ServiceObservabilityR\robservability\"\xc7\x05\n" +
 	"\x1aUpdateServiceObservability\x1a\xe7\x03\n" +
 	"\aRequest\x12\x1f\n" +
 	"\vservice_key\x18\x01 \x01(\tR\n" +
@@ -1470,10 +1487,12 @@ const file_observability_api_proto_rawDesc = "" +
 	"\x15_metrics_port_enabledB\x0f\n" +
 	"\r_metrics_portB\x0f\n" +
 	"\r_metrics_pathB\x15\n" +
-	"\x13_log_scrape_enabled\x1a\x89\x01\n" +
+	"\x13_log_scrape_enabled\x1a\xbe\x01\n" +
 	"\bResponse\x12E\n" +
 	"\robservability\x18\x01 \x01(\v2\x1f.velez_api.ServiceObservabilityR\robservability\x126\n" +
-	"\x06config\x18\x02 \x01(\v2\x1e.velez_api.ObservabilityConfigR\x06config\"\xb6\x01\n" +
+	"\x06config\x18\x02 \x01(\v2\x1e.velez_api.ObservabilityConfigR\x06config\x12\x1b\n" +
+	"\tentity_id\x18\x03 \x01(\tR\bentityId\x12\x16\n" +
+	"\x06action\x18\x04 \x01(\tR\x06action\"\xb6\x01\n" +
 	"\x1aSetPostgresMetricsExporter\x1aW\n" +
 	"\aRequest\x122\n" +
 	"\x15postgres_service_name\x18\x01 \x01(\tR\x13postgresServiceName\x12\x18\n" +

@@ -1,0 +1,51 @@
+.GrafanaScreenContainer {
+    padding: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+.FieldsWrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0.875rem;
+}
+
+.StackOptions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: 0.875rem 1rem;
+    border: 0.0625rem solid var(--border-s);
+    border-radius: var(--radius);
+    background: var(--bg2);
+}
+
+.GroupLabel {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--fg);
+}
+
+.StackOption {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.OptionHint {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--fg-dim);
+    padding-left: 1.5rem;
+}
+
+.ActionsRow {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}

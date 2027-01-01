@@ -30,7 +30,7 @@ func (c *Custom) initObservability(
 	ctx context.Context, runtimeResolver container_runtime.RuntimeResolver, registry *jobs.Registry,
 ) {
 	aasDeps := observabilityaas.Deps{
-		Storage:         c.ClusterClients.StateManager(),
+		Storage:         c.Services.StorageContainer(),
 		VervServices:    c.Services.VervServices(),
 		Secrets:         c.Services.Secrets(),
 		JobsEngine:      c.JobsEngine,
@@ -48,7 +48,7 @@ func (c *Custom) initObservability(
 
 	jobsDeps := jobs.ObservabilityAASJobsDeps{
 		Nodes:           c.NodeClients,
-		Storage:         c.ClusterClients.StateManager(),
+		Storage:         c.Services.StorageContainer(),
 		Secrets:         c.Services.Secrets(),
 		VervServices:    c.Services.VervServices(),
 		ConfigResolver:  c.Services.ConfigResolver(),
@@ -68,7 +68,7 @@ func (c *Custom) initObservability(
 	registry.Register(jobs.NewDropTempoInstanceHandler(jobsDeps))
 
 	pluginSvc := observability.NewPlugin(observability.Deps{
-		Storage:         c.ClusterClients.StateManager(),
+		Storage:         c.Services.StorageContainer(),
 		VervServices:    c.Services.VervServices(),
 		Secrets:         c.Services.Secrets(),
 		JobsEngine:      c.JobsEngine,
@@ -82,6 +82,7 @@ func (c *Custom) initObservability(
 		Loki:            lokiSvc,
 		VictoriaMetrics: vmSvc,
 		Tempo:           tempoSvc,
+		Postgres:        c.Services.Postgres(),
 		IsCluster:       c.ClusterClients.StateManager().IsClusterMode,
 	})
 

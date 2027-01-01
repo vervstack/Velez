@@ -21,6 +21,9 @@ import {useReloadWebServerMutation} from "@/processes/queries/webserver.ts";
 import {Routes} from "@/app/router/Routes.ts";
 import {aasRouteForLabels} from "@/processes/mappings/aasRoutes.ts";
 import ClickhouseDropDialog from "@/dialogs/ClickhouseDropDialog/ClickhouseDropDialog.tsx";
+import ObservabilityDropDialog, {
+    observabilityDropEngineForLabels,
+} from "@/dialogs/ObservabilityDropDialog/ObservabilityDropDialog.tsx";
 
 interface Props { serviceName: string }
 
@@ -37,6 +40,8 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
     const isWebServer = serviceQuery.data?.labels?.includes(WEBSERVER_LABEL) ?? false;
     const isClickhouse = serviceQuery.data?.labels?.includes("service-clickhouse") ?? false;
     const isRedis = serviceQuery.data?.labels?.includes("service-redis") ?? false;
+    const labels = serviceQuery.data?.labels;
+    const observabilityEngine = observabilityDropEngineForLabels(labels);
     const reloadDisabled = isInFlight || reloadWebServer.isPending || !running;
 
     const options = [
@@ -45,7 +50,7 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
             : {id: "start" as ActionId, name: "Start"},
     ];
     if (isWebServer) options.push({id: "reload" as ActionId, name: "Reload"});
-    if (isClickhouse || isRedis) options.push({id: "drop" as ActionId, name: "Drop"});
+    if (isClickhouse || isRedis || observabilityEngine) options.push({id: "drop" as ActionId, name: "Drop"});
 
     function handleStop() {
         const toast: Toast = {title: "Service stopped", description: serviceName, level: "Info"} as Toast;
@@ -64,6 +69,17 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
         }
         if (isClickhouse) {
             OpenDialog(<ClickhouseDropDialog name={serviceName} onDropped={handleDropped}/>);
+            return;
+        }
+        if (observabilityEngine) {
+            const bareName = serviceName.replace(/^(grafana|loki|victoriametrics|tempo)_/, "");
+            OpenDialog(
+                <ObservabilityDropDialog
+                    engine={observabilityEngine}
+                    name={bareName}
+                    serviceName={serviceName}
+                />,
+            );
         }
     }
     function handleReload() {
@@ -79,7 +95,7 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
         if (id === "stop") handleStop();
         else if (id === "start") handleRestart();
         else if (id === "reload" && !reloadDisabled) handleReload();
-        else if (id === "drop" && (isRedis || isClickhouse)) handleDrop();
+        else if (id === "drop" && (isRedis || isClickhouse || observabilityEngine)) handleDrop();
     }
     function optionIcon(id: string) {
         if (id === "drop") return <AlertTriangleIcon className={cls.StopOptionIcon}/>;

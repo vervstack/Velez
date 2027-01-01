@@ -118,6 +118,8 @@ export type UpdateServiceObservabilityRequest = {
 export type UpdateServiceObservabilityResponse = {
   observability?: ServiceObservability;
   config?: ObservabilityConfig;
+  entityId?: string;
+  action?: string;
 };
 
 export type UpdateServiceObservability = Record<string, never>;

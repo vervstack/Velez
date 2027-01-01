@@ -169,10 +169,14 @@
     relabel в лейбл `service` → `prometheus.remote_write` в VictoriaMetrics
     (`<vm-url>/api/v1/write`).
   - **Трейсы**: `otelcol.receiver.otlp` (gRPC 4317 / HTTP 4318 внутри сети) →
-    `otelcol.exporter.otlp` в подключённый **Tempo** endpoint. Для сервисов с
-    заполненным `otel_port` и включённым трейсингом Velez формирует настройки
-    экспорта (endpoint Alloy OTLP + `OTEL_SERVICE_NAME` = имя сервиса) при явном
-    деплое/recreate сервиса — без скрытого перезапуска работающих контейнеров.
+    `otelcol.exporter.otlp` (OTLP endpoint Tempo `4317`/`4318`, **не** query-порт
+    `3200`) в подключённый **Tempo**. Разблокировка плитки Traces — строго по
+    `otel_port` в `.verv` + подключённому traces destination (§4.2). Приложение
+    отправляет spans в Alloy OTLP endpoint (gRPC `:4317` / HTTP `:4318`) с
+    `service.name` = имя сервиса (`OTEL_SERVICE_NAME`); Velez никогда не
+    перезапускает и не меняет env работающих сервисов скрытно — явная инъекция
+    env на сервисе возможна только отдельным явным действием пользователя с
+    подтверждением пересоздания, и в первый объём не входит.
 
 ### 4.2 Флаги доступности сигналов в `.verv` deployment и на сервисе
 
@@ -326,7 +330,7 @@
 Все пять карточек находятся в колонке `Ready to pickup` и добавлены в группу Artel roadmap:
 
 - `6b37d7a235cd2aa9a0c588fa` — https://trello.com/c/i9jlEItC — Grafana AAS + мастер стека + провизионирование.
-- `6b37dc66609553becbbd2859` — Loki, VictoriaMetrics, Tempo AAS + `postgres_exporter` для Postgres.
+- `6b37dc66609553becbbd2859` — https://trello.com/c/S0DV5aqI — Loki, VictoriaMetrics, Tempo AAS + `postgres_exporter` для Postgres.
 - `6b37d7a4772911838b0a0e38` — https://trello.com/c/SjEMNiwe — Плагин Grafana: Enable/линковка, форма в `PluginManageDialog`, шаблоны URL, stateless настройки.
 - `6b37d7a5ba2c1188998124e9` — https://trello.com/c/IsPhAD4i — Поля `metrics`/`otel_port` в vervonomicon, состояния плиток Logs/Metrics/Traces и бейдж логов.
 - `6b37d7a65334a5389e8f33ee` — https://trello.com/c/Fk6cOyb6 — Velez-managed Alloy collector, конфиг и hot reload, allow/deny/new-containers.

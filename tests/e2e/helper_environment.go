@@ -263,6 +263,17 @@ func connectGrpc(t *testing.T, env *TestEnvironment, target string, dialOpts ...
 
 				return invoker(ctx, method, req, reply, cc, opts...)
 			}),
+		grpc.WithStreamInterceptor(
+			func(ctx context.Context,
+				desc *grpc.StreamDesc,
+				cc *grpc.ClientConn,
+				method string,
+				streamer grpc.Streamer, opts ...grpc.CallOption,
+			) (grpc.ClientStream, error) {
+				ctx = metadata.AppendToOutgoingContext(ctx, middleware.AuthHeader, env.velezKey)
+
+				return streamer(ctx, desc, cc, method, opts...)
+			}),
 	)
 
 	var err error

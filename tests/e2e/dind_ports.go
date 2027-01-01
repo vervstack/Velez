@@ -77,6 +77,13 @@ var (
 		{Ref: "moby/buildkit:v0.34.0"},
 		{Ref: "tonistiigi/binfmt:qemu-v10.2.3-68"},
 		{Ref: "docker:28-dind"},
+		{Ref: "grafana/grafana:12.3"},
+		{Ref: "grafana/loki:3.4.2"},
+		{Ref: "victoriametrics/victoria-metrics:v1.115.0"},
+		{Ref: "grafana/tempo:2.7.2"},
+		{Ref: "grafana/alloy:v1.9.1"},
+		{Ref: "gcr.io/cadvisor/cadvisor:v0.52.1"},
+		{Ref: "prometheuscommunity/postgres-exporter:v0.16.0"},
 	}
 
 	// dindEnsureNetworks are docker networks the suite's smerds bind by name

@@ -62,6 +62,10 @@ function excludeRetiredPlugins(plugins: MatrixPlugin[]): MatrixPlugin[] {
     return plugins.filter((p) => p.type !== VervPluginType.registry);
 }
 
+function pluginDisplayTitle(plugin: MatrixPlugin): string {
+    return plugin.type === VervPluginType.grafana ? "Grafana" : plugin.title;
+}
+
 function Table({nodes, plugins}: TableProps) {
 
     const colTemplate = `180px repeat(${nodes.length}, 1fr) 80px`;
@@ -151,7 +155,8 @@ function PluginContent({plugin, colTemplate}: PluginContentProps) {
     const isDisabled = plugin.state === VervPluginState.disabled;
     // auto_update runs inside Velez itself: no service page to open, and it cannot be enabled via EnablePlugin
     const isInProcess = plugin.type === VervPluginType.auto_update;
-    const isNameClickable = !isDisabled && !isInProcess;
+    const isGrafana = plugin.type === VervPluginType.grafana;
+    const isNameClickable = !isDisabled && !isInProcess && Boolean(plugin.serviceName);
 
     function handleManagePlugin() {
         if (plugin.type == VervPluginType.auto_update) {
@@ -167,6 +172,7 @@ function PluginContent({plugin, colTemplate}: PluginContentProps) {
 
 
     function openServicePage(serviceName: string) {
+        if (!serviceName) return;
         navigate(`${Routes.Service}/${serviceName}`);
     }
 
@@ -181,7 +187,7 @@ function PluginContent({plugin, colTemplate}: PluginContentProps) {
                 className={`${cls.PluginCell} ${isNameClickable ? cls.PluginCellClickable : ''}`}
                 onClick={isNameClickable ? () => openServicePage(plugin.serviceName) : undefined}
             >
-                <span className={cls.pluginName}>{plugin.title}</span>
+                <span className={cls.pluginName}>{pluginDisplayTitle(plugin)}</span>
             </div>
 
             <div className={cls.statusCell}>
@@ -191,7 +197,7 @@ function PluginContent({plugin, colTemplate}: PluginContentProps) {
 
             <div className={cls.manageCell}>
                 {
-                    plugin.state == VervPluginState.running && !isInProcess ?
+                    plugin.state == VervPluginState.running && !isInProcess && !isGrafana ?
                         <IconButton
                             label={"Open service"}
                             onClick={() => openServicePage(plugin.serviceName)}

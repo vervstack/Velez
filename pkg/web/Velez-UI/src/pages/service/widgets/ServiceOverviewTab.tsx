@@ -9,6 +9,8 @@ import CouchdbConnectionSection from "@/widgets/service/CouchdbConnectionSection
 import ClickhouseConnectionSection from "@/widgets/service/ClickhouseConnectionSection/ClickhouseConnectionSection.tsx";
 import RedisConnectionSection from "@/widgets/service/RedisConnectionSection/RedisConnectionSection.tsx";
 import PgConnectionSection from "@/widgets/service/PgConnectionSection/PgConnectionSection.tsx";
+import ObservabilityConnectionSection from "@/widgets/service/ObservabilityConnectionSection/ObservabilityConnectionSection.tsx";
+import PostgresMetricsSection from "@/widgets/service/ObservabilityConnectionSection/PostgresMetricsSection.tsx";
 import ServiceHero from "@/widgets/service/ServiceHero/ServiceHero.tsx";
 import Button from "@/components/base/Button.tsx";
 import {useDialog} from "@/app/hooks/dialog/Dialog.tsx";
@@ -51,6 +53,8 @@ export default function ServiceOverviewTab({serviceName}: Props) {
             {service?.labels?.includes("service-couchdb") && <CouchdbConnectionSection serviceName={serviceName}/>}
             {service?.labels?.includes("service-clickhouse") && <ClickhouseConnectionSection serviceName={serviceName}/>}
             {service?.labels?.includes("service-redis") && <RedisConnectionSection serviceName={serviceName}/>}
+            <ObservabilityConnectionSection serviceName={serviceName}/>
+            {service?.labels?.includes("service-pgaas") && <PostgresMetricsSection serviceName={serviceName}/>}
 
             <ResourcesSection serviceName={serviceName}/>
             <CronsSection serviceName={serviceName}/>

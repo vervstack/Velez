@@ -45,3 +45,27 @@ the same port. For mTLS-exposed DinD keep `DOCKER_TLS_CERTDIR=""` and pass expli
 onto the certs volume via a helper container before `deploy_dind` so dockerd does not crash-loop
 while waiting for cert files. Clients then need TLS + client certs on `2375` (or use the published
 mTLS port separately from any inner-network plaintext listener).
+
+
+## Alloy Docker label meta-labels and Velez container networking
+
+Prometheus `discovery.docker` meta labels only replace `.` in Docker label keys — they do
+not lowercase uppercase letters. For `VERV_SERVICE` the meta label is `__meta_docker_container_label_VERV_SERVICE`,
+and cAdvisor exposes container labels with its own `container_label_` prefix as `container_label_VERV_SERVICE`
+(config verified in `internal/service/service_manager/observability/alloy_config.go`).
+Always confirm label casing against a real Alloy scrape target dump rather than guessing.
+
+Alloy v1.9 takes its config path positionally (`run /etc/alloy/config.alloy`), not
+`--config.file`. When Velez runs in a container (e2e DinD, self-swap), probing
+`127.0.0.1:<publishedHostPort>` hits Velez's own loopback — probe container IPs on a shared
+Docker network instead (and try loopback host ports only as an extra candidate when Velez
+runs on the host). Send config reload to `POST /-/reload` or `SIGHUP` so service containers
+and Alloy itself are not recreated.
+
+Loki's default old-sample rejection drops an entire push batch if it mixes fresh lines with
+old backlog timestamps from container log files; Alloy's log pipeline drops lines older than
+24h before `loki.write`. Tempo defaults (`trace_idle_period` 10s, long block flush) make
+TraceQL `/api/search` lag behind ID lookup (`/api/v2/traces/<id>`); the AAS local config sets
+`ingester.trace_idle_period: 1s` and `max_block_duration: 5s` so TraceQL dashboards find new
+traces promptly. Finally, `docker rm -v` removes only anonymous volumes — named volumes such
+as `velez_alloy_data` must be removed explicitly in tests and Drop cleanup.

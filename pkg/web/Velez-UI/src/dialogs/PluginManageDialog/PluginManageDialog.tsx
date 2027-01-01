@@ -9,6 +9,7 @@ import {VervPluginState, VervPluginType} from '@/app/api/velez';
 import SimplePluginForm from '@/dialogs/PluginManageDialog/plugins/SimplePluginForm';
 import {ListPluginsQuery} from "@/processes/queries/control_plane.ts";
 import UnknownPlugin from "@/dialogs/PluginManageDialog/plugins/UnknownPlugin.tsx";
+import GrafanaPluginForm from "@/dialogs/PluginManageDialog/plugins/grafana/GrafanaPluginForm.tsx";
 import {VervPlugin} from "@/model/services/VervPlugins.tsx";
 
 export default function PluginManageDialog({pluginType}: PluginManageDialogProps) {
@@ -25,7 +26,7 @@ export default function PluginManageDialog({pluginType}: PluginManageDialogProps
         >
 
             <div className={cls.ModalHeader}>
-                <h2 className={cls.ModalTitle}>Manage {pluginType}</h2>
+                <h2 className={cls.ModalTitle}>{pluginType === VervPluginType.grafana ? "Manage Grafana" : `Manage ${pluginType}`}</h2>
             </div>
 
             <div className={cls.ModalContent}>
@@ -33,7 +34,9 @@ export default function PluginManageDialog({pluginType}: PluginManageDialogProps
                     <span className={cls.StatusLabel}>Status:</span>
                     <div className={cls.StatusRow}>
                         <StatusDot status={mapStateToStatus(plugin?.state)}/>
-                        <span className={cls.StatusText}>{formatState(plugin?.state)}</span>
+                        <span className={cls.StatusText}>
+                            {pluginType === VervPluginType.grafana ? formatGrafanaLinkState(plugin?.state) : formatState(plugin?.state)}
+                        </span>
                     </div>
                 </div>
 
@@ -50,10 +53,15 @@ const pluginForms: Partial<Record<ManageablePluginType, React.ComponentType<Verv
     [VervPluginType.makosh]: SimplePluginForm,
     [VervPluginType.webserver]: SimplePluginForm,
     [VervPluginType.portainer]: SimplePluginForm,
+    [VervPluginType.grafana]: GrafanaPluginForm,
 };
 
 interface PluginManageDialogProps {
     pluginType: ManageablePluginType;
+}
+
+function formatGrafanaLinkState(state?: VervPluginState): string {
+    return state === VervPluginState.running ? 'Linked' : 'Not linked';
 }
 
 function formatState(state?: VervPluginState): string {

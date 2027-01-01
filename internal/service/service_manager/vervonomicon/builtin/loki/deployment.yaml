@@ -1,0 +1,24 @@
+app:
+  image: grafana/loki:3.4.2
+  command: "-config.file=/etc/loki/local-config.yaml"
+
+  ports:
+    - port: 3100
+      protocol: tcp
+
+  volumes:
+    - name: loki-data
+      path: /loki
+
+  # local-config.yaml is written via CreateSmerd.Request.plain by the service
+  # layer before first start. /busybox/wget is used because this image has a
+  # busybox binary without a /usr/bin/wget symlink.
+  healthcheck:
+    command: /busybox/wget -q -O /dev/null http://127.0.0.1:3100/ready || exit 1
+    interval_second: 5
+    timeout_second: 3
+    retries: 36
+
+  restart: unless_stopped
+
+  box: small

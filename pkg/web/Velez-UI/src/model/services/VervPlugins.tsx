@@ -7,6 +7,7 @@ import HeadscaleIcon from "@/assets/icons/services/headscale.svg";
 import AngieIcon from "@/assets/icons/services/angie.png";
 import DatabasePixelIcon from "@/assets/icons/services/database-pixel.svg";
 import AutoUpdateIcon from "@/assets/icons/services/auto-update.svg";
+import GrafanaPluginIcon from "@/assets/icons/services/grafana.svg";
 
 import UnknownServiceIcon from "@/assets/icons/unknown.svg";
 
@@ -89,6 +90,12 @@ metaByType.set(VervPluginType.auto_update, {
     title: "Auto-update",
     icon: AutoUpdateIcon,
     description: `Keeps Velez app services on the newest version`
+});
+
+metaByType.set(VervPluginType.grafana, {
+    title: "Grafana",
+    icon: GrafanaPluginIcon,
+    description: "Observability: Grafana link, dashboard URL templates and Alloy log collection"
 });
 
 // VervPluginType.registry is superseded by the dedicated Container Registry page

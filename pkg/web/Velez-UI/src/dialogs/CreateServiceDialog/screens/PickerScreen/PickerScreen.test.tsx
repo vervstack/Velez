@@ -2,7 +2,7 @@ import {describe, expect, it, vi} from "vitest"
 import {fireEvent, render, screen} from "@testing-library/react"
 
 import PickerScreen from "@/dialogs/CreateServiceDialog/screens/PickerScreen/PickerScreen.tsx"
-import {ProductScreen, ServiceScreen} from "@/dialogs/CreateServiceDialog/processes/serviceScreen.ts"
+import {PRODUCT_CARDS, ProductScreen, ServiceScreen} from "@/dialogs/CreateServiceDialog/processes/serviceScreen.ts"
 
 const NOTE_SELECTOR = "[data-tooltip-content=\"Not available for existing containers yet\"]"
 
@@ -63,7 +63,7 @@ describe("PickerScreen", () => {
     it("disables every card outside enabledScreens with a tooltip note", () => {
         const {onSelect, container} = renderPicker(undefined, ["generic", "postgres"])
 
-        expect(container.querySelectorAll(NOTE_SELECTOR)).toHaveLength(9)
+        expect(container.querySelectorAll(NOTE_SELECTOR)).toHaveLength(PRODUCT_CARDS.length - 2)
 
         fireEvent.click(screen.getByText("WebServer"))
         expect(onSelect).not.toHaveBeenCalled()

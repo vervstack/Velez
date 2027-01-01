@@ -495,6 +495,13 @@
         },
         "config": {
           "$ref": "#/definitions/velez_apiObservabilityConfig"
+        },
+        "entityId": {
+          "type": "string",
+          "description": "entity_id/action of the Alloy apply task when an override changed Alloy targets."
+        },
+        "action": {
+          "type": "string"
         }
       }
     }

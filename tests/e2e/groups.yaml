@@ -79,6 +79,9 @@ groups:
     run: "^Test_Transfer$"
   - name: vervonomicon_deploy
     run: "^Test_VervonomiconDeploy$"
+  - name: observability
+    parallel: 1
+    run: "^Test_Observability"
   - name: matreshka
     run: "^(Test_S3Instance|Test_VervConfig|Test_Vervonomicon)$"
   - name: vcn

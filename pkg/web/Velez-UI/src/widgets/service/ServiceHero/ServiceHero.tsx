@@ -119,7 +119,7 @@ export default function ServiceHero({serviceName, serviceStatus, labels = []}: S
                     </div>
                     {showBinaryNotice && <BinaryMetricsNotice />}
                 </div>
-                <ObservabilityTools/>
+                <ObservabilityTools serviceName={serviceName}/>
             </div>
         </div>
     )

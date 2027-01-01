@@ -5,4 +5,4 @@ service:
   description: Builtin ClickHouse instance, provisioned by Velez ClickHouse-as-a-Service.
   tags: [database, analytics, builtin]
 
-box: small
+box: medium

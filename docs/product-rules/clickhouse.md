@@ -15,7 +15,7 @@ Feature plan: `docs/plans/clickhouse_as_a_service.md`.
   `8123`, native TCP port `9000`, Keeper client port `9181` (internal by default),
   Keeper raft port `9234` (published/addressable only when members are not on the
   same Docker network), data volume at `/var/lib/clickhouse`,
-  `restart: unless_stopped`, box default `small`, healthcheck via HTTP `/ping` or
+  `restart: unless_stopped`, box default `medium` (1 GiB — `small` 512 MiB is below ClickHouse 25.3 + embedded Keeper idle RSS and OOM-kills queries), healthcheck via HTTP `/ping` or
   `clickhouse-client`.
 - Admin username defaults to `default` (editable in wizard/onboarding), password
   generated or supplied at creation, stored in `secrets.Store` (`scope =

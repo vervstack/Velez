@@ -23,4 +23,4 @@ app:
 
   restart: unless_stopped
 
-  box: small
+  box: medium

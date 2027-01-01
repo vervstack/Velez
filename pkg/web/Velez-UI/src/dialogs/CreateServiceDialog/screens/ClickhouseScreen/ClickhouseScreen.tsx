@@ -12,7 +12,7 @@ import {CLICKHOUSE_INSTANCES_QUERY_KEY, CreateClickhouseInstanceMutation} from "
 import Button from "@/components/base/Button.tsx"
 import Input from "@/components/base/Input.tsx"
 import BoxSelector from "@/widgets/BoxSelector/BoxSelector.tsx"
-import {DEFAULT_BOX, type Box} from "@/widgets/BoxSelector/processes/boxes.ts"
+import {type Box} from "@/widgets/BoxSelector/processes/boxes.ts"
 import PortExposure from "@/widgets/PortExposure/PortExposure.tsx"
 import {formatPublishingError} from "@/widgets/PortExposure/processes/formatPublishingError.ts"
 import TaskProgressScreen from "@/widgets/TaskProgressScreen/TaskProgressScreen.tsx"
@@ -28,7 +28,7 @@ export default function ClickhouseScreen({onBusyChange}: Props) {
     const [name, setName] = useState("")
     const [environment, setEnvironment] = useState("")
     const [adminUsername, setAdminUsername] = useState("default")
-    const [box, setBox] = useState<Box>(DEFAULT_BOX)
+    const [box, setBox] = useState<Box>("medium")
     const [exposePort, setExposePort] = useState(false)
     const [port, setPort] = useState("")
     const [isPortValid, setIsPortValid] = useState(true)

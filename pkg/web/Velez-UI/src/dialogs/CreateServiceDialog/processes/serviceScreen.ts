@@ -10,10 +10,11 @@ import RegistryIcon from "@/components/base/icons/RegistryIcon.tsx"
 import S3Icon from "@/components/base/icons/S3Icon.tsx"
 import ServiceIcon from "@/components/base/icons/ServiceIcon.tsx"
 import CouchdbIcon from "@/components/base/icons/CouchdbIcon.tsx"
+import ClickhouseIcon from "@/components/base/icons/ClickhouseIcon.tsx"
 import WebServerIcon from "@/components/base/icons/WebServerIcon.tsx"
 
 export type ServiceScreen = "picker" | "generic" | "postgres" | "registry" | "s3" | "dind"
-    | "githubRunner" | "gitlabRunner" | "webServer" | "couchdb"
+    | "githubRunner" | "gitlabRunner" | "webServer" | "couchdb" | "clickhouse"
 
 export type ProductScreen = Exclude<ServiceScreen, "picker">
 
@@ -32,6 +33,7 @@ export const PRODUCT_CARDS: ProductCard[] = [
         icon: ServiceIcon,
     },
     {screen: "couchdb", title: "CouchDB", description: "A managed CouchDB instance", icon: CouchdbIcon},
+    {screen: "clickhouse", title: "ClickHouse", description: "A managed ClickHouse analytics node with embedded Keeper", icon: ClickhouseIcon},
     {screen: "postgres", title: "PostgreSQL", description: "A managed PostgreSQL database instance", icon: PostgresIcon},
     {
         screen: "registry",
@@ -56,6 +58,7 @@ const SCREEN_TITLES: Record<ServiceScreen, string> = {
     generic: "Create app",
     postgres: "Create database",
     couchdb: "Create CouchDB",
+    clickhouse: "Create ClickHouse",
     registry: "Create registry",
     s3: "Create S3 instance",
     dind: "Create Docker daemon",
@@ -77,6 +80,7 @@ export function runnerProviderOf(screen: ServiceScreen): RunnerProvider | undefi
 export function registerPatternOf(screen: ServiceScreen): RegisterPattern {
     if (screen === "postgres") return "postgres"
     if (screen === "couchdb") return "couchdb"
+    if (screen === "clickhouse") return "clickhouse"
     if (screen === "registry") return "registry"
     if (screen === "githubRunner" || screen === "gitlabRunner") return "runner"
     return "generic"
@@ -89,12 +93,13 @@ export function serviceTypeLabel(screen?: ServiceScreen): string {
 }
 
 export const ADOPTABLE_SCREENS: ProductScreen[] = [
-    "generic", "postgres", "couchdb", "registry", "githubRunner", "gitlabRunner",
+    "generic", "postgres", "couchdb", "clickhouse", "registry", "githubRunner", "gitlabRunner",
 ]
 
 const SUGGESTED_SCREEN_BY_PATTERN: Partial<Record<ServicePattern, ServiceScreen>> = {
     [ServicePattern.SERVICE_PATTERN_POSTGRES]: "postgres",
     [ServicePattern.SERVICE_PATTERN_COUCHDB]: "couchdb",
+    [ServicePattern.SERVICE_PATTERN_CLICKHOUSE]: "clickhouse",
     [ServicePattern.SERVICE_PATTERN_REGISTRY]: "registry",
     [ServicePattern.SERVICE_PATTERN_GITHUB_RUNNER]: "githubRunner",
     [ServicePattern.SERVICE_PATTERN_GITLAB_RUNNER]: "gitlabRunner",

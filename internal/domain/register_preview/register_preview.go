@@ -269,6 +269,10 @@ func RegisteredServiceLabels(serviceName string) map[string]string {
 }
 
 func RegisteredPatternLabels(pattern velez_api.ServicePattern) map[string]string {
+	if pattern == velez_api.ServicePattern_SERVICE_PATTERN_CLICKHOUSE {
+		return map[string]string{labels.ClickhouseInstanceLabel: labelTrueValue}
+	}
+
 	if pattern == velez_api.ServicePattern_SERVICE_PATTERN_COUCHDB {
 		return map[string]string{labels.CouchdbInstanceLabel: labelTrueValue}
 	}
@@ -285,7 +289,25 @@ func RegisteredLabels(serviceName string, pattern velez_api.ServicePattern) map[
 
 	maps.Copy(merged, RegisteredPatternLabels(pattern))
 
+	if pattern == velez_api.ServicePattern_SERVICE_PATTERN_CLICKHOUSE {
+		maps.Copy(merged, clickhouseRegisteredLabels(serviceName))
+	}
+
 	return merged
+}
+
+func clickhouseRegisteredLabels(serviceName string) map[string]string {
+	bare := strings.TrimPrefix(serviceName, labels.ClickhouseNamePrefix)
+
+	return map[string]string{
+		labels.VervServiceLabel:        serviceName,
+		labels.DisplayNameLabel:        bare,
+		labels.ClickhouseInstanceLabel: serviceName,
+		labels.ClickhouseGroupLabel:    bare,
+		labels.ClickhouseShardLabel:    "1",
+		labels.ClickhouseReplicaLabel:  serviceName,
+		labels.ClickhouseKeeperIdLabel: "1",
+	}
 }
 
 // SidecarLabels are the labels a recreated sidecar carries: the service link

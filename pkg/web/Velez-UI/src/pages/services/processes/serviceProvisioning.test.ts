@@ -21,6 +21,11 @@ describe("isServiceProvisioning", () => {
         expect(isServiceProvisioning("api", [task("api/8f2c", {action: "register_container"})])).toBe(true)
     })
 
+    it("matches clickhouse_ prefixed services with bare or prefixed entity ids", () => {
+        expect(isServiceProvisioning("clickhouse_main", [task("main", {action: "create_clickhouse_instance"})])).toBe(true)
+        expect(isServiceProvisioning("clickhouse_main", [task("clickhouse_main", {action: "add_clickhouse_node"})])).toBe(true)
+    })
+
     it("is false for a failed task", () => {
         expect(isServiceProvisioning("api", [task("api", {status: ProvisioningTaskStatus.FAILED})])).toBe(false)
     })

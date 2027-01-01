@@ -51,6 +51,7 @@ func loadPatternRepositories() map[string]velez_api.ServicePattern {
 	repositories := make(map[string]velez_api.ServicePattern, len(registerPatternDescriptors)+1)
 
 	repositories["couchdb"] = velez_api.ServicePattern_SERVICE_PATTERN_COUCHDB
+	repositories["clickhouse"] = velez_api.ServicePattern_SERVICE_PATTERN_CLICKHOUSE
 
 	for pattern, descriptorName := range registerPatternDescriptors {
 		files, err := builtin.Read(descriptorName)

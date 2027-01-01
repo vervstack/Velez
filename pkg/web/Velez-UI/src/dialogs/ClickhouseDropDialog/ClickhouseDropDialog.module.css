@@ -1,0 +1,20 @@
+.ClickhouseDropDialogContainer {
+    width: 30rem;
+}
+
+.Content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.ConfirmText {
+    margin: 0;
+}
+
+.ActionsRow {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}

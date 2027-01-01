@@ -1,0 +1,10 @@
+.ClickhouseLoginFieldsContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-width: 26rem;
+}
+
+.Hint {
+    font-size: 0.875rem;
+}

@@ -1,0 +1,16 @@
+.CreateClickhouseDatabaseDialogContainer {
+    width: 28rem;
+}
+
+.FieldsWrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.ActionsRow {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}

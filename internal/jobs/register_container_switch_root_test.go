@@ -6,6 +6,7 @@ import (
 
 	cerrdefs "github.com/containerd/errdefs"
 	"github.com/docker/docker/api/types/container"
+	"github.com/docker/docker/api/types/image"
 	"github.com/docker/docker/api/types/network"
 	"github.com/docker/docker/client"
 	"github.com/docker/go-connections/nat"
@@ -426,7 +427,18 @@ func Test_SwitchRoot_PullsUnpulledTargetImage(t *testing.T) {
 		}
 	}
 
-	require.NotEmpty(t, chosenTag, "expected at least one alpine tag absent locally to test pulling")
+	if chosenTag == "" {
+		for _, candidate := range []string{"3.19", "3.21", "3.22", "3.23", "3.17"} {
+			_, removeErr := setup.cli.ImageRemove(ctx, "alpine:"+candidate, image.RemoveOptions{})
+			if removeErr == nil {
+				chosenTag = candidate
+
+				break
+			}
+		}
+	}
+
+	require.NotEmpty(t, chosenTag, "expected at least one removable alpine tag to test pulling")
 
 	targetImage := "alpine"
 

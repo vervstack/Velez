@@ -23,6 +23,7 @@ import DindsPage from "@/pages/dinds/DindsPage.tsx";
 import HaproxyPage from "@/pages/haproxy/HaproxyPage.tsx";
 import WebServersPage from "@/pages/webservers/WebServersPage.tsx";
 import CouchdbPage from "@/pages/couchdb/CouchdbPage.tsx";
+import ClickhousePage from "@/pages/clickhouse/ClickhousePage.tsx";
 import DmsPage from "@/pages/dms/DmsPage.tsx";
 import S3Page from "@/pages/s3/S3Page.tsx";
 import AutoUpdatePage from "@/pages/auto-update/AutoUpdatePage.tsx";
@@ -111,6 +112,10 @@ const router = createBrowserRouter([
             {
                 path: Routes.Couchdb,
                 element: (<CouchdbPage/>),
+            },
+            {
+                path: Routes.Clickhouse,
+                element: (<ClickhousePage/>),
             },
 
             {

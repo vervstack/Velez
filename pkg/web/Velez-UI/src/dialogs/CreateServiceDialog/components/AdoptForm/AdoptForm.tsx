@@ -24,6 +24,7 @@ import {elevatedAccessStateOf} from "@/dialogs/CreateServiceDialog/processes/ele
 import {currentTagOf, repositoryOf} from "@/dialogs/CreateServiceDialog/processes/imageVersion.ts"
 import {bindMountsOf, resolveLinks} from "@/dialogs/CreateServiceDialog/processes/bindMounts.ts"
 import CouchdbLoginFields from "@/dialogs/CreateServiceDialog/components/CouchdbLoginFields/CouchdbLoginFields.tsx"
+import ClickhouseLoginFields from "@/dialogs/CreateServiceDialog/components/ClickhouseLoginFields/ClickhouseLoginFields.tsx"
 import {
     buildRegisterContainerRequest,
     RegisterPattern,
@@ -62,6 +63,8 @@ interface Props {
     isCouchdbPasswordRequired?: boolean
     initialCouchdbUsername?: string
     initialCouchdbPassword?: string
+    initialClickhouseUsername?: string
+    initialClickhousePassword?: string
     isRegistryLoginRequired?: boolean
     initialRunner?: RunnerForm
     isRegistrationTokenFound?: boolean
@@ -76,6 +79,8 @@ export default function AdoptForm({
     isCouchdbPasswordRequired = false,
     initialCouchdbUsername = "",
     initialCouchdbPassword = "",
+    initialClickhouseUsername = "default",
+    initialClickhousePassword = "",
     isRegistryLoginRequired = false,
     initialRunner,
     isRegistrationTokenFound = false,
@@ -100,6 +105,8 @@ export default function AdoptForm({
     const [password, setPassword] = useState("")
     const [couchdbUsername, setCouchdbUsername] = useState(initialCouchdbUsername)
     const [couchdbPassword, setCouchdbPassword] = useState(initialCouchdbPassword)
+    const [clickhouseUsername, setClickhouseUsername] = useState(initialClickhouseUsername)
+    const [clickhousePassword, setClickhousePassword] = useState(initialClickhousePassword)
     const [registryUsername, setRegistryUsername] = useState("")
     const [registryPassword, setRegistryPassword] = useState("")
     const [runner, setRunner] = useState<RunnerForm | undefined>(initialRunner)
@@ -182,6 +189,7 @@ export default function AdoptForm({
             pattern,
             pgLogin: isPgLoginRequired ? {superuser, password} : undefined,
             couchdbLogin: pattern === "couchdb" ? {username: couchdbUsername, password: couchdbPassword} : undefined,
+            clickhouseLogin: pattern === "clickhouse" ? {username: clickhouseUsername, password: clickhousePassword} : undefined,
             registryLogin: isRegistryLoginRequired
                 ? {username: registryUsername, password: registryPassword}
                 : undefined,
@@ -197,7 +205,7 @@ export default function AdoptForm({
             ...roleIds,
         })
     }, [originalRootId, environment, serviceName, pattern, isPgLoginRequired, superuser, password,
-        isCouchdbNameInvalid, isCouchdbCredentialsMissing, couchdbUsername, couchdbPassword,
+        isCouchdbNameInvalid, isCouchdbCredentialsMissing, couchdbUsername, couchdbPassword, clickhouseUsername, clickhousePassword,
         roleIds.rootContainerId, roleIds.serviceContainerId, isRegistryLoginRequired, registryUsername,
         registryPassword, runner, links, isClusterMode, isPortsEditable, parsedPorts, isRowsInvalid, hasUncheckedPorts,
         imageDraft, tagDraft, isImageEdited, isImageInvalid, elevatedAccess.isBlocked, isElevatedAccessSent, isRoleChange])
@@ -244,6 +252,14 @@ export default function AdoptForm({
                         password={password}
                         onSuperuserChange={setSuperuser}
                         onPasswordChange={setPassword}
+                    />
+                )}
+                {pattern === "clickhouse" && (
+                    <ClickhouseLoginFields
+                        username={clickhouseUsername}
+                        password={clickhousePassword}
+                        onUsernameChange={setClickhouseUsername}
+                        onPasswordChange={setClickhousePassword}
                     />
                 )}
                 {pattern === "couchdb" && (

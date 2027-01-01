@@ -1,0 +1,236 @@
+syntax = "proto3";
+
+package velez_api;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "npm.proto";
+
+import "velez_common.proto";
+
+option go_package = "go.vervstack.ru/velez/pkg/velez_api;velez_api";
+option (npm_package) = "@vervstack/velez";
+
+// KafkaAPI - Kafka-as-a-Service in KRaft mode (no ZooKeeper). Each node is a
+// normal Velez service with label velez.kafka. Create makes one standalone
+// broker+controller; AddKafkaNode attaches a broker to the same cluster.id.
+// See docs/product-rules/kafka.md.
+service KafkaAPI {
+  rpc CreateKafkaInstance(CreateKafkaInstance.Request) returns (CreateKafkaInstance.Response) {
+    option (google.api.http) = {
+      post: "/api/kafka/create"
+      body: "*"
+    };
+  }
+
+  rpc ListKafkaInstances(ListKafkaInstances.Request) returns (ListKafkaInstances.Response) {
+    option (google.api.http) = {
+      post: "/api/kafka/list"
+      body: "*"
+    };
+  }
+
+  rpc DropKafkaInstance(DropKafkaInstance.Request) returns (DropKafkaInstance.Response) {
+    option (google.api.http) = {
+      post: "/api/kafka/drop"
+      body: "*"
+    };
+  }
+
+  rpc GetKafkaInstanceCredentials(GetKafkaInstanceCredentials.Request) returns (GetKafkaInstanceCredentials.Response) {
+    option (google.api.http) = {
+      get: "/api/kafka/{name}/credentials"
+    };
+  }
+
+  rpc AddKafkaNode(AddKafkaNode.Request) returns (AddKafkaNode.Response) {
+    option (google.api.http) = {
+      post: "/api/kafka/nodes/add"
+      body: "*"
+    };
+  }
+
+  rpc GetKafkaTopology(GetKafkaTopology.Request) returns (GetKafkaTopology.Response) {
+    option (google.api.http) = {
+      post: "/api/kafka/topology"
+      body: "*"
+    };
+  }
+
+  rpc ListKafkaTopics(ListKafkaTopics.Request) returns (ListKafkaTopics.Response) {
+    option (google.api.http) = {
+      post: "/api/kafka/topic/list"
+      body: "*"
+    };
+  }
+
+  rpc CreateKafkaTopic(CreateKafkaTopic.Request) returns (CreateKafkaTopic.Response) {
+    option (google.api.http) = {
+      post: "/api/kafka/topic/create"
+      body: "*"
+    };
+  }
+
+  rpc DeleteKafkaTopic(DeleteKafkaTopic.Request) returns (DeleteKafkaTopic.Response) {
+    option (google.api.http) = {
+      post: "/api/kafka/topic/delete"
+      body: "*"
+    };
+  }
+}
+
+message KafkaInstance {
+  string name = 1;
+  uint32 port = 2;
+  optional uint32 exposed_port = 3;
+  string environment = 4;
+  string status = 5;
+  google.protobuf.Timestamp created_at = 6;
+  string display_name = 7;
+  string cluster_id = 8;
+  string group = 9;
+  uint32 node_id = 10;
+  string role = 11;
+}
+
+message CreateKafkaInstance {
+  message Request {
+    string name = 1;
+    optional string environment = 2;
+    optional string box = 3;
+    optional bool is_port_published = 4;
+    optional uint32 port = 5;
+    optional string owner_service = 6;
+  }
+
+  message Response {
+    string entity_id = 1;
+    string action = 2;
+  }
+}
+
+message ListKafkaInstances {
+  message Request {}
+
+  message Response {
+    repeated KafkaInstance instances = 1;
+    uint32 total = 2;
+    repeated ProvisioningTask provisioning = 3;
+  }
+}
+
+message DropKafkaInstance {
+  message Request {
+    string name = 1;
+  }
+
+  message Response {
+    string entity_id = 1;
+    string action = 2;
+  }
+}
+
+message GetKafkaInstanceCredentials {
+  message Request {
+    string name = 1;
+  }
+
+  message Response {
+    string internal_bootstrap = 1;
+    optional string external_bootstrap = 2;
+    optional string vpn_bootstrap = 3;
+    string security_protocol = 4;
+    string cluster_id = 5;
+    string group = 6;
+    repeated string broker_bootstrap_servers = 7;
+  }
+}
+
+message AddKafkaNode {
+  message Request {
+    // Existing Velez Kafka instance (bare or kafka_<bare>) in the target cluster.
+    // Optional when controller_endpoint and source_cluster_id are supplied.
+    optional string target_name = 1;
+    string name = 2;
+    optional string environment = 3;
+    optional string box = 4;
+    optional bool is_port_published = 5;
+    // Host port for the EXTERNAL client listener (container 9094).
+    optional uint32 port = 6;
+    // Host port for the PLAINTEXT broker/inter-broker listener (container 9092).
+    optional uint32 broker_port = 7;
+    // Address of an existing controller voter reachable from the new broker
+    // (host:port). Derived from target's controller host port / network when omitted.
+    optional string controller_endpoint = 8;
+    // Explicit CLUSTER_ID for joining a non-local cluster; derived from target otherwise.
+    optional string source_cluster_id = 9;
+    // Advertised host for the PLAINTEXT (inter-broker) listener. For cross-machine
+    // links set to a host/IP reachable by peer brokers and clients.
+    optional string broker_reachable_host = 10;
+    // Advertised host for the EXTERNAL (client) listener (default localhost when published).
+    optional string advertised_host = 11;
+  }
+
+  message Response {
+    string entity_id = 1;
+    string action = 2;
+  }
+}
+
+message GetKafkaTopology {
+  message Request {
+    string name = 1;
+  }
+
+  message Response {
+    string group = 1;
+    string cluster_id = 2;
+    repeated KafkaBrokerInfo brokers = 3;
+  }
+}
+
+message KafkaBrokerInfo {
+  uint32 node_id = 1;
+  string name = 2;
+  string role = 3;
+  string bootstrap_server = 4;
+  string status = 5;
+}
+
+message KafkaTopic {
+  string name = 1;
+  uint32 partitions = 2;
+  uint32 replication_factor = 3;
+}
+
+message ListKafkaTopics {
+  message Request {
+    string instance_name = 1;
+  }
+
+  message Response {
+    repeated KafkaTopic topics = 1;
+    uint32 total = 2;
+  }
+}
+
+message CreateKafkaTopic {
+  message Request {
+    string instance_name = 1;
+    string name = 2;
+    optional uint32 partitions = 3;
+    optional uint32 replication_factor = 4;
+    optional string owner_service = 5;
+  }
+
+  message Response {}
+}
+
+message DeleteKafkaTopic {
+  message Request {
+    string instance_name = 1;
+    string name = 2;
+  }
+
+  message Response {}
+}

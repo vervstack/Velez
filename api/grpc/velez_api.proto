@@ -306,6 +306,9 @@ message RegisterContainer {
       RunnerPattern runner = 7;
       S3Pattern s3 = 15;
       CouchdbPattern couchdb = 17;
+      RedisPattern redis = 20;
+      ClickhousePattern clickhouse = 21;
+      KafkaPattern kafka = 22;
     }
 
     // bind_mount_links lists every bind mount of the container to keep. Each link either replaces the bind mount
@@ -363,6 +366,18 @@ message RegisterContainer {
       string instance_name = 1;
       optional string admin_username = 2;
       optional string admin_password = 3;
+    }
+    message RedisPattern {
+      string instance_name = 1;
+      optional string admin_password = 2;
+    }
+    message ClickhousePattern {
+      string instance_name = 1;
+      optional string admin_username = 2;
+      optional string admin_password = 3;
+    }
+    message KafkaPattern {
+      string instance_name = 1;
     }
     message GenericPattern {}
     message PgPattern {

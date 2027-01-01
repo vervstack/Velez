@@ -1,0 +1,560 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "redis_api.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "RedisAPI",
+      "description": "RedisAPI - Redis-as-a-Service. Each node is a normal Velez service with label\nvelez.redis. Create makes one standalone master; AddRedisNode attaches a\nreplica (plus Sentinel sidecars for failover). See docs/product-rules/redis.md."
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/api/redis/create": {
+      "post": {
+        "operationId": "RedisAPI_CreateRedisInstance",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiCreateRedisInstanceResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiCreateRedisInstanceRequest"
+            }
+          }
+        ],
+        "tags": [
+          "RedisAPI"
+        ]
+      }
+    },
+    "/api/redis/drop": {
+      "post": {
+        "operationId": "RedisAPI_DropRedisInstance",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiDropRedisInstanceResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiDropRedisInstanceRequest"
+            }
+          }
+        ],
+        "tags": [
+          "RedisAPI"
+        ]
+      }
+    },
+    "/api/redis/list": {
+      "post": {
+        "operationId": "RedisAPI_ListRedisInstances",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiListRedisInstancesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiListRedisInstancesRequest"
+            }
+          }
+        ],
+        "tags": [
+          "RedisAPI"
+        ]
+      }
+    },
+    "/api/redis/nodes/add": {
+      "post": {
+        "operationId": "RedisAPI_AddRedisNode",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiAddRedisNodeResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiAddRedisNodeRequest"
+            }
+          }
+        ],
+        "tags": [
+          "RedisAPI"
+        ]
+      }
+    },
+    "/api/redis/topology": {
+      "post": {
+        "operationId": "RedisAPI_GetRedisTopology",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiGetRedisTopologyResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiGetRedisTopologyRequest"
+            }
+          }
+        ],
+        "tags": [
+          "RedisAPI"
+        ]
+      }
+    },
+    "/api/redis/{name}/credentials": {
+      "get": {
+        "summary": "GetRedisInstanceCredentials is the only RPC that returns the Redis password.",
+        "operationId": "RedisAPI_GetRedisInstanceCredentials",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiGetRedisInstanceCredentialsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "RedisAPI"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "ProvisioningTaskJob": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/velez_apiProvisioningTaskStatus"
+        }
+      }
+    },
+    "googleRpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "velez_apiAddRedisNodeRequest": {
+      "type": "object",
+      "properties": {
+        "targetName": {
+          "type": "string",
+          "description": "Existing Velez Redis instance (bare or redis_\u003cbare\u003e) to attach to. Optional\nwhen source_master_endpoint is given for a source on another machine."
+        },
+        "name": {
+          "type": "string",
+          "description": "Bare name of the new Redis node to create."
+        },
+        "environment": {
+          "type": "string"
+        },
+        "box": {
+          "type": "string"
+        },
+        "isPortPublished": {
+          "type": "boolean"
+        },
+        "port": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "sourceMasterEndpoint": {
+          "type": "string",
+          "description": "Reachable host:port of the master from the new replica's network vantage.\nDerived from target's endpoint/ports when omitted."
+        },
+        "sourcePassword": {
+          "type": "string",
+          "description": "Admin password for a non-Velez or remote source master when it differs from\nthe local target's stored secret. Stored in secrets.Store by transport,\nnever persisted in task payload."
+        },
+        "replicaAnnounceHost": {
+          "type": "string",
+          "description": "Explicit host/IP the replica announces to master and Sentinels (used for\ncross-machine links where container IP is not routable)."
+        },
+        "replicaAnnouncePort": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
+    "velez_apiAddRedisNodeResponse": {
+      "type": "object",
+      "properties": {
+        "entityId": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiCreateRedisInstanceRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "box": {
+          "type": "string"
+        },
+        "isPortPublished": {
+          "type": "boolean"
+        },
+        "port": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "ownerService": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiCreateRedisInstanceResponse": {
+      "type": "object",
+      "properties": {
+        "entityId": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiDropRedisInstanceRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiDropRedisInstanceResponse": {
+      "type": "object",
+      "properties": {
+        "entityId": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiGetRedisInstanceCredentialsResponse": {
+      "type": "object",
+      "properties": {
+        "adminPassword": {
+          "type": "string"
+        },
+        "internalEndpoint": {
+          "type": "string"
+        },
+        "externalEndpoint": {
+          "type": "string"
+        },
+        "vpnEndpoint": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "group": {
+          "type": "string"
+        },
+        "currentMasterEndpoint": {
+          "type": "string",
+          "description": "current_master_endpoint is resolved live from Sentinel when Sentinels exist."
+        },
+        "replicaEndpoints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sentinelEndpoints": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "velez_apiGetRedisTopologyRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiGetRedisTopologyResponse": {
+      "type": "object",
+      "properties": {
+        "group": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "currentMasterEndpoint": {
+          "type": "string"
+        },
+        "sentinelMasterName": {
+          "type": "string"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiRedisTopologyNode"
+          }
+        }
+      }
+    },
+    "velez_apiListRedisInstancesRequest": {
+      "type": "object"
+    },
+    "velez_apiListRedisInstancesResponse": {
+      "type": "object",
+      "properties": {
+        "instances": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiRedisInstance"
+          }
+        },
+        "total": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "provisioning": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiProvisioningTask"
+          }
+        }
+      }
+    },
+    "velez_apiProvisioningTask": {
+      "type": "object",
+      "properties": {
+        "taskId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "entityId": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/velez_apiProvisioningTaskStatus"
+        },
+        "error": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "jobs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/ProvisioningTaskJob"
+          }
+        }
+      },
+      "description": "ProvisioningTask is an in-flight or recently failed create task of an AsAService\ninstance. List*Instances responses carry these so the UI can show provisioning\nprogress that survives a reload. Active until its task is DONE; FAILED ones stay\nuntil dismissed or 5 minutes old."
+    },
+    "velez_apiProvisioningTaskStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNSPECIFIED",
+        "PENDING",
+        "RUNNING",
+        "DONE",
+        "FAILED"
+      ],
+      "default": "STATUS_UNSPECIFIED"
+    },
+    "velez_apiRedisInstance": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "port": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "exposedPort": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string",
+          "description": "role is \"master\" for standalone/default node and master of group, \"replica\" for replicas."
+        },
+        "group": {
+          "type": "string"
+        },
+        "masterEndpoint": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiRedisTopologyNode": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "endpoint": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

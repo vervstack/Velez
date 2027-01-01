@@ -1,0 +1,21 @@
+app:
+  image: redis:7.4
+  command: sh -c 'exec redis-server --appendonly yes --requirepass "$REDIS_PASSWORD" --masterauth "$REDIS_PASSWORD"'
+
+  ports:
+    - port: 6379
+      protocol: tcp
+
+  volumes:
+    - name: redis-data
+      path: /data
+
+  healthcheck:
+    command: redis-cli -a "$REDIS_PASSWORD" --no-auth-warning ping | grep PONG
+    interval_second: 5
+    timeout_second: 3
+    retries: 12
+
+  restart: unless_stopped
+
+  box: small

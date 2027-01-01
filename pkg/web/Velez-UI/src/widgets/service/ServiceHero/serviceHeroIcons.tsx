@@ -2,12 +2,15 @@ import type {ComponentType} from "react"
 
 import type {ProductScreen} from "@/dialogs/CreateServiceDialog/processes/serviceScreen.ts"
 import CloudflareIcon from "@/assets/icons/services/cloudflare.svg"
+import ClickhouseIcon from "@/components/base/icons/ClickhouseIcon.tsx"
 import CouchdbIcon from "@/components/base/icons/CouchdbIcon.tsx"
 import DindIcon from "@/components/base/icons/DindIcon.tsx"
 import GithubIcon from "@/components/base/icons/GithubIcon.tsx"
+import KafkaIcon from "@/components/base/icons/KafkaIcon.tsx"
 import GitlabIcon from "@/components/base/icons/GitlabIcon.tsx"
 import PostgresIcon from "@/components/base/icons/PostgresIcon.tsx"
 import ProxyIcon from "@/components/base/icons/ProxyIcon.tsx"
+import RedisIcon from "@/components/base/icons/RedisIcon.tsx"
 import RegistryIcon from "@/components/base/icons/RegistryIcon.tsx"
 import S3Icon from "@/components/base/icons/S3Icon.tsx"
 import ServiceIcon from "@/components/base/icons/ServiceIcon.tsx"
@@ -26,6 +29,9 @@ export const AAS_HERO_ICON_KINDS = [
     "gitlabRunner",
     "githubRunner",
     "dms",
+    "redis",
+    "clickhouse",
+    "kafka",
 ] as const
 
 export type AasHeroIconKind = typeof AAS_HERO_ICON_KINDS[number]
@@ -45,6 +51,9 @@ export const AAS_HERO_ICONS: Record<AasHeroIconKind, HeroIconComponent> = {
     gitlabRunner: GitlabIcon,
     githubRunner: GithubIcon,
     dms: DmsIcon,
+    redis: RedisIcon,
+    clickhouse: ClickhouseIcon,
+    kafka: KafkaIcon,
 }
 
 // Every derived LabelService* value in internal/domain/service_labels.go must
@@ -60,6 +69,9 @@ export const SERVICE_LABEL_HERO_ICONS: Record<string, HeroIconComponent> = {
     "service-runner-gitlab": AAS_HERO_ICONS.gitlabRunner,
     "service-runner-github": AAS_HERO_ICONS.githubRunner,
     "service-dms": AAS_HERO_ICONS.dms,
+    "service-redis": AAS_HERO_ICONS.redis,
+    "service-clickhouse": AAS_HERO_ICONS.clickhouse,
+    "service-kafka": AAS_HERO_ICONS.kafka,
     "service-core": ServiceIcon,
     "service-app": ServiceIcon,
 }
@@ -85,12 +97,18 @@ const SERVICE_TYPE_ICONS: Record<string, HeroIconComponent> = {
     dind: AAS_HERO_ICONS.dind,
     haproxy: AAS_HERO_ICONS.haproxy,
     webserver: AAS_HERO_ICONS.webserver,
+    redis: AAS_HERO_ICONS.redis,
+    clickhouse: AAS_HERO_ICONS.clickhouse,
+    kafka: AAS_HERO_ICONS.kafka,
 }
 
 const NAME_PREFIX_ICONS: [string, HeroIconComponent][] = [
     ["pgaas_", AAS_HERO_ICONS.postgres],
     ["s3_", AAS_HERO_ICONS.s3],
     ["couchdb_", AAS_HERO_ICONS.couchdb],
+    ["redis_", AAS_HERO_ICONS.redis],
+    ["clickhouse_", AAS_HERO_ICONS.clickhouse],
+    ["kafka_", AAS_HERO_ICONS.kafka],
     ["cr_", AAS_HERO_ICONS.registry],
     ["haproxy_", AAS_HERO_ICONS.haproxy],
     ["gitlab_runner_", AAS_HERO_ICONS.gitlabRunner],

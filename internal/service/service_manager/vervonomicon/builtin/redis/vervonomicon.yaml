@@ -1,0 +1,8 @@
+version: "1"
+
+service:
+  name: redis
+  description: Builtin Redis instance, provisioned by Velez Redis-as-a-Service.
+  tags: [database, cache, builtin]
+
+box: small

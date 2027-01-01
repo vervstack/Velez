@@ -120,6 +120,33 @@ const (
 	// (value: the instance name).
 	CouchdbInstanceLabel = "velez.couchdb"
 
+	// RedisInstanceLabel marks a Redis AAS container (value: instance service name).
+	// Group, role and master labels carry topology state (S3-style label-derived).
+	RedisInstanceLabel = "velez.redis"
+	RedisGroupLabel    = "velez.redis.group"
+	RedisRoleLabel     = "velez.redis.role"
+	RedisMasterLabel   = "velez.redis.master"
+	// RedisSentinelLabel marks a Redis Sentinel companion sidecar (value: group name).
+	RedisSentinelLabel = "velez.redis.sentinel"
+
+	// ClickhouseInstanceLabel marks a ClickHouse AAS container (value: instance
+	// service name). Keeper/cluster topology is derived from labels + rendered config.
+	ClickhouseInstanceLabel      = "velez.clickhouse"
+	ClickhouseGroupLabel         = "velez.clickhouse.group"
+	ClickhouseShardLabel         = "velez.clickhouse.shard"
+	ClickhouseReplicaLabel       = "velez.clickhouse.replica"
+	ClickhouseKeeperIdLabel      = "velez.clickhouse.keeper-id"
+	ClickhouseReachableHostLabel = "velez.clickhouse.reachable-host"
+
+	// KafkaInstanceLabel marks a Kafka AAS broker container (value: instance
+	// service name). Cluster/node identity is label-derived.
+	KafkaInstanceLabel          = "velez.kafka"
+	KafkaGroupLabel             = "velez.kafka.group"
+	KafkaClusterIdLabel         = "velez.kafka.cluster-id"
+	KafkaNodeIdLabel            = "velez.kafka.node-id"
+	KafkaRoleLabel              = "velez.kafka.role"
+	KafkaControllerExposedLabel = "velez.kafka.controller-exposed-port"
+
 	// HaproxyInstanceLabel marks an HAProxy container with its instance name.
 	// The label and the mounted HAProxy config are the source of truth. There
 	// is no separate instance table.
@@ -151,6 +178,9 @@ const (
 	HaproxyNamePrefix      = "haproxy_"
 	S3NamePrefix           = "s3_"
 	CouchdbNamePrefix      = "couchdb_"
+	RedisNamePrefix        = "redis_"
+	ClickhouseNamePrefix   = "clickhouse_"
+	KafkaNamePrefix        = "kafka_"
 	GitlabRunnerNamePrefix = "gitlab_runner_"
 	GithubRunnerNamePrefix = "github_runner_"
 

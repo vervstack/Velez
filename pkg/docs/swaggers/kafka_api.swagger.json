@@ -1,0 +1,727 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "kafka_api.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "KafkaAPI",
+      "description": "KafkaAPI - Kafka-as-a-Service in KRaft mode (no ZooKeeper). Each node is a\nnormal Velez service with label velez.kafka. Create makes one standalone\nbroker+controller; AddKafkaNode attaches a broker to the same cluster.id.\nSee docs/product-rules/kafka.md."
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/api/kafka/create": {
+      "post": {
+        "operationId": "KafkaAPI_CreateKafkaInstance",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiCreateKafkaInstanceResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiCreateKafkaInstanceRequest"
+            }
+          }
+        ],
+        "tags": [
+          "KafkaAPI"
+        ]
+      }
+    },
+    "/api/kafka/drop": {
+      "post": {
+        "operationId": "KafkaAPI_DropKafkaInstance",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiDropKafkaInstanceResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiDropKafkaInstanceRequest"
+            }
+          }
+        ],
+        "tags": [
+          "KafkaAPI"
+        ]
+      }
+    },
+    "/api/kafka/list": {
+      "post": {
+        "operationId": "KafkaAPI_ListKafkaInstances",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiListKafkaInstancesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiListKafkaInstancesRequest"
+            }
+          }
+        ],
+        "tags": [
+          "KafkaAPI"
+        ]
+      }
+    },
+    "/api/kafka/nodes/add": {
+      "post": {
+        "operationId": "KafkaAPI_AddKafkaNode",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiAddKafkaNodeResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiAddKafkaNodeRequest"
+            }
+          }
+        ],
+        "tags": [
+          "KafkaAPI"
+        ]
+      }
+    },
+    "/api/kafka/topic/create": {
+      "post": {
+        "operationId": "KafkaAPI_CreateKafkaTopic",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiCreateKafkaTopicResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiCreateKafkaTopicRequest"
+            }
+          }
+        ],
+        "tags": [
+          "KafkaAPI"
+        ]
+      }
+    },
+    "/api/kafka/topic/delete": {
+      "post": {
+        "operationId": "KafkaAPI_DeleteKafkaTopic",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiDeleteKafkaTopicResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiDeleteKafkaTopicRequest"
+            }
+          }
+        ],
+        "tags": [
+          "KafkaAPI"
+        ]
+      }
+    },
+    "/api/kafka/topic/list": {
+      "post": {
+        "operationId": "KafkaAPI_ListKafkaTopics",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiListKafkaTopicsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiListKafkaTopicsRequest"
+            }
+          }
+        ],
+        "tags": [
+          "KafkaAPI"
+        ]
+      }
+    },
+    "/api/kafka/topology": {
+      "post": {
+        "operationId": "KafkaAPI_GetKafkaTopology",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiGetKafkaTopologyResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiGetKafkaTopologyRequest"
+            }
+          }
+        ],
+        "tags": [
+          "KafkaAPI"
+        ]
+      }
+    },
+    "/api/kafka/{name}/credentials": {
+      "get": {
+        "operationId": "KafkaAPI_GetKafkaInstanceCredentials",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiGetKafkaInstanceCredentialsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "KafkaAPI"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "ProvisioningTaskJob": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/velez_apiProvisioningTaskStatus"
+        }
+      }
+    },
+    "googleRpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "velez_apiAddKafkaNodeRequest": {
+      "type": "object",
+      "properties": {
+        "targetName": {
+          "type": "string",
+          "description": "Existing Velez Kafka instance (bare or kafka_\u003cbare\u003e) in the target cluster.\nOptional when controller_endpoint and source_cluster_id are supplied."
+        },
+        "name": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "box": {
+          "type": "string"
+        },
+        "isPortPublished": {
+          "type": "boolean"
+        },
+        "port": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Host port for the EXTERNAL client listener (container 9094)."
+        },
+        "brokerPort": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Host port for the PLAINTEXT broker/inter-broker listener (container 9092)."
+        },
+        "controllerEndpoint": {
+          "type": "string",
+          "description": "Address of an existing controller voter reachable from the new broker\n(host:port). Derived from target's controller host port / network when omitted."
+        },
+        "sourceClusterId": {
+          "type": "string",
+          "description": "Explicit CLUSTER_ID for joining a non-local cluster; derived from target otherwise."
+        },
+        "brokerReachableHost": {
+          "type": "string",
+          "description": "Advertised host for the PLAINTEXT (inter-broker) listener. For cross-machine\nlinks set to a host/IP reachable by peer brokers and clients."
+        },
+        "advertisedHost": {
+          "type": "string",
+          "description": "Advertised host for the EXTERNAL (client) listener (default localhost when published)."
+        }
+      }
+    },
+    "velez_apiAddKafkaNodeResponse": {
+      "type": "object",
+      "properties": {
+        "entityId": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiCreateKafkaInstanceRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "box": {
+          "type": "string"
+        },
+        "isPortPublished": {
+          "type": "boolean"
+        },
+        "port": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "ownerService": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiCreateKafkaInstanceResponse": {
+      "type": "object",
+      "properties": {
+        "entityId": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiCreateKafkaTopicRequest": {
+      "type": "object",
+      "properties": {
+        "instanceName": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "partitions": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "replicationFactor": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "ownerService": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiCreateKafkaTopicResponse": {
+      "type": "object"
+    },
+    "velez_apiDeleteKafkaTopicRequest": {
+      "type": "object",
+      "properties": {
+        "instanceName": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiDeleteKafkaTopicResponse": {
+      "type": "object"
+    },
+    "velez_apiDropKafkaInstanceRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiDropKafkaInstanceResponse": {
+      "type": "object",
+      "properties": {
+        "entityId": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiGetKafkaInstanceCredentialsResponse": {
+      "type": "object",
+      "properties": {
+        "internalBootstrap": {
+          "type": "string"
+        },
+        "externalBootstrap": {
+          "type": "string"
+        },
+        "vpnBootstrap": {
+          "type": "string"
+        },
+        "securityProtocol": {
+          "type": "string"
+        },
+        "clusterId": {
+          "type": "string"
+        },
+        "group": {
+          "type": "string"
+        },
+        "brokerBootstrapServers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "velez_apiGetKafkaTopologyRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiGetKafkaTopologyResponse": {
+      "type": "object",
+      "properties": {
+        "group": {
+          "type": "string"
+        },
+        "clusterId": {
+          "type": "string"
+        },
+        "brokers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiKafkaBrokerInfo"
+          }
+        }
+      }
+    },
+    "velez_apiKafkaBrokerInfo": {
+      "type": "object",
+      "properties": {
+        "nodeId": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "name": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "bootstrapServer": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiKafkaInstance": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "port": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "exposedPort": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "environment": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "clusterId": {
+          "type": "string"
+        },
+        "group": {
+          "type": "string"
+        },
+        "nodeId": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "role": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiKafkaTopic": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "partitions": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "replicationFactor": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
+    "velez_apiListKafkaInstancesRequest": {
+      "type": "object"
+    },
+    "velez_apiListKafkaInstancesResponse": {
+      "type": "object",
+      "properties": {
+        "instances": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiKafkaInstance"
+          }
+        },
+        "total": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "provisioning": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiProvisioningTask"
+          }
+        }
+      }
+    },
+    "velez_apiListKafkaTopicsRequest": {
+      "type": "object",
+      "properties": {
+        "instanceName": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiListKafkaTopicsResponse": {
+      "type": "object",
+      "properties": {
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiKafkaTopic"
+          }
+        },
+        "total": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
+    "velez_apiProvisioningTask": {
+      "type": "object",
+      "properties": {
+        "taskId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "entityId": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/velez_apiProvisioningTaskStatus"
+        },
+        "error": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "jobs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/ProvisioningTaskJob"
+          }
+        }
+      },
+      "description": "ProvisioningTask is an in-flight or recently failed create task of an AsAService\ninstance. List*Instances responses carry these so the UI can show provisioning\nprogress that survives a reload. Active until its task is DONE; FAILED ones stay\nuntil dismissed or 5 minutes old."
+    },
+    "velez_apiProvisioningTaskStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNSPECIFIED",
+        "PENDING",
+        "RUNNING",
+        "DONE",
+        "FAILED"
+      ],
+      "default": "STATUS_UNSPECIFIED"
+    }
+  }
+}

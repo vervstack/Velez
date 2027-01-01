@@ -1,0 +1,26 @@
+app:
+  image: clickhouse/clickhouse-server:25.3
+
+  ports:
+    - port: 8123
+      protocol: tcp
+    - port: 9000
+      protocol: tcp
+    - port: 9009
+      protocol: tcp
+    - port: 9181
+      protocol: tcp
+
+  volumes:
+    - name: clickhouse-data
+      path: /var/lib/clickhouse
+
+  healthcheck:
+    command: clickhouse-client --user "$CLICKHOUSE_USER" --password "$CLICKHOUSE_PASSWORD" -q "SELECT 1" | grep 1
+    interval_second: 5
+    timeout_second: 3
+    retries: 12
+
+  restart: unless_stopped
+
+  box: small

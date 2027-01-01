@@ -1,0 +1,252 @@
+syntax = "proto3";
+
+package velez_api;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "npm.proto";
+
+import "velez_common.proto";
+
+option go_package = "go.vervstack.ru/velez/pkg/velez_api;velez_api";
+option (npm_package) = "@vervstack/velez";
+
+// ClickhouseAPI - ClickHouse-as-a-Service. Each node is a normal Velez service
+// with label velez.clickhouse and embedded ClickHouse Keeper. Create makes one
+// standalone node; AddClickhouseNode attaches a replica or a new shard. See
+// docs/product-rules/clickhouse.md.
+service ClickhouseAPI {
+  rpc CreateClickhouseInstance(CreateClickhouseInstance.Request) returns (CreateClickhouseInstance.Response) {
+    option (google.api.http) = {
+      post: "/api/clickhouse/create"
+      body: "*"
+    };
+  }
+
+  rpc ListClickhouseInstances(ListClickhouseInstances.Request) returns (ListClickhouseInstances.Response) {
+    option (google.api.http) = {
+      post: "/api/clickhouse/list"
+      body: "*"
+    };
+  }
+
+  rpc DropClickhouseInstance(DropClickhouseInstance.Request) returns (DropClickhouseInstance.Response) {
+    option (google.api.http) = {
+      post: "/api/clickhouse/drop"
+      body: "*"
+    };
+  }
+
+  // GetClickhouseInstanceCredentials is the only RPC that returns the password.
+  rpc GetClickhouseInstanceCredentials(GetClickhouseInstanceCredentials.Request) returns (GetClickhouseInstanceCredentials.Response) {
+    option (google.api.http) = {
+      get: "/api/clickhouse/{name}/credentials"
+    };
+  }
+
+  rpc AddClickhouseNode(AddClickhouseNode.Request) returns (AddClickhouseNode.Response) {
+    option (google.api.http) = {
+      post: "/api/clickhouse/nodes/add"
+      body: "*"
+    };
+  }
+
+  rpc GetClickhouseTopology(GetClickhouseTopology.Request) returns (GetClickhouseTopology.Response) {
+    option (google.api.http) = {
+      post: "/api/clickhouse/topology"
+      body: "*"
+    };
+  }
+
+  rpc ListClickhouseDatabases(ListClickhouseDatabases.Request) returns (ListClickhouseDatabases.Response) {
+    option (google.api.http) = {
+      post: "/api/clickhouse/database/list"
+      body: "*"
+    };
+  }
+
+  rpc CreateClickhouseDatabase(CreateClickhouseDatabase.Request) returns (CreateClickhouseDatabase.Response) {
+    option (google.api.http) = {
+      post: "/api/clickhouse/database/create"
+      body: "*"
+    };
+  }
+
+  rpc DeleteClickhouseDatabase(DeleteClickhouseDatabase.Request) returns (DeleteClickhouseDatabase.Response) {
+    option (google.api.http) = {
+      post: "/api/clickhouse/database/delete"
+      body: "*"
+    };
+  }
+}
+
+message ClickhouseInstance {
+  string name = 1;
+  uint32 port = 2;
+  optional uint32 exposed_port = 3;
+  string admin_username = 4;
+  string environment = 5;
+  string status = 6;
+  google.protobuf.Timestamp created_at = 7;
+  string display_name = 8;
+  string group = 9;
+  uint32 shard = 10;
+  string replica = 11;
+}
+
+message CreateClickhouseInstance {
+  message Request {
+    string name = 1;
+    optional string environment = 2;
+    optional string box = 3;
+    optional string admin_username = 4;
+    optional bool is_port_published = 5;
+    optional uint32 port = 6;
+    optional string owner_service = 7;
+  }
+
+  message Response {
+    string entity_id = 1;
+    string action = 2;
+  }
+}
+
+message ListClickhouseInstances {
+  message Request {}
+
+  message Response {
+    repeated ClickhouseInstance instances = 1;
+    uint32 total = 2;
+    repeated ProvisioningTask provisioning = 3;
+  }
+}
+
+message DropClickhouseInstance {
+  message Request {
+    string name = 1;
+  }
+
+  message Response {
+    string entity_id = 1;
+    string action = 2;
+  }
+}
+
+message GetClickhouseInstanceCredentials {
+  message Request {
+    string name = 1;
+  }
+
+  message Response {
+    string admin_username = 1;
+    string admin_password = 2;
+    string internal_http_url = 3;
+    optional string external_http_url = 4;
+    optional string vpn_http_url = 5;
+    optional string web_ui_url = 6;
+    string internal_tcp_endpoint = 7;
+    optional string external_tcp_endpoint = 8;
+    string group = 9;
+    uint32 shard = 10;
+    string replica = 11;
+  }
+}
+
+message AddClickhouseNode {
+  message Request {
+    // Existing Velez ClickHouse instance (bare or clickhouse_<bare>) to attach
+    // to. Optional when source_http_url is given for a source on another machine.
+    optional string target_name = 1;
+    string name = 2;
+    // "replica" (default) or "shard".
+    optional string role = 3;
+    optional string environment = 4;
+    optional string box = 5;
+    optional bool is_port_published = 6;
+    // Host port for HTTP 8123 on the new node.
+    optional uint32 port = 7;
+    // Host ports for native TCP 9000, interserver HTTP 9009 and Keeper raft 9234
+    // (used for cross-machine peer endpoints when reachable_host is set).
+    optional uint32 native_port = 8;
+    optional uint32 interserver_port = 9;
+    optional uint32 raft_port = 10;
+    // Explicit host/IP advertised to peers in remote_servers / interserver.
+    optional string reachable_host = 11;
+    // Explicit host/IP advertised in Keeper raft_configuration.
+    optional string raft_reachable_host = 12;
+    // Remote source HTTP URL when target is on another machine (e.g.
+    // http://10.0.0.5:18123). No userinfo allowed.
+    optional string source_http_url = 13;
+    optional string source_admin_username = 14;
+    // Stored in secrets.Store by transport, never persisted in task payload.
+    optional string source_admin_password = 15;
+  }
+
+  message Response {
+    string entity_id = 1;
+    string action = 2;
+  }
+}
+
+message GetClickhouseTopology {
+  message Request {
+    string name = 1;
+  }
+
+  message Response {
+    string group = 1;
+    repeated ClickhouseShardInfo shards = 2;
+    repeated uint32 keeper_server_ids = 3;
+  }
+}
+
+message ClickhouseShardInfo {
+  uint32 shard = 1;
+  repeated ClickhouseReplicaInfo replicas = 2;
+}
+
+message ClickhouseReplicaInfo {
+  string name = 1;
+  string replica_name = 2;
+  string native_endpoint = 3;
+  string http_endpoint = 4;
+  string status = 5;
+}
+
+message ClickhouseDatabase {
+  string name = 1;
+  string engine = 2;
+  uint64 size_bytes = 3;
+}
+
+message ListClickhouseDatabases {
+  message Request {
+    string instance_name = 1;
+  }
+
+  message Response {
+    repeated ClickhouseDatabase databases = 1;
+    uint32 total = 2;
+  }
+}
+
+message CreateClickhouseDatabase {
+  message Request {
+    string instance_name = 1;
+    string name = 2;
+    // Defaults to true so databases created via Velez replicate to future replicas.
+    optional bool replicated = 3;
+    optional string owner_service = 4;
+  }
+
+  message Response {}
+}
+
+message DeleteClickhouseDatabase {
+  message Request {
+    string instance_name = 1;
+    string name = 2;
+  }
+
+  message Response {}
+}

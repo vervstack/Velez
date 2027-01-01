@@ -1,0 +1,8 @@
+version: "1"
+
+service:
+  name: kafka
+  description: Builtin Kafka instance in KRaft mode, provisioned by Velez Kafka-as-a-Service.
+  tags: [messaging, builtin]
+
+box: small

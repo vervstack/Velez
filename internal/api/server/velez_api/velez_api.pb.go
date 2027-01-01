@@ -1942,6 +1942,9 @@ type RegisterContainer_Request struct {
 	//	*RegisterContainer_Request_Runner
 	//	*RegisterContainer_Request_S3
 	//	*RegisterContainer_Request_Couchdb
+	//	*RegisterContainer_Request_Redis
+	//	*RegisterContainer_Request_Clickhouse
+	//	*RegisterContainer_Request_Kafka
 	Pattern isRegisterContainer_Request_Pattern `protobuf_oneof:"pattern"`
 	// bind_mount_links lists every bind mount of the container to keep. Each link either replaces the bind mount
 	// with a Docker named volume backed by the same host directory (nothing is copied) or, with is_kept_as_bind,
@@ -2094,6 +2097,33 @@ func (x *RegisterContainer_Request) GetCouchdb() *RegisterContainer_Request_Couc
 	return nil
 }
 
+func (x *RegisterContainer_Request) GetRedis() *RegisterContainer_Request_RedisPattern {
+	if x != nil {
+		if x, ok := x.Pattern.(*RegisterContainer_Request_Redis); ok {
+			return x.Redis
+		}
+	}
+	return nil
+}
+
+func (x *RegisterContainer_Request) GetClickhouse() *RegisterContainer_Request_ClickhousePattern {
+	if x != nil {
+		if x, ok := x.Pattern.(*RegisterContainer_Request_Clickhouse); ok {
+			return x.Clickhouse
+		}
+	}
+	return nil
+}
+
+func (x *RegisterContainer_Request) GetKafka() *RegisterContainer_Request_KafkaPattern {
+	if x != nil {
+		if x, ok := x.Pattern.(*RegisterContainer_Request_Kafka); ok {
+			return x.Kafka
+		}
+	}
+	return nil
+}
+
 func (x *RegisterContainer_Request) GetBindMountLinks() []*RegisterContainer_Request_BindMountLink {
 	if x != nil {
 		return x.BindMountLinks
@@ -2192,6 +2222,18 @@ type RegisterContainer_Request_Couchdb struct {
 	Couchdb *RegisterContainer_Request_CouchdbPattern `protobuf:"bytes,17,opt,name=couchdb,proto3,oneof"`
 }
 
+type RegisterContainer_Request_Redis struct {
+	Redis *RegisterContainer_Request_RedisPattern `protobuf:"bytes,20,opt,name=redis,proto3,oneof"`
+}
+
+type RegisterContainer_Request_Clickhouse struct {
+	Clickhouse *RegisterContainer_Request_ClickhousePattern `protobuf:"bytes,21,opt,name=clickhouse,proto3,oneof"`
+}
+
+type RegisterContainer_Request_Kafka struct {
+	Kafka *RegisterContainer_Request_KafkaPattern `protobuf:"bytes,22,opt,name=kafka,proto3,oneof"`
+}
+
 func (*RegisterContainer_Request_Generic) isRegisterContainer_Request_Pattern() {}
 
 func (*RegisterContainer_Request_Pg) isRegisterContainer_Request_Pattern() {}
@@ -2203,6 +2245,12 @@ func (*RegisterContainer_Request_Runner) isRegisterContainer_Request_Pattern() {
 func (*RegisterContainer_Request_S3) isRegisterContainer_Request_Pattern() {}
 
 func (*RegisterContainer_Request_Couchdb) isRegisterContainer_Request_Pattern() {}
+
+func (*RegisterContainer_Request_Redis) isRegisterContainer_Request_Pattern() {}
+
+func (*RegisterContainer_Request_Clickhouse) isRegisterContainer_Request_Pattern() {}
+
+func (*RegisterContainer_Request_Kafka) isRegisterContainer_Request_Pattern() {}
 
 type RegisterContainer_Response struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2441,6 +2489,162 @@ func (x *RegisterContainer_Request_CouchdbPattern) GetAdminPassword() string {
 	return ""
 }
 
+type RegisterContainer_Request_RedisPattern struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	InstanceName  string                 `protobuf:"bytes,1,opt,name=instance_name,json=instanceName,proto3" json:"instance_name,omitempty"`
+	AdminPassword *string                `protobuf:"bytes,2,opt,name=admin_password,json=adminPassword,proto3,oneof" json:"admin_password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RegisterContainer_Request_RedisPattern) Reset() {
+	*x = RegisterContainer_Request_RedisPattern{}
+	mi := &file_velez_api_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RegisterContainer_Request_RedisPattern) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RegisterContainer_Request_RedisPattern) ProtoMessage() {}
+
+func (x *RegisterContainer_Request_RedisPattern) ProtoReflect() protoreflect.Message {
+	mi := &file_velez_api_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RegisterContainer_Request_RedisPattern.ProtoReflect.Descriptor instead.
+func (*RegisterContainer_Request_RedisPattern) Descriptor() ([]byte, []int) {
+	return file_velez_api_proto_rawDescGZIP(), []int{6, 0, 3}
+}
+
+func (x *RegisterContainer_Request_RedisPattern) GetInstanceName() string {
+	if x != nil {
+		return x.InstanceName
+	}
+	return ""
+}
+
+func (x *RegisterContainer_Request_RedisPattern) GetAdminPassword() string {
+	if x != nil && x.AdminPassword != nil {
+		return *x.AdminPassword
+	}
+	return ""
+}
+
+type RegisterContainer_Request_ClickhousePattern struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	InstanceName  string                 `protobuf:"bytes,1,opt,name=instance_name,json=instanceName,proto3" json:"instance_name,omitempty"`
+	AdminUsername *string                `protobuf:"bytes,2,opt,name=admin_username,json=adminUsername,proto3,oneof" json:"admin_username,omitempty"`
+	AdminPassword *string                `protobuf:"bytes,3,opt,name=admin_password,json=adminPassword,proto3,oneof" json:"admin_password,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RegisterContainer_Request_ClickhousePattern) Reset() {
+	*x = RegisterContainer_Request_ClickhousePattern{}
+	mi := &file_velez_api_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RegisterContainer_Request_ClickhousePattern) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RegisterContainer_Request_ClickhousePattern) ProtoMessage() {}
+
+func (x *RegisterContainer_Request_ClickhousePattern) ProtoReflect() protoreflect.Message {
+	mi := &file_velez_api_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RegisterContainer_Request_ClickhousePattern.ProtoReflect.Descriptor instead.
+func (*RegisterContainer_Request_ClickhousePattern) Descriptor() ([]byte, []int) {
+	return file_velez_api_proto_rawDescGZIP(), []int{6, 0, 4}
+}
+
+func (x *RegisterContainer_Request_ClickhousePattern) GetInstanceName() string {
+	if x != nil {
+		return x.InstanceName
+	}
+	return ""
+}
+
+func (x *RegisterContainer_Request_ClickhousePattern) GetAdminUsername() string {
+	if x != nil && x.AdminUsername != nil {
+		return *x.AdminUsername
+	}
+	return ""
+}
+
+func (x *RegisterContainer_Request_ClickhousePattern) GetAdminPassword() string {
+	if x != nil && x.AdminPassword != nil {
+		return *x.AdminPassword
+	}
+	return ""
+}
+
+type RegisterContainer_Request_KafkaPattern struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	InstanceName  string                 `protobuf:"bytes,1,opt,name=instance_name,json=instanceName,proto3" json:"instance_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RegisterContainer_Request_KafkaPattern) Reset() {
+	*x = RegisterContainer_Request_KafkaPattern{}
+	mi := &file_velez_api_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RegisterContainer_Request_KafkaPattern) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RegisterContainer_Request_KafkaPattern) ProtoMessage() {}
+
+func (x *RegisterContainer_Request_KafkaPattern) ProtoReflect() protoreflect.Message {
+	mi := &file_velez_api_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RegisterContainer_Request_KafkaPattern.ProtoReflect.Descriptor instead.
+func (*RegisterContainer_Request_KafkaPattern) Descriptor() ([]byte, []int) {
+	return file_velez_api_proto_rawDescGZIP(), []int{6, 0, 5}
+}
+
+func (x *RegisterContainer_Request_KafkaPattern) GetInstanceName() string {
+	if x != nil {
+		return x.InstanceName
+	}
+	return ""
+}
+
 type RegisterContainer_Request_GenericPattern struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -2449,7 +2653,7 @@ type RegisterContainer_Request_GenericPattern struct {
 
 func (x *RegisterContainer_Request_GenericPattern) Reset() {
 	*x = RegisterContainer_Request_GenericPattern{}
-	mi := &file_velez_api_proto_msgTypes[45]
+	mi := &file_velez_api_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2461,7 +2665,7 @@ func (x *RegisterContainer_Request_GenericPattern) String() string {
 func (*RegisterContainer_Request_GenericPattern) ProtoMessage() {}
 
 func (x *RegisterContainer_Request_GenericPattern) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[45]
+	mi := &file_velez_api_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2474,7 +2678,7 @@ func (x *RegisterContainer_Request_GenericPattern) ProtoReflect() protoreflect.M
 
 // Deprecated: Use RegisterContainer_Request_GenericPattern.ProtoReflect.Descriptor instead.
 func (*RegisterContainer_Request_GenericPattern) Descriptor() ([]byte, []int) {
-	return file_velez_api_proto_rawDescGZIP(), []int{6, 0, 3}
+	return file_velez_api_proto_rawDescGZIP(), []int{6, 0, 6}
 }
 
 type RegisterContainer_Request_PgPattern struct {
@@ -2488,7 +2692,7 @@ type RegisterContainer_Request_PgPattern struct {
 
 func (x *RegisterContainer_Request_PgPattern) Reset() {
 	*x = RegisterContainer_Request_PgPattern{}
-	mi := &file_velez_api_proto_msgTypes[46]
+	mi := &file_velez_api_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2500,7 +2704,7 @@ func (x *RegisterContainer_Request_PgPattern) String() string {
 func (*RegisterContainer_Request_PgPattern) ProtoMessage() {}
 
 func (x *RegisterContainer_Request_PgPattern) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[46]
+	mi := &file_velez_api_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2513,7 +2717,7 @@ func (x *RegisterContainer_Request_PgPattern) ProtoReflect() protoreflect.Messag
 
 // Deprecated: Use RegisterContainer_Request_PgPattern.ProtoReflect.Descriptor instead.
 func (*RegisterContainer_Request_PgPattern) Descriptor() ([]byte, []int) {
-	return file_velez_api_proto_rawDescGZIP(), []int{6, 0, 4}
+	return file_velez_api_proto_rawDescGZIP(), []int{6, 0, 7}
 }
 
 func (x *RegisterContainer_Request_PgPattern) GetSuperuser() string {
@@ -2542,7 +2746,7 @@ type RegisterContainer_Request_RegistryPattern struct {
 
 func (x *RegisterContainer_Request_RegistryPattern) Reset() {
 	*x = RegisterContainer_Request_RegistryPattern{}
-	mi := &file_velez_api_proto_msgTypes[47]
+	mi := &file_velez_api_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2554,7 +2758,7 @@ func (x *RegisterContainer_Request_RegistryPattern) String() string {
 func (*RegisterContainer_Request_RegistryPattern) ProtoMessage() {}
 
 func (x *RegisterContainer_Request_RegistryPattern) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[47]
+	mi := &file_velez_api_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2567,7 +2771,7 @@ func (x *RegisterContainer_Request_RegistryPattern) ProtoReflect() protoreflect.
 
 // Deprecated: Use RegisterContainer_Request_RegistryPattern.ProtoReflect.Descriptor instead.
 func (*RegisterContainer_Request_RegistryPattern) Descriptor() ([]byte, []int) {
-	return file_velez_api_proto_rawDescGZIP(), []int{6, 0, 5}
+	return file_velez_api_proto_rawDescGZIP(), []int{6, 0, 8}
 }
 
 func (x *RegisterContainer_Request_RegistryPattern) GetUsername() string {
@@ -2605,7 +2809,7 @@ type RegisterContainer_Request_RunnerPattern struct {
 
 func (x *RegisterContainer_Request_RunnerPattern) Reset() {
 	*x = RegisterContainer_Request_RunnerPattern{}
-	mi := &file_velez_api_proto_msgTypes[48]
+	mi := &file_velez_api_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2617,7 +2821,7 @@ func (x *RegisterContainer_Request_RunnerPattern) String() string {
 func (*RegisterContainer_Request_RunnerPattern) ProtoMessage() {}
 
 func (x *RegisterContainer_Request_RunnerPattern) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[48]
+	mi := &file_velez_api_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2630,7 +2834,7 @@ func (x *RegisterContainer_Request_RunnerPattern) ProtoReflect() protoreflect.Me
 
 // Deprecated: Use RegisterContainer_Request_RunnerPattern.ProtoReflect.Descriptor instead.
 func (*RegisterContainer_Request_RunnerPattern) Descriptor() ([]byte, []int) {
-	return file_velez_api_proto_rawDescGZIP(), []int{6, 0, 6}
+	return file_velez_api_proto_rawDescGZIP(), []int{6, 0, 9}
 }
 
 func (x *RegisterContainer_Request_RunnerPattern) GetProvider() RunnerProvider {
@@ -2721,7 +2925,7 @@ type PreviewRegisterContainer_Request struct {
 
 func (x *PreviewRegisterContainer_Request) Reset() {
 	*x = PreviewRegisterContainer_Request{}
-	mi := &file_velez_api_proto_msgTypes[49]
+	mi := &file_velez_api_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2733,7 +2937,7 @@ func (x *PreviewRegisterContainer_Request) String() string {
 func (*PreviewRegisterContainer_Request) ProtoMessage() {}
 
 func (x *PreviewRegisterContainer_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[49]
+	mi := &file_velez_api_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2874,7 +3078,7 @@ type PreviewRegisterContainer_Response struct {
 
 func (x *PreviewRegisterContainer_Response) Reset() {
 	*x = PreviewRegisterContainer_Response{}
-	mi := &file_velez_api_proto_msgTypes[50]
+	mi := &file_velez_api_proto_msgTypes[53]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2886,7 +3090,7 @@ func (x *PreviewRegisterContainer_Response) String() string {
 func (*PreviewRegisterContainer_Response) ProtoMessage() {}
 
 func (x *PreviewRegisterContainer_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[50]
+	mi := &file_velez_api_proto_msgTypes[53]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2940,7 +3144,7 @@ type GetContainer_Request struct {
 
 func (x *GetContainer_Request) Reset() {
 	*x = GetContainer_Request{}
-	mi := &file_velez_api_proto_msgTypes[51]
+	mi := &file_velez_api_proto_msgTypes[54]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2952,7 +3156,7 @@ func (x *GetContainer_Request) String() string {
 func (*GetContainer_Request) ProtoMessage() {}
 
 func (x *GetContainer_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[51]
+	mi := &file_velez_api_proto_msgTypes[54]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2994,7 +3198,7 @@ type WatchContainerLogs_Request struct {
 
 func (x *WatchContainerLogs_Request) Reset() {
 	*x = WatchContainerLogs_Request{}
-	mi := &file_velez_api_proto_msgTypes[52]
+	mi := &file_velez_api_proto_msgTypes[55]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3006,7 +3210,7 @@ func (x *WatchContainerLogs_Request) String() string {
 func (*WatchContainerLogs_Request) ProtoMessage() {}
 
 func (x *WatchContainerLogs_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[52]
+	mi := &file_velez_api_proto_msgTypes[55]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3061,7 +3265,7 @@ type WatchContainerLogs_Response struct {
 
 func (x *WatchContainerLogs_Response) Reset() {
 	*x = WatchContainerLogs_Response{}
-	mi := &file_velez_api_proto_msgTypes[53]
+	mi := &file_velez_api_proto_msgTypes[56]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3073,7 +3277,7 @@ func (x *WatchContainerLogs_Response) String() string {
 func (*WatchContainerLogs_Response) ProtoMessage() {}
 
 func (x *WatchContainerLogs_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[53]
+	mi := &file_velez_api_proto_msgTypes[56]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3120,7 +3324,7 @@ type StartContainer_Request struct {
 
 func (x *StartContainer_Request) Reset() {
 	*x = StartContainer_Request{}
-	mi := &file_velez_api_proto_msgTypes[54]
+	mi := &file_velez_api_proto_msgTypes[57]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3132,7 +3336,7 @@ func (x *StartContainer_Request) String() string {
 func (*StartContainer_Request) ProtoMessage() {}
 
 func (x *StartContainer_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[54]
+	mi := &file_velez_api_proto_msgTypes[57]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3170,7 +3374,7 @@ type StartContainer_Response struct {
 
 func (x *StartContainer_Response) Reset() {
 	*x = StartContainer_Response{}
-	mi := &file_velez_api_proto_msgTypes[55]
+	mi := &file_velez_api_proto_msgTypes[58]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3182,7 +3386,7 @@ func (x *StartContainer_Response) String() string {
 func (*StartContainer_Response) ProtoMessage() {}
 
 func (x *StartContainer_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[55]
+	mi := &file_velez_api_proto_msgTypes[58]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3208,7 +3412,7 @@ type StopContainer_Request struct {
 
 func (x *StopContainer_Request) Reset() {
 	*x = StopContainer_Request{}
-	mi := &file_velez_api_proto_msgTypes[56]
+	mi := &file_velez_api_proto_msgTypes[59]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3220,7 +3424,7 @@ func (x *StopContainer_Request) String() string {
 func (*StopContainer_Request) ProtoMessage() {}
 
 func (x *StopContainer_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[56]
+	mi := &file_velez_api_proto_msgTypes[59]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3258,7 +3462,7 @@ type StopContainer_Response struct {
 
 func (x *StopContainer_Response) Reset() {
 	*x = StopContainer_Response{}
-	mi := &file_velez_api_proto_msgTypes[57]
+	mi := &file_velez_api_proto_msgTypes[60]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3270,7 +3474,7 @@ func (x *StopContainer_Response) String() string {
 func (*StopContainer_Response) ProtoMessage() {}
 
 func (x *StopContainer_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[57]
+	mi := &file_velez_api_proto_msgTypes[60]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3296,7 +3500,7 @@ type RestartContainer_Request struct {
 
 func (x *RestartContainer_Request) Reset() {
 	*x = RestartContainer_Request{}
-	mi := &file_velez_api_proto_msgTypes[58]
+	mi := &file_velez_api_proto_msgTypes[61]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3308,7 +3512,7 @@ func (x *RestartContainer_Request) String() string {
 func (*RestartContainer_Request) ProtoMessage() {}
 
 func (x *RestartContainer_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[58]
+	mi := &file_velez_api_proto_msgTypes[61]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3346,7 +3550,7 @@ type RestartContainer_Response struct {
 
 func (x *RestartContainer_Response) Reset() {
 	*x = RestartContainer_Response{}
-	mi := &file_velez_api_proto_msgTypes[59]
+	mi := &file_velez_api_proto_msgTypes[62]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3358,7 +3562,7 @@ func (x *RestartContainer_Response) String() string {
 func (*RestartContainer_Response) ProtoMessage() {}
 
 func (x *RestartContainer_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[59]
+	mi := &file_velez_api_proto_msgTypes[62]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3388,7 +3592,7 @@ type DropSmerd_Request struct {
 
 func (x *DropSmerd_Request) Reset() {
 	*x = DropSmerd_Request{}
-	mi := &file_velez_api_proto_msgTypes[60]
+	mi := &file_velez_api_proto_msgTypes[63]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3400,7 +3604,7 @@ func (x *DropSmerd_Request) String() string {
 func (*DropSmerd_Request) ProtoMessage() {}
 
 func (x *DropSmerd_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[60]
+	mi := &file_velez_api_proto_msgTypes[63]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3447,7 +3651,7 @@ type DropSmerd_Response struct {
 
 func (x *DropSmerd_Response) Reset() {
 	*x = DropSmerd_Response{}
-	mi := &file_velez_api_proto_msgTypes[61]
+	mi := &file_velez_api_proto_msgTypes[64]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3459,7 +3663,7 @@ func (x *DropSmerd_Response) String() string {
 func (*DropSmerd_Response) ProtoMessage() {}
 
 func (x *DropSmerd_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[61]
+	mi := &file_velez_api_proto_msgTypes[64]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3499,7 +3703,7 @@ type DropSmerd_Response_Error struct {
 
 func (x *DropSmerd_Response_Error) Reset() {
 	*x = DropSmerd_Response_Error{}
-	mi := &file_velez_api_proto_msgTypes[62]
+	mi := &file_velez_api_proto_msgTypes[65]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3511,7 +3715,7 @@ func (x *DropSmerd_Response_Error) String() string {
 func (*DropSmerd_Response_Error) ProtoMessage() {}
 
 func (x *DropSmerd_Response_Error) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[62]
+	mi := &file_velez_api_proto_msgTypes[65]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3549,7 +3753,7 @@ type GetHardware_Request struct {
 
 func (x *GetHardware_Request) Reset() {
 	*x = GetHardware_Request{}
-	mi := &file_velez_api_proto_msgTypes[63]
+	mi := &file_velez_api_proto_msgTypes[66]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3561,7 +3765,7 @@ func (x *GetHardware_Request) String() string {
 func (*GetHardware_Request) ProtoMessage() {}
 
 func (x *GetHardware_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[63]
+	mi := &file_velez_api_proto_msgTypes[66]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3597,7 +3801,7 @@ type GetHardware_Response struct {
 
 func (x *GetHardware_Response) Reset() {
 	*x = GetHardware_Response{}
-	mi := &file_velez_api_proto_msgTypes[64]
+	mi := &file_velez_api_proto_msgTypes[67]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3609,7 +3813,7 @@ func (x *GetHardware_Response) String() string {
 func (*GetHardware_Response) ProtoMessage() {}
 
 func (x *GetHardware_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[64]
+	mi := &file_velez_api_proto_msgTypes[67]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3684,7 +3888,7 @@ type GetHardware_Response_Value struct {
 
 func (x *GetHardware_Response_Value) Reset() {
 	*x = GetHardware_Response_Value{}
-	mi := &file_velez_api_proto_msgTypes[65]
+	mi := &file_velez_api_proto_msgTypes[68]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3696,7 +3900,7 @@ func (x *GetHardware_Response_Value) String() string {
 func (*GetHardware_Response_Value) ProtoMessage() {}
 
 func (x *GetHardware_Response_Value) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[65]
+	mi := &file_velez_api_proto_msgTypes[68]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3736,7 +3940,7 @@ type AssembleConfig_Request struct {
 
 func (x *AssembleConfig_Request) Reset() {
 	*x = AssembleConfig_Request{}
-	mi := &file_velez_api_proto_msgTypes[66]
+	mi := &file_velez_api_proto_msgTypes[69]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3748,7 +3952,7 @@ func (x *AssembleConfig_Request) String() string {
 func (*AssembleConfig_Request) ProtoMessage() {}
 
 func (x *AssembleConfig_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[66]
+	mi := &file_velez_api_proto_msgTypes[69]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3787,7 +3991,7 @@ type AssembleConfig_Response struct {
 
 func (x *AssembleConfig_Response) Reset() {
 	*x = AssembleConfig_Response{}
-	mi := &file_velez_api_proto_msgTypes[67]
+	mi := &file_velez_api_proto_msgTypes[70]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3799,7 +4003,7 @@ func (x *AssembleConfig_Response) String() string {
 func (*AssembleConfig_Response) ProtoMessage() {}
 
 func (x *AssembleConfig_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[67]
+	mi := &file_velez_api_proto_msgTypes[70]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3841,7 +4045,7 @@ type UpgradeSmerd_Request struct {
 
 func (x *UpgradeSmerd_Request) Reset() {
 	*x = UpgradeSmerd_Request{}
-	mi := &file_velez_api_proto_msgTypes[68]
+	mi := &file_velez_api_proto_msgTypes[71]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3853,7 +4057,7 @@ func (x *UpgradeSmerd_Request) String() string {
 func (*UpgradeSmerd_Request) ProtoMessage() {}
 
 func (x *UpgradeSmerd_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[68]
+	mi := &file_velez_api_proto_msgTypes[71]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3919,7 +4123,7 @@ type UpgradeSmerd_Response struct {
 
 func (x *UpgradeSmerd_Response) Reset() {
 	*x = UpgradeSmerd_Response{}
-	mi := &file_velez_api_proto_msgTypes[69]
+	mi := &file_velez_api_proto_msgTypes[72]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3931,7 +4135,7 @@ func (x *UpgradeSmerd_Response) String() string {
 func (*UpgradeSmerd_Response) ProtoMessage() {}
 
 func (x *UpgradeSmerd_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[69]
+	mi := &file_velez_api_proto_msgTypes[72]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3956,7 +4160,7 @@ type MakeConnections_Request struct {
 
 func (x *MakeConnections_Request) Reset() {
 	*x = MakeConnections_Request{}
-	mi := &file_velez_api_proto_msgTypes[70]
+	mi := &file_velez_api_proto_msgTypes[73]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3968,7 +4172,7 @@ func (x *MakeConnections_Request) String() string {
 func (*MakeConnections_Request) ProtoMessage() {}
 
 func (x *MakeConnections_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[70]
+	mi := &file_velez_api_proto_msgTypes[73]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3999,7 +4203,7 @@ type MakeConnections_Response struct {
 
 func (x *MakeConnections_Response) Reset() {
 	*x = MakeConnections_Response{}
-	mi := &file_velez_api_proto_msgTypes[71]
+	mi := &file_velez_api_proto_msgTypes[74]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4011,7 +4215,7 @@ func (x *MakeConnections_Response) String() string {
 func (*MakeConnections_Response) ProtoMessage() {}
 
 func (x *MakeConnections_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[71]
+	mi := &file_velez_api_proto_msgTypes[74]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4036,7 +4240,7 @@ type BreakConnections_Request struct {
 
 func (x *BreakConnections_Request) Reset() {
 	*x = BreakConnections_Request{}
-	mi := &file_velez_api_proto_msgTypes[72]
+	mi := &file_velez_api_proto_msgTypes[75]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4048,7 +4252,7 @@ func (x *BreakConnections_Request) String() string {
 func (*BreakConnections_Request) ProtoMessage() {}
 
 func (x *BreakConnections_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[72]
+	mi := &file_velez_api_proto_msgTypes[75]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4079,7 +4283,7 @@ type BreakConnections_Response struct {
 
 func (x *BreakConnections_Response) Reset() {
 	*x = BreakConnections_Response{}
-	mi := &file_velez_api_proto_msgTypes[73]
+	mi := &file_velez_api_proto_msgTypes[76]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4091,7 +4295,7 @@ func (x *BreakConnections_Response) String() string {
 func (*BreakConnections_Response) ProtoMessage() {}
 
 func (x *BreakConnections_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[73]
+	mi := &file_velez_api_proto_msgTypes[76]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4119,7 +4323,7 @@ type SearchImages_Request struct {
 
 func (x *SearchImages_Request) Reset() {
 	*x = SearchImages_Request{}
-	mi := &file_velez_api_proto_msgTypes[74]
+	mi := &file_velez_api_proto_msgTypes[77]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4131,7 +4335,7 @@ func (x *SearchImages_Request) String() string {
 func (*SearchImages_Request) ProtoMessage() {}
 
 func (x *SearchImages_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[74]
+	mi := &file_velez_api_proto_msgTypes[77]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4184,7 +4388,7 @@ type SearchImages_Response struct {
 
 func (x *SearchImages_Response) Reset() {
 	*x = SearchImages_Response{}
-	mi := &file_velez_api_proto_msgTypes[75]
+	mi := &file_velez_api_proto_msgTypes[78]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4196,7 +4400,7 @@ func (x *SearchImages_Response) String() string {
 func (*SearchImages_Response) ProtoMessage() {}
 
 func (x *SearchImages_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[75]
+	mi := &file_velez_api_proto_msgTypes[78]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4229,7 +4433,7 @@ type ListVolumes_Request struct {
 
 func (x *ListVolumes_Request) Reset() {
 	*x = ListVolumes_Request{}
-	mi := &file_velez_api_proto_msgTypes[76]
+	mi := &file_velez_api_proto_msgTypes[79]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4241,7 +4445,7 @@ func (x *ListVolumes_Request) String() string {
 func (*ListVolumes_Request) ProtoMessage() {}
 
 func (x *ListVolumes_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[76]
+	mi := &file_velez_api_proto_msgTypes[79]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4275,7 +4479,7 @@ type ListVolumes_Response struct {
 
 func (x *ListVolumes_Response) Reset() {
 	*x = ListVolumes_Response{}
-	mi := &file_velez_api_proto_msgTypes[77]
+	mi := &file_velez_api_proto_msgTypes[80]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4287,7 +4491,7 @@ func (x *ListVolumes_Response) String() string {
 func (*ListVolumes_Response) ProtoMessage() {}
 
 func (x *ListVolumes_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[77]
+	mi := &file_velez_api_proto_msgTypes[80]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4328,7 +4532,7 @@ type SelfRedeploy_Request struct {
 
 func (x *SelfRedeploy_Request) Reset() {
 	*x = SelfRedeploy_Request{}
-	mi := &file_velez_api_proto_msgTypes[78]
+	mi := &file_velez_api_proto_msgTypes[81]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4340,7 +4544,7 @@ func (x *SelfRedeploy_Request) String() string {
 func (*SelfRedeploy_Request) ProtoMessage() {}
 
 func (x *SelfRedeploy_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[78]
+	mi := &file_velez_api_proto_msgTypes[81]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4374,7 +4578,7 @@ type SelfRedeploy_Response struct {
 
 func (x *SelfRedeploy_Response) Reset() {
 	*x = SelfRedeploy_Response{}
-	mi := &file_velez_api_proto_msgTypes[79]
+	mi := &file_velez_api_proto_msgTypes[82]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4386,7 +4590,7 @@ func (x *SelfRedeploy_Response) String() string {
 func (*SelfRedeploy_Response) ProtoMessage() {}
 
 func (x *SelfRedeploy_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[79]
+	mi := &file_velez_api_proto_msgTypes[82]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4418,7 +4622,7 @@ type CheckPortAvailability_Request struct {
 
 func (x *CheckPortAvailability_Request) Reset() {
 	*x = CheckPortAvailability_Request{}
-	mi := &file_velez_api_proto_msgTypes[80]
+	mi := &file_velez_api_proto_msgTypes[83]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4430,7 +4634,7 @@ func (x *CheckPortAvailability_Request) String() string {
 func (*CheckPortAvailability_Request) ProtoMessage() {}
 
 func (x *CheckPortAvailability_Request) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[80]
+	mi := &file_velez_api_proto_msgTypes[83]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4463,7 +4667,7 @@ type CheckPortAvailability_Response struct {
 
 func (x *CheckPortAvailability_Response) Reset() {
 	*x = CheckPortAvailability_Response{}
-	mi := &file_velez_api_proto_msgTypes[81]
+	mi := &file_velez_api_proto_msgTypes[84]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4475,7 +4679,7 @@ func (x *CheckPortAvailability_Response) String() string {
 func (*CheckPortAvailability_Response) ProtoMessage() {}
 
 func (x *CheckPortAvailability_Response) ProtoReflect() protoreflect.Message {
-	mi := &file_velez_api_proto_msgTypes[81]
+	mi := &file_velez_api_proto_msgTypes[84]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4594,8 +4798,8 @@ const file_velez_api_proto_rawDesc = "" +
 	"\fcontainer_id\x18\x01 \x01(\tR\vcontainerId\x12 \n" +
 	"\venvironment\x18\x02 \x01(\tR\venvironment\x1a\n" +
 	"\n" +
-	"\bResponse\"\xc6\x11\n" +
-	"\x11RegisterContainer\x1a\xef\x10\n" +
+	"\bResponse\"\x98\x16\n" +
+	"\x11RegisterContainer\x1a\xc1\x15\n" +
 	"\aRequest\x12!\n" +
 	"\fcontainer_id\x18\x01 \x01(\tR\vcontainerId\x12 \n" +
 	"\venvironment\x18\x02 \x01(\tR\venvironment\x12!\n" +
@@ -4605,7 +4809,12 @@ const file_velez_api_proto_rawDesc = "" +
 	"\bregistry\x18\x06 \x01(\v24.velez_api.RegisterContainer.Request.RegistryPatternH\x00R\bregistry\x12L\n" +
 	"\x06runner\x18\a \x01(\v22.velez_api.RegisterContainer.Request.RunnerPatternH\x00R\x06runner\x12@\n" +
 	"\x02s3\x18\x0f \x01(\v2..velez_api.RegisterContainer.Request.S3PatternH\x00R\x02s3\x12O\n" +
-	"\acouchdb\x18\x11 \x01(\v23.velez_api.RegisterContainer.Request.CouchdbPatternH\x00R\acouchdb\x12\\\n" +
+	"\acouchdb\x18\x11 \x01(\v23.velez_api.RegisterContainer.Request.CouchdbPatternH\x00R\acouchdb\x12I\n" +
+	"\x05redis\x18\x14 \x01(\v21.velez_api.RegisterContainer.Request.RedisPatternH\x00R\x05redis\x12X\n" +
+	"\n" +
+	"clickhouse\x18\x15 \x01(\v26.velez_api.RegisterContainer.Request.ClickhousePatternH\x00R\n" +
+	"clickhouse\x12I\n" +
+	"\x05kafka\x18\x16 \x01(\v21.velez_api.RegisterContainer.Request.KafkaPatternH\x00R\x05kafka\x12\\\n" +
 	"\x10bind_mount_links\x18\b \x03(\v22.velez_api.RegisterContainer.Request.BindMountLinkR\x0ebindMountLinks\x12*\n" +
 	"\x11keep_port_mapping\x18\t \x01(\bR\x0fkeepPortMapping\x12%\n" +
 	"\x05ports\x18\n" +
@@ -4634,7 +4843,19 @@ const file_velez_api_proto_rawDesc = "" +
 	"\x0eadmin_username\x18\x02 \x01(\tH\x00R\radminUsername\x88\x01\x01\x12*\n" +
 	"\x0eadmin_password\x18\x03 \x01(\tH\x01R\radminPassword\x88\x01\x01B\x11\n" +
 	"\x0f_admin_usernameB\x11\n" +
-	"\x0f_admin_password\x1a\x10\n" +
+	"\x0f_admin_password\x1ar\n" +
+	"\fRedisPattern\x12#\n" +
+	"\rinstance_name\x18\x01 \x01(\tR\finstanceName\x12*\n" +
+	"\x0eadmin_password\x18\x02 \x01(\tH\x00R\radminPassword\x88\x01\x01B\x11\n" +
+	"\x0f_admin_password\x1a\xb6\x01\n" +
+	"\x11ClickhousePattern\x12#\n" +
+	"\rinstance_name\x18\x01 \x01(\tR\finstanceName\x12*\n" +
+	"\x0eadmin_username\x18\x02 \x01(\tH\x00R\radminUsername\x88\x01\x01\x12*\n" +
+	"\x0eadmin_password\x18\x03 \x01(\tH\x01R\radminPassword\x88\x01\x01B\x11\n" +
+	"\x0f_admin_usernameB\x11\n" +
+	"\x0f_admin_password\x1a3\n" +
+	"\fKafkaPattern\x12#\n" +
+	"\rinstance_name\x18\x01 \x01(\tR\finstanceName\x1a\x10\n" +
 	"\x0eGenericPattern\x1aj\n" +
 	"\tPgPattern\x12!\n" +
 	"\tsuperuser\x18\x01 \x01(\tH\x00R\tsuperuser\x88\x01\x01\x12\x1f\n" +
@@ -4883,109 +5104,112 @@ func file_velez_api_proto_rawDescGZIP() []byte {
 }
 
 var file_velez_api_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_velez_api_proto_msgTypes = make([]protoimpl.MessageInfo, 82)
+var file_velez_api_proto_msgTypes = make([]protoimpl.MessageInfo, 85)
 var file_velez_api_proto_goTypes = []any{
-	(ValueOrigin)(0),                                  // 0: velez_api.ValueOrigin
-	(LogStream)(0),                                    // 1: velez_api.LogStream
-	(*Version)(nil),                                   // 2: velez_api.Version
-	(*CreateSmerd)(nil),                               // 3: velez_api.CreateSmerd
-	(*ListSmerds)(nil),                                // 4: velez_api.ListSmerds
-	(*ListContainers)(nil),                            // 5: velez_api.ListContainers
-	(*ListContainerImageVersions)(nil),                // 6: velez_api.ListContainerImageVersions
-	(*FinishOnboarding)(nil),                          // 7: velez_api.FinishOnboarding
-	(*RegisterContainer)(nil),                         // 8: velez_api.RegisterContainer
-	(*PreviewRegisterContainer)(nil),                  // 9: velez_api.PreviewRegisterContainer
-	(*PreviewValue)(nil),                              // 10: velez_api.PreviewValue
-	(*ContainerPreview)(nil),                          // 11: velez_api.ContainerPreview
-	(*GetContainer)(nil),                              // 12: velez_api.GetContainer
-	(*WatchContainerLogs)(nil),                        // 13: velez_api.WatchContainerLogs
-	(*StartContainer)(nil),                            // 14: velez_api.StartContainer
-	(*StopContainer)(nil),                             // 15: velez_api.StopContainer
-	(*RestartContainer)(nil),                          // 16: velez_api.RestartContainer
-	(*DropSmerd)(nil),                                 // 17: velez_api.DropSmerd
-	(*GetHardware)(nil),                               // 18: velez_api.GetHardware
-	(*AssembleConfig)(nil),                            // 19: velez_api.AssembleConfig
-	(*UpgradeSmerd)(nil),                              // 20: velez_api.UpgradeSmerd
-	(*MakeConnections)(nil),                           // 21: velez_api.MakeConnections
-	(*BreakConnections)(nil),                          // 22: velez_api.BreakConnections
-	(*SearchImages)(nil),                              // 23: velez_api.SearchImages
-	(*VolumeInfo)(nil),                                // 24: velez_api.VolumeInfo
-	(*ListVolumes)(nil),                               // 25: velez_api.ListVolumes
-	(*SelfRedeploy)(nil),                              // 26: velez_api.SelfRedeploy
-	(*CheckPortAvailability)(nil),                     // 27: velez_api.CheckPortAvailability
-	(*Version_Request)(nil),                           // 28: velez_api.Version.Request
-	(*Version_Response)(nil),                          // 29: velez_api.Version.Response
-	(*CreateSmerd_Request)(nil),                       // 30: velez_api.CreateSmerd.Request
-	nil,                                               // 31: velez_api.CreateSmerd.Request.EnvEntry
-	nil,                                               // 32: velez_api.CreateSmerd.Request.LabelsEntry
-	(*ListSmerds_Request)(nil),                        // 33: velez_api.ListSmerds.Request
-	(*ListSmerds_Response)(nil),                       // 34: velez_api.ListSmerds.Response
-	nil,                                               // 35: velez_api.ListSmerds.Request.LabelEntry
-	(*ListContainers_Request)(nil),                    // 36: velez_api.ListContainers.Request
-	(*ListContainers_Response)(nil),                   // 37: velez_api.ListContainers.Response
-	(*ListContainerImageVersions_Request)(nil),        // 38: velez_api.ListContainerImageVersions.Request
-	(*ListContainerImageVersions_Response)(nil),       // 39: velez_api.ListContainerImageVersions.Response
-	(*FinishOnboarding_Request)(nil),                  // 40: velez_api.FinishOnboarding.Request
-	(*FinishOnboarding_Response)(nil),                 // 41: velez_api.FinishOnboarding.Response
-	(*RegisterContainer_Request)(nil),                 // 42: velez_api.RegisterContainer.Request
-	(*RegisterContainer_Response)(nil),                // 43: velez_api.RegisterContainer.Response
-	(*RegisterContainer_Request_BindMountLink)(nil),   // 44: velez_api.RegisterContainer.Request.BindMountLink
-	(*RegisterContainer_Request_S3Pattern)(nil),       // 45: velez_api.RegisterContainer.Request.S3Pattern
-	(*RegisterContainer_Request_CouchdbPattern)(nil),  // 46: velez_api.RegisterContainer.Request.CouchdbPattern
-	(*RegisterContainer_Request_GenericPattern)(nil),  // 47: velez_api.RegisterContainer.Request.GenericPattern
-	(*RegisterContainer_Request_PgPattern)(nil),       // 48: velez_api.RegisterContainer.Request.PgPattern
-	(*RegisterContainer_Request_RegistryPattern)(nil), // 49: velez_api.RegisterContainer.Request.RegistryPattern
-	(*RegisterContainer_Request_RunnerPattern)(nil),   // 50: velez_api.RegisterContainer.Request.RunnerPattern
-	(*PreviewRegisterContainer_Request)(nil),          // 51: velez_api.PreviewRegisterContainer.Request
-	(*PreviewRegisterContainer_Response)(nil),         // 52: velez_api.PreviewRegisterContainer.Response
-	(*GetContainer_Request)(nil),                      // 53: velez_api.GetContainer.Request
-	(*WatchContainerLogs_Request)(nil),                // 54: velez_api.WatchContainerLogs.Request
-	(*WatchContainerLogs_Response)(nil),               // 55: velez_api.WatchContainerLogs.Response
-	(*StartContainer_Request)(nil),                    // 56: velez_api.StartContainer.Request
-	(*StartContainer_Response)(nil),                   // 57: velez_api.StartContainer.Response
-	(*StopContainer_Request)(nil),                     // 58: velez_api.StopContainer.Request
-	(*StopContainer_Response)(nil),                    // 59: velez_api.StopContainer.Response
-	(*RestartContainer_Request)(nil),                  // 60: velez_api.RestartContainer.Request
-	(*RestartContainer_Response)(nil),                 // 61: velez_api.RestartContainer.Response
-	(*DropSmerd_Request)(nil),                         // 62: velez_api.DropSmerd.Request
-	(*DropSmerd_Response)(nil),                        // 63: velez_api.DropSmerd.Response
-	(*DropSmerd_Response_Error)(nil),                  // 64: velez_api.DropSmerd.Response.Error
-	(*GetHardware_Request)(nil),                       // 65: velez_api.GetHardware.Request
-	(*GetHardware_Response)(nil),                      // 66: velez_api.GetHardware.Response
-	(*GetHardware_Response_Value)(nil),                // 67: velez_api.GetHardware.Response.Value
-	(*AssembleConfig_Request)(nil),                    // 68: velez_api.AssembleConfig.Request
-	(*AssembleConfig_Response)(nil),                   // 69: velez_api.AssembleConfig.Response
-	(*UpgradeSmerd_Request)(nil),                      // 70: velez_api.UpgradeSmerd.Request
-	(*UpgradeSmerd_Response)(nil),                     // 71: velez_api.UpgradeSmerd.Response
-	(*MakeConnections_Request)(nil),                   // 72: velez_api.MakeConnections.Request
-	(*MakeConnections_Response)(nil),                  // 73: velez_api.MakeConnections.Response
-	(*BreakConnections_Request)(nil),                  // 74: velez_api.BreakConnections.Request
-	(*BreakConnections_Response)(nil),                 // 75: velez_api.BreakConnections.Response
-	(*SearchImages_Request)(nil),                      // 76: velez_api.SearchImages.Request
-	(*SearchImages_Response)(nil),                     // 77: velez_api.SearchImages.Response
-	(*ListVolumes_Request)(nil),                       // 78: velez_api.ListVolumes.Request
-	(*ListVolumes_Response)(nil),                      // 79: velez_api.ListVolumes.Response
-	(*SelfRedeploy_Request)(nil),                      // 80: velez_api.SelfRedeploy.Request
-	(*SelfRedeploy_Response)(nil),                     // 81: velez_api.SelfRedeploy.Response
-	(*CheckPortAvailability_Request)(nil),             // 82: velez_api.CheckPortAvailability.Request
-	(*CheckPortAvailability_Response)(nil),            // 83: velez_api.CheckPortAvailability.Response
-	(*Container_Hardware)(nil),                        // 84: velez_api.Container.Hardware
-	(*Container_Settings)(nil),                        // 85: velez_api.Container.Settings
-	(*Container_Healthcheck)(nil),                     // 86: velez_api.Container.Healthcheck
-	(*RestartPolicy)(nil),                             // 87: velez_api.RestartPolicy
-	(*MatreshkaConfigSpec)(nil),                       // 88: velez_api.MatreshkaConfigSpec
-	(*FileConfig)(nil),                                // 89: velez_api.FileConfig
-	(*Probe)(nil),                                     // 90: velez_api.Probe
-	(*Smerd)(nil),                                     // 91: velez_api.Smerd
-	(*ContainerFilter)(nil),                           // 92: velez_api.ContainerFilter
-	(*DockerContainer)(nil),                           // 93: velez_api.DockerContainer
-	(*Port)(nil),                                      // 94: velez_api.Port
-	(RunnerProvider)(0),                               // 95: velez_api.RunnerProvider
-	(RunnerScope)(0),                                  // 96: velez_api.RunnerScope
-	(*OnboardPreviewBlock)(nil),                       // 97: velez_api.OnboardPreviewBlock
-	(*timestamppb.Timestamp)(nil),                     // 98: google.protobuf.Timestamp
-	(*Connection)(nil),                                // 99: velez_api.Connection
-	(*SearchImageItem)(nil),                           // 100: velez_api.SearchImageItem
+	(ValueOrigin)(0),                                    // 0: velez_api.ValueOrigin
+	(LogStream)(0),                                      // 1: velez_api.LogStream
+	(*Version)(nil),                                     // 2: velez_api.Version
+	(*CreateSmerd)(nil),                                 // 3: velez_api.CreateSmerd
+	(*ListSmerds)(nil),                                  // 4: velez_api.ListSmerds
+	(*ListContainers)(nil),                              // 5: velez_api.ListContainers
+	(*ListContainerImageVersions)(nil),                  // 6: velez_api.ListContainerImageVersions
+	(*FinishOnboarding)(nil),                            // 7: velez_api.FinishOnboarding
+	(*RegisterContainer)(nil),                           // 8: velez_api.RegisterContainer
+	(*PreviewRegisterContainer)(nil),                    // 9: velez_api.PreviewRegisterContainer
+	(*PreviewValue)(nil),                                // 10: velez_api.PreviewValue
+	(*ContainerPreview)(nil),                            // 11: velez_api.ContainerPreview
+	(*GetContainer)(nil),                                // 12: velez_api.GetContainer
+	(*WatchContainerLogs)(nil),                          // 13: velez_api.WatchContainerLogs
+	(*StartContainer)(nil),                              // 14: velez_api.StartContainer
+	(*StopContainer)(nil),                               // 15: velez_api.StopContainer
+	(*RestartContainer)(nil),                            // 16: velez_api.RestartContainer
+	(*DropSmerd)(nil),                                   // 17: velez_api.DropSmerd
+	(*GetHardware)(nil),                                 // 18: velez_api.GetHardware
+	(*AssembleConfig)(nil),                              // 19: velez_api.AssembleConfig
+	(*UpgradeSmerd)(nil),                                // 20: velez_api.UpgradeSmerd
+	(*MakeConnections)(nil),                             // 21: velez_api.MakeConnections
+	(*BreakConnections)(nil),                            // 22: velez_api.BreakConnections
+	(*SearchImages)(nil),                                // 23: velez_api.SearchImages
+	(*VolumeInfo)(nil),                                  // 24: velez_api.VolumeInfo
+	(*ListVolumes)(nil),                                 // 25: velez_api.ListVolumes
+	(*SelfRedeploy)(nil),                                // 26: velez_api.SelfRedeploy
+	(*CheckPortAvailability)(nil),                       // 27: velez_api.CheckPortAvailability
+	(*Version_Request)(nil),                             // 28: velez_api.Version.Request
+	(*Version_Response)(nil),                            // 29: velez_api.Version.Response
+	(*CreateSmerd_Request)(nil),                         // 30: velez_api.CreateSmerd.Request
+	nil,                                                 // 31: velez_api.CreateSmerd.Request.EnvEntry
+	nil,                                                 // 32: velez_api.CreateSmerd.Request.LabelsEntry
+	(*ListSmerds_Request)(nil),                          // 33: velez_api.ListSmerds.Request
+	(*ListSmerds_Response)(nil),                         // 34: velez_api.ListSmerds.Response
+	nil,                                                 // 35: velez_api.ListSmerds.Request.LabelEntry
+	(*ListContainers_Request)(nil),                      // 36: velez_api.ListContainers.Request
+	(*ListContainers_Response)(nil),                     // 37: velez_api.ListContainers.Response
+	(*ListContainerImageVersions_Request)(nil),          // 38: velez_api.ListContainerImageVersions.Request
+	(*ListContainerImageVersions_Response)(nil),         // 39: velez_api.ListContainerImageVersions.Response
+	(*FinishOnboarding_Request)(nil),                    // 40: velez_api.FinishOnboarding.Request
+	(*FinishOnboarding_Response)(nil),                   // 41: velez_api.FinishOnboarding.Response
+	(*RegisterContainer_Request)(nil),                   // 42: velez_api.RegisterContainer.Request
+	(*RegisterContainer_Response)(nil),                  // 43: velez_api.RegisterContainer.Response
+	(*RegisterContainer_Request_BindMountLink)(nil),     // 44: velez_api.RegisterContainer.Request.BindMountLink
+	(*RegisterContainer_Request_S3Pattern)(nil),         // 45: velez_api.RegisterContainer.Request.S3Pattern
+	(*RegisterContainer_Request_CouchdbPattern)(nil),    // 46: velez_api.RegisterContainer.Request.CouchdbPattern
+	(*RegisterContainer_Request_RedisPattern)(nil),      // 47: velez_api.RegisterContainer.Request.RedisPattern
+	(*RegisterContainer_Request_ClickhousePattern)(nil), // 48: velez_api.RegisterContainer.Request.ClickhousePattern
+	(*RegisterContainer_Request_KafkaPattern)(nil),      // 49: velez_api.RegisterContainer.Request.KafkaPattern
+	(*RegisterContainer_Request_GenericPattern)(nil),    // 50: velez_api.RegisterContainer.Request.GenericPattern
+	(*RegisterContainer_Request_PgPattern)(nil),         // 51: velez_api.RegisterContainer.Request.PgPattern
+	(*RegisterContainer_Request_RegistryPattern)(nil),   // 52: velez_api.RegisterContainer.Request.RegistryPattern
+	(*RegisterContainer_Request_RunnerPattern)(nil),     // 53: velez_api.RegisterContainer.Request.RunnerPattern
+	(*PreviewRegisterContainer_Request)(nil),            // 54: velez_api.PreviewRegisterContainer.Request
+	(*PreviewRegisterContainer_Response)(nil),           // 55: velez_api.PreviewRegisterContainer.Response
+	(*GetContainer_Request)(nil),                        // 56: velez_api.GetContainer.Request
+	(*WatchContainerLogs_Request)(nil),                  // 57: velez_api.WatchContainerLogs.Request
+	(*WatchContainerLogs_Response)(nil),                 // 58: velez_api.WatchContainerLogs.Response
+	(*StartContainer_Request)(nil),                      // 59: velez_api.StartContainer.Request
+	(*StartContainer_Response)(nil),                     // 60: velez_api.StartContainer.Response
+	(*StopContainer_Request)(nil),                       // 61: velez_api.StopContainer.Request
+	(*StopContainer_Response)(nil),                      // 62: velez_api.StopContainer.Response
+	(*RestartContainer_Request)(nil),                    // 63: velez_api.RestartContainer.Request
+	(*RestartContainer_Response)(nil),                   // 64: velez_api.RestartContainer.Response
+	(*DropSmerd_Request)(nil),                           // 65: velez_api.DropSmerd.Request
+	(*DropSmerd_Response)(nil),                          // 66: velez_api.DropSmerd.Response
+	(*DropSmerd_Response_Error)(nil),                    // 67: velez_api.DropSmerd.Response.Error
+	(*GetHardware_Request)(nil),                         // 68: velez_api.GetHardware.Request
+	(*GetHardware_Response)(nil),                        // 69: velez_api.GetHardware.Response
+	(*GetHardware_Response_Value)(nil),                  // 70: velez_api.GetHardware.Response.Value
+	(*AssembleConfig_Request)(nil),                      // 71: velez_api.AssembleConfig.Request
+	(*AssembleConfig_Response)(nil),                     // 72: velez_api.AssembleConfig.Response
+	(*UpgradeSmerd_Request)(nil),                        // 73: velez_api.UpgradeSmerd.Request
+	(*UpgradeSmerd_Response)(nil),                       // 74: velez_api.UpgradeSmerd.Response
+	(*MakeConnections_Request)(nil),                     // 75: velez_api.MakeConnections.Request
+	(*MakeConnections_Response)(nil),                    // 76: velez_api.MakeConnections.Response
+	(*BreakConnections_Request)(nil),                    // 77: velez_api.BreakConnections.Request
+	(*BreakConnections_Response)(nil),                   // 78: velez_api.BreakConnections.Response
+	(*SearchImages_Request)(nil),                        // 79: velez_api.SearchImages.Request
+	(*SearchImages_Response)(nil),                       // 80: velez_api.SearchImages.Response
+	(*ListVolumes_Request)(nil),                         // 81: velez_api.ListVolumes.Request
+	(*ListVolumes_Response)(nil),                        // 82: velez_api.ListVolumes.Response
+	(*SelfRedeploy_Request)(nil),                        // 83: velez_api.SelfRedeploy.Request
+	(*SelfRedeploy_Response)(nil),                       // 84: velez_api.SelfRedeploy.Response
+	(*CheckPortAvailability_Request)(nil),               // 85: velez_api.CheckPortAvailability.Request
+	(*CheckPortAvailability_Response)(nil),              // 86: velez_api.CheckPortAvailability.Response
+	(*Container_Hardware)(nil),                          // 87: velez_api.Container.Hardware
+	(*Container_Settings)(nil),                          // 88: velez_api.Container.Settings
+	(*Container_Healthcheck)(nil),                       // 89: velez_api.Container.Healthcheck
+	(*RestartPolicy)(nil),                               // 90: velez_api.RestartPolicy
+	(*MatreshkaConfigSpec)(nil),                         // 91: velez_api.MatreshkaConfigSpec
+	(*FileConfig)(nil),                                  // 92: velez_api.FileConfig
+	(*Probe)(nil),                                       // 93: velez_api.Probe
+	(*Smerd)(nil),                                       // 94: velez_api.Smerd
+	(*ContainerFilter)(nil),                             // 95: velez_api.ContainerFilter
+	(*DockerContainer)(nil),                             // 96: velez_api.DockerContainer
+	(*Port)(nil),                                        // 97: velez_api.Port
+	(RunnerProvider)(0),                                 // 98: velez_api.RunnerProvider
+	(RunnerScope)(0),                                    // 99: velez_api.RunnerScope
+	(*OnboardPreviewBlock)(nil),                         // 100: velez_api.OnboardPreviewBlock
+	(*timestamppb.Timestamp)(nil),                       // 101: google.protobuf.Timestamp
+	(*Connection)(nil),                                  // 102: velez_api.Connection
+	(*SearchImageItem)(nil),                             // 103: velez_api.SearchImageItem
 }
 var file_velez_api_proto_depIdxs = []int32{
 	0,   // 0: velez_api.PreviewValue.origin:type_name -> velez_api.ValueOrigin
@@ -4994,100 +5218,103 @@ var file_velez_api_proto_depIdxs = []int32{
 	10,  // 3: velez_api.ContainerPreview.labels:type_name -> velez_api.PreviewValue
 	10,  // 4: velez_api.ContainerPreview.mounts:type_name -> velez_api.PreviewValue
 	10,  // 5: velez_api.ContainerPreview.ports:type_name -> velez_api.PreviewValue
-	84,  // 6: velez_api.CreateSmerd.Request.hardware:type_name -> velez_api.Container.Hardware
-	85,  // 7: velez_api.CreateSmerd.Request.settings:type_name -> velez_api.Container.Settings
+	87,  // 6: velez_api.CreateSmerd.Request.hardware:type_name -> velez_api.Container.Hardware
+	88,  // 7: velez_api.CreateSmerd.Request.settings:type_name -> velez_api.Container.Settings
 	31,  // 8: velez_api.CreateSmerd.Request.env:type_name -> velez_api.CreateSmerd.Request.EnvEntry
-	86,  // 9: velez_api.CreateSmerd.Request.healthcheck:type_name -> velez_api.Container.Healthcheck
+	89,  // 9: velez_api.CreateSmerd.Request.healthcheck:type_name -> velez_api.Container.Healthcheck
 	32,  // 10: velez_api.CreateSmerd.Request.labels:type_name -> velez_api.CreateSmerd.Request.LabelsEntry
-	87,  // 11: velez_api.CreateSmerd.Request.restart:type_name -> velez_api.RestartPolicy
-	88,  // 12: velez_api.CreateSmerd.Request.verv:type_name -> velez_api.MatreshkaConfigSpec
-	89,  // 13: velez_api.CreateSmerd.Request.plain:type_name -> velez_api.FileConfig
-	90,  // 14: velez_api.CreateSmerd.Request.liveness_probe:type_name -> velez_api.Probe
-	90,  // 15: velez_api.CreateSmerd.Request.readiness_probe:type_name -> velez_api.Probe
+	90,  // 11: velez_api.CreateSmerd.Request.restart:type_name -> velez_api.RestartPolicy
+	91,  // 12: velez_api.CreateSmerd.Request.verv:type_name -> velez_api.MatreshkaConfigSpec
+	92,  // 13: velez_api.CreateSmerd.Request.plain:type_name -> velez_api.FileConfig
+	93,  // 14: velez_api.CreateSmerd.Request.liveness_probe:type_name -> velez_api.Probe
+	93,  // 15: velez_api.CreateSmerd.Request.readiness_probe:type_name -> velez_api.Probe
 	35,  // 16: velez_api.ListSmerds.Request.label:type_name -> velez_api.ListSmerds.Request.LabelEntry
-	91,  // 17: velez_api.ListSmerds.Response.smerds:type_name -> velez_api.Smerd
-	92,  // 18: velez_api.ListContainers.Request.filters:type_name -> velez_api.ContainerFilter
-	93,  // 19: velez_api.ListContainers.Response.containers:type_name -> velez_api.DockerContainer
-	47,  // 20: velez_api.RegisterContainer.Request.generic:type_name -> velez_api.RegisterContainer.Request.GenericPattern
-	48,  // 21: velez_api.RegisterContainer.Request.pg:type_name -> velez_api.RegisterContainer.Request.PgPattern
-	49,  // 22: velez_api.RegisterContainer.Request.registry:type_name -> velez_api.RegisterContainer.Request.RegistryPattern
-	50,  // 23: velez_api.RegisterContainer.Request.runner:type_name -> velez_api.RegisterContainer.Request.RunnerPattern
+	94,  // 17: velez_api.ListSmerds.Response.smerds:type_name -> velez_api.Smerd
+	95,  // 18: velez_api.ListContainers.Request.filters:type_name -> velez_api.ContainerFilter
+	96,  // 19: velez_api.ListContainers.Response.containers:type_name -> velez_api.DockerContainer
+	50,  // 20: velez_api.RegisterContainer.Request.generic:type_name -> velez_api.RegisterContainer.Request.GenericPattern
+	51,  // 21: velez_api.RegisterContainer.Request.pg:type_name -> velez_api.RegisterContainer.Request.PgPattern
+	52,  // 22: velez_api.RegisterContainer.Request.registry:type_name -> velez_api.RegisterContainer.Request.RegistryPattern
+	53,  // 23: velez_api.RegisterContainer.Request.runner:type_name -> velez_api.RegisterContainer.Request.RunnerPattern
 	45,  // 24: velez_api.RegisterContainer.Request.s3:type_name -> velez_api.RegisterContainer.Request.S3Pattern
 	46,  // 25: velez_api.RegisterContainer.Request.couchdb:type_name -> velez_api.RegisterContainer.Request.CouchdbPattern
-	44,  // 26: velez_api.RegisterContainer.Request.bind_mount_links:type_name -> velez_api.RegisterContainer.Request.BindMountLink
-	94,  // 27: velez_api.RegisterContainer.Request.ports:type_name -> velez_api.Port
-	95,  // 28: velez_api.RegisterContainer.Request.RunnerPattern.provider:type_name -> velez_api.RunnerProvider
-	96,  // 29: velez_api.RegisterContainer.Request.RunnerPattern.scope:type_name -> velez_api.RunnerScope
-	47,  // 30: velez_api.PreviewRegisterContainer.Request.generic:type_name -> velez_api.RegisterContainer.Request.GenericPattern
-	48,  // 31: velez_api.PreviewRegisterContainer.Request.pg:type_name -> velez_api.RegisterContainer.Request.PgPattern
-	49,  // 32: velez_api.PreviewRegisterContainer.Request.registry:type_name -> velez_api.RegisterContainer.Request.RegistryPattern
-	50,  // 33: velez_api.PreviewRegisterContainer.Request.runner:type_name -> velez_api.RegisterContainer.Request.RunnerPattern
-	42,  // 34: velez_api.PreviewRegisterContainer.Request.register_request:type_name -> velez_api.RegisterContainer.Request
-	11,  // 35: velez_api.PreviewRegisterContainer.Response.containers:type_name -> velez_api.ContainerPreview
-	97,  // 36: velez_api.PreviewRegisterContainer.Response.blocks:type_name -> velez_api.OnboardPreviewBlock
-	98,  // 37: velez_api.WatchContainerLogs.Response.timestamp:type_name -> google.protobuf.Timestamp
-	1,   // 38: velez_api.WatchContainerLogs.Response.stream:type_name -> velez_api.LogStream
-	64,  // 39: velez_api.DropSmerd.Response.failed:type_name -> velez_api.DropSmerd.Response.Error
-	67,  // 40: velez_api.GetHardware.Response.cpu:type_name -> velez_api.GetHardware.Response.Value
-	67,  // 41: velez_api.GetHardware.Response.disk_mem:type_name -> velez_api.GetHardware.Response.Value
-	67,  // 42: velez_api.GetHardware.Response.ram:type_name -> velez_api.GetHardware.Response.Value
-	90,  // 43: velez_api.UpgradeSmerd.Request.liveness_probe:type_name -> velez_api.Probe
-	90,  // 44: velez_api.UpgradeSmerd.Request.readiness_probe:type_name -> velez_api.Probe
-	99,  // 45: velez_api.MakeConnections.Request.connections:type_name -> velez_api.Connection
-	99,  // 46: velez_api.BreakConnections.Request.connections:type_name -> velez_api.Connection
-	100, // 47: velez_api.SearchImages.Response.images:type_name -> velez_api.SearchImageItem
-	24,  // 48: velez_api.ListVolumes.Response.volumes:type_name -> velez_api.VolumeInfo
-	28,  // 49: velez_api.VelezAPI.Version:input_type -> velez_api.Version.Request
-	82,  // 50: velez_api.VelezAPI.CheckPortAvailability:input_type -> velez_api.CheckPortAvailability.Request
-	30,  // 51: velez_api.VelezAPI.CreateSmerd:input_type -> velez_api.CreateSmerd.Request
-	33,  // 52: velez_api.VelezAPI.ListSmerds:input_type -> velez_api.ListSmerds.Request
-	36,  // 53: velez_api.VelezAPI.ListContainers:input_type -> velez_api.ListContainers.Request
-	42,  // 54: velez_api.VelezAPI.RegisterContainer:input_type -> velez_api.RegisterContainer.Request
-	51,  // 55: velez_api.VelezAPI.PreviewRegisterContainer:input_type -> velez_api.PreviewRegisterContainer.Request
-	53,  // 56: velez_api.VelezAPI.GetContainer:input_type -> velez_api.GetContainer.Request
-	54,  // 57: velez_api.VelezAPI.WatchContainerLogs:input_type -> velez_api.WatchContainerLogs.Request
-	38,  // 58: velez_api.VelezAPI.ListContainerImageVersions:input_type -> velez_api.ListContainerImageVersions.Request
-	40,  // 59: velez_api.VelezAPI.FinishOnboarding:input_type -> velez_api.FinishOnboarding.Request
-	56,  // 60: velez_api.VelezAPI.StartContainer:input_type -> velez_api.StartContainer.Request
-	58,  // 61: velez_api.VelezAPI.StopContainer:input_type -> velez_api.StopContainer.Request
-	60,  // 62: velez_api.VelezAPI.RestartContainer:input_type -> velez_api.RestartContainer.Request
-	62,  // 63: velez_api.VelezAPI.DropSmerd:input_type -> velez_api.DropSmerd.Request
-	65,  // 64: velez_api.VelezAPI.GetHardware:input_type -> velez_api.GetHardware.Request
-	70,  // 65: velez_api.VelezAPI.UpgradeSmerd:input_type -> velez_api.UpgradeSmerd.Request
-	68,  // 66: velez_api.VelezAPI.AssembleConfig:input_type -> velez_api.AssembleConfig.Request
-	72,  // 67: velez_api.VelezAPI.MakeConnections:input_type -> velez_api.MakeConnections.Request
-	74,  // 68: velez_api.VelezAPI.BreakConnections:input_type -> velez_api.BreakConnections.Request
-	76,  // 69: velez_api.VelezAPI.SearchImages:input_type -> velez_api.SearchImages.Request
-	78,  // 70: velez_api.VelezAPI.ListVolumes:input_type -> velez_api.ListVolumes.Request
-	80,  // 71: velez_api.VelezAPI.SelfRedeploy:input_type -> velez_api.SelfRedeploy.Request
-	29,  // 72: velez_api.VelezAPI.Version:output_type -> velez_api.Version.Response
-	83,  // 73: velez_api.VelezAPI.CheckPortAvailability:output_type -> velez_api.CheckPortAvailability.Response
-	91,  // 74: velez_api.VelezAPI.CreateSmerd:output_type -> velez_api.Smerd
-	34,  // 75: velez_api.VelezAPI.ListSmerds:output_type -> velez_api.ListSmerds.Response
-	37,  // 76: velez_api.VelezAPI.ListContainers:output_type -> velez_api.ListContainers.Response
-	43,  // 77: velez_api.VelezAPI.RegisterContainer:output_type -> velez_api.RegisterContainer.Response
-	52,  // 78: velez_api.VelezAPI.PreviewRegisterContainer:output_type -> velez_api.PreviewRegisterContainer.Response
-	93,  // 79: velez_api.VelezAPI.GetContainer:output_type -> velez_api.DockerContainer
-	55,  // 80: velez_api.VelezAPI.WatchContainerLogs:output_type -> velez_api.WatchContainerLogs.Response
-	39,  // 81: velez_api.VelezAPI.ListContainerImageVersions:output_type -> velez_api.ListContainerImageVersions.Response
-	41,  // 82: velez_api.VelezAPI.FinishOnboarding:output_type -> velez_api.FinishOnboarding.Response
-	57,  // 83: velez_api.VelezAPI.StartContainer:output_type -> velez_api.StartContainer.Response
-	59,  // 84: velez_api.VelezAPI.StopContainer:output_type -> velez_api.StopContainer.Response
-	61,  // 85: velez_api.VelezAPI.RestartContainer:output_type -> velez_api.RestartContainer.Response
-	63,  // 86: velez_api.VelezAPI.DropSmerd:output_type -> velez_api.DropSmerd.Response
-	66,  // 87: velez_api.VelezAPI.GetHardware:output_type -> velez_api.GetHardware.Response
-	71,  // 88: velez_api.VelezAPI.UpgradeSmerd:output_type -> velez_api.UpgradeSmerd.Response
-	69,  // 89: velez_api.VelezAPI.AssembleConfig:output_type -> velez_api.AssembleConfig.Response
-	73,  // 90: velez_api.VelezAPI.MakeConnections:output_type -> velez_api.MakeConnections.Response
-	75,  // 91: velez_api.VelezAPI.BreakConnections:output_type -> velez_api.BreakConnections.Response
-	77,  // 92: velez_api.VelezAPI.SearchImages:output_type -> velez_api.SearchImages.Response
-	79,  // 93: velez_api.VelezAPI.ListVolumes:output_type -> velez_api.ListVolumes.Response
-	81,  // 94: velez_api.VelezAPI.SelfRedeploy:output_type -> velez_api.SelfRedeploy.Response
-	72,  // [72:95] is the sub-list for method output_type
-	49,  // [49:72] is the sub-list for method input_type
-	49,  // [49:49] is the sub-list for extension type_name
-	49,  // [49:49] is the sub-list for extension extendee
-	0,   // [0:49] is the sub-list for field type_name
+	47,  // 26: velez_api.RegisterContainer.Request.redis:type_name -> velez_api.RegisterContainer.Request.RedisPattern
+	48,  // 27: velez_api.RegisterContainer.Request.clickhouse:type_name -> velez_api.RegisterContainer.Request.ClickhousePattern
+	49,  // 28: velez_api.RegisterContainer.Request.kafka:type_name -> velez_api.RegisterContainer.Request.KafkaPattern
+	44,  // 29: velez_api.RegisterContainer.Request.bind_mount_links:type_name -> velez_api.RegisterContainer.Request.BindMountLink
+	97,  // 30: velez_api.RegisterContainer.Request.ports:type_name -> velez_api.Port
+	98,  // 31: velez_api.RegisterContainer.Request.RunnerPattern.provider:type_name -> velez_api.RunnerProvider
+	99,  // 32: velez_api.RegisterContainer.Request.RunnerPattern.scope:type_name -> velez_api.RunnerScope
+	50,  // 33: velez_api.PreviewRegisterContainer.Request.generic:type_name -> velez_api.RegisterContainer.Request.GenericPattern
+	51,  // 34: velez_api.PreviewRegisterContainer.Request.pg:type_name -> velez_api.RegisterContainer.Request.PgPattern
+	52,  // 35: velez_api.PreviewRegisterContainer.Request.registry:type_name -> velez_api.RegisterContainer.Request.RegistryPattern
+	53,  // 36: velez_api.PreviewRegisterContainer.Request.runner:type_name -> velez_api.RegisterContainer.Request.RunnerPattern
+	42,  // 37: velez_api.PreviewRegisterContainer.Request.register_request:type_name -> velez_api.RegisterContainer.Request
+	11,  // 38: velez_api.PreviewRegisterContainer.Response.containers:type_name -> velez_api.ContainerPreview
+	100, // 39: velez_api.PreviewRegisterContainer.Response.blocks:type_name -> velez_api.OnboardPreviewBlock
+	101, // 40: velez_api.WatchContainerLogs.Response.timestamp:type_name -> google.protobuf.Timestamp
+	1,   // 41: velez_api.WatchContainerLogs.Response.stream:type_name -> velez_api.LogStream
+	67,  // 42: velez_api.DropSmerd.Response.failed:type_name -> velez_api.DropSmerd.Response.Error
+	70,  // 43: velez_api.GetHardware.Response.cpu:type_name -> velez_api.GetHardware.Response.Value
+	70,  // 44: velez_api.GetHardware.Response.disk_mem:type_name -> velez_api.GetHardware.Response.Value
+	70,  // 45: velez_api.GetHardware.Response.ram:type_name -> velez_api.GetHardware.Response.Value
+	93,  // 46: velez_api.UpgradeSmerd.Request.liveness_probe:type_name -> velez_api.Probe
+	93,  // 47: velez_api.UpgradeSmerd.Request.readiness_probe:type_name -> velez_api.Probe
+	102, // 48: velez_api.MakeConnections.Request.connections:type_name -> velez_api.Connection
+	102, // 49: velez_api.BreakConnections.Request.connections:type_name -> velez_api.Connection
+	103, // 50: velez_api.SearchImages.Response.images:type_name -> velez_api.SearchImageItem
+	24,  // 51: velez_api.ListVolumes.Response.volumes:type_name -> velez_api.VolumeInfo
+	28,  // 52: velez_api.VelezAPI.Version:input_type -> velez_api.Version.Request
+	85,  // 53: velez_api.VelezAPI.CheckPortAvailability:input_type -> velez_api.CheckPortAvailability.Request
+	30,  // 54: velez_api.VelezAPI.CreateSmerd:input_type -> velez_api.CreateSmerd.Request
+	33,  // 55: velez_api.VelezAPI.ListSmerds:input_type -> velez_api.ListSmerds.Request
+	36,  // 56: velez_api.VelezAPI.ListContainers:input_type -> velez_api.ListContainers.Request
+	42,  // 57: velez_api.VelezAPI.RegisterContainer:input_type -> velez_api.RegisterContainer.Request
+	54,  // 58: velez_api.VelezAPI.PreviewRegisterContainer:input_type -> velez_api.PreviewRegisterContainer.Request
+	56,  // 59: velez_api.VelezAPI.GetContainer:input_type -> velez_api.GetContainer.Request
+	57,  // 60: velez_api.VelezAPI.WatchContainerLogs:input_type -> velez_api.WatchContainerLogs.Request
+	38,  // 61: velez_api.VelezAPI.ListContainerImageVersions:input_type -> velez_api.ListContainerImageVersions.Request
+	40,  // 62: velez_api.VelezAPI.FinishOnboarding:input_type -> velez_api.FinishOnboarding.Request
+	59,  // 63: velez_api.VelezAPI.StartContainer:input_type -> velez_api.StartContainer.Request
+	61,  // 64: velez_api.VelezAPI.StopContainer:input_type -> velez_api.StopContainer.Request
+	63,  // 65: velez_api.VelezAPI.RestartContainer:input_type -> velez_api.RestartContainer.Request
+	65,  // 66: velez_api.VelezAPI.DropSmerd:input_type -> velez_api.DropSmerd.Request
+	68,  // 67: velez_api.VelezAPI.GetHardware:input_type -> velez_api.GetHardware.Request
+	73,  // 68: velez_api.VelezAPI.UpgradeSmerd:input_type -> velez_api.UpgradeSmerd.Request
+	71,  // 69: velez_api.VelezAPI.AssembleConfig:input_type -> velez_api.AssembleConfig.Request
+	75,  // 70: velez_api.VelezAPI.MakeConnections:input_type -> velez_api.MakeConnections.Request
+	77,  // 71: velez_api.VelezAPI.BreakConnections:input_type -> velez_api.BreakConnections.Request
+	79,  // 72: velez_api.VelezAPI.SearchImages:input_type -> velez_api.SearchImages.Request
+	81,  // 73: velez_api.VelezAPI.ListVolumes:input_type -> velez_api.ListVolumes.Request
+	83,  // 74: velez_api.VelezAPI.SelfRedeploy:input_type -> velez_api.SelfRedeploy.Request
+	29,  // 75: velez_api.VelezAPI.Version:output_type -> velez_api.Version.Response
+	86,  // 76: velez_api.VelezAPI.CheckPortAvailability:output_type -> velez_api.CheckPortAvailability.Response
+	94,  // 77: velez_api.VelezAPI.CreateSmerd:output_type -> velez_api.Smerd
+	34,  // 78: velez_api.VelezAPI.ListSmerds:output_type -> velez_api.ListSmerds.Response
+	37,  // 79: velez_api.VelezAPI.ListContainers:output_type -> velez_api.ListContainers.Response
+	43,  // 80: velez_api.VelezAPI.RegisterContainer:output_type -> velez_api.RegisterContainer.Response
+	55,  // 81: velez_api.VelezAPI.PreviewRegisterContainer:output_type -> velez_api.PreviewRegisterContainer.Response
+	96,  // 82: velez_api.VelezAPI.GetContainer:output_type -> velez_api.DockerContainer
+	58,  // 83: velez_api.VelezAPI.WatchContainerLogs:output_type -> velez_api.WatchContainerLogs.Response
+	39,  // 84: velez_api.VelezAPI.ListContainerImageVersions:output_type -> velez_api.ListContainerImageVersions.Response
+	41,  // 85: velez_api.VelezAPI.FinishOnboarding:output_type -> velez_api.FinishOnboarding.Response
+	60,  // 86: velez_api.VelezAPI.StartContainer:output_type -> velez_api.StartContainer.Response
+	62,  // 87: velez_api.VelezAPI.StopContainer:output_type -> velez_api.StopContainer.Response
+	64,  // 88: velez_api.VelezAPI.RestartContainer:output_type -> velez_api.RestartContainer.Response
+	66,  // 89: velez_api.VelezAPI.DropSmerd:output_type -> velez_api.DropSmerd.Response
+	69,  // 90: velez_api.VelezAPI.GetHardware:output_type -> velez_api.GetHardware.Response
+	74,  // 91: velez_api.VelezAPI.UpgradeSmerd:output_type -> velez_api.UpgradeSmerd.Response
+	72,  // 92: velez_api.VelezAPI.AssembleConfig:output_type -> velez_api.AssembleConfig.Response
+	76,  // 93: velez_api.VelezAPI.MakeConnections:output_type -> velez_api.MakeConnections.Response
+	78,  // 94: velez_api.VelezAPI.BreakConnections:output_type -> velez_api.BreakConnections.Response
+	80,  // 95: velez_api.VelezAPI.SearchImages:output_type -> velez_api.SearchImages.Response
+	82,  // 96: velez_api.VelezAPI.ListVolumes:output_type -> velez_api.ListVolumes.Response
+	84,  // 97: velez_api.VelezAPI.SelfRedeploy:output_type -> velez_api.SelfRedeploy.Response
+	75,  // [75:98] is the sub-list for method output_type
+	52,  // [52:75] is the sub-list for method input_type
+	52,  // [52:52] is the sub-list for extension type_name
+	52,  // [52:52] is the sub-list for extension extendee
+	0,   // [0:52] is the sub-list for field type_name
 }
 
 func init() { file_velez_api_proto_init() }
@@ -5109,28 +5336,33 @@ func file_velez_api_proto_init() {
 		(*RegisterContainer_Request_Runner)(nil),
 		(*RegisterContainer_Request_S3)(nil),
 		(*RegisterContainer_Request_Couchdb)(nil),
+		(*RegisterContainer_Request_Redis)(nil),
+		(*RegisterContainer_Request_Clickhouse)(nil),
+		(*RegisterContainer_Request_Kafka)(nil),
 	}
 	file_velez_api_proto_msgTypes[42].OneofWrappers = []any{}
 	file_velez_api_proto_msgTypes[44].OneofWrappers = []any{}
+	file_velez_api_proto_msgTypes[45].OneofWrappers = []any{}
 	file_velez_api_proto_msgTypes[46].OneofWrappers = []any{}
-	file_velez_api_proto_msgTypes[47].OneofWrappers = []any{}
-	file_velez_api_proto_msgTypes[48].OneofWrappers = []any{}
-	file_velez_api_proto_msgTypes[49].OneofWrappers = []any{
+	file_velez_api_proto_msgTypes[49].OneofWrappers = []any{}
+	file_velez_api_proto_msgTypes[50].OneofWrappers = []any{}
+	file_velez_api_proto_msgTypes[51].OneofWrappers = []any{}
+	file_velez_api_proto_msgTypes[52].OneofWrappers = []any{
 		(*PreviewRegisterContainer_Request_Generic)(nil),
 		(*PreviewRegisterContainer_Request_Pg)(nil),
 		(*PreviewRegisterContainer_Request_Registry)(nil),
 		(*PreviewRegisterContainer_Request_Runner)(nil),
 	}
-	file_velez_api_proto_msgTypes[68].OneofWrappers = []any{}
-	file_velez_api_proto_msgTypes[74].OneofWrappers = []any{}
+	file_velez_api_proto_msgTypes[71].OneofWrappers = []any{}
 	file_velez_api_proto_msgTypes[77].OneofWrappers = []any{}
+	file_velez_api_proto_msgTypes[80].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_velez_api_proto_rawDesc), len(file_velez_api_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   82,
+			NumMessages:   85,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

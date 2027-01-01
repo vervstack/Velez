@@ -209,6 +209,11 @@ list/filter paths:
   inner containers tab): [docs/product-rules/dind.md](docs/product-rules/dind.md).
 - WebServer reverse proxy & subdomain proxy dialog rules (round-robin upstreams,
   per-domain vs wildcard certs): [docs/product-rules/webservers.md](docs/product-rules/webservers.md).
+- Redis / ClickHouse / Kafka AAS rules (single node by default, opt-in Add node
+  multi-node from anywhere):
+  [docs/product-rules/redis.md](docs/product-rules/redis.md),
+  [docs/product-rules/clickhouse.md](docs/product-rules/clickhouse.md),
+  [docs/product-rules/kafka.md](docs/product-rules/kafka.md).
 
 ## Code Style
 

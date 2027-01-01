@@ -31,6 +31,10 @@ func Swagger() (p string, handler http.HandlerFunc) {
 			URL:  path.Join(swaggerPath, "auto_update_api.swagger.json"),
 		},
 		{
+			Name: "ClickhouseApi",
+			URL:  path.Join(swaggerPath, "clickhouse_api.swagger.json"),
+		},
+		{
 			Name: "ContainerRegistryApi",
 			URL:  path.Join(swaggerPath, "container_registry_api.swagger.json"),
 		},
@@ -59,12 +63,20 @@ func Swagger() (p string, handler http.HandlerFunc) {
 			URL:  path.Join(swaggerPath, "haproxy_api.swagger.json"),
 		},
 		{
+			Name: "KafkaApi",
+			URL:  path.Join(swaggerPath, "kafka_api.swagger.json"),
+		},
+		{
 			Name: "NetworkApi",
 			URL:  path.Join(swaggerPath, "network_api.swagger.json"),
 		},
 		{
 			Name: "PgaasApi",
 			URL:  path.Join(swaggerPath, "pgaas_api.swagger.json"),
+		},
+		{
+			Name: "RedisApi",
+			URL:  path.Join(swaggerPath, "redis_api.swagger.json"),
 		},
 		{
 			Name: "RunnersApi",

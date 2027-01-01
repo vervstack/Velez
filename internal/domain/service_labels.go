@@ -21,6 +21,9 @@ const (
 	LabelServiceWebServer    = "service-webserver"
 	LabelServiceDind         = "service-dind"
 	LabelServiceDms          = "service-dms"
+	LabelServiceRedis        = "service-redis"
+	LabelServiceClickhouse   = "service-clickhouse"
+	LabelServiceKafka        = "service-kafka"
 
 	labelResourcePrefix = "resource-"
 
@@ -82,6 +85,18 @@ func ClassifyService(name string, resourceType string, isDind bool) []string {
 
 	if strings.HasPrefix(name, labels.CouchdbNamePrefix) {
 		return []string{LabelServiceCouchdb}
+	}
+
+	if strings.HasPrefix(name, labels.RedisNamePrefix) {
+		return []string{LabelServiceRedis}
+	}
+
+	if strings.HasPrefix(name, labels.ClickhouseNamePrefix) {
+		return []string{LabelServiceClickhouse}
+	}
+
+	if strings.HasPrefix(name, labels.KafkaNamePrefix) {
+		return []string{LabelServiceKafka}
 	}
 
 	if strings.HasPrefix(name, labels.HaproxyNamePrefix) {

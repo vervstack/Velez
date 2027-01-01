@@ -5,6 +5,7 @@
  * This file is a generated Typescript file for GRPC Gateway, DO NOT MODIFY
  */
 
+import * as VelezApiClickhouseApi from "./clickhouse_api.pb";
 import * as VelezApiContainerRegistryApi from "./container_registry_api.pb";
 import * as VelezApiControlPlaneApi from "./control_plane_api.pb";
 import * as VelezApiCouchdbApi from "./couchdb_api.pb";
@@ -12,7 +13,9 @@ import * as VelezApiDindApi from "./dind_api.pb";
 import * as fm from "./fetch.pb";
 import * as GoogleProtobufTimestamp from "./google/protobuf/timestamp.pb";
 import * as VelezApiHaproxyApi from "./haproxy_api.pb";
+import * as VelezApiKafkaApi from "./kafka_api.pb";
 import * as VelezApiPgaasApi from "./pgaas_api.pb";
+import * as VelezApiRedisApi from "./redis_api.pb";
 import * as VelezApiRunnersApi from "./runners_api.pb";
 import * as VelezApiS3Api from "./s3_api.pb";
 import * as VelezApiVelezApi from "./velez_api.pb";
@@ -220,6 +223,12 @@ export type RegisterContainerTaskPayload = {
   isOnboardKeepingPorts?: boolean;
   targetImage?: string;
   replaceRootPorts?: boolean;
+  redisInstanceName?: string;
+  redisPendingSecretOwner?: string;
+  clickhouseInstanceName?: string;
+  clickhouseAdminUsername?: string;
+  clickhousePendingSecretOwner?: string;
+  kafkaInstanceName?: string;
 };
 
 export type CreateRegistryInstanceTaskPayload = {
@@ -421,6 +430,86 @@ export type SetDindSocketExposureTaskPayload = {
   environment?: string;
   exposeSocket?: boolean;
   socketHostPort?: number;
+};
+
+export type CreateRedisInstanceTaskPayload = {
+  request?: VelezApiRedisApi.CreateRedisInstanceRequest;
+  deployBaselineTaskId?: string;
+  portReservationId?: string;
+  exposedPort?: number;
+};
+
+export type DropRedisInstanceTaskPayload = {
+  name?: string;
+  environment?: string;
+};
+
+export type AddRedisNodeTaskPayload = {
+  request?: VelezApiRedisApi.AddRedisNodeRequest;
+  deployBaselineTaskId?: string;
+  portReservationId?: string;
+  exposedPort?: number;
+  sentinelPortReservationId?: string;
+  sentinelExposedPort?: number;
+  group?: string;
+  masterHost?: string;
+  masterPort?: number;
+  pendingSecretOwner?: string;
+  environment?: string;
+};
+
+export type CreateClickhouseInstanceTaskPayload = {
+  request?: VelezApiClickhouseApi.CreateClickhouseInstanceRequest;
+  deployBaselineTaskId?: string;
+  portReservationId?: string;
+  exposedPort?: number;
+};
+
+export type DropClickhouseInstanceTaskPayload = {
+  name?: string;
+  environment?: string;
+};
+
+export type AddClickhouseNodeTaskPayload = {
+  request?: VelezApiClickhouseApi.AddClickhouseNodeRequest;
+  deployBaselineTaskId?: string;
+  portReservationId?: string;
+  exposedPort?: number;
+  group?: string;
+  shard?: number;
+  keeperServerId?: number;
+  nativeExposedPort?: number;
+  interserverExposedPort?: number;
+  raftExposedPort?: number;
+  environment?: string;
+  pendingSecretOwner?: string;
+};
+
+export type CreateKafkaInstanceTaskPayload = {
+  request?: VelezApiKafkaApi.CreateKafkaInstanceRequest;
+  deployBaselineTaskId?: string;
+  portReservationId?: string;
+  exposedPort?: number;
+  clusterId?: string;
+  controllerExposedPort?: number;
+};
+
+export type DropKafkaInstanceTaskPayload = {
+  name?: string;
+  environment?: string;
+};
+
+export type AddKafkaNodeTaskPayload = {
+  request?: VelezApiKafkaApi.AddKafkaNodeRequest;
+  deployBaselineTaskId?: string;
+  portReservationId?: string;
+  exposedPort?: number;
+  clusterId?: string;
+  nodeId?: number;
+  controllerEndpoint?: string;
+  brokerExposedPort?: number;
+  group?: string;
+  environment?: string;
 };
 
 export class TasksApi {

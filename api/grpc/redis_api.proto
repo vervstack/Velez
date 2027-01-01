@@ -1,0 +1,181 @@
+syntax = "proto3";
+
+package velez_api;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "npm.proto";
+
+import "velez_common.proto";
+
+option go_package = "go.vervstack.ru/velez/pkg/velez_api;velez_api";
+option (npm_package) = "@vervstack/velez";
+
+// RedisAPI - Redis-as-a-Service. Each node is a normal Velez service with label
+// velez.redis. Create makes one standalone master; AddRedisNode attaches a
+// replica (plus Sentinel sidecars for failover). See docs/product-rules/redis.md.
+service RedisAPI {
+  rpc CreateRedisInstance(CreateRedisInstance.Request) returns (CreateRedisInstance.Response) {
+    option (google.api.http) = {
+      post: "/api/redis/create"
+      body: "*"
+    };
+  }
+
+  rpc ListRedisInstances(ListRedisInstances.Request) returns (ListRedisInstances.Response) {
+    option (google.api.http) = {
+      post: "/api/redis/list"
+      body: "*"
+    };
+  }
+
+  rpc DropRedisInstance(DropRedisInstance.Request) returns (DropRedisInstance.Response) {
+    option (google.api.http) = {
+      post: "/api/redis/drop"
+      body: "*"
+    };
+  }
+
+  // GetRedisInstanceCredentials is the only RPC that returns the Redis password.
+  rpc GetRedisInstanceCredentials(GetRedisInstanceCredentials.Request) returns (GetRedisInstanceCredentials.Response) {
+    option (google.api.http) = {
+      get: "/api/redis/{name}/credentials"
+    };
+  }
+
+  rpc AddRedisNode(AddRedisNode.Request) returns (AddRedisNode.Response) {
+    option (google.api.http) = {
+      post: "/api/redis/nodes/add"
+      body: "*"
+    };
+  }
+
+  rpc GetRedisTopology(GetRedisTopology.Request) returns (GetRedisTopology.Response) {
+    option (google.api.http) = {
+      post: "/api/redis/topology"
+      body: "*"
+    };
+  }
+}
+
+message RedisInstance {
+  string name = 1;
+  uint32 port = 2;
+  optional uint32 exposed_port = 3;
+  string environment = 4;
+  string status = 5;
+  google.protobuf.Timestamp created_at = 6;
+  string display_name = 7;
+  // role is "master" for standalone/default node and master of group, "replica" for replicas.
+  string role = 8;
+  string group = 9;
+  string master_endpoint = 10;
+}
+
+message CreateRedisInstance {
+  message Request {
+    string name = 1;
+    optional string environment = 2;
+    optional string box = 3;
+    optional bool is_port_published = 4;
+    optional uint32 port = 5;
+    optional string owner_service = 6;
+  }
+
+  message Response {
+    string entity_id = 1;
+    string action = 2;
+  }
+}
+
+message ListRedisInstances {
+  message Request {}
+
+  message Response {
+    repeated RedisInstance instances = 1;
+    uint32 total = 2;
+    repeated ProvisioningTask provisioning = 3;
+  }
+}
+
+message DropRedisInstance {
+  message Request {
+    string name = 1;
+  }
+
+  message Response {
+    string entity_id = 1;
+    string action = 2;
+  }
+}
+
+message GetRedisInstanceCredentials {
+  message Request {
+    string name = 1;
+  }
+
+  message Response {
+    string admin_password = 1;
+    string internal_endpoint = 2;
+    optional string external_endpoint = 3;
+    optional string vpn_endpoint = 4;
+    string role = 5;
+    string group = 6;
+    // current_master_endpoint is resolved live from Sentinel when Sentinels exist.
+    string current_master_endpoint = 7;
+    repeated string replica_endpoints = 8;
+    repeated string sentinel_endpoints = 9;
+  }
+}
+
+message AddRedisNode {
+  message Request {
+    // Existing Velez Redis instance (bare or redis_<bare>) to attach to. Optional
+    // when source_master_endpoint is given for a source on another machine.
+    optional string target_name = 1;
+    // Bare name of the new Redis node to create.
+    string name = 2;
+    optional string environment = 3;
+    optional string box = 4;
+    optional bool is_port_published = 5;
+    optional uint32 port = 6;
+    // Reachable host:port of the master from the new replica's network vantage.
+    // Derived from target's endpoint/ports when omitted.
+    optional string source_master_endpoint = 7;
+    // Admin password for a non-Velez or remote source master when it differs from
+    // the local target's stored secret. Stored in secrets.Store by transport,
+    // never persisted in task payload.
+    optional string source_password = 8;
+    // Explicit host/IP the replica announces to master and Sentinels (used for
+    // cross-machine links where container IP is not routable).
+    optional string replica_announce_host = 9;
+    optional uint32 replica_announce_port = 10;
+  }
+
+  message Response {
+    string entity_id = 1;
+    string action = 2;
+  }
+}
+
+message GetRedisTopology {
+  message Request {
+    string name = 1;
+  }
+
+  message Response {
+    string group = 1;
+    string role = 2;
+    string current_master_endpoint = 3;
+    string sentinel_master_name = 4;
+    repeated RedisTopologyNode nodes = 5;
+  }
+}
+
+message RedisTopologyNode {
+  string name = 1;
+  string display_name = 2;
+  string role = 3;
+  string endpoint = 4;
+  string status = 5;
+}

@@ -14,6 +14,9 @@ import "haproxy_api.proto";
 import "runners_api.proto";
 import "s3_api.proto";
 import "couchdb_api.proto";
+import "redis_api.proto";
+import "clickhouse_api.proto";
+import "kafka_api.proto";
 import "service_api.proto";
 import "velez_api.proto";
 import "velez_common.proto";
@@ -456,7 +459,12 @@ message RegisterContainerTaskPayload {
   // target_image is the optional image repository/reference override from RegisterContainer.Request.image_name
   // (kept separate from image_name, which inspect_container fills from the original container inspect).
   optional string target_image = 41;
-  bool replace_root_ports = 42;
+  bool replace_root_ports = 42;  string redis_instance_name = 43;
+  string redis_pending_secret_owner = 44;
+  string clickhouse_instance_name = 45;
+  string clickhouse_admin_username = 46;
+  string clickhouse_pending_secret_owner = 47;
+  string kafka_instance_name = 48;
 }
 
 // CreateRegistryInstanceTaskPayload is the task context for the
@@ -734,3 +742,86 @@ message SetDindSocketExposureTaskPayload {
   bool expose_socket = 3;
   optional uint32 socket_host_port = 4;
 }
+
+message CreateRedisInstanceTaskPayload {
+  CreateRedisInstance.Request request = 1;
+  optional int64 deploy_baseline_task_id = 2;
+  string port_reservation_id = 3;
+  optional uint32 exposed_port = 4;
+}
+
+message DropRedisInstanceTaskPayload {
+  string name = 1;
+  string environment = 2;
+}
+
+message AddRedisNodeTaskPayload {
+  AddRedisNode.Request request = 1;
+  optional int64 deploy_baseline_task_id = 2;
+  string port_reservation_id = 3;
+  optional uint32 exposed_port = 4;
+  string sentinel_port_reservation_id = 5;
+  optional uint32 sentinel_exposed_port = 6;
+  string group = 7;
+  string master_host = 8;
+  uint32 master_port = 9;
+  // Bare node name (master or existing replica root) whose pending/source
+  // password was saved into secrets.Store by transport.
+  string pending_secret_owner = 10;
+  string environment = 11;
+}
+
+message CreateClickhouseInstanceTaskPayload {
+  CreateClickhouseInstance.Request request = 1;
+  optional int64 deploy_baseline_task_id = 2;
+  string port_reservation_id = 3;
+  optional uint32 exposed_port = 4;
+}
+
+message DropClickhouseInstanceTaskPayload {
+  string name = 1;
+  string environment = 2;
+}
+
+message AddClickhouseNodeTaskPayload {
+  AddClickhouseNode.Request request = 1;
+  optional int64 deploy_baseline_task_id = 2;
+  string port_reservation_id = 3;
+  optional uint32 exposed_port = 4;
+  string group = 5;
+  uint32 shard = 6;
+  uint32 keeper_server_id = 7;
+  uint32 native_exposed_port = 8;
+  uint32 interserver_exposed_port = 9;
+  uint32 raft_exposed_port = 10;
+  string environment = 11;
+  string pending_secret_owner = 12;
+}
+
+message CreateKafkaInstanceTaskPayload {
+  CreateKafkaInstance.Request request = 1;
+  optional int64 deploy_baseline_task_id = 2;
+  string port_reservation_id = 3;
+  optional uint32 exposed_port = 4;
+  string cluster_id = 5;
+  optional uint32 controller_exposed_port = 6;
+}
+
+message DropKafkaInstanceTaskPayload {
+  string name = 1;
+  string environment = 2;
+}
+
+message AddKafkaNodeTaskPayload {
+  AddKafkaNode.Request request = 1;
+  optional int64 deploy_baseline_task_id = 2;
+  string port_reservation_id = 3;
+  optional uint32 exposed_port = 4;
+  string cluster_id = 5;
+  uint32 node_id = 6;
+  string controller_endpoint = 7;
+  uint32 broker_exposed_port = 8;
+  string group = 9;
+  string environment = 10;
+}
+

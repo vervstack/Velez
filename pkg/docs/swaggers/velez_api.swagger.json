@@ -901,6 +901,20 @@
         }
       }
     },
+    "RequestClickhousePattern": {
+      "type": "object",
+      "properties": {
+        "instanceName": {
+          "type": "string"
+        },
+        "adminUsername": {
+          "type": "string"
+        },
+        "adminPassword": {
+          "type": "string"
+        }
+      }
+    },
     "RequestCouchdbPattern": {
       "type": "object",
       "properties": {
@@ -918,6 +932,14 @@
     "RequestGenericPattern": {
       "type": "object"
     },
+    "RequestKafkaPattern": {
+      "type": "object",
+      "properties": {
+        "instanceName": {
+          "type": "string"
+        }
+      }
+    },
     "RequestPgPattern": {
       "type": "object",
       "properties": {
@@ -926,6 +948,17 @@
           "description": "superuser/password are required when the container env carries no admin login."
         },
         "password": {
+          "type": "string"
+        }
+      }
+    },
+    "RequestRedisPattern": {
+      "type": "object",
+      "properties": {
+        "instanceName": {
+          "type": "string"
+        },
+        "adminPassword": {
           "type": "string"
         }
       }
@@ -1955,6 +1988,15 @@
         "couchdb": {
           "$ref": "#/definitions/RequestCouchdbPattern"
         },
+        "redis": {
+          "$ref": "#/definitions/RequestRedisPattern"
+        },
+        "clickhouse": {
+          "$ref": "#/definitions/RequestClickhousePattern"
+        },
+        "kafka": {
+          "$ref": "#/definitions/RequestKafkaPattern"
+        },
         "bindMountLinks": {
           "type": "array",
           "items": {
@@ -2132,7 +2174,10 @@
         "SERVICE_PATTERN_REGISTRY",
         "SERVICE_PATTERN_GITHUB_RUNNER",
         "SERVICE_PATTERN_GITLAB_RUNNER",
-        "SERVICE_PATTERN_COUCHDB"
+        "SERVICE_PATTERN_COUCHDB",
+        "SERVICE_PATTERN_REDIS",
+        "SERVICE_PATTERN_CLICKHOUSE",
+        "SERVICE_PATTERN_KAFKA"
       ],
       "default": "SERVICE_PATTERN_UNSPECIFIED"
     },

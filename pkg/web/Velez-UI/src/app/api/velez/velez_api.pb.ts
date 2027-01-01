@@ -133,6 +133,21 @@ export type RegisterContainerRequestCouchdbPattern = {
   adminPassword?: string;
 };
 
+export type RegisterContainerRequestRedisPattern = {
+  instanceName?: string;
+  adminPassword?: string;
+};
+
+export type RegisterContainerRequestClickhousePattern = {
+  instanceName?: string;
+  adminUsername?: string;
+  adminPassword?: string;
+};
+
+export type RegisterContainerRequestKafkaPattern = {
+  instanceName?: string;
+};
+
 export type RegisterContainerRequestGenericPattern = Record<string, never>;
 
 export type RegisterContainerRequestPgPattern = {
@@ -179,6 +194,9 @@ export type RegisterContainerRequest = BaseRegisterContainerRequest &
     runner: RegisterContainerRequestRunnerPattern;
     s3: RegisterContainerRequestS3Pattern;
     couchdb: RegisterContainerRequestCouchdbPattern;
+    redis: RegisterContainerRequestRedisPattern;
+    clickhouse: RegisterContainerRequestClickhousePattern;
+    kafka: RegisterContainerRequestKafkaPattern;
   }>;
 
 export type RegisterContainerResponse = {

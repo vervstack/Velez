@@ -27,6 +27,9 @@ var (
 		velez_api.ServicePattern_SERVICE_PATTERN_REGISTRY:      registryServiceType,
 		velez_api.ServicePattern_SERVICE_PATTERN_GITHUB_RUNNER: githubRunnerServiceType,
 		velez_api.ServicePattern_SERVICE_PATTERN_GITLAB_RUNNER: gitlabRunnerServiceType,
+		velez_api.ServicePattern_SERVICE_PATTERN_REDIS:         "redis",
+		velez_api.ServicePattern_SERVICE_PATTERN_CLICKHOUSE:    "clickhouse",
+		velez_api.ServicePattern_SERVICE_PATTERN_KAFKA:         "kafka",
 	}
 
 	patternRepositories = sync.OnceValue(loadPatternRepositories)

@@ -154,7 +154,7 @@ func findContainerByIdPrefix(containers []*velez_api.DockerContainer, idPrefix s
 func validateRecreateFreeRequest(
 	req *velez_api.RegisterContainer_Request, unsupportedErr error, isClusterMode bool,
 ) error {
-	isSupportedPattern := req.GetRegistry() == nil && req.GetRunner() == nil
+	isSupportedPattern := req.GetRegistry() == nil && req.GetRunner() == nil && req.GetRedis() == nil
 	hasClusterPorts := isClusterMode && (len(req.GetPorts()) != 0 || req.GetReplaceRootPorts())
 
 	if !isSupportedPattern || hasClusterPorts {

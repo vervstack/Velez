@@ -1,0 +1,20 @@
+.AddRedisDialogContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    width: 34rem;
+
+    & .FieldsWrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 0.875rem;
+        max-height: 32rem;
+        overflow-y: auto;
+    }
+
+    & .ActionsRow {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
+    }
+}

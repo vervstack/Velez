@@ -120,7 +120,7 @@ func classifySmerdLabels(serviceName string, lbl map[string]string) []string {
 		return []string{domain.LabelServiceS3}
 	case lbl[labels.CouchdbInstanceLabel] != "":
 		return []string{domain.LabelServiceCouchdb}
-	case lbl[labels.RedisInstanceLabel] != "":
+	case lbl[labels.RedisInstanceLabel] != "" || lbl[labels.RedisSentinelLabel] != "":
 		return []string{domain.LabelServiceRedis}
 	case lbl[labels.ClickhouseInstanceLabel] != "":
 		return []string{domain.LabelServiceClickhouse}
@@ -176,6 +176,12 @@ func (v *VervServicesServiceImpl) findServiceSmerd(
 	resp, err := v.containerService.ListSmerds(ctx, req)
 	if err != nil {
 		return nil, "", rerrors.Wrap(err)
+	}
+
+	for _, smerd := range resp.GetSmerds() {
+		if smerd.GetLabels()[labels.RedisSentinelLabel] == "" {
+			return smerd, "", nil
+		}
 	}
 
 	if len(resp.GetSmerds()) > 0 {

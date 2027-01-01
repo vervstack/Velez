@@ -8,6 +8,7 @@ const AAS_ROUTES: {label: string; route: Routes}[] = [
     {label: "service-runner-github", route: Routes.Runners},
     {label: "service-pgaas", route: Routes.Postgres},
     {label: "service-couchdb", route: Routes.Couchdb},
+    {label: "service-redis", route: Routes.Redis},
     {label: "service-s3", route: Routes.S3},
     {label: "service-registry", route: Routes.ContainerRegistry},
     {label: "service-haproxy", route: Routes.Haproxy},
@@ -17,4 +18,8 @@ const AAS_ROUTES: {label: string; route: Routes}[] = [
 
 export function aasRouteForLabels(labels: string[] | undefined): Routes | undefined {
     return AAS_ROUTES.find((entry) => labels?.includes(entry.label))?.route
+}
+
+export function aasRoutesForLabels(labels: string[] | undefined): Routes[] {
+    return AAS_ROUTES.filter((entry) => labels?.includes(entry.label)).map((entry) => entry.route)
 }

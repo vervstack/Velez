@@ -78,6 +78,7 @@ export const SERVICE_LABEL_HERO_ICONS: Record<string, HeroIconComponent> = {
 
 export const PRODUCT_SCREEN_HERO_ICONS: Record<ProductScreen, HeroIconComponent> = {
     generic: ServiceIcon,
+    redis: AAS_HERO_ICONS.redis,
     couchdb: AAS_HERO_ICONS.couchdb,
     postgres: AAS_HERO_ICONS.postgres,
     registry: AAS_HERO_ICONS.registry,

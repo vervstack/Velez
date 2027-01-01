@@ -62,6 +62,7 @@ interface Props {
     isCouchdbPasswordRequired?: boolean
     initialCouchdbUsername?: string
     initialCouchdbPassword?: string
+    initialRedisPassword?: string
     isRegistryLoginRequired?: boolean
     initialRunner?: RunnerForm
     isRegistrationTokenFound?: boolean
@@ -76,6 +77,7 @@ export default function AdoptForm({
     isCouchdbPasswordRequired = false,
     initialCouchdbUsername = "",
     initialCouchdbPassword = "",
+    initialRedisPassword = "",
     isRegistryLoginRequired = false,
     initialRunner,
     isRegistrationTokenFound = false,
@@ -100,6 +102,7 @@ export default function AdoptForm({
     const [password, setPassword] = useState("")
     const [couchdbUsername, setCouchdbUsername] = useState(initialCouchdbUsername)
     const [couchdbPassword, setCouchdbPassword] = useState(initialCouchdbPassword)
+    const [redisPassword, setRedisPassword] = useState(initialRedisPassword)
     const [registryUsername, setRegistryUsername] = useState("")
     const [registryPassword, setRegistryPassword] = useState("")
     const [runner, setRunner] = useState<RunnerForm | undefined>(initialRunner)
@@ -161,6 +164,9 @@ export default function AdoptForm({
     const couchdbBareName = serviceName.trim().replace(/^couchdb_/i, "")
     const isCouchdbNameInvalid = pattern === "couchdb" &&
         (!couchdbBareName || validateInstanceName(couchdbBareName) !== undefined)
+    const redisBareName = serviceName.trim().replace(/^redis_/i, "")
+    const isRedisNameInvalid = pattern === "redis" &&
+        (!redisBareName || validateInstanceName(redisBareName) !== undefined)
     const isCouchdbCredentialsMissing = pattern === "couchdb" &&
         ((isCouchdbUsernameRequired && !couchdbUsername.trim()) ||
             (isCouchdbPasswordRequired && !couchdbPassword))
@@ -172,7 +178,7 @@ export default function AdoptForm({
 
     const request = useMemo(() => {
         if (isRowsInvalid || hasUncheckedPorts || elevatedAccess.isBlocked || isCouchdbNameInvalid ||
-            isImageInvalid || isCouchdbCredentialsMissing || links.some((link) =>
+            isRedisNameInvalid || isImageInvalid || isCouchdbCredentialsMissing || links.some((link) =>
                 !link.isKeptAsBind && (!link.volumeName.trim() || validateDockerName(link.volumeName.trim())))) return null
 
         return buildRegisterContainerRequest({
@@ -182,6 +188,8 @@ export default function AdoptForm({
             pattern,
             pgLogin: isPgLoginRequired ? {superuser, password} : undefined,
             couchdbLogin: pattern === "couchdb" ? {username: couchdbUsername, password: couchdbPassword} : undefined,
+            redisPassword:
+                pattern === "redis" ? redisPassword : undefined,
             registryLogin: isRegistryLoginRequired
                 ? {username: registryUsername, password: registryPassword}
                 : undefined,
@@ -198,6 +206,7 @@ export default function AdoptForm({
         })
     }, [originalRootId, environment, serviceName, pattern, isPgLoginRequired, superuser, password,
         isCouchdbNameInvalid, isCouchdbCredentialsMissing, couchdbUsername, couchdbPassword,
+        isRedisNameInvalid, redisPassword,
         roleIds.rootContainerId, roleIds.serviceContainerId, isRegistryLoginRequired, registryUsername,
         registryPassword, runner, links, isClusterMode, isPortsEditable, parsedPorts, isRowsInvalid, hasUncheckedPorts,
         imageDraft, tagDraft, isImageEdited, isImageInvalid, elevatedAccess.isBlocked, isElevatedAccessSent, isRoleChange])
@@ -253,6 +262,17 @@ export default function AdoptForm({
                         onUsernameChange={setCouchdbUsername}
                         onPasswordChange={setCouchdbPassword}
                     />
+                )}
+                {pattern === "redis" && (
+                    <div className={cls.NarrowField}>
+                        <Input
+                            label="Admin password (optional)"
+                            type="password"
+                            inputValue={redisPassword}
+                            onChange={setRedisPassword}
+                            hint="Prefilled from REDIS_PASSWORD when present; blank uses env or generates a password"
+                        />
+                    </div>
                 )}
                 {isRegistryLoginRequired && (
                     <RegistryLoginFields

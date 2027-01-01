@@ -50,6 +50,7 @@ import (
 	"go.vervstack.ru/Velez/internal/transport/haproxy_api_impl"
 	"go.vervstack.ru/Velez/internal/transport/network_api_impl"
 	"go.vervstack.ru/Velez/internal/transport/pgaas_api_impl"
+	"go.vervstack.ru/Velez/internal/transport/redis_api_impl"
 	"go.vervstack.ru/Velez/internal/transport/runners_api_impl"
 	"go.vervstack.ru/Velez/internal/transport/s3_api_impl"
 	"go.vervstack.ru/Velez/internal/transport/service_api_impl"
@@ -111,6 +112,7 @@ type Custom struct {
 	DmsApiImpl               *dms_api_impl.Impl
 	dmsService               *dms.Service
 	CouchdbApiImpl           *couchdb_api_impl.Impl
+	RedisApiImpl             *redis_api_impl.Impl
 	HaproxyApiImpl           *haproxy_api_impl.Impl
 	WebServerApiImpl         *webserver_api_impl.Impl
 	ContainerRegistryApiImpl *container_registry_api_impl.Impl
@@ -266,6 +268,7 @@ func (c *Custom) Init(a *App) (err error) {
 	registry.Register(jobs.NewDropCouchdbInstanceHandler(
 		c.ClusterClients.StateManager(), c.Services.Secrets(), c.Services.VervServices(),
 		c.Services.ConfigResolver(), runtimeResolver, c.Services.AddressBook()))
+	c.registerRedisJobs(registry, runtimeResolver)
 	registry.Register(jobs.NewCreateS3InstanceHandler(
 		c.NodeClients, c.ClusterClients.StateManager(), c.Services.Secrets(), c.Services.VervServices(),
 		c.Services.ConfigResolver(), c.JobsEngine, runtimeResolver, c.Services.AddressBook()))
@@ -480,6 +483,7 @@ func (c *Custom) InitApiServer(a *App) error {
 	c.S3ApiImpl = s3_api_impl.New(c.Services)
 	c.DmsApiImpl = dms_api_impl.New(c.dmsService, c.JobsEngine)
 	c.CouchdbApiImpl = couchdb_api_impl.New(c.Services)
+	c.RedisApiImpl = redis_api_impl.New(c.Services)
 	c.HaproxyApiImpl = haproxy_api_impl.New(c.Services)
 	c.WebServerApiImpl = webserver_api_impl.New(c.Services)
 	c.WebServerApiImpl.SetDnsChallengeService(c.dmsService)
@@ -501,7 +505,7 @@ func (c *Custom) InitApiServer(a *App) error {
 	c.serverManager.AddImplementation(a.Ctx,
 		c.ApiGrpcImpl, c.ControlPlaneApiImpl, c.VpnApiImpl, c.ServiceApiImpl, c.TasksApiImpl, c.PgaasApiImpl,
 		c.RunnersApiImpl, c.ContainerRegistryApiImpl, c.SettingsApiImpl, c.DindApiImpl,
-		c.TransferApiImpl, c.S3ApiImpl, c.DmsApiImpl, c.CouchdbApiImpl, c.HaproxyApiImpl,
+		c.TransferApiImpl, c.S3ApiImpl, c.DmsApiImpl, c.CouchdbApiImpl, c.RedisApiImpl, c.HaproxyApiImpl,
 		c.WebServerApiImpl, c.NetworkApiImpl,
 		c.AutoUpdateApiImpl, c.CronApiImpl, c.AuthApiImpl)
 	c.serverManager.AddHttpHandler(docs.Swagger())
@@ -727,4 +731,16 @@ func (c *Custom) initShutdownTimeout(a *App) time.Duration {
 	})
 
 	return taskWorkerDrainTimeout
+}
+
+func (c *Custom) registerRedisJobs(registry *jobs.Registry, runtimeResolver container_runtime.RuntimeResolver) {
+	registry.Register(jobs.NewCreateRedisInstanceHandler(
+		c.NodeClients, c.ClusterClients.StateManager(), c.Services.Secrets(), c.Services.VervServices(),
+		c.JobsEngine, runtimeResolver, c.Services.AddressBook()))
+	registry.Register(jobs.NewAddRedisNodeHandler(
+		c.NodeClients, c.ClusterClients.StateManager(), c.Services.Secrets(), c.Services.VervServices(),
+		c.JobsEngine, runtimeResolver, c.Services.AddressBook()))
+	registry.Register(jobs.NewDropRedisInstanceHandler(
+		c.ClusterClients.StateManager(), c.Services.Secrets(), c.Services.VervServices(),
+		c.Services.ConfigResolver(), runtimeResolver, c.Services.AddressBook()))
 }

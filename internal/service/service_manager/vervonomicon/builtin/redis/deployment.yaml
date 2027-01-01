@@ -1,6 +1,6 @@
 app:
   image: redis:7.4
-  command: sh -c 'exec redis-server --appendonly yes --requirepass "$REDIS_PASSWORD" --masterauth "$REDIS_PASSWORD"'
+  command: sh -c exec${IFS}redis-server${IFS}--appendonly${IFS}yes${IFS}--requirepass${IFS}"$REDIS_PASSWORD"${IFS}--masterauth${IFS}"$REDIS_PASSWORD"
 
   ports:
     - port: 6379

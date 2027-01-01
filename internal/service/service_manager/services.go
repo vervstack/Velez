@@ -29,6 +29,7 @@ import (
 	"go.vervstack.ru/Velez/internal/service/service_manager/pgaas"
 	"go.vervstack.ru/Velez/internal/service/service_manager/plugins"
 	"go.vervstack.ru/Velez/internal/service/service_manager/provisioning"
+	"go.vervstack.ru/Velez/internal/service/service_manager/redisaas"
 	"go.vervstack.ru/Velez/internal/service/service_manager/registryaas"
 	"go.vervstack.ru/Velez/internal/service/service_manager/runneraas"
 	"go.vervstack.ru/Velez/internal/service/service_manager/s3aas"
@@ -67,6 +68,7 @@ type ServiceManager struct {
 	transferOutService       service.TransferOutService
 	s3Service                service.S3Service
 	couchdbService           service.CouchdbService
+	redisService             service.RedisService
 	haproxyService           service.HaproxyService
 	webServerService         service.WebServerService
 	networkService           service.NetworkService
@@ -210,6 +212,10 @@ func New(
 			clusterClients.StateManager(), vervServices, secretsStore, jobsEngine,
 			runtimeResolver, clusterClients.Vpn(),
 		),
+		redisService: redisaas.New(
+			clusterClients.StateManager(), vervServices, secretsStore, jobsEngine,
+			runtimeResolver, nodeClients.Docker(), provisioning.New(jobsEngine), clusterClients.Vpn(),
+		),
 		haproxyService: haproxyaas.New(
 			clusterClients.StateManager(), configResolver, jobsEngine, runtimeResolver, nodeClients.Docker(), secretsStore,
 		),
@@ -308,6 +314,10 @@ func (s *ServiceManager) S3() service.S3Service {
 
 func (s *ServiceManager) Couchdb() service.CouchdbService {
 	return s.couchdbService
+}
+
+func (s *ServiceManager) Redis() service.RedisService {
+	return s.redisService
 }
 
 func (s *ServiceManager) Networks() service.NetworkService {

@@ -14,11 +14,13 @@ import RefreshIcon from "@/components/base/icons/RefreshIcon.tsx";
 import PlayIcon from "@/components/base/icons/PlayIcon.tsx";
 import StopIcon from "@/components/base/icons/StopIcon.tsx";
 import WebServerReloadErrorDialog from "@/dialogs/WebServerReloadErrorDialog/WebServerReloadErrorDialog.tsx";
+import RedisDropDialog from "@/dialogs/RedisDropDialog/RedisDropDialog.tsx";
+import AlertTriangleIcon from "@/components/base/icons/AlertTriangleIcon.tsx";
 import {useReloadWebServerMutation} from "@/processes/queries/webserver.ts";
 
 interface Props { serviceName: string }
 
-type ActionId = "stop" | "start" | "reload";
+type ActionId = "stop" | "start" | "reload" | "drop";
 
 export default function ServiceLifecycleActions({serviceName}: Props) {
     const toaster = useToaster();
@@ -28,6 +30,7 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
     const reloadWebServer = useReloadWebServerMutation();
     const running = serviceQuery.data?.status === DeploymentStatus.RUNNING;
     const isWebServer = serviceQuery.data?.labels?.includes(WEBSERVER_LABEL) ?? false;
+    const isRedis = serviceQuery.data?.labels?.includes("service-redis") ?? false;
     const reloadDisabled = isInFlight || reloadWebServer.isPending || !running;
 
     const options = [
@@ -36,6 +39,7 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
             : {id: "start" as ActionId, name: "Start"},
     ];
     if (isWebServer) options.push({id: "reload" as ActionId, name: "Reload"});
+    if (isRedis) options.push({id: "drop" as ActionId, name: "Drop"});
 
     function handleStop() {
         const toast: Toast = {title: "Service stopped", description: serviceName, level: "Info"} as Toast;
@@ -47,6 +51,9 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
         serviceService.restartService(serviceName).then(() => toaster.bake(toast)).catch(toaster.catchGrpc)
             .finally(() => window.location.reload());
     }
+    function handleDrop() {
+        OpenDialog(<RedisDropDialog serviceName={serviceName}/>);
+    }
     function handleReload() {
         reloadWebServer.mutateAsync({name: serviceName})
             .then(() => toaster.bake({title: "WebServer reloaded", description: serviceName, level: "Info"} as Toast))
@@ -57,10 +64,12 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
         if (id === "stop") handleStop();
         else if (id === "start") handleRestart();
         else if (id === "reload" && !reloadDisabled) handleReload();
+        else if (id === "drop") handleDrop();
     }
     function optionIcon(id: string) {
         if (id === "stop") return <StopIcon className={cls.StopOptionIcon}/>;
         if (id === "start") return <PlayIcon className={cls.StartOptionIcon}/>;
+        if (id === "drop") return <AlertTriangleIcon className={cls.StopOptionIcon}/>;
         return <RefreshIcon className={cls.ReloadOptionIcon}/>;
     }
 
@@ -75,7 +84,7 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
             renderOption={(opt, state) => {
                 const id = (typeof opt === "string" ? opt : opt.id) as ActionId;
                 const label = typeof opt === "string" ? opt : opt.name;
-                const disabled = id === "reload" ? reloadDisabled : isInFlight;
+                const disabled = id === "drop" ? isInFlight : id === "reload" ? reloadDisabled : isInFlight;
                 return (
                     <div
                         role="option"

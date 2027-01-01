@@ -6,6 +6,7 @@ import {
 } from "@/processes/queries/services.ts";
 import {s3InstanceNameOf} from "@/processes/mappings/s3.ts";
 import CouchdbConnectionSection from "@/widgets/service/CouchdbConnectionSection/CouchdbConnectionSection.tsx";
+import RedisConnectionSection from "@/widgets/service/RedisConnectionSection/RedisConnectionSection.tsx";
 import PgConnectionSection from "@/widgets/service/PgConnectionSection/PgConnectionSection.tsx";
 import ServiceHero from "@/widgets/service/ServiceHero/ServiceHero.tsx";
 import Button from "@/components/base/Button.tsx";
@@ -17,7 +18,6 @@ import ServiceGraph from "@/widgets/service/ServiceGraph/ServiceGraph.tsx";
 import DeploymentHistory from "@/widgets/service/DeploymentHistory/DeploymentHistory.tsx";
 import Vervonomicon from "@/widgets/service/Vervonomicon/Vervonomicon.tsx";
 import S3Credentials from "@/widgets/S3Credentials/S3Credentials.tsx";
-
 import {useNetworkStatusQuery} from "@/processes/queries/networks.ts";
 
 interface Props {
@@ -48,6 +48,7 @@ export default function ServiceOverviewTab({serviceName}: Props) {
                 <Button onClick={() => OpenDialog(<PgDatabaseReplicateDialog initialSourceInstanceId={serviceName}/>)}>Replicate</Button>
             </div>}
             {service?.labels?.includes("service-couchdb") && <CouchdbConnectionSection serviceName={serviceName}/>}
+            {service?.labels?.includes("service-redis") && <RedisConnectionSection serviceName={serviceName}/>}
 
             <ResourcesSection serviceName={serviceName}/>
             <CronsSection serviceName={serviceName}/>

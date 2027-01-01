@@ -133,7 +133,7 @@ func mainContainersFirst(containers []container.Summary) []container.Summary {
 
 	for _, c := range containers {
 		_, isSidecar := c.Labels[labels.Sidecar]
-		if isSidecar {
+		if isSidecar || c.Labels[labels.RedisSentinelLabel] != "" {
 			sidecars = append(sidecars, c)
 
 			continue

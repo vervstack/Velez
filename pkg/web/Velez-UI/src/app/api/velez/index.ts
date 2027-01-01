@@ -8,6 +8,7 @@ export * from './verv_closed_network.pb';
 export * from './tasks.pb';
 export * from './container_registry_api.pb';
 export * from './auth_api.pb';
+export * from './redis_api.pb';
 
 export { VelezAPI } from './velez_api.pb';
 export { ControlPlaneAPI } from './control_plane_api.pb';
@@ -18,5 +19,6 @@ export { VcnApi } from './verv_closed_network.pb';
 export { TasksApi } from './tasks.pb';
 export { ContainerRegistryAPI } from './container_registry_api.pb';
 export { AuthAPI } from './auth_api.pb';
+export { RedisAPI } from './redis_api.pb';
 
 export * from './fetch.pb';

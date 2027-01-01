@@ -322,4 +322,21 @@ describe("buildRegisterContainerRequest runner pattern", () => {
             pattern: "couchdb", serviceName: "Bad Name",
         }))).toBeNull()
     })
+
+    it("builds a redis pattern with prefixed service name and optional password", () => {
+        const noPw = buildRegisterContainerRequest(newForm({pattern: "redis", serviceName: " cache "}))
+        expect(noPw?.serviceName).toBe("redis_cache")
+        expect(noPw?.redis).toEqual({instanceName: "cache"})
+
+        const withPw = buildRegisterContainerRequest(newForm({
+            pattern: "redis", serviceName: "redis_cache", redisPassword: "secret",
+        }))
+        expect(withPw?.serviceName).toBe("redis_cache")
+        expect(withPw?.redis).toEqual({instanceName: "cache", adminPassword: "secret"})
+    })
+
+    it("rejects invalid redis bare names", () => {
+        expect(buildRegisterContainerRequest(newForm({pattern: "redis", serviceName: "redis_"}))).toBeNull()
+        expect(buildRegisterContainerRequest(newForm({pattern: "redis", serviceName: "Bad Name"}))).toBeNull()
+    })
 })

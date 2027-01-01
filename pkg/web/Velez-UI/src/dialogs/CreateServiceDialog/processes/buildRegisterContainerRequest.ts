@@ -9,7 +9,7 @@ import {parseConcurrent} from "@/processes/parseConcurrent.ts"
 import {validateInstanceName} from "@/processes/mappings/instanceName.ts"
 import {ResolvedLink} from "@/dialogs/CreateServiceDialog/processes/bindMounts.ts"
 
-export type RegisterPattern = "generic" | "postgres" | "couchdb" | "registry" | "runner"
+export type RegisterPattern = "generic" | "postgres" | "couchdb" | "registry" | "runner" | "redis"
 
 export interface PgLogin {
     superuser: string
@@ -45,6 +45,7 @@ export interface RegisterContainerForm {
     pattern: RegisterPattern
     pgLogin?: PgLogin
     couchdbLogin?: CouchdbLogin
+    redisPassword?: string
     registryLogin?: RegistryLogin
     runner?: RunnerForm
     links: ResolvedLink[]
@@ -71,6 +72,16 @@ function couchdbBareInstanceName(serviceName: string): string {
 function isCouchdbInvalid(form: RegisterContainerForm): boolean {
     if (form.pattern !== "couchdb") return false
     const bare = couchdbBareInstanceName(form.serviceName)
+    return !bare || validateInstanceName(bare) !== undefined
+}
+
+function redisBareInstanceName(serviceName: string): string {
+    return serviceName.trim().replace(/^redis_/i, "")
+}
+
+function isRedisInvalid(form: RegisterContainerForm): boolean {
+    if (form.pattern !== "redis") return false
+    const bare = redisBareInstanceName(form.serviceName)
     return !bare || validateInstanceName(bare) !== undefined
 }
 
@@ -130,6 +141,7 @@ function isInvalid(form: RegisterContainerForm): boolean {
     if (isRegistryLoginIncomplete(form)) return true
     if (isRunnerInvalid(form)) return true
     if (isCouchdbInvalid(form)) return true
+    if (isRedisInvalid(form)) return true
     return !form.isClusterMode && form.isKeepingPorts && form.ports.length > 0
 }
 
@@ -166,6 +178,18 @@ export function buildRegisterContainerRequest(form: RegisterContainerForm): Regi
                 instanceName: bareName,
                 ...(login?.username.trim() ? {adminUsername: login.username.trim()} : {}),
                 ...(login?.password ? {adminPassword: login.password} : {}),
+            },
+        }
+    }
+
+    if (form.pattern === "redis") {
+        const bareName = redisBareInstanceName(form.serviceName)
+        return {
+            ...base,
+            serviceName: `redis_${bareName}`,
+            redis: {
+                instanceName: bareName,
+                ...(form.redisPassword ? {adminPassword: form.redisPassword} : {}),
             },
         }
     }

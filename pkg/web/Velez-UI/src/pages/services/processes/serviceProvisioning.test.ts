@@ -21,6 +21,11 @@ describe("isServiceProvisioning", () => {
         expect(isServiceProvisioning("api", [task("api/8f2c", {action: "register_container"})])).toBe(true)
     })
 
+    it("matches Redis prefixed service names by bare or full task entity id", () => {
+        expect(isServiceProvisioning("redis_cache", [task("cache", {action: "create_redis_instance"})])).toBe(true)
+        expect(isServiceProvisioning("redis_cache", [task("redis_cache", {action: "add_redis_node"})])).toBe(true)
+    })
+
     it("is false for a failed task", () => {
         expect(isServiceProvisioning("api", [task("api", {status: ProvisioningTaskStatus.FAILED})])).toBe(false)
     })

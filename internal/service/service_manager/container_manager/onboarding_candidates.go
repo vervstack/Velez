@@ -294,7 +294,7 @@ func onboardingContainerName(info container.Summary) string {
 func onboardingServiceType(info container.Summary, isBound bool) string {
 	_, isLinked := info.Labels[labels.VervServiceLabel]
 	if info.State != container.StateRunning || info.Labels[labels.CreatedWithVelezLabel] == labelTrue ||
-		isLinked || isBound {
+		isLinked || isBound || info.Labels[labels.RedisSentinelLabel] != "" {
 		return ""
 	}
 

@@ -15,6 +15,10 @@ import RedisScreen from "@/dialogs/CreateServiceDialog/screens/RedisScreen/Redis
 import RunnerScreen from "@/dialogs/CreateServiceDialog/screens/RunnerScreen/RunnerScreen.tsx"
 import S3Screen from "@/dialogs/CreateServiceDialog/screens/S3Screen/S3Screen.tsx"
 import WebServerScreen from "@/dialogs/CreateServiceDialog/screens/WebServerScreen/WebServerScreen.tsx"
+import GrafanaScreen from "@/dialogs/CreateServiceDialog/screens/GrafanaScreen/GrafanaScreen.tsx"
+import LokiScreen from "@/dialogs/CreateServiceDialog/screens/LokiScreen/LokiScreen.tsx"
+import VictoriaMetricsScreen from "@/dialogs/CreateServiceDialog/screens/VictoriaMetricsScreen/VictoriaMetricsScreen.tsx"
+import TempoScreen from "@/dialogs/CreateServiceDialog/screens/TempoScreen/TempoScreen.tsx"
 
 interface Props {
     initialScreen?: ServiceScreen
@@ -40,6 +44,10 @@ export default function CreateServiceDialog({initialScreen = "picker"}: Props) {
         if (screen === "couchdb") return <CouchdbScreen onBusyChange={setIsBusy}/>
         if (screen === "clickhouse") return <ClickhouseScreen onBusyChange={setIsBusy}/>
         if (screen === "redis") return <RedisScreen onBusyChange={setIsBusy}/>
+        if (screen === "grafana") return <GrafanaScreen onBusyChange={setIsBusy}/>
+        if (screen === "loki") return <LokiScreen onBusyChange={setIsBusy}/>
+        if (screen === "victoriaMetrics") return <VictoriaMetricsScreen onBusyChange={setIsBusy}/>
+        if (screen === "tempo") return <TempoScreen onBusyChange={setIsBusy}/>
         if (screen === "postgres") return <PostgresScreen onBusyChange={setIsBusy}/>
         if (screen === "registry") return <RegistryScreen onBusyChange={setIsBusy}/>
         if (screen === "s3") return <S3Screen onBusyChange={setIsBusy}/>

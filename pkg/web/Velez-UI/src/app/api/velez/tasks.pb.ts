@@ -12,14 +12,18 @@ import * as VelezApiCouchdbApi from "./couchdb_api.pb";
 import * as VelezApiDindApi from "./dind_api.pb";
 import * as fm from "./fetch.pb";
 import * as GoogleProtobufTimestamp from "./google/protobuf/timestamp.pb";
+import * as VelezApiGrafanaApi from "./grafana_api.pb";
 import * as VelezApiHaproxyApi from "./haproxy_api.pb";
 import * as VelezApiKafkaApi from "./kafka_api.pb";
+import * as VelezApiLokiApi from "./loki_api.pb";
 import * as VelezApiPgaasApi from "./pgaas_api.pb";
 import * as VelezApiRedisApi from "./redis_api.pb";
 import * as VelezApiRunnersApi from "./runners_api.pb";
 import * as VelezApiS3Api from "./s3_api.pb";
+import * as VelezApiTempoApi from "./tempo_api.pb";
 import * as VelezApiVelezApi from "./velez_api.pb";
 import * as VelezApiVelezCommon from "./velez_common.pb";
+import * as VelezApiVictoriaMetricsApi from "./victoria_metrics_api.pb";
 import * as VelezApiWebserverApi from "./webserver_api.pb";
 
 
@@ -510,6 +514,71 @@ export type AddKafkaNodeTaskPayload = {
   brokerExposedPort?: number;
   group?: string;
   environment?: string;
+};
+
+export type CreateGrafanaInstanceTaskPayload = {
+  request?: VelezApiGrafanaApi.CreateGrafanaInstanceRequest;
+  deployBaselineTaskId?: string;
+  portReservationId?: string;
+  exposedPort?: number;
+  lokiServiceName?: string;
+  vmServiceName?: string;
+  tempoServiceName?: string;
+  lokiInternalUrl?: string;
+  vmInternalUrl?: string;
+  tempoInternalUrl?: string;
+  linkPlugin?: boolean;
+};
+
+export type DropGrafanaInstanceTaskPayload = {
+  name?: string;
+  environment?: string;
+};
+
+export type CreateLokiInstanceTaskPayload = {
+  request?: VelezApiLokiApi.CreateLokiInstanceRequest;
+  deployBaselineTaskId?: string;
+  portReservationId?: string;
+  exposedPort?: number;
+};
+
+export type DropLokiInstanceTaskPayload = {
+  name?: string;
+  environment?: string;
+};
+
+export type CreateVictoriaMetricsInstanceTaskPayload = {
+  request?: VelezApiVictoriaMetricsApi.CreateVictoriaMetricsInstanceRequest;
+  deployBaselineTaskId?: string;
+  portReservationId?: string;
+  exposedPort?: number;
+};
+
+export type DropVictoriaMetricsInstanceTaskPayload = {
+  name?: string;
+  environment?: string;
+};
+
+export type CreateTempoInstanceTaskPayload = {
+  request?: VelezApiTempoApi.CreateTempoInstanceRequest;
+  deployBaselineTaskId?: string;
+  portReservationId?: string;
+  exposedPort?: number;
+};
+
+export type DropTempoInstanceTaskPayload = {
+  name?: string;
+  environment?: string;
+};
+
+export type ApplyObservabilityConfigTaskPayload = {
+  force?: boolean;
+};
+
+export type SetPgMetricsExporterTaskPayload = {
+  postgresServiceName?: string;
+  enabled?: boolean;
+  portPublishChanged?: boolean;
 };
 
 export class TasksApi {

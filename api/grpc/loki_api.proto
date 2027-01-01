@@ -1,0 +1,100 @@
+syntax = "proto3";
+
+package velez_api;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "npm.proto";
+
+import "velez_common.proto";
+
+option go_package = "go.vervstack.ru/velez/pkg/velez_api;velez_api";
+option (npm_package) = "@vervstack/velez";
+
+// LokiAPI - Loki-as-a-Service (loki_<bare>), log storage backend for Grafana.
+service LokiAPI {
+  rpc CreateLokiInstance(CreateLokiInstance.Request) returns (CreateLokiInstance.Response) {
+    option (google.api.http) = {
+      post: "/api/loki/create"
+      body: "*"
+    };
+  }
+
+  rpc ListLokiInstances(ListLokiInstances.Request) returns (ListLokiInstances.Response) {
+    option (google.api.http) = {
+      post: "/api/loki/list"
+      body: "*"
+    };
+  }
+
+  rpc DropLokiInstance(DropLokiInstance.Request) returns (DropLokiInstance.Response) {
+    option (google.api.http) = {
+      post: "/api/loki/drop"
+      body: "*"
+    };
+  }
+
+  rpc GetLokiInstanceCredentials(GetLokiInstanceCredentials.Request) returns (GetLokiInstanceCredentials.Response) {
+    option (google.api.http) = {
+      get: "/api/loki/{name}/credentials"
+    };
+  }
+}
+
+message LokiInstance {
+  string name = 1;
+  string service_name = 2;
+  uint32 port = 3;
+  optional uint32 exposed_port = 4;
+  string status = 5;
+  google.protobuf.Timestamp created_at = 6;
+  string display_name = 7;
+}
+
+message CreateLokiInstance {
+  message Request {
+    string name = 1;
+    optional string box = 2;
+    optional bool is_port_published = 3;
+    optional uint32 port = 4;
+    optional string owner_service = 5;
+  }
+
+  message Response {
+    string entity_id = 1;
+    string action = 2;
+  }
+}
+
+message ListLokiInstances {
+  message Request {}
+
+  message Response {
+    repeated LokiInstance instances = 1;
+    uint32 total = 2;
+    repeated ProvisioningTask provisioning = 3;
+  }
+}
+
+message DropLokiInstance {
+  message Request {
+    string name = 1;
+  }
+
+  message Response {
+    string entity_id = 1;
+    string action = 2;
+  }
+}
+
+message GetLokiInstanceCredentials {
+  message Request {
+    string name = 1;
+  }
+
+  message Response {
+    string internal_endpoint = 1;
+    optional string external_endpoint = 2;
+    optional string vpn_endpoint = 3;
+  }
+}

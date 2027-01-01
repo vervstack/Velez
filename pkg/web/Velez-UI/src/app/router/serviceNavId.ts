@@ -15,6 +15,10 @@ const LABEL_TO_NAV_ID: Record<string, NavId> = {
     "service-runner-gitlab": "runners",
     "service-runner-github": "runners",
     "service-dms": "dms",
+    "service-grafana": "grafana",
+    "service-loki": "loki",
+    "service-victoriametrics": "victoriametrics",
+    "service-tempo": "tempo",
 }
 
 const PREFIX_TO_NAV_ID: [string, NavId][] = [
@@ -27,6 +31,10 @@ const PREFIX_TO_NAV_ID: [string, NavId][] = [
     ["haproxy_", "haproxy"],
     ["gitlab_runner_", "runners"],
     ["github_runner_", "runners"],
+    ["grafana_", "grafana"],
+    ["loki_", "loki"],
+    ["victoriametrics_", "victoriametrics"],
+    ["tempo_", "tempo"],
 ]
 
 interface ServiceNavIdInput {

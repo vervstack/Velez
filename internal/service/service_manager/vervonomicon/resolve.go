@@ -3,6 +3,7 @@ package vervonomicon
 import (
 	"context"
 	"maps"
+	"strconv"
 	"strings"
 
 	"go.redsock.ru/rerrors"
@@ -13,6 +14,10 @@ import (
 	verv "go.vervstack.ru/Velez/internal/domain/vervonomicon"
 	"go.vervstack.ru/Velez/internal/service/public_api_guard"
 	"go.vervstack.ru/Velez/internal/service/user_errors"
+)
+
+const (
+	defaultMetricsScrapePath = "/metrics"
 )
 
 // ResolveRequest turns a fully merged Descriptor into the CreateSmerd.Request
@@ -60,7 +65,7 @@ func (r *BoxResolver) ResolveRequest(
 		Healthcheck:         resolveHealthcheck(app.Healthcheck),
 		LivenessProbe:       liveness,
 		ReadinessProbe:      readiness,
-		Labels:              resolveLabels(app.Labels, descriptor.Index.Service.Tags),
+		Labels:              resolveLabels(app, descriptor.Index.Service.Tags),
 		UseImagePorts:       app.UseImagePorts,
 		AutoUpgrade:         app.AutoUpgrade,
 		Restart:             resolveRestart(app.Restart, app.RestartFailureCount),
@@ -93,13 +98,30 @@ func resolveImage(descriptorImage, requestImage string) string {
 // spec addresses; map iteration order means either could win on an actual
 // key clash between a tag and a hand-written label, which is expected to
 // never happen in practice (tags and labels are different vocabularies).
-func resolveLabels(appLabels map[string]string, tags []string) map[string]string {
-	if len(appLabels) == 0 && len(tags) == 0 {
+func resolveLabels(app verv.App, tags []string) map[string]string {
+	if len(app.Labels) == 0 && len(tags) == 0 && !appHasObservabilityPorts(app) {
 		return nil
 	}
 
-	result := make(map[string]string, len(appLabels)+len(tags))
-	maps.Copy(result, appLabels)
+	result := make(map[string]string, len(app.Labels)+len(tags))
+	maps.Copy(result, app.Labels)
+
+	for _, port := range app.Ports {
+		if port.Metrics && port.Port > 0 {
+			result[labels.MetricsPortLabel] = strconv.Itoa(port.Port)
+
+			metricsPath := port.MetricsPath
+			if metricsPath == "" {
+				metricsPath = defaultMetricsScrapePath
+			}
+
+			result[labels.MetricsPathLabel] = metricsPath
+		}
+	}
+
+	if app.OtelPort > 0 {
+		result[labels.OtelPortLabel] = strconv.Itoa(app.OtelPort)
+	}
 
 	for _, tag := range tags {
 		result[labels.TagLabelPrefix+tag] = labels.TagLabelValue
@@ -313,4 +335,18 @@ func resolveProbe(in *verv.Probe) (*velez_api.Probe, error) {
 	}
 
 	return out, nil
+}
+
+func appHasObservabilityPorts(app verv.App) bool {
+	if app.OtelPort > 0 {
+		return true
+	}
+
+	for _, port := range app.Ports {
+		if port.Metrics {
+			return true
+		}
+	}
+
+	return false
 }

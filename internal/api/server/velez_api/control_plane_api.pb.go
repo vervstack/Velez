@@ -45,6 +45,10 @@ const (
 	// contract-only slice.
 	VervPluginType_registry    VervPluginType = 7
 	VervPluginType_auto_update VervPluginType = 8
+	// grafana - Observability plugin (Grafana link, dashboard URL templates,
+	// Velez-managed Alloy log scrape policy). Available in both single-node and
+	// cluster modes.
+	VervPluginType_grafana VervPluginType = 9
 )
 
 // Enum value maps for VervPluginType.
@@ -59,6 +63,7 @@ var (
 		6: "statefull_pg",
 		7: "registry",
 		8: "auto_update",
+		9: "grafana",
 	}
 	VervPluginType_value = map[string]int32{
 		"unknown_service_type": 0,
@@ -70,6 +75,7 @@ var (
 		"statefull_pg":         6,
 		"registry":             7,
 		"auto_update":          8,
+		"grafana":              9,
 	}
 )
 
@@ -2890,7 +2896,7 @@ const file_control_plane_api_proto_rawDesc = "" +
 	"\x03_idB\a\n" +
 	"\x05_name\x1a\n" +
 	"\n" +
-	"\bResponse*\xa3\x01\n" +
+	"\bResponse*\xb0\x01\n" +
 	"\x0eVervPluginType\x12\x18\n" +
 	"\x14unknown_service_type\x10\x00\x12\r\n" +
 	"\tmatreshka\x10\x01\x12\n" +
@@ -2901,7 +2907,8 @@ const file_control_plane_api_proto_rawDesc = "" +
 	"\tportainer\x10\x05\x12\x10\n" +
 	"\fstatefull_pg\x10\x06\x12\f\n" +
 	"\bregistry\x10\a\x12\x0f\n" +
-	"\vauto_update\x10\b*h\n" +
+	"\vauto_update\x10\b\x12\v\n" +
+	"\agrafana\x10\t*h\n" +
 	"\fRegistryType\x12\x1d\n" +
 	"\x19REGISTRY_TYPE_UNSPECIFIED\x10\x00\x12\x1b\n" +
 	"\x17REGISTRY_TYPE_DOCKERHUB\x10\x01\x12\x1c\n" +

@@ -1,0 +1,359 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "tempo_api.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "TempoAPI",
+      "description": "TempoAPI - Tempo-as-a-Service (tempo_\u003cbare\u003e), distributed tracing backend."
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/api/tempo/create": {
+      "post": {
+        "operationId": "TempoAPI_CreateTempoInstance",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiCreateTempoInstanceResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiCreateTempoInstanceRequest"
+            }
+          }
+        ],
+        "tags": [
+          "TempoAPI"
+        ]
+      }
+    },
+    "/api/tempo/drop": {
+      "post": {
+        "operationId": "TempoAPI_DropTempoInstance",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiDropTempoInstanceResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiDropTempoInstanceRequest"
+            }
+          }
+        ],
+        "tags": [
+          "TempoAPI"
+        ]
+      }
+    },
+    "/api/tempo/list": {
+      "post": {
+        "operationId": "TempoAPI_ListTempoInstances",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiListTempoInstancesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiListTempoInstancesRequest"
+            }
+          }
+        ],
+        "tags": [
+          "TempoAPI"
+        ]
+      }
+    },
+    "/api/tempo/{name}/credentials": {
+      "get": {
+        "operationId": "TempoAPI_GetTempoInstanceCredentials",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiGetTempoInstanceCredentialsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "TempoAPI"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "ProvisioningTaskJob": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/velez_apiProvisioningTaskStatus"
+        }
+      }
+    },
+    "googleRpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "velez_apiCreateTempoInstanceRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "box": {
+          "type": "string"
+        },
+        "isPortPublished": {
+          "type": "boolean"
+        },
+        "port": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "ownerService": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiCreateTempoInstanceResponse": {
+      "type": "object",
+      "properties": {
+        "entityId": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiDropTempoInstanceRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiDropTempoInstanceResponse": {
+      "type": "object",
+      "properties": {
+        "entityId": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiGetTempoInstanceCredentialsResponse": {
+      "type": "object",
+      "properties": {
+        "internalEndpoint": {
+          "type": "string"
+        },
+        "externalEndpoint": {
+          "type": "string"
+        },
+        "vpnEndpoint": {
+          "type": "string"
+        },
+        "otlpGrpcEndpoint": {
+          "type": "string",
+          "description": "OTLP ingestion endpoints reachable by traced services in the environment network."
+        },
+        "otlpHttpEndpoint": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiListTempoInstancesRequest": {
+      "type": "object"
+    },
+    "velez_apiListTempoInstancesResponse": {
+      "type": "object",
+      "properties": {
+        "instances": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiTempoInstance"
+          }
+        },
+        "total": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "provisioning": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiProvisioningTask"
+          }
+        }
+      }
+    },
+    "velez_apiProvisioningTask": {
+      "type": "object",
+      "properties": {
+        "taskId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "entityId": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/velez_apiProvisioningTaskStatus"
+        },
+        "error": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "jobs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/ProvisioningTaskJob"
+          }
+        }
+      },
+      "description": "ProvisioningTask is an in-flight or recently failed create task of an AsAService\ninstance. List*Instances responses carry these so the UI can show provisioning\nprogress that survives a reload. Active until its task is DONE; FAILED ones stay\nuntil dismissed or 5 minutes old."
+    },
+    "velez_apiProvisioningTaskStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNSPECIFIED",
+        "PENDING",
+        "RUNNING",
+        "DONE",
+        "FAILED"
+      ],
+      "default": "STATUS_UNSPECIFIED"
+    },
+    "velez_apiTempoInstance": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "serviceName": {
+          "type": "string"
+        },
+        "port": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "exposedPort": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "status": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "displayName": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

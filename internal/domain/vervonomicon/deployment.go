@@ -92,6 +92,10 @@ type App struct {
 	// UseImagePorts - publish every port the image EXPOSEs.
 	UseImagePorts bool `yaml:"use_image_ports,omitempty"`
 
+	// OtelPort explicitly declares the service telemetry/OTLP port in .verv;
+	// required (together with linked traces backend) to unlock Traces tile.
+	OtelPort int `yaml:"otel_port,omitempty"`
+
 	Ports   []Port        `yaml:"ports,omitempty"`
 	Volumes []VolumeMount `yaml:"volumes,omitempty"`
 
@@ -119,6 +123,10 @@ type App struct {
 type Port struct {
 	Port     int      `yaml:"port"`
 	Protocol Protocol `yaml:"protocol,omitempty"`
+
+	// Metrics marks this container port as serving Prometheus metrics.
+	Metrics     bool   `yaml:"metrics,omitempty"`
+	MetricsPath string `yaml:"metrics_path,omitempty"`
 
 	// ExposeTo - optional host port; omit to keep it internal.
 	ExposeTo int `yaml:"expose_to,omitempty"`

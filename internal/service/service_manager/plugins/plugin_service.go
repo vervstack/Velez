@@ -51,6 +51,16 @@ func (p *pluginServiceImpl) ListPlugins(ctx context.Context) (*pb.ListPlugins_Re
 
 	isEnabled, _ := p.worker.WorkerSettings()
 
+	if obsStorage := storage.ObservabilityOf(p.storage); obsStorage != nil {
+		grafanaCfg, cfgErr := obsStorage.GetConfig(ctx)
+		if cfgErr == nil && (grafanaCfg.GrafanaLink.Source != "" || len(grafanaCfg.LogScrape.Allow) > 0) {
+			active = append(active, &pb.Plugin{
+				Type:  pb.VervPluginType_grafana,
+				State: pb.VervPlugin_running,
+			})
+		}
+	}
+
 	active = append(active, autoUpdatePlugin(isEnabled))
 
 	active = append(active,

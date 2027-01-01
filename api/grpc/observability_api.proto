@@ -1,0 +1,198 @@
+syntax = "proto3";
+
+package velez_api;
+
+import "google/api/annotations.proto";
+import "npm.proto";
+
+import "grafana_api.proto";
+
+option go_package = "go.vervstack.ru/velez/pkg/velez_api;velez_api";
+option (npm_package) = "@vervstack/velez";
+
+// ObservabilityAPI - Grafana plugin configuration, link routing, log scrape
+// policy for Velez-managed Alloy, and service-page observability signals.
+// Works in both single-node and cluster modes. See
+// docs/product-rules/observability.md.
+service ObservabilityAPI {
+  rpc GetObservabilityConfig(GetObservabilityConfig.Request) returns (GetObservabilityConfig.Response) {
+    option (google.api.http) = {
+      get: "/api/observability/config"
+    };
+  }
+
+  rpc UpdateObservabilityConfig(UpdateObservabilityConfig.Request) returns (UpdateObservabilityConfig.Response) {
+    option (google.api.http) = {
+      post: "/api/observability/config/update"
+      body: "*"
+    };
+  }
+
+  // PingObservabilityTarget checks reachability of an external or Velez target URL.
+  rpc PingObservabilityTarget(PingObservabilityTarget.Request) returns (PingObservabilityTarget.Response) {
+    option (google.api.http) = {
+      post: "/api/observability/ping"
+      body: "*"
+    };
+  }
+
+  rpc GetServiceObservability(GetServiceObservability.Request) returns (GetServiceObservability.Response) {
+    option (google.api.http) = {
+      get: "/api/observability/service/{service_key}"
+    };
+  }
+
+  rpc UpdateServiceObservability(UpdateServiceObservability.Request) returns (UpdateServiceObservability.Response) {
+    option (google.api.http) = {
+      post: "/api/observability/service/update"
+      body: "*"
+    };
+  }
+
+  // SetPostgresMetricsExporter enables/disables the postgres_exporter sidecar
+  // (port 9187, metrics label) on an existing Postgres AAS instance via a durable task.
+  rpc SetPostgresMetricsExporter(SetPostgresMetricsExporter.Request) returns (SetPostgresMetricsExporter.Response) {
+    option (google.api.http) = {
+      post: "/api/observability/postgres/metrics"
+      body: "*"
+    };
+  }
+}
+
+// ObservabilityToolLink points at a Grafana, Loki, VictoriaMetrics or Tempo
+// target. source is "instance" (service_name = full Velez service name) or
+// "external" (external_url = base URL). browser_url optionally overrides the
+// URL opened in the user's browser for Grafana links.
+message ObservabilityToolLink {
+  string source = 1;
+  string service_name = 2;
+  string external_url = 3;
+  string browser_url = 4;
+}
+
+message LogScrapePolicy {
+  // scrape_by_default nil/true means scrape containers not in allow/deny.
+  optional bool scrape_by_default = 1;
+  repeated string allow = 2;
+  repeated string deny = 3;
+}
+
+message ObservabilityUrlTemplates {
+  string default_url = 1;
+  map<string, string> type_overrides = 2;
+}
+
+message ObservabilityConfig {
+  ObservabilityToolLink grafana_link = 1;
+  // metrics_link = VictoriaMetrics, traces_link = Tempo, logs_link = Loki (optional datasource target).
+  ObservabilityToolLink metrics_link = 2;
+  ObservabilityToolLink traces_link = 3;
+  ObservabilityToolLink logs_link = 4;
+  ObservabilityUrlTemplates metrics_templates = 5;
+  ObservabilityUrlTemplates logs_templates = 6;
+  ObservabilityUrlTemplates traces_templates = 7;
+  LogScrapePolicy log_scrape = 8;
+}
+
+message UpdateObservabilityConfig {
+  message Request {
+    ObservabilityConfig config = 1;
+  }
+
+  message Response {
+    ObservabilityConfig config = 1;
+    // entity_id/action of the Alloy apply task when one was enqueued.
+    string entity_id = 2;
+    string action = 3;
+  }
+}
+
+message PingObservabilityTarget {
+  message Request {
+    string url = 1;
+    // kind: "grafana" | "loki" | "victoriametrics" | "tempo" | "" (generic HTTP check).
+    string kind = 2;
+  }
+
+  message Response {
+    bool ok = 1;
+    string message = 2;
+    string checked_url = 3;
+  }
+}
+
+enum ObservabilitySignalState {
+  OBSERVABILITY_SIGNAL_STATE_UNSPECIFIED = 0;
+  OBSERVABILITY_SIGNAL_STATE_UNLOCKED = 1;
+  OBSERVABILITY_SIGNAL_STATE_SIGNAL_DISABLED = 2;
+  OBSERVABILITY_SIGNAL_STATE_NOT_LINKED = 3;
+}
+
+message ObservabilitySignal {
+  ObservabilitySignalState state = 1;
+  string url = 2;
+  string reason = 3;
+  string tooltip = 4;
+  // scraping_enabled and scrape_rule_summary describe Alloy log scraping (logs signal).
+  bool scraping_enabled = 5;
+  string scrape_rule_summary = 6;
+}
+
+message ServiceObservability {
+  ObservabilitySignal logs = 1;
+  ObservabilitySignal metrics = 2;
+  ObservabilitySignal traces = 3;
+  string grafana_browser_url = 4;
+  uint32 metrics_port = 5;
+}
+
+message GetObservabilityConfig {
+  message Request {}
+
+  message Response {
+    ObservabilityConfig config = 1;
+  }
+}
+
+message GetServiceObservability {
+  message Request {
+    string service_key = 1;
+  }
+
+  message Response {
+    ServiceObservability observability = 1;
+  }
+}
+
+message UpdateServiceObservability {
+  message Request {
+    string service_key = 1;
+    bool clear_grafana_override = 2;
+    ObservabilityToolLink grafana_link = 3;
+    // metrics_port_enabled nil = inherit .verv flag; true/false sets explicit override.
+    optional bool metrics_port_enabled = 4;
+    bool clear_metrics_override = 5;
+    optional uint32 metrics_port = 6;
+    optional string metrics_path = 7;
+    // log_scrape_enabled toggles this service in the global Alloy allow/deny policy.
+    optional bool log_scrape_enabled = 8;
+  }
+
+  message Response {
+    ServiceObservability observability = 1;
+    ObservabilityConfig config = 2;
+  }
+}
+
+message SetPostgresMetricsExporter {
+  message Request {
+    // Full Postgres service name (pgaas_<bare> or bare name).
+    string postgres_service_name = 1;
+    bool enabled = 2;
+  }
+
+  message Response {
+    string entity_id = 1;
+    string action = 2;
+  }
+}

@@ -1,0 +1,380 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "grafana_api.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "GrafanaAPI",
+      "description": "GrafanaAPI - Grafana-as-a-Service. A Grafana instance is a first-class Velez\nservice (grafana_\u003cbare\u003e) deployed from the builtin vervonomicon descriptor.\nOptional companions are separate AAS services. See\ndocs/product-rules/observability.md."
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/api/grafana/create": {
+      "post": {
+        "operationId": "GrafanaAPI_CreateGrafanaInstance",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiCreateGrafanaInstanceResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiCreateGrafanaInstanceRequest"
+            }
+          }
+        ],
+        "tags": [
+          "GrafanaAPI"
+        ]
+      }
+    },
+    "/api/grafana/drop": {
+      "post": {
+        "operationId": "GrafanaAPI_DropGrafanaInstance",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiDropGrafanaInstanceResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiDropGrafanaInstanceRequest"
+            }
+          }
+        ],
+        "tags": [
+          "GrafanaAPI"
+        ]
+      }
+    },
+    "/api/grafana/list": {
+      "post": {
+        "operationId": "GrafanaAPI_ListGrafanaInstances",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiListGrafanaInstancesResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiListGrafanaInstancesRequest"
+            }
+          }
+        ],
+        "tags": [
+          "GrafanaAPI"
+        ]
+      }
+    },
+    "/api/grafana/{name}/credentials": {
+      "get": {
+        "summary": "GetGrafanaInstanceCredentials is the only RPC returning the Grafana admin password.",
+        "operationId": "GrafanaAPI_GetGrafanaInstanceCredentials",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiGetGrafanaInstanceCredentialsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "name",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "GrafanaAPI"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "ProvisioningTaskJob": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/velez_apiProvisioningTaskStatus"
+        }
+      }
+    },
+    "googleRpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "velez_apiCreateGrafanaInstanceRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "box": {
+          "type": "string"
+        },
+        "isPortPublished": {
+          "type": "boolean"
+        },
+        "port": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "ownerService": {
+          "type": "string"
+        },
+        "includeLoki": {
+          "type": "boolean",
+          "description": "Stack companions deployed as separate AAS services when enabled."
+        },
+        "includeVictoriaMetrics": {
+          "type": "boolean"
+        },
+        "includeTempo": {
+          "type": "boolean"
+        },
+        "includeAlloy": {
+          "type": "boolean",
+          "description": "Deploy Velez-managed Alloy collector and link scrape settings to Loki."
+        }
+      }
+    },
+    "velez_apiCreateGrafanaInstanceResponse": {
+      "type": "object",
+      "properties": {
+        "entityId": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiDropGrafanaInstanceRequest": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiDropGrafanaInstanceResponse": {
+      "type": "object",
+      "properties": {
+        "entityId": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiGetGrafanaInstanceCredentialsResponse": {
+      "type": "object",
+      "properties": {
+        "adminUsername": {
+          "type": "string"
+        },
+        "adminPassword": {
+          "type": "string"
+        },
+        "internalEndpoint": {
+          "type": "string"
+        },
+        "externalEndpoint": {
+          "type": "string"
+        },
+        "browserUrl": {
+          "type": "string",
+          "description": "browser_url is reachable from the user's browser (published port or external URL)."
+        },
+        "vpnEndpoint": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiGrafanaInstance": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "serviceName": {
+          "type": "string"
+        },
+        "port": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "exposedPort": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "status": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "displayName": {
+          "type": "string"
+        },
+        "browserUrl": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiListGrafanaInstancesRequest": {
+      "type": "object"
+    },
+    "velez_apiListGrafanaInstancesResponse": {
+      "type": "object",
+      "properties": {
+        "instances": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiGrafanaInstance"
+          }
+        },
+        "total": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "provisioning": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/velez_apiProvisioningTask"
+          }
+        }
+      }
+    },
+    "velez_apiProvisioningTask": {
+      "type": "object",
+      "properties": {
+        "taskId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "entityId": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/definitions/velez_apiProvisioningTaskStatus"
+        },
+        "error": {
+          "type": "string"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "jobs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/ProvisioningTaskJob"
+          }
+        }
+      },
+      "description": "ProvisioningTask is an in-flight or recently failed create task of an AsAService\ninstance. List*Instances responses carry these so the UI can show provisioning\nprogress that survives a reload. Active until its task is DONE; FAILED ones stay\nuntil dismissed or 5 minutes old."
+    },
+    "velez_apiProvisioningTaskStatus": {
+      "type": "string",
+      "enum": [
+        "STATUS_UNSPECIFIED",
+        "PENDING",
+        "RUNNING",
+        "DONE",
+        "FAILED"
+      ],
+      "default": "STATUS_UNSPECIFIED"
+    }
+  }
+}

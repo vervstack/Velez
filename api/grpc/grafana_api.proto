@@ -1,0 +1,115 @@
+syntax = "proto3";
+
+package velez_api;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "npm.proto";
+
+import "velez_common.proto";
+
+option go_package = "go.vervstack.ru/velez/pkg/velez_api;velez_api";
+option (npm_package) = "@vervstack/velez";
+
+// GrafanaAPI - Grafana-as-a-Service. A Grafana instance is a first-class Velez
+// service (grafana_<bare>) deployed from the builtin vervonomicon descriptor.
+// Optional companions are separate AAS services. See
+// docs/product-rules/observability.md.
+service GrafanaAPI {
+  rpc CreateGrafanaInstance(CreateGrafanaInstance.Request) returns (CreateGrafanaInstance.Response) {
+    option (google.api.http) = {
+      post: "/api/grafana/create"
+      body: "*"
+    };
+  }
+
+  rpc ListGrafanaInstances(ListGrafanaInstances.Request) returns (ListGrafanaInstances.Response) {
+    option (google.api.http) = {
+      post: "/api/grafana/list"
+      body: "*"
+    };
+  }
+
+  rpc DropGrafanaInstance(DropGrafanaInstance.Request) returns (DropGrafanaInstance.Response) {
+    option (google.api.http) = {
+      post: "/api/grafana/drop"
+      body: "*"
+    };
+  }
+
+  // GetGrafanaInstanceCredentials is the only RPC returning the Grafana admin password.
+  rpc GetGrafanaInstanceCredentials(GetGrafanaInstanceCredentials.Request) returns (GetGrafanaInstanceCredentials.Response) {
+    option (google.api.http) = {
+      get: "/api/grafana/{name}/credentials"
+    };
+  }
+}
+
+message GrafanaInstance {
+  string name = 1;
+  string service_name = 2;
+  uint32 port = 3;
+  optional uint32 exposed_port = 4;
+  string status = 5;
+  google.protobuf.Timestamp created_at = 6;
+  string display_name = 7;
+  string browser_url = 8;
+}
+
+message CreateGrafanaInstance {
+  message Request {
+    string name = 1;
+    optional string box = 2;
+    optional bool is_port_published = 3;
+    optional uint32 port = 4;
+    optional string owner_service = 5;
+    // Stack companions deployed as separate AAS services when enabled.
+    optional bool include_loki = 6;
+    optional bool include_victoria_metrics = 7;
+    optional bool include_tempo = 8;
+    // Deploy Velez-managed Alloy collector and link scrape settings to Loki.
+    optional bool include_alloy = 9;
+  }
+
+  message Response {
+    string entity_id = 1;
+    string action = 2;
+  }
+}
+
+message ListGrafanaInstances {
+  message Request {}
+
+  message Response {
+    repeated GrafanaInstance instances = 1;
+    uint32 total = 2;
+    repeated ProvisioningTask provisioning = 3;
+  }
+}
+
+message DropGrafanaInstance {
+  message Request {
+    string name = 1;
+  }
+
+  message Response {
+    string entity_id = 1;
+    string action = 2;
+  }
+}
+
+message GetGrafanaInstanceCredentials {
+  message Request {
+    string name = 1;
+  }
+
+  message Response {
+    string admin_username = 1;
+    string admin_password = 2;
+    string internal_endpoint = 3;
+    optional string external_endpoint = 4;
+    // browser_url is reachable from the user's browser (published port or external URL).
+    string browser_url = 5;
+    optional string vpn_endpoint = 6;
+  }
+}

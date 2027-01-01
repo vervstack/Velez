@@ -146,6 +146,11 @@ enum VervPluginType {
   registry = 7;
 
   auto_update = 8;
+
+  // grafana - Observability plugin (Grafana link, dashboard URL templates,
+  // Velez-managed Alloy log scrape policy). Available in both single-node and
+  // cluster modes.
+  grafana = 9;
 }
 
 enum RegistryType {

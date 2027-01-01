@@ -15,6 +15,7 @@ import (
 	"go.vervstack.ru/Velez/internal/storage/couchdb_instances"
 	"go.vervstack.ru/Velez/internal/storage/dind_instances"
 	"go.vervstack.ru/Velez/internal/storage/environments"
+	"go.vervstack.ru/Velez/internal/storage/observability_config"
 	"go.vervstack.ru/Velez/internal/storage/pg_instances"
 	service_resources_queries "go.vervstack.ru/Velez/internal/storage/postgres/generated/service_resources_queries"
 	"go.vervstack.ru/Velez/internal/storage/postgres/generated/services_queries"
@@ -51,6 +52,7 @@ type Storage struct {
 	dindInstancesStorage       storage.DindInstancesStorage
 	transfersStorage           storage.TransfersStorage
 	networksStorage            storage.NetworksStorage
+	observabilityStorage       storage.ObservabilityStorage
 
 	txManager *sqldb.TxManager
 }
@@ -92,6 +94,7 @@ func New(db *sql.DB, dsn string, opts ...Option) *Storage {
 		dindInstancesStorage:       dind_instances.NewPg(db),
 		transfersStorage:           transfers.NewPg(db),
 		networksStorage:            newNetworksStorage(db),
+		observabilityStorage:       observability_config.NewPg(db),
 		txManager:                  sqldb.NewTxManager(db),
 	}
 
@@ -175,6 +178,10 @@ func (s *Storage) RegistryInstances() storage.RegistryInstancesStorage {
 
 func (s *Storage) CouchdbInstances() storage.CouchdbInstancesStorage {
 	return s.couchdbInstancesStorage
+}
+
+func (s *Storage) Observability() storage.ObservabilityStorage {
+	return s.observabilityStorage
 }
 
 func (s *Storage) Settings() storage.SettingsStorage {

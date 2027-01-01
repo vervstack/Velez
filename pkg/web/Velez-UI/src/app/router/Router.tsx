@@ -30,6 +30,10 @@ import S3Page from "@/pages/s3/S3Page.tsx";
 import AutoUpdatePage from "@/pages/auto-update/AutoUpdatePage.tsx";
 import NetworksPage from "@/pages/networks/NetworksPage.tsx";
 import TransferPage from "@/pages/transfer/TransferPage.tsx";
+import GrafanaPage from "@/pages/grafana/GrafanaPage.tsx";
+import LokiPage from "@/pages/loki/LokiPage.tsx";
+import VictoriaMetricsPage from "@/pages/victoria-metrics/VictoriaMetricsPage.tsx";
+import TempoPage from "@/pages/tempo/TempoPage.tsx";
 import {Routes, Arguments} from "@/app/router/Routes";
 
 export {Routes, Arguments};
@@ -83,6 +87,22 @@ const router = createBrowserRouter([
             {
                 path: Routes.ControlPlane,
                 element: (<ControlPlanePage/>),
+            },
+            {
+                path: Routes.Grafana,
+                element: (<GrafanaPage/>),
+            },
+            {
+                path: Routes.Loki,
+                element: (<LokiPage/>),
+            },
+            {
+                path: Routes.VictoriaMetrics,
+                element: (<VictoriaMetricsPage/>),
+            },
+            {
+                path: Routes.Tempo,
+                element: (<TempoPage/>),
             },
 
             {

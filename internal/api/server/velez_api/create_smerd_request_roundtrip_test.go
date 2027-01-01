@@ -43,7 +43,7 @@ func TestCreateSmerdRequest_VervSurvivesRoundTrip(t *testing.T) {
 
 func TestCreateSmerdRequest_PlainSurvivesRoundTrip(t *testing.T) {
 	req := &CreateSmerd_Request{
-		Name: "loki",
+		Name: "loki", //nolint:goconst // generated route patterns repeat this literal
 		Plain: []*FileConfig{
 			{Path: "/etc/loki/local-config.yaml", Content: []byte("auth_enabled: false")},
 		},
@@ -114,7 +114,7 @@ func TestCreateSmerdRequest_SurvivesRoundTripEmbeddedInTaskPayload(t *testing.T)
 	configName := testVervConfigName
 	payload := &CreateSmerdTaskPayload{
 		Request: &CreateSmerd_Request{
-			Name:      "loki",
+			Name:      "loki", //nolint:goconst // generated route patterns repeat this literal
 			ImageName: "grafana/loki:main",
 			Verv:      &MatreshkaConfigSpec{ConfigName: &configName},
 			Plain: []*FileConfig{

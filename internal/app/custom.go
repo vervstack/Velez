@@ -121,6 +121,7 @@ type Custom struct {
 	AutoUpdateApiImpl        *auto_update_api_impl.Impl
 	CronApiImpl              *cron_api_impl.Impl
 	AuthApiImpl              *auth_api_impl.Impl
+	observabilityBundle      *observabilityBundle
 
 	serverManager *transport.ServersManager
 
@@ -211,9 +212,8 @@ func (c *Custom) Init(a *App) (err error) {
 
 	c.onboarding = onboarding.New(c.Services.StorageContainer(), scanner, c.JobsEngine)
 
-	c.initDmsService()
-
 	registry := jobs.NewRegistry()
+	c.initDmsAndObservability(a.Ctx, runtimeResolver, registry)
 	registry.Register(jobs.NewCreateDmsInstanceHandler(c.dmsService))
 	registry.Register(jobs.NewDropDmsInstanceHandler(c.dmsService))
 	registry.Register(jobs.NewDiscoverOnboardingCandidatesHandler(scanner))
@@ -512,6 +512,7 @@ func (c *Custom) InitApiServer(a *App) error {
 		c.TransferApiImpl, c.S3ApiImpl, c.DmsApiImpl, c.CouchdbApiImpl, c.ClickhouseApiImpl, c.RedisApiImpl, c.HaproxyApiImpl,
 		c.WebServerApiImpl, c.NetworkApiImpl,
 		c.AutoUpdateApiImpl, c.CronApiImpl, c.AuthApiImpl)
+	c.addObservabilityTransports(a.Ctx)
 	c.serverManager.AddHttpHandler(docs.Swagger())
 	c.serverManager.AddHttpHandler("/", ui.NewServer())
 

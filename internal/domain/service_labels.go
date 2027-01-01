@@ -9,21 +9,25 @@ import (
 // Service classification labels. Derived, never persisted — the storage layer
 // attaches them to ServiceBaseInfo.Labels and the transport layer forwards them.
 const (
-	LabelServiceCore         = "service-core"
-	LabelServiceApp          = "service-app"
-	LabelServiceRunnerGitlab = "service-runner-gitlab"
-	LabelServiceRunnerGithub = "service-runner-github"
-	LabelServicePgaas        = "service-pgaas"
-	LabelServiceS3           = "service-s3"
-	LabelServiceCouchdb      = "service-couchdb"
-	LabelServiceHaproxy      = "service-haproxy"
-	LabelServiceRegistry     = "service-registry"
-	LabelServiceWebServer    = "service-webserver"
-	LabelServiceDind         = "service-dind"
-	LabelServiceDms          = "service-dms"
-	LabelServiceRedis        = "service-redis"
-	LabelServiceClickhouse   = "service-clickhouse"
-	LabelServiceKafka        = "service-kafka"
+	LabelServiceCore            = "service-core"
+	LabelServiceApp             = "service-app"
+	LabelServiceRunnerGitlab    = "service-runner-gitlab"
+	LabelServiceRunnerGithub    = "service-runner-github"
+	LabelServicePgaas           = "service-pgaas"
+	LabelServiceS3              = "service-s3"
+	LabelServiceCouchdb         = "service-couchdb"
+	LabelServiceHaproxy         = "service-haproxy"
+	LabelServiceRegistry        = "service-registry"
+	LabelServiceWebServer       = "service-webserver"
+	LabelServiceDind            = "service-dind"
+	LabelServiceDms             = "service-dms"
+	LabelServiceRedis           = "service-redis"
+	LabelServiceClickhouse      = "service-clickhouse"
+	LabelServiceKafka           = "service-kafka"
+	LabelServiceGrafana         = "service-grafana"
+	LabelServiceLoki            = "service-loki"
+	LabelServiceVictoriaMetrics = "service-victoriametrics"
+	LabelServiceTempo           = "service-tempo"
 
 	labelResourcePrefix = "resource-"
 
@@ -97,6 +101,22 @@ func ClassifyService(name string, resourceType string, isDind bool) []string {
 
 	if strings.HasPrefix(name, labels.KafkaNamePrefix) {
 		return []string{LabelServiceKafka}
+	}
+
+	if strings.HasPrefix(name, labels.GrafanaNamePrefix) {
+		return []string{LabelServiceGrafana}
+	}
+
+	if strings.HasPrefix(name, labels.LokiNamePrefix) {
+		return []string{LabelServiceLoki}
+	}
+
+	if strings.HasPrefix(name, labels.VictoriaMetricsNamePrefix) {
+		return []string{LabelServiceVictoriaMetrics}
+	}
+
+	if strings.HasPrefix(name, labels.TempoNamePrefix) {
+		return []string{LabelServiceTempo}
 	}
 
 	if strings.HasPrefix(name, labels.HaproxyNamePrefix) {

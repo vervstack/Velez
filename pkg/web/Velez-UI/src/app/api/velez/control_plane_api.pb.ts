@@ -29,6 +29,7 @@ export enum VervPluginType {
   statefull_pg = "statefull_pg",
   registry = "registry",
   auto_update = "auto_update",
+  grafana = "grafana",
 }
 
 export enum RegistryType {

@@ -7,6 +7,7 @@ import (
 	"go.vervstack.ru/Velez/internal/config"
 	"go.vervstack.ru/Velez/internal/storage"
 	"go.vervstack.ru/Velez/internal/storage/environments"
+	"go.vervstack.ru/Velez/internal/storage/observability_config"
 	"go.vervstack.ru/Velez/internal/storage/resource_boxes"
 )
 
@@ -46,6 +47,7 @@ type localStorage struct {
 	whitelist         storage.WhitelistStorage
 	dindInstances     storage.DindInstancesStorage
 	transfers         storage.TransfersStorage
+	observability     storage.ObservabilityStorage
 }
 
 func New(containerAPI node_clients.Docker, stateManager node_clients.StateManager, cfg config.Config) storage.Storage {
@@ -108,7 +110,8 @@ func New(containerAPI node_clients.Docker, stateManager node_clients.StateManage
 		// of record instead - see dind_instances.go.
 		dindInstances: newDindInstancesStorage(containerAPI),
 		// Single-node/dev mode keeps transfer history in memory only.
-		transfers: newTransfersStorage(),
+		transfers:     newTransfersStorage(),
+		observability: observability_config.NewLocal(stateManager),
 	}
 }
 
@@ -184,6 +187,10 @@ func (l *localStorage) RegistryInstances() storage.RegistryInstancesStorage {
 
 func (l *localStorage) CouchdbInstances() storage.CouchdbInstancesStorage {
 	return l.couchdbInstances
+}
+
+func (l *localStorage) Observability() storage.ObservabilityStorage {
+	return l.observability
 }
 
 func (l *localStorage) Settings() storage.SettingsStorage {

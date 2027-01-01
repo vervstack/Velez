@@ -1,0 +1,103 @@
+syntax = "proto3";
+
+package velez_api;
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+import "npm.proto";
+
+import "velez_common.proto";
+
+option go_package = "go.vervstack.ru/velez/pkg/velez_api;velez_api";
+option (npm_package) = "@vervstack/velez";
+
+// TempoAPI - Tempo-as-a-Service (tempo_<bare>), distributed tracing backend.
+service TempoAPI {
+  rpc CreateTempoInstance(CreateTempoInstance.Request) returns (CreateTempoInstance.Response) {
+    option (google.api.http) = {
+      post: "/api/tempo/create"
+      body: "*"
+    };
+  }
+
+  rpc ListTempoInstances(ListTempoInstances.Request) returns (ListTempoInstances.Response) {
+    option (google.api.http) = {
+      post: "/api/tempo/list"
+      body: "*"
+    };
+  }
+
+  rpc DropTempoInstance(DropTempoInstance.Request) returns (DropTempoInstance.Response) {
+    option (google.api.http) = {
+      post: "/api/tempo/drop"
+      body: "*"
+    };
+  }
+
+  rpc GetTempoInstanceCredentials(GetTempoInstanceCredentials.Request) returns (GetTempoInstanceCredentials.Response) {
+    option (google.api.http) = {
+      get: "/api/tempo/{name}/credentials"
+    };
+  }
+}
+
+message TempoInstance {
+  string name = 1;
+  string service_name = 2;
+  uint32 port = 3;
+  optional uint32 exposed_port = 4;
+  string status = 5;
+  google.protobuf.Timestamp created_at = 6;
+  string display_name = 7;
+}
+
+message CreateTempoInstance {
+  message Request {
+    string name = 1;
+    optional string box = 2;
+    optional bool is_port_published = 3;
+    optional uint32 port = 4;
+    optional string owner_service = 5;
+  }
+
+  message Response {
+    string entity_id = 1;
+    string action = 2;
+  }
+}
+
+message ListTempoInstances {
+  message Request {}
+
+  message Response {
+    repeated TempoInstance instances = 1;
+    uint32 total = 2;
+    repeated ProvisioningTask provisioning = 3;
+  }
+}
+
+message DropTempoInstance {
+  message Request {
+    string name = 1;
+  }
+
+  message Response {
+    string entity_id = 1;
+    string action = 2;
+  }
+}
+
+message GetTempoInstanceCredentials {
+  message Request {
+    string name = 1;
+  }
+
+  message Response {
+    string internal_endpoint = 1;
+    optional string external_endpoint = 2;
+    optional string vpn_endpoint = 3;
+    // OTLP ingestion endpoints reachable by traced services in the environment network.
+    string otlp_grpc_endpoint = 4;
+    string otlp_http_endpoint = 5;
+  }
+}

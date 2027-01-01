@@ -306,6 +306,14 @@ type VelezNode struct {
 	MemTotalBytes int64
 }
 
+type VelezObservabilitySetting struct {
+	ID          uuid.UUID
+	IsSingleton bool
+	Config      json.RawMessage
+	CreatedAt   time.Time
+	UpdatedAt   time.Time
+}
+
 type VelezPgInstance struct {
 	ServiceID int64
 	DbName    string
@@ -397,6 +405,14 @@ type VelezServiceDependency struct {
 	Proto         string
 	CreatedAt     time.Time
 	UpdatedAt     time.Time
+}
+
+type VelezServiceObservabilityOverride struct {
+	ID         uuid.UUID
+	ServiceKey string
+	Config     json.RawMessage
+	CreatedAt  time.Time
+	UpdatedAt  time.Time
 }
 
 type VelezServiceResource struct {

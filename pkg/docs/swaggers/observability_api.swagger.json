@@ -1,0 +1,502 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "observability_api.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "ObservabilityAPI",
+      "description": "ObservabilityAPI - Grafana plugin configuration, link routing, log scrape\npolicy for Velez-managed Alloy, and service-page observability signals.\nWorks in both single-node and cluster modes. See\ndocs/product-rules/observability.md."
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/api/observability/config": {
+      "get": {
+        "operationId": "ObservabilityAPI_GetObservabilityConfig",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiGetObservabilityConfigResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "tags": [
+          "ObservabilityAPI"
+        ]
+      }
+    },
+    "/api/observability/config/update": {
+      "post": {
+        "operationId": "ObservabilityAPI_UpdateObservabilityConfig",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiUpdateObservabilityConfigResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiUpdateObservabilityConfigRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ObservabilityAPI"
+        ]
+      }
+    },
+    "/api/observability/ping": {
+      "post": {
+        "summary": "PingObservabilityTarget checks reachability of an external or Velez target URL.",
+        "operationId": "ObservabilityAPI_PingObservabilityTarget",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiPingObservabilityTargetResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiPingObservabilityTargetRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ObservabilityAPI"
+        ]
+      }
+    },
+    "/api/observability/postgres/metrics": {
+      "post": {
+        "summary": "SetPostgresMetricsExporter enables/disables the postgres_exporter sidecar\n(port 9187, metrics label) on an existing Postgres AAS instance via a durable task.",
+        "operationId": "ObservabilityAPI_SetPostgresMetricsExporter",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiSetPostgresMetricsExporterResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiSetPostgresMetricsExporterRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ObservabilityAPI"
+        ]
+      }
+    },
+    "/api/observability/service/update": {
+      "post": {
+        "operationId": "ObservabilityAPI_UpdateServiceObservability",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiUpdateServiceObservabilityResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/velez_apiUpdateServiceObservabilityRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ObservabilityAPI"
+        ]
+      }
+    },
+    "/api/observability/service/{serviceKey}": {
+      "get": {
+        "operationId": "ObservabilityAPI_GetServiceObservability",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/velez_apiGetServiceObservabilityResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/googleRpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "serviceKey",
+            "in": "path",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "ObservabilityAPI"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "googleRpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "velez_apiGetObservabilityConfigResponse": {
+      "type": "object",
+      "properties": {
+        "config": {
+          "$ref": "#/definitions/velez_apiObservabilityConfig"
+        }
+      }
+    },
+    "velez_apiGetServiceObservabilityResponse": {
+      "type": "object",
+      "properties": {
+        "observability": {
+          "$ref": "#/definitions/velez_apiServiceObservability"
+        }
+      }
+    },
+    "velez_apiLogScrapePolicy": {
+      "type": "object",
+      "properties": {
+        "scrapeByDefault": {
+          "type": "boolean",
+          "description": "scrape_by_default nil/true means scrape containers not in allow/deny."
+        },
+        "allow": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "deny": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "velez_apiObservabilityConfig": {
+      "type": "object",
+      "properties": {
+        "grafanaLink": {
+          "$ref": "#/definitions/velez_apiObservabilityToolLink"
+        },
+        "metricsLink": {
+          "$ref": "#/definitions/velez_apiObservabilityToolLink",
+          "description": "metrics_link = VictoriaMetrics, traces_link = Tempo, logs_link = Loki (optional datasource target)."
+        },
+        "tracesLink": {
+          "$ref": "#/definitions/velez_apiObservabilityToolLink"
+        },
+        "logsLink": {
+          "$ref": "#/definitions/velez_apiObservabilityToolLink"
+        },
+        "metricsTemplates": {
+          "$ref": "#/definitions/velez_apiObservabilityUrlTemplates"
+        },
+        "logsTemplates": {
+          "$ref": "#/definitions/velez_apiObservabilityUrlTemplates"
+        },
+        "tracesTemplates": {
+          "$ref": "#/definitions/velez_apiObservabilityUrlTemplates"
+        },
+        "logScrape": {
+          "$ref": "#/definitions/velez_apiLogScrapePolicy"
+        }
+      }
+    },
+    "velez_apiObservabilitySignal": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "$ref": "#/definitions/velez_apiObservabilitySignalState"
+        },
+        "url": {
+          "type": "string"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "tooltip": {
+          "type": "string"
+        },
+        "scrapingEnabled": {
+          "type": "boolean",
+          "description": "scraping_enabled and scrape_rule_summary describe Alloy log scraping (logs signal)."
+        },
+        "scrapeRuleSummary": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiObservabilitySignalState": {
+      "type": "string",
+      "enum": [
+        "OBSERVABILITY_SIGNAL_STATE_UNSPECIFIED",
+        "OBSERVABILITY_SIGNAL_STATE_UNLOCKED",
+        "OBSERVABILITY_SIGNAL_STATE_SIGNAL_DISABLED",
+        "OBSERVABILITY_SIGNAL_STATE_NOT_LINKED"
+      ],
+      "default": "OBSERVABILITY_SIGNAL_STATE_UNSPECIFIED"
+    },
+    "velez_apiObservabilityToolLink": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "serviceName": {
+          "type": "string"
+        },
+        "externalUrl": {
+          "type": "string"
+        },
+        "browserUrl": {
+          "type": "string"
+        }
+      },
+      "description": "ObservabilityToolLink points at a Grafana, Loki, VictoriaMetrics or Tempo\ntarget. source is \"instance\" (service_name = full Velez service name) or\n\"external\" (external_url = base URL). browser_url optionally overrides the\nURL opened in the user's browser for Grafana links."
+    },
+    "velez_apiObservabilityUrlTemplates": {
+      "type": "object",
+      "properties": {
+        "defaultUrl": {
+          "type": "string"
+        },
+        "typeOverrides": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "velez_apiPingObservabilityTargetRequest": {
+      "type": "object",
+      "properties": {
+        "url": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "description": "kind: \"grafana\" | \"loki\" | \"victoriametrics\" | \"tempo\" | \"\" (generic HTTP check)."
+        }
+      }
+    },
+    "velez_apiPingObservabilityTargetResponse": {
+      "type": "object",
+      "properties": {
+        "ok": {
+          "type": "boolean"
+        },
+        "message": {
+          "type": "string"
+        },
+        "checkedUrl": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiServiceObservability": {
+      "type": "object",
+      "properties": {
+        "logs": {
+          "$ref": "#/definitions/velez_apiObservabilitySignal"
+        },
+        "metrics": {
+          "$ref": "#/definitions/velez_apiObservabilitySignal"
+        },
+        "traces": {
+          "$ref": "#/definitions/velez_apiObservabilitySignal"
+        },
+        "grafanaBrowserUrl": {
+          "type": "string"
+        },
+        "metricsPort": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
+    "velez_apiSetPostgresMetricsExporterRequest": {
+      "type": "object",
+      "properties": {
+        "postgresServiceName": {
+          "type": "string",
+          "description": "Full Postgres service name (pgaas_\u003cbare\u003e or bare name)."
+        },
+        "enabled": {
+          "type": "boolean"
+        }
+      }
+    },
+    "velez_apiSetPostgresMetricsExporterResponse": {
+      "type": "object",
+      "properties": {
+        "entityId": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiUpdateObservabilityConfigRequest": {
+      "type": "object",
+      "properties": {
+        "config": {
+          "$ref": "#/definitions/velez_apiObservabilityConfig"
+        }
+      }
+    },
+    "velez_apiUpdateObservabilityConfigResponse": {
+      "type": "object",
+      "properties": {
+        "config": {
+          "$ref": "#/definitions/velez_apiObservabilityConfig"
+        },
+        "entityId": {
+          "type": "string",
+          "description": "entity_id/action of the Alloy apply task when one was enqueued."
+        },
+        "action": {
+          "type": "string"
+        }
+      }
+    },
+    "velez_apiUpdateServiceObservabilityRequest": {
+      "type": "object",
+      "properties": {
+        "serviceKey": {
+          "type": "string"
+        },
+        "clearGrafanaOverride": {
+          "type": "boolean"
+        },
+        "grafanaLink": {
+          "$ref": "#/definitions/velez_apiObservabilityToolLink"
+        },
+        "metricsPortEnabled": {
+          "type": "boolean",
+          "description": "metrics_port_enabled nil = inherit .verv flag; true/false sets explicit override."
+        },
+        "clearMetricsOverride": {
+          "type": "boolean"
+        },
+        "metricsPort": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "metricsPath": {
+          "type": "string"
+        },
+        "logScrapeEnabled": {
+          "type": "boolean",
+          "description": "log_scrape_enabled toggles this service in the global Alloy allow/deny policy."
+        }
+      }
+    },
+    "velez_apiUpdateServiceObservabilityResponse": {
+      "type": "object",
+      "properties": {
+        "observability": {
+          "$ref": "#/definitions/velez_apiServiceObservability"
+        },
+        "config": {
+          "$ref": "#/definitions/velez_apiObservabilityConfig"
+        }
+      }
+    }
+  }
+}

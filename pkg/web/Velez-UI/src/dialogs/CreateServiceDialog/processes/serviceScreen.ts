@@ -13,9 +13,13 @@ import CouchdbIcon from "@/components/base/icons/CouchdbIcon.tsx"
 import ClickhouseIcon from "@/components/base/icons/ClickhouseIcon.tsx"
 import RedisIcon from "@/components/base/icons/RedisIcon.tsx"
 import WebServerIcon from "@/components/base/icons/WebServerIcon.tsx"
+import GrafanaIcon from "@/components/base/icons/GrafanaIcon.tsx"
+import LokiIcon from "@/components/base/icons/LokiIcon.tsx"
+import VictoriaMetricsIcon from "@/components/base/icons/VictoriaMetricsIcon.tsx"
+import TempoIcon from "@/components/base/icons/TempoIcon.tsx"
 
 export type ServiceScreen = "picker" | "generic" | "postgres" | "registry" | "s3" | "dind"
-    | "githubRunner" | "gitlabRunner" | "webServer" | "couchdb" | "clickhouse" | "redis"
+    | "githubRunner" | "gitlabRunner" | "webServer" | "couchdb" | "clickhouse" | "redis" | "grafana" | "loki" | "victoriaMetrics" | "tempo"
 
 export type ProductScreen = Exclude<ServiceScreen, "picker">
 
@@ -41,6 +45,10 @@ export const PRODUCT_CARDS: ProductCard[] = [
         description: "A managed Redis instance",
         icon: RedisIcon,
     },
+    {screen: "grafana", title: "Grafana", description: "Managed Grafana with optional Loki, VictoriaMetrics, Tempo and Alloy", icon: GrafanaIcon},
+    {screen: "loki", title: "Loki", description: "A managed Loki log storage instance", icon: LokiIcon},
+    {screen: "victoriaMetrics", title: "VictoriaMetrics", description: "A managed VictoriaMetrics metrics storage instance", icon: VictoriaMetricsIcon},
+    {screen: "tempo", title: "Tempo", description: "A managed Tempo distributed tracing backend", icon: TempoIcon},
     {screen: "postgres", title: "PostgreSQL", description: "A managed PostgreSQL database instance", icon: PostgresIcon},
     {
         screen: "registry",
@@ -67,6 +75,10 @@ const SCREEN_TITLES: Record<ServiceScreen, string> = {
     couchdb: "Create CouchDB",
     clickhouse: "Create ClickHouse",
     redis: "Create Redis",
+    grafana: "Create Grafana",
+    loki: "Create Loki",
+    victoriaMetrics: "Create VictoriaMetrics",
+    tempo: "Create Tempo",
     registry: "Create registry",
     s3: "Create S3 instance",
     dind: "Create Docker daemon",

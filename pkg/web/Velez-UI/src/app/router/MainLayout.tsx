@@ -30,6 +30,10 @@ const NAV_TO_ROUTE: Record<NavId, string> = {
     haproxy: Routes.Haproxy,
     webservers: Routes.WebServers,
     transfer: Routes.Transfer,
+    grafana: Routes.Grafana,
+    loki: Routes.Loki,
+    victoriametrics: Routes.VictoriaMetrics,
+    tempo: Routes.Tempo,
 };
 
 const ROUTE_TO_NAV: Record<string, NavId> = {
@@ -50,6 +54,10 @@ const ROUTE_TO_NAV: Record<string, NavId> = {
     [Routes.Haproxy]: 'haproxy',
     [Routes.WebServers]: 'webservers',
     [Routes.Transfer]: 'transfer',
+    [Routes.Grafana]: 'grafana',
+    [Routes.Loki]: 'loki',
+    [Routes.VictoriaMetrics]: 'victoriametrics',
+    [Routes.Tempo]: 'tempo',
 };
 
 const TOOL_TO_ROUTE: Record<ToolId, string> = {

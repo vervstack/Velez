@@ -126,6 +126,14 @@ func classifySmerdLabels(serviceName string, lbl map[string]string) []string {
 		return []string{domain.LabelServiceClickhouse}
 	case lbl[labels.KafkaInstanceLabel] != "":
 		return []string{domain.LabelServiceKafka}
+	case lbl[labels.GrafanaInstanceLabel] != "":
+		return []string{domain.LabelServiceGrafana}
+	case lbl[labels.LokiInstanceLabel] != "":
+		return []string{domain.LabelServiceLoki}
+	case lbl[labels.VictoriaMetricsInstanceLabel] != "":
+		return []string{domain.LabelServiceVictoriaMetrics}
+	case lbl[labels.TempoInstanceLabel] != "":
+		return []string{domain.LabelServiceTempo}
 	case lbl[labels.RegistryaasInstanceLabel] != "":
 		return []string{domain.LabelServiceRegistry}
 	case lbl[labels.HaproxyInstanceLabel] != "":

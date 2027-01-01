@@ -11,7 +11,7 @@ import ClickhouseIcon from '@/components/base/icons/ClickhouseIcon.tsx';
 import RedisIcon from '@/components/base/icons/RedisIcon';
 
 
-export type NavId = 'controlplane' | 'vcn' | 'networks' | 'containers' | 'services' | 'postgres' | 'registries' | 'runners' | 'dinds' | 's3' | 'dms' | 'couchdb' | 'clickhouse' | 'redis' | 'haproxy' | 'webservers' | 'transfer';
+export type NavId = 'controlplane' | 'vcn' | 'networks' | 'containers' | 'services' | 'postgres' | 'registries' | 'runners' | 'dinds' | 's3' | 'dms' | 'couchdb' | 'clickhouse' | 'redis' | 'haproxy' | 'webservers' | 'transfer' | 'grafana' | 'loki' | 'victoriametrics' | 'tempo';
 type ToolId = 'secrets' | 'config' | 'logs' | 'settings' | 'auth';
 
 interface SidebarProps {
@@ -20,6 +20,10 @@ interface SidebarProps {
     onToolNav?: (id: ToolId) => void;
 }
 
+import GrafanaIcon from '@/components/base/icons/GrafanaIcon.tsx';
+import LokiIcon from '@/components/base/icons/LokiIcon.tsx';
+import VictoriaMetricsIcon from '@/components/base/icons/VictoriaMetricsIcon.tsx';
+import TempoIcon from '@/components/base/icons/TempoIcon.tsx';
 const VELEZ_ITEMS: Array<{ id: NavId; label: string; icon: ReactNode }> = [
     {id: 'controlplane', label: 'Control Plane', icon: '⬡'},
     {id: 'networks', label: 'Networks', icon: '⇄'},
@@ -41,6 +45,10 @@ const NAV_ITEMS: typeof VELEZ_ITEMS = [
     {id: 'runners', label: 'Runners', icon: '⚙'},
     {id: 'registries', label: 'Registries', icon: '▣'},
     {id: 'transfer', label: 'Transfer', icon: '⇆'},
+    {id: 'grafana', label: 'Grafana', icon: <GrafanaIcon className={cls.navSvgIcon}/>},
+    {id: 'loki', label: 'Loki', icon: <LokiIcon className={cls.navSvgIcon}/>},
+    {id: 'victoriametrics', label: 'VictoriaMetrics', icon: <VictoriaMetricsIcon className={cls.navSvgIcon}/>},
+    {id: 'tempo', label: 'Tempo', icon: <TempoIcon className={cls.navSvgIcon}/>},
 ];
 
 const TOOL_ITEMS = [

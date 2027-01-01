@@ -59,6 +59,10 @@ func Swagger() (p string, handler http.HandlerFunc) {
 			URL:  path.Join(swaggerPath, "dms_api.swagger.json"),
 		},
 		{
+			Name: "GrafanaApi",
+			URL:  path.Join(swaggerPath, "grafana_api.swagger.json"),
+		},
+		{
 			Name: "HaproxyApi",
 			URL:  path.Join(swaggerPath, "haproxy_api.swagger.json"),
 		},
@@ -67,8 +71,16 @@ func Swagger() (p string, handler http.HandlerFunc) {
 			URL:  path.Join(swaggerPath, "kafka_api.swagger.json"),
 		},
 		{
+			Name: "LokiApi",
+			URL:  path.Join(swaggerPath, "loki_api.swagger.json"),
+		},
+		{
 			Name: "NetworkApi",
 			URL:  path.Join(swaggerPath, "network_api.swagger.json"),
+		},
+		{
+			Name: "ObservabilityApi",
+			URL:  path.Join(swaggerPath, "observability_api.swagger.json"),
 		},
 		{
 			Name: "PgaasApi",
@@ -99,6 +111,10 @@ func Swagger() (p string, handler http.HandlerFunc) {
 			URL:  path.Join(swaggerPath, "tasks.swagger.json"),
 		},
 		{
+			Name: "TempoApi",
+			URL:  path.Join(swaggerPath, "tempo_api.swagger.json"),
+		},
+		{
 			Name: "TransferApi",
 			URL:  path.Join(swaggerPath, "transfer_api.swagger.json"),
 		},
@@ -113,6 +129,10 @@ func Swagger() (p string, handler http.HandlerFunc) {
 		{
 			Name: "VervClosedNetwork",
 			URL:  path.Join(swaggerPath, "verv_closed_network.swagger.json"),
+		},
+		{
+			Name: "VictoriaMetricsApi",
+			URL:  path.Join(swaggerPath, "victoria_metrics_api.swagger.json"),
 		},
 		{
 			Name: "WebserverApi",

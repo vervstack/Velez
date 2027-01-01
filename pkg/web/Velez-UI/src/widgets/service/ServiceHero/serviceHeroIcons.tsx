@@ -14,6 +14,10 @@ import RedisIcon from "@/components/base/icons/RedisIcon.tsx"
 import RegistryIcon from "@/components/base/icons/RegistryIcon.tsx"
 import S3Icon from "@/components/base/icons/S3Icon.tsx"
 import ServiceIcon from "@/components/base/icons/ServiceIcon.tsx"
+import GrafanaIcon from "@/components/base/icons/GrafanaIcon.tsx"
+import LokiIcon from "@/components/base/icons/LokiIcon.tsx"
+import VictoriaMetricsIcon from "@/components/base/icons/VictoriaMetricsIcon.tsx"
+import TempoIcon from "@/components/base/icons/TempoIcon.tsx"
 import WebServerIcon from "@/components/base/icons/WebServerIcon.tsx"
 
 export type HeroIconComponent = ComponentType<{className?: string}>
@@ -32,6 +36,10 @@ export const AAS_HERO_ICON_KINDS = [
     "redis",
     "clickhouse",
     "kafka",
+    "grafana",
+    "loki",
+    "victoriametrics",
+    "tempo",
 ] as const
 
 export type AasHeroIconKind = typeof AAS_HERO_ICON_KINDS[number]
@@ -54,6 +62,10 @@ export const AAS_HERO_ICONS: Record<AasHeroIconKind, HeroIconComponent> = {
     redis: RedisIcon,
     clickhouse: ClickhouseIcon,
     kafka: KafkaIcon,
+    grafana: GrafanaIcon,
+    loki: LokiIcon,
+    victoriametrics: VictoriaMetricsIcon,
+    tempo: TempoIcon,
 }
 
 // Every derived LabelService* value in internal/domain/service_labels.go must
@@ -74,6 +86,10 @@ export const SERVICE_LABEL_HERO_ICONS: Record<string, HeroIconComponent> = {
     "service-kafka": AAS_HERO_ICONS.kafka,
     "service-core": ServiceIcon,
     "service-app": ServiceIcon,
+    "service-grafana": AAS_HERO_ICONS.grafana,
+    "service-loki": AAS_HERO_ICONS.loki,
+    "service-victoriametrics": AAS_HERO_ICONS.victoriametrics,
+    "service-tempo": AAS_HERO_ICONS.tempo,
 }
 
 export const PRODUCT_SCREEN_HERO_ICONS: Record<ProductScreen, HeroIconComponent> = {
@@ -88,6 +104,10 @@ export const PRODUCT_SCREEN_HERO_ICONS: Record<ProductScreen, HeroIconComponent>
     dind: AAS_HERO_ICONS.dind,
     githubRunner: AAS_HERO_ICONS.githubRunner,
     gitlabRunner: AAS_HERO_ICONS.gitlabRunner,
+    grafana: AAS_HERO_ICONS.grafana,
+    loki: AAS_HERO_ICONS.loki,
+    victoriaMetrics: AAS_HERO_ICONS.victoriametrics,
+    tempo: AAS_HERO_ICONS.tempo,
 }
 
 const SERVICE_TYPE_ICONS: Record<string, HeroIconComponent> = {
@@ -102,6 +122,10 @@ const SERVICE_TYPE_ICONS: Record<string, HeroIconComponent> = {
     redis: AAS_HERO_ICONS.redis,
     clickhouse: AAS_HERO_ICONS.clickhouse,
     kafka: AAS_HERO_ICONS.kafka,
+    grafana: AAS_HERO_ICONS.grafana,
+    loki: AAS_HERO_ICONS.loki,
+    victoriametrics: AAS_HERO_ICONS.victoriametrics,
+    tempo: AAS_HERO_ICONS.tempo,
 }
 
 const NAME_PREFIX_ICONS: [string, HeroIconComponent][] = [
@@ -115,6 +139,10 @@ const NAME_PREFIX_ICONS: [string, HeroIconComponent][] = [
     ["haproxy_", AAS_HERO_ICONS.haproxy],
     ["gitlab_runner_", AAS_HERO_ICONS.gitlabRunner],
     ["github_runner_", AAS_HERO_ICONS.githubRunner],
+    ["grafana_", AAS_HERO_ICONS.grafana],
+    ["loki_", AAS_HERO_ICONS.loki],
+    ["victoriametrics_", AAS_HERO_ICONS.victoriametrics],
+    ["tempo_", AAS_HERO_ICONS.tempo],
 ]
 
 interface ResolveHeroIconInput {

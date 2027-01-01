@@ -17,6 +17,10 @@ import "couchdb_api.proto";
 import "redis_api.proto";
 import "clickhouse_api.proto";
 import "kafka_api.proto";
+import "grafana_api.proto";
+import "loki_api.proto";
+import "victoria_metrics_api.proto";
+import "tempo_api.proto";
 import "service_api.proto";
 import "velez_api.proto";
 import "velez_common.proto";
@@ -825,3 +829,71 @@ message AddKafkaNodeTaskPayload {
   string environment = 10;
 }
 
+
+// Observability AAS task payloads — flat messages, no oneof (JSON round-trip).
+message CreateGrafanaInstanceTaskPayload {
+  CreateGrafanaInstance.Request request = 1;
+  optional int64 deploy_baseline_task_id = 2;
+  string port_reservation_id = 3;
+  optional uint32 exposed_port = 4;
+  string loki_service_name = 5;
+  string vm_service_name = 6;
+  string tempo_service_name = 7;
+  string loki_internal_url = 8;
+  string vm_internal_url = 9;
+  string tempo_internal_url = 10;
+  bool link_plugin = 11;
+}
+
+message DropGrafanaInstanceTaskPayload {
+  string name = 1;
+  string environment = 2;
+}
+
+message CreateLokiInstanceTaskPayload {
+  CreateLokiInstance.Request request = 1;
+  optional int64 deploy_baseline_task_id = 2;
+  string port_reservation_id = 3;
+  optional uint32 exposed_port = 4;
+}
+
+message DropLokiInstanceTaskPayload {
+  string name = 1;
+  string environment = 2;
+}
+
+message CreateVictoriaMetricsInstanceTaskPayload {
+  CreateVictoriaMetricsInstance.Request request = 1;
+  optional int64 deploy_baseline_task_id = 2;
+  string port_reservation_id = 3;
+  optional uint32 exposed_port = 4;
+}
+
+message DropVictoriaMetricsInstanceTaskPayload {
+  string name = 1;
+  string environment = 2;
+}
+
+message CreateTempoInstanceTaskPayload {
+  CreateTempoInstance.Request request = 1;
+  optional int64 deploy_baseline_task_id = 2;
+  string port_reservation_id = 3;
+  optional uint32 exposed_port = 4;
+}
+
+message DropTempoInstanceTaskPayload {
+  string name = 1;
+  string environment = 2;
+}
+
+// ApplyObservabilityConfigTaskPayload re-renders Alloy config on target nodes
+// and hot-reloads Alloy without recreating service containers.
+message ApplyObservabilityConfigTaskPayload {
+  bool force = 1;
+}
+
+message SetPgMetricsExporterTaskPayload {
+  string postgres_service_name = 1;
+  bool enabled = 2;
+  bool port_publish_changed = 3;
+}

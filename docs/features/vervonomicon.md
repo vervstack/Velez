@@ -380,6 +380,8 @@ does the service already have a connection to this resource?
 A placeholder host is `localhost`, `127.0.0.1`, `0.0.0.0`, or empty — the values a repo's committed `config.yaml`
 carries for local development.
 
+Auto-provisioning of `must_provision` `redis` and `clickhouse` entries (deterministic instance names, job readiness wait, connection env injection on every deploy, and abort-before-app-deploy on failure) follows `docs/product-rules/resources-provisioning.md`. Other resource types remain reconcile-and-log only.
+
 ---
 
 ## How Velez processes the descriptor

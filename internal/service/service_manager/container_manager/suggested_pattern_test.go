@@ -20,6 +20,7 @@ func Test_SuggestedPattern_Cases(t *testing.T) {
 		{"my.registry:5000/postgres", velez_api.ServicePattern_SERVICE_PATTERN_POSTGRES},
 		{"postgres@sha256:abc", velez_api.ServicePattern_SERVICE_PATTERN_POSTGRES},
 		{"registry:2", velez_api.ServicePattern_SERVICE_PATTERN_REGISTRY},
+		{"redis:7.4", velez_api.ServicePattern_SERVICE_PATTERN_REDIS},
 		{"gitlab/gitlab-runner:latest", velez_api.ServicePattern_SERVICE_PATTERN_GITLAB_RUNNER},
 		{"ghcr.io/actions/actions-runner:2.300", velez_api.ServicePattern_SERVICE_PATTERN_GITHUB_RUNNER},
 		{"joxit/docker-registry-ui:latest", velez_api.ServicePattern_SERVICE_PATTERN_UNSPECIFIED},

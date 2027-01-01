@@ -19,6 +19,7 @@ import GenericAdoptScreen from "@/dialogs/CreateServiceDialog/screens/GenericAdo
 import PostgresAdoptScreen from "@/dialogs/CreateServiceDialog/screens/PostgresAdoptScreen/PostgresAdoptScreen.tsx"
 import CouchdbAdoptScreen from "@/dialogs/CreateServiceDialog/screens/CouchdbAdoptScreen/CouchdbAdoptScreen.tsx"
 import ClickhouseAdoptScreen from "@/dialogs/CreateServiceDialog/screens/ClickhouseAdoptScreen/ClickhouseAdoptScreen.tsx"
+import RedisAdoptScreen from "@/dialogs/CreateServiceDialog/screens/RedisAdoptScreen/RedisAdoptScreen.tsx"
 import RegistryAdoptScreen from "@/dialogs/CreateServiceDialog/screens/RegistryAdoptScreen/RegistryAdoptScreen.tsx"
 import RunnerAdoptScreen from "@/dialogs/CreateServiceDialog/screens/RunnerAdoptScreen/RunnerAdoptScreen.tsx"
 import {runnersService} from "@/processes/api/runners.ts"
@@ -75,7 +76,7 @@ export default function OnboardReviewScreen(props: StepScreenProps<OnboardContex
                 }
             })
         // The signature covers scope/target/token; revalidate only when one changes.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+         
     }, [form?.request])
 
     function handleServiceNameChange(name: string) {
@@ -107,6 +108,9 @@ export default function OnboardReviewScreen(props: StepScreenProps<OnboardContex
         }
         if (screen === "clickhouse") {
             return <ClickhouseAdoptScreen container={serviceContainer} onFormChange={handleFormChange}/>
+        }
+        if (screen === "redis") {
+            return <RedisAdoptScreen container={serviceContainer} onFormChange={handleFormChange}/>
         }
         if (screen === "registry") {
             return <RegistryAdoptScreen container={serviceContainer} onFormChange={handleFormChange}/>

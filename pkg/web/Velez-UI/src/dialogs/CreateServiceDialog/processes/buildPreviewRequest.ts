@@ -45,6 +45,24 @@ export function buildPreviewRequest(form: PreviewForm): PreviewRegisterContainer
         }
     }
 
+    if (form.pattern === "redis") {
+        const bareName = rawName.replace(/^redis_/i, "")
+        if (!bareName || validateInstanceNameForPreview(bareName)) return null
+        const prefixed = `redis_${bareName}`
+        return {
+            containerId: form.containerId,
+            environment: "",
+            serviceName: prefixed,
+            ...roleIdsOf(form.roles, form.containerId),
+            registerRequest: {
+                containerId: form.containerId,
+                environment: "",
+                serviceName: prefixed,
+                redis: {instanceName: bareName},
+            },
+        }
+    }
+
     const serviceName = rawName
     return {
         containerId: form.containerId,

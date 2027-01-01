@@ -1,5 +1,4 @@
 //go:build docker_it
-// +build docker_it
 
 package clickhouseaas_test
 

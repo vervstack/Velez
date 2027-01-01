@@ -30,6 +30,8 @@ func (impl *Impl) RegisterContainer(
 		return impl.registerGarage(ctx, req)
 	}
 
+	req = normalizeRedisRegisterRequest(req)
+
 	if req.GetServiceName() == "" {
 		return nil, rerrors.Wrap(user_errors.ErrRegisterServiceNameRequired)
 	}
@@ -96,6 +98,7 @@ func (impl *Impl) RegisterContainer(
 
 	applyCouchdbPattern(payload, req)
 	applyClickhousePattern(payload, req)
+	applyRedisPattern(payload, req)
 
 	if isRunner {
 		fillRunnerPayload(payload, req.GetRunner())
@@ -145,7 +148,7 @@ func (impl *Impl) RegisterContainer(
 		payload.RegistryPendingSecretOwner = entityId
 	}
 
-	err = impl.putPendingClickhouseAndCouchdbSecrets(ctx, payload, entityId, req)
+	err = impl.putPendingRegisterPasswords(ctx, payload, entityId, req)
 	if err != nil {
 		return nil, rerrors.Wrap(err)
 	}
@@ -163,6 +166,7 @@ func (impl *Impl) RegisterContainer(
 		impl.dropPendingOnboardPreview(ctx, entityId)
 		impl.dropPendingCouchdbPassword(ctx, couchdbBareName(req.GetServiceName()))
 		impl.dropPendingClickhousePassword(ctx, payload.GetClickhousePendingSecretOwner())
+		impl.dropPendingRedisPassword(ctx, payload.GetRedisPendingSecretOwner())
 
 		return nil, rerrors.Wrap(err, "error enqueuing register_container task")
 	}
@@ -398,6 +402,13 @@ func validateRegisterPatterns(req *velez_api.RegisterContainer_Request) error {
 
 	if req.GetClickhouse() != nil {
 		err := validateClickhousePattern(req.GetClickhouse())
+		if err != nil {
+			return rerrors.Wrap(err)
+		}
+	}
+
+	if req.GetRedis() != nil {
+		err := validateRedisPattern(req.GetRedis())
 		if err != nil {
 			return rerrors.Wrap(err)
 		}

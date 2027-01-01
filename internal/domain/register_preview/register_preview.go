@@ -293,6 +293,13 @@ func RegisteredLabels(serviceName string, pattern velez_api.ServicePattern) map[
 		maps.Copy(merged, clickhouseRegisteredLabels(serviceName))
 	}
 
+	if pattern == velez_api.ServicePattern_SERVICE_PATTERN_REDIS {
+		merged[labels.RedisInstanceLabel] = serviceName
+		merged[labels.RedisGroupLabel] = strings.TrimPrefix(serviceName, labels.RedisNamePrefix)
+		merged[labels.DisplayNameLabel] = strings.TrimPrefix(serviceName, labels.RedisNamePrefix)
+		merged[labels.RedisRoleLabel] = "master"
+	}
+
 	return merged
 }
 

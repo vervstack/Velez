@@ -18,6 +18,7 @@ export enum Routes {
     DMS = '/dms',
     Couchdb = '/couchdb',
     Clickhouse = '/clickhouse',
+    Redis = '/redis',
     Haproxy = '/haproxy',
     WebServers = '/webservers',
     Transfer = '/transfer',

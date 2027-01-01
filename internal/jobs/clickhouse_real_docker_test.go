@@ -1,5 +1,4 @@
 //go:build docker_it
-// +build docker_it
 
 package jobs
 
@@ -45,6 +44,7 @@ const (
 	chItImage       = "clickhouse/clickhouse-server:25.3"
 	chItEnvName     = "PROD"
 	chItHTTPTimeout = 8 * time.Minute
+	chItBoxSmall    = "small"
 )
 
 type chItBoxLookup struct{}
@@ -54,7 +54,7 @@ func (chItBoxLookup) GetBox(_ context.Context, name string) (verv.Box, error) {
 }
 
 func (chItBoxLookup) ListBoxes(_ context.Context) ([]verv.Box, error) {
-	return []verv.Box{{Name: "small", Cpu: 1, RamMb: 1024}}, nil
+	return []verv.Box{{Name: chItBoxSmall, Cpu: 1, RamMb: 1024}}, nil
 }
 
 type chItResourceStorage struct {

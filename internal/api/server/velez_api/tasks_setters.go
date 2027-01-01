@@ -283,3 +283,19 @@ func (x *CreateCouchdbInstanceTaskPayload) SetDeployBaselineTaskId(v int64) {
 func (x *CreateCouchdbInstanceTaskPayload) HasDeployBaselineTaskId() bool {
 	return x.DeployBaselineTaskId != nil
 }
+
+func (x *CreateRedisInstanceTaskPayload) SetDeployBaselineTaskId(v int64) {
+	x.DeployBaselineTaskId = &v
+}
+
+func (x *CreateRedisInstanceTaskPayload) HasDeployBaselineTaskId() bool {
+	return x.DeployBaselineTaskId != nil
+}
+
+func (x *AddRedisNodeTaskPayload) SetDeployBaselineTaskId(v int64) {
+	x.DeployBaselineTaskId = &v
+}
+
+func (x *AddRedisNodeTaskPayload) HasDeployBaselineTaskId() bool {
+	return x.DeployBaselineTaskId != nil
+}

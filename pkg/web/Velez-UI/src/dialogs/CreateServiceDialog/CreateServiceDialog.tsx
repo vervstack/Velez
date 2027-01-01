@@ -11,6 +11,7 @@ import GenericScreen from "@/dialogs/CreateServiceDialog/screens/GenericScreen/G
 import PickerScreen from "@/dialogs/CreateServiceDialog/screens/PickerScreen/PickerScreen.tsx"
 import PostgresScreen from "@/dialogs/CreateServiceDialog/screens/PostgresScreen/PostgresScreen.tsx"
 import RegistryScreen from "@/dialogs/CreateServiceDialog/screens/RegistryScreen/RegistryScreen.tsx"
+import RedisScreen from "@/dialogs/CreateServiceDialog/screens/RedisScreen/RedisScreen.tsx"
 import RunnerScreen from "@/dialogs/CreateServiceDialog/screens/RunnerScreen/RunnerScreen.tsx"
 import S3Screen from "@/dialogs/CreateServiceDialog/screens/S3Screen/S3Screen.tsx"
 import WebServerScreen from "@/dialogs/CreateServiceDialog/screens/WebServerScreen/WebServerScreen.tsx"
@@ -38,6 +39,7 @@ export default function CreateServiceDialog({initialScreen = "picker"}: Props) {
         if (screen === "generic") return <GenericScreen onBusyChange={setIsBusy} onOpenScreen={setScreen}/>
         if (screen === "couchdb") return <CouchdbScreen onBusyChange={setIsBusy}/>
         if (screen === "clickhouse") return <ClickhouseScreen onBusyChange={setIsBusy}/>
+        if (screen === "redis") return <RedisScreen onBusyChange={setIsBusy}/>
         if (screen === "postgres") return <PostgresScreen onBusyChange={setIsBusy}/>
         if (screen === "registry") return <RegistryScreen onBusyChange={setIsBusy}/>
         if (screen === "s3") return <S3Screen onBusyChange={setIsBusy}/>

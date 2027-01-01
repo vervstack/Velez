@@ -25,6 +25,8 @@ describe("serviceScreen", () => {
 
     it("maps a container's suggested pattern to the matching screen", () => {
         expect(suggestedScreenOf(ServicePattern.SERVICE_PATTERN_POSTGRES)).toBe("postgres")
+        expect(suggestedScreenOf(ServicePattern.SERVICE_PATTERN_REDIS)).toBe("redis")
+        expect(suggestedScreenOf(ServicePattern.SERVICE_PATTERN_CLICKHOUSE)).toBe("clickhouse")
         expect(suggestedScreenOf(ServicePattern.SERVICE_PATTERN_GITHUB_RUNNER)).toBe("githubRunner")
         expect(suggestedScreenOf(ServicePattern.SERVICE_PATTERN_GITLAB_RUNNER)).toBe("gitlabRunner")
         expect(suggestedScreenOf(ServicePattern.SERVICE_PATTERN_REGISTRY)).toBe("registry")
@@ -37,6 +39,8 @@ describe("serviceScreen", () => {
 
     it("maps every screen to the register pattern it submits", () => {
         expect(registerPatternOf("postgres")).toBe("postgres")
+        expect(registerPatternOf("redis")).toBe("redis")
+        expect(registerPatternOf("clickhouse")).toBe("clickhouse")
         expect(registerPatternOf("registry")).toBe("registry")
         expect(registerPatternOf("githubRunner")).toBe("runner")
         expect(registerPatternOf("gitlabRunner")).toBe("runner")

@@ -26,7 +26,7 @@ function candidateKey(candidate: OnboardingCandidate): string {
 }
 
 interface Props {
-    serviceType?: "headscale" | "s3" | "couchdb" | "clickhouse"
+    serviceType?: "headscale" | "s3" | "couchdb" | "clickhouse" | "redis"
     search?: string
 }
 

@@ -24,6 +24,7 @@ import HaproxyPage from "@/pages/haproxy/HaproxyPage.tsx";
 import WebServersPage from "@/pages/webservers/WebServersPage.tsx";
 import CouchdbPage from "@/pages/couchdb/CouchdbPage.tsx";
 import ClickhousePage from "@/pages/clickhouse/ClickhousePage.tsx";
+import RedisPage from "@/pages/redis/RedisPage.tsx";
 import DmsPage from "@/pages/dms/DmsPage.tsx";
 import S3Page from "@/pages/s3/S3Page.tsx";
 import AutoUpdatePage from "@/pages/auto-update/AutoUpdatePage.tsx";
@@ -116,6 +117,11 @@ const router = createBrowserRouter([
             {
                 path: Routes.Clickhouse,
                 element: (<ClickhousePage/>),
+            },
+
+            {
+                path: Routes.Redis,
+                element: (<RedisPage/>),
             },
 
             {

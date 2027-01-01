@@ -81,20 +81,3 @@ func (impl *Impl) dropPendingClickhousePassword(ctx context.Context, owner strin
 
 	_ = impl.secrets.Delete(ctx, domain.ClickhousePendingPasswordSecretRef(owner))
 }
-
-func (impl *Impl) putPendingClickhouseAndCouchdbSecrets(
-	ctx context.Context, payload *velez_api.RegisterContainerTaskPayload, entityId string,
-	req *velez_api.RegisterContainer_Request,
-) error {
-	err := impl.putPendingCouchdbPassword(ctx, req)
-	if err != nil {
-		return rerrors.Wrap(err)
-	}
-
-	err = impl.putPendingClickhousePassword(ctx, payload, entityId, req)
-	if err != nil {
-		return rerrors.Wrap(err)
-	}
-
-	return nil
-}

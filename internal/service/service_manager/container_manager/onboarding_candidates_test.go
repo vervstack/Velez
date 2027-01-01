@@ -37,6 +37,13 @@ func Test_OnboardingServiceType(t *testing.T) {
 		{name: "registry image", container: container.Summary{
 			Image: "registry:2", State: container.StateRunning,
 		}, want: registryServiceType},
+		{name: "redis image", container: container.Summary{
+			Image: "redis:7.4-alpine", State: container.StateRunning,
+		}, want: "redis"},
+		{name: "redis sentinel", container: container.Summary{
+			Image: "redis:7", State: container.StateRunning,
+			Labels: map[string]string{labels.RedisSentinelLabel: "cache"},
+		}},
 		{name: "gitlab runner", container: container.Summary{
 			Image: "mirror/gitlab-runner:alpine", State: container.StateRunning,
 		}, want: gitlabRunnerServiceType},

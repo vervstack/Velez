@@ -15,6 +15,8 @@ import RefreshIcon from "@/components/base/icons/RefreshIcon.tsx";
 import PlayIcon from "@/components/base/icons/PlayIcon.tsx";
 import StopIcon from "@/components/base/icons/StopIcon.tsx";
 import WebServerReloadErrorDialog from "@/dialogs/WebServerReloadErrorDialog/WebServerReloadErrorDialog.tsx";
+import RedisDropDialog from "@/dialogs/RedisDropDialog/RedisDropDialog.tsx";
+import AlertTriangleIcon from "@/components/base/icons/AlertTriangleIcon.tsx";
 import {useReloadWebServerMutation} from "@/processes/queries/webserver.ts";
 import {Routes} from "@/app/router/Routes.ts";
 import {aasRouteForLabels} from "@/processes/mappings/aasRoutes.ts";
@@ -34,6 +36,7 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
     const running = serviceQuery.data?.status === DeploymentStatus.RUNNING;
     const isWebServer = serviceQuery.data?.labels?.includes(WEBSERVER_LABEL) ?? false;
     const isClickhouse = serviceQuery.data?.labels?.includes("service-clickhouse") ?? false;
+    const isRedis = serviceQuery.data?.labels?.includes("service-redis") ?? false;
     const reloadDisabled = isInFlight || reloadWebServer.isPending || !running;
 
     const options = [
@@ -42,7 +45,7 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
             : {id: "start" as ActionId, name: "Start"},
     ];
     if (isWebServer) options.push({id: "reload" as ActionId, name: "Reload"});
-    if (isClickhouse) options.push({id: "drop" as ActionId, name: "Drop"});
+    if (isClickhouse || isRedis) options.push({id: "drop" as ActionId, name: "Drop"});
 
     function handleStop() {
         const toast: Toast = {title: "Service stopped", description: serviceName, level: "Info"} as Toast;
@@ -54,6 +57,15 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
         serviceService.restartService(serviceName).then(() => toaster.bake(toast)).catch(toaster.catchGrpc)
             .finally(() => window.location.reload());
     }
+    function handleDrop() {
+        if (isRedis) {
+            OpenDialog(<RedisDropDialog serviceName={serviceName}/>);
+            return;
+        }
+        if (isClickhouse) {
+            OpenDialog(<ClickhouseDropDialog name={serviceName} onDropped={handleDropped}/>);
+        }
+    }
     function handleReload() {
         reloadWebServer.mutateAsync({name: serviceName})
             .then(() => toaster.bake({title: "WebServer reloaded", description: serviceName, level: "Info"} as Toast))
@@ -62,18 +74,15 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
     function handleDropped() {
         navigate(aasRouteForLabels(serviceQuery.data?.labels) ?? Routes.Clickhouse);
     }
-    function openDropDialog() {
-        OpenDialog(<ClickhouseDropDialog name={serviceName} onDropped={handleDropped}/>);
-    }
     function handleChange(ids: string[]) {
         const id = ids[0];
         if (id === "stop") handleStop();
         else if (id === "start") handleRestart();
         else if (id === "reload" && !reloadDisabled) handleReload();
-        else if (id === "drop" && isClickhouse) openDropDialog();
+        else if (id === "drop" && (isRedis || isClickhouse)) handleDrop();
     }
     function optionIcon(id: string) {
-        if (id === "drop") return <StopIcon className={cls.StopOptionIcon}/>;
+        if (id === "drop") return <AlertTriangleIcon className={cls.StopOptionIcon}/>;
         if (id === "stop") return <StopIcon className={cls.StopOptionIcon}/>;
         if (id === "start") return <PlayIcon className={cls.StartOptionIcon}/>;
         return <RefreshIcon className={cls.ReloadOptionIcon}/>;
@@ -90,7 +99,7 @@ export default function ServiceLifecycleActions({serviceName}: Props) {
             renderOption={(opt, state) => {
                 const id = (typeof opt === "string" ? opt : opt.id) as ActionId;
                 const label = typeof opt === "string" ? opt : opt.name;
-                const disabled = id === "reload" ? reloadDisabled : id === "drop" ? false : isInFlight;
+                const disabled = id === "reload" ? reloadDisabled : isInFlight;
                 return (
                     <div
                         role="option"

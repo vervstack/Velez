@@ -138,6 +138,8 @@ func previewPattern(req *velez_api.PreviewRegisterContainer_Request) velez_api.S
 		return velez_api.ServicePattern_SERVICE_PATTERN_COUCHDB
 	case register.GetClickhouse() != nil:
 		return velez_api.ServicePattern_SERVICE_PATTERN_CLICKHOUSE
+	case register.GetRedis() != nil:
+		return velez_api.ServicePattern_SERVICE_PATTERN_REDIS
 	case req.GetRunner() != nil || register.GetRunner() != nil:
 		runner := req.GetRunner()
 		if runner == nil {

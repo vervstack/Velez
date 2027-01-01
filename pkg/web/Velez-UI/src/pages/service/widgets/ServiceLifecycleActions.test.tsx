@@ -1,25 +1,38 @@
-import {describe, it, expect, vi, afterEach} from "vitest"
+import {afterEach, describe, expect, it, vi} from "vitest"
 import {fireEvent, render, screen, waitFor} from "@testing-library/react"
-import {MemoryRouter} from "react-router-dom"
+import {MemoryRouter, useLocation} from "react-router-dom"
+
 import ServiceLifecycleActions from "./ServiceLifecycleActions"
 import {DeploymentStatus} from "@/app/api/velez"
 import Dialog, {useDialog} from "@/app/hooks/dialog/Dialog.tsx"
 
-let mockLabels: string[] = ["service-webserver"]
-const mockDropInstance = vi.fn().mockResolvedValue({entityId: "clickhouse_demo", action: "drop_clickhouse_instance"})
+const mocks = vi.hoisted(() => ({
+    labels: ["service-webserver"] as string[],
+    dropClickhouse: vi.fn().mockResolvedValue({entityId: "clickhouse_demo", action: "drop_clickhouse_instance"}),
+    dropRedis: vi.fn().mockResolvedValue({entityId: "redis_cache", action: "drop_redis_instance"}),
+}))
 
 vi.mock("@/processes/queries/services.ts", () => ({
-    GetServiceByNameQuery: () => ({data: {status: DeploymentStatus.RUNNING, labels: mockLabels}}),
+    GetServiceByNameQuery: () => ({data: {status: DeploymentStatus.RUNNING, labels: mocks.labels}}),
 }))
 vi.mock("@/app/hooks/serviceUpgrade/UpgradeProgress.ts", () => ({useUpgradeProgress: () => ({isInFlight: false})}))
 vi.mock("@/processes/queries/webserver.ts", () => ({useReloadWebServerMutation: () => ({isPending: false, mutateAsync: vi.fn()})}))
 vi.mock("@/processes/queries/clickhouse.ts", () => ({
-    DropClickhouseInstanceMutation: () => ({mutateAsync: mockDropInstance, isPending: false}),
+    DropClickhouseInstanceMutation: () => ({mutateAsync: mocks.dropClickhouse, isPending: false}),
+}))
+vi.mock("@/processes/queries/redis.ts", () => ({
+    DropRedisInstanceMutation: () => ({mutateAsync: mocks.dropRedis, isPending: false}),
 }))
 
+function LocationProbe() {
+    const location = useLocation()
+    return <div data-testid="location">{location.pathname}</div>
+}
+
 afterEach(() => {
-    mockLabels = ["service-webserver"]
-    mockDropInstance.mockClear()
+    mocks.labels = ["service-webserver"]
+    mocks.dropClickhouse.mockClear()
+    mocks.dropRedis.mockClear()
     useDialog.setState({children: null, IsClickOffClosesDialog: true})
 })
 
@@ -52,8 +65,14 @@ describe("ServiceLifecycleActions", () => {
     })
 
     it("offers danger Drop for ClickHouse services with volume-loss confirmation dialog", async () => {
-        mockLabels = ["service-clickhouse"]
-        render(<MemoryRouter><ServiceLifecycleActions serviceName="clickhouse_demo"/><Dialog/></MemoryRouter>)
+        mocks.labels = ["service-clickhouse"]
+        render(
+            <MemoryRouter initialEntries={["/service/clickhouse_demo"]}>
+                <ServiceLifecycleActions serviceName="clickhouse_demo"/>
+                <Dialog/>
+                <LocationProbe/>
+            </MemoryRouter>,
+        )
 
         fireEvent.click(screen.getByLabelText("Service actions"))
         const dropOption = screen.getByRole("option", {name: "Drop"})
@@ -62,10 +81,38 @@ describe("ServiceLifecycleActions", () => {
         fireEvent.mouseDown(dropOption)
         expect(screen.getByText(/permanently deleted/i)).toBeTruthy()
         expect(screen.getByText(/quorum/i)).toBeTruthy()
+        expect(screen.queryByText(/Drop Redis instance\?/i)).toBeNull()
 
         const dropButtons = screen.getAllByRole("button", {name: "Drop"})
         fireEvent.click(dropButtons[dropButtons.length - 1]!)
 
-        await waitFor(() => expect(mockDropInstance).toHaveBeenCalledWith("clickhouse_demo"))
+        await waitFor(() => expect(mocks.dropClickhouse).toHaveBeenCalledWith("clickhouse_demo"))
+        expect(mocks.dropRedis).not.toHaveBeenCalled()
+        await waitFor(() => expect(screen.getByTestId("location").textContent).toBe("/clickhouse"))
+    })
+
+    it("opens RedisDropDialog for service-redis, drops Redis and navigates to /redis", async () => {
+        mocks.labels = ["service-redis"]
+        render(
+            <MemoryRouter initialEntries={["/service/redis_cache"]}>
+                <ServiceLifecycleActions serviceName="redis_cache"/>
+                <Dialog/>
+                <LocationProbe/>
+            </MemoryRouter>,
+        )
+
+        fireEvent.click(screen.getByLabelText("Service actions"))
+        fireEvent.mouseDown(screen.getByRole("option", {name: "Drop"}))
+
+        expect(screen.getByText(/Drop Redis instance\?/i)).toBeTruthy()
+        expect(screen.getByText(/does not delete its master's data/i)).toBeTruthy()
+        expect(screen.queryByText(/quorum/i)).toBeNull()
+
+        const dropButtons = screen.getAllByRole("button", {name: "Drop"})
+        fireEvent.click(dropButtons[dropButtons.length - 1]!)
+
+        await waitFor(() => expect(mocks.dropRedis).toHaveBeenCalledWith("redis_cache"))
+        expect(mocks.dropClickhouse).not.toHaveBeenCalled()
+        await waitFor(() => expect(screen.getByTestId("location").textContent).toBe("/redis"))
     })
 })

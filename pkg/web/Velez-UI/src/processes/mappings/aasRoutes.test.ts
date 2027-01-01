@@ -10,6 +10,7 @@ describe("aasRouteForLabels", () => {
         expect(aasRouteForLabels(["service-s3"])).toBe(Routes.S3)
         expect(aasRouteForLabels(["service-clickhouse"])).toBe(Routes.Clickhouse)
         expect(aasRouteForLabels(["service-couchdb"])).toBe(Routes.Couchdb)
+        expect(aasRouteForLabels(["service-redis"])).toBe(Routes.Redis)
         expect(aasRouteForLabels(["service-dind"])).toBe(Routes.Dinds)
         expect(aasRouteForLabels(["service-registry"])).toBe(Routes.ContainerRegistry)
         expect(aasRouteForLabels(["service-runner-github"])).toBe(Routes.Runners)

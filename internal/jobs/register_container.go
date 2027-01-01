@@ -200,6 +200,15 @@ func (h *registerContainerHandler) buildStandardRegistrationJobs(
 		jobs = append(jobs, NamedJob{Name: "verify_clickhouse_login", Job: verify})
 	}
 
+	if payload.GetPattern() == velez_api.ServicePattern_SERVICE_PATTERN_REDIS {
+		verify := &verifyRedisOnboardJob{
+			runtimes: h.runtimes, secrets: h.secrets, payload: payload,
+			allowPasswordlessNew: !h.dataStorage.IsStatefull(),
+		}
+
+		jobs = append(jobs, NamedJob{Name: "verify_redis_login", Job: verify})
+	}
+
 	if isRunner {
 		secretsJob := NamedJob{
 			Name: stepStoreRunnerSecrets,
@@ -444,6 +453,16 @@ func (h *registerContainerHandler) appendOnboardDescriptor(
 	}
 
 	jobs = h.appendClickhouseOnboardJobs(jobs, payload)
+
+	if payload.GetPattern() == velez_api.ServicePattern_SERVICE_PATTERN_REDIS {
+		jobs = append(jobs, NamedJob{Name: "store_redis_secret", Job: &storeRedisOnboardJob{
+			secrets: h.secrets, payload: payload,
+		}})
+		jobs = append(jobs, NamedJob{Name: "sync_redis_descriptor", Job: &syncRedisDescriptorJob{
+			runtimes: h.runtimes, dataStorage: h.dataStorage, payload: payload,
+		}})
+	}
+
 	jobs = append(jobs, syncJob)
 
 	if payload.GetOnboardPreviewSecretOwner() == "" {
@@ -568,7 +587,16 @@ func (j *inspectContainerToRegisterJob) Rollback(ctx context.Context) error {
 	runnerErr := deletePendingRunnerSecrets(ctx, j.secrets, j.pending.GetRunnerPendingSecretOwner())
 	registryErr := deletePendingRegistrySecret(ctx, j.secrets, j.pending.GetRegistryPendingSecretOwner())
 
-	err := rerrors.Join(pgErr, runnerErr, registryErr)
+	redisErr := deletePendingRedisSecret(ctx, j.secrets, redisPendingOwnerOf(j.pending))
+
+	chOwner := ""
+	if chPending, ok := j.pending.(interface{ GetClickhousePendingSecretOwner() string }); ok {
+		chOwner = chPending.GetClickhousePendingSecretOwner()
+	}
+
+	chErr := deletePendingClickhouseOnboardSecret(ctx, j.secrets, chOwner)
+
+	err := rerrors.Join(pgErr, runnerErr, registryErr, redisErr, chErr)
 	if err != nil {
 		return rerrors.Wrap(err, "error deleting pending register secrets")
 	}
@@ -837,6 +865,11 @@ func (j *bindExistingContainerJob) Do(ctx context.Context) error {
 	spec.Settings.BindMounts = plan.kept
 
 	maps.Copy(spec.GetLabels(), registeredPatternLabels(j.req.GetPattern()))
+
+	if j.req.GetPattern() == velez_api.ServicePattern_SERVICE_PATTERN_REDIS {
+		maps.Copy(spec.GetLabels(), registeredLabels(j.req.GetServiceName(), j.req.GetPattern()))
+	}
+
 	maps.Copy(spec.GetLabels(), j.extraLabels)
 
 	spec.LivenessProbe = j.livenessProbe
@@ -1120,6 +1153,21 @@ func (j *recreateWithLabelsJob) Do(ctx context.Context) error {
 		}
 
 		payload.ExtraEnv = extraEnv
+	}
+
+	if j.req.GetPattern() == velez_api.ServicePattern_SERVICE_PATTERN_REDIS {
+		containerEnv := parser.ToDockerEnv(info.Config.Env)
+
+		password, passErr := loadRedisOnboardPassword(ctx, j.secrets, redisPendingOwnerOf(j.req), containerEnv)
+		if passErr != nil {
+			return rerrors.Wrap(passErr)
+		}
+
+		payload.ExtraEnv = map[string]string{domain.RedisAdminPasswordEnv: password}
+
+		command := redisOnboardCommand(info)
+
+		payload.CommandOverride = &command
 	}
 
 	if j.runner != nil {

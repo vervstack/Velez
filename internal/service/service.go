@@ -39,6 +39,7 @@ type Services interface {
 	S3() S3Service
 	Couchdb() CouchdbService
 	Clickhouse() ClickhouseService
+	Redis() RedisService
 	Haproxy() HaproxyService
 	WebServer() WebServerService
 	Networks() NetworkService
@@ -47,6 +48,21 @@ type Services interface {
 	Provisioning() ProvisioningService
 	AutoUpdate() AutoUpdateService
 	CronJobs() CronJobsService
+}
+
+// RedisService - Redis-as-a-Service instances and their topology. List never returns passwords.
+type RedisService interface {
+	CreateInstance(
+		ctx context.Context, req *velez_api.CreateRedisInstance_Request,
+	) (*velez_api.CreateRedisInstance_Response, error)
+	EnsureInstance(
+		ctx context.Context, req *velez_api.CreateRedisInstance_Request,
+	) (*velez_api.CreateRedisInstance_Response, error)
+	ListInstances(ctx context.Context) (*velez_api.ListRedisInstances_Response, error)
+	DropInstance(ctx context.Context, name string) (*velez_api.DropRedisInstance_Response, error)
+	GetInstanceCredentials(ctx context.Context, name string) (*velez_api.GetRedisInstanceCredentials_Response, error)
+	AddNode(ctx context.Context, req *velez_api.AddRedisNode_Request) (*velez_api.AddRedisNode_Response, error)
+	GetTopology(ctx context.Context, name string) (*velez_api.GetRedisTopology_Response, error)
 }
 
 type CronJobsService interface {

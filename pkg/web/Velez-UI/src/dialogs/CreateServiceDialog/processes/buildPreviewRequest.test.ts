@@ -28,6 +28,19 @@ describe("buildPreviewRequest", () => {
         expect(buildPreviewRequest(newForm({serviceName: "  "}))).toBeNull()
     })
 
+    it("builds clickhouse and redis preview requests through registerRequest", () => {
+        const ch = buildPreviewRequest(newForm({pattern: "clickhouse", serviceName: " analytics "}))
+        expect(ch?.serviceName).toBe("clickhouse_analytics")
+        expect(ch?.registerRequest?.clickhouse).toEqual({instanceName: "analytics"})
+
+        const redis = buildPreviewRequest(newForm({pattern: "redis", serviceName: "redis_cache"}))
+        expect(redis?.serviceName).toBe("redis_cache")
+        expect(redis?.registerRequest?.redis).toEqual({instanceName: "cache"})
+        expect(redis).not.toHaveProperty("generic")
+
+        expect(buildPreviewRequest(newForm({pattern: "redis", serviceName: "redis_"}))).toBeNull()
+    })
+
     it("carries the chosen pattern kind", () => {
         expect(buildPreviewRequest(newForm({pattern: "postgres"}))).toHaveProperty("pg", {})
         expect(buildPreviewRequest(newForm({pattern: "registry"}))).toHaveProperty("registry", {})

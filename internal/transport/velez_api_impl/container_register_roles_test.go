@@ -166,6 +166,11 @@ func Test_ValidateRecreateFreeRequest(t *testing.T) {
 				Runner: &velez_api.RegisterContainer_Request_RunnerPattern{},
 			},
 		}, false, false},
+		{"redis pattern", &velez_api.RegisterContainer_Request{
+			Pattern: &velez_api.RegisterContainer_Request_Redis{
+				Redis: &velez_api.RegisterContainer_Request_RedisPattern{},
+			},
+		}, false, false},
 		{"ports", &velez_api.RegisterContainer_Request{Ports: []*velez_api.Port{{}}}, false, true},
 		{"image tag", &velez_api.RegisterContainer_Request{ImageTag: &tag}, false, true},
 		{"image name", &velez_api.RegisterContainer_Request{ImageName: &tag}, false, true},

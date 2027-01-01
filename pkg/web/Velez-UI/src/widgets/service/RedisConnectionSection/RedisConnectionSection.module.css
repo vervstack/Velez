@@ -1,0 +1,33 @@
+.RedisConnectionSectionContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 0.875rem 1.25rem 1rem;
+    background: var(--bg2);
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius);
+
+    & .SectionTitle {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--fg);
+        margin: 0;
+    }
+
+    & .LoadRow {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    & .Hint {
+        font-size: 0.8125rem;
+        color: var(--fg-dim);
+    }
+
+    & .Rows {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+}
